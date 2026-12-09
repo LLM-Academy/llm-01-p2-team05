@@ -147,6 +147,7 @@
       el('circle', { cx: 0, cy: -H - R * .2, r: R * .72, fill: col, stroke: c.acc === '정확' ? 'none' : '#6b4a14', 'stroke-dasharray': c.acc === '정확' ? '' : '3 2', 'stroke-width': 1.5 }, g);
       const t = el('text', { x: 0, y: -H - R * .2 + R * .26, class: 'gm-pt', 'font-size': R * .78 }, g); t.textContent = p.el;
       if (isRec) { const b = el('g', { transform: `translate(${R * .8},${-H - R * 1.1})` }, g); el('circle', { r: 9, fill: '#e9c77b', stroke: '#3a2a10', 'stroke-width': 1.5 }, b); const n = el('text', { y: 4, class: 'gm-rank' }, b); n.textContent = rank; }
+      if (window.VISITED && VISITED.has(id)) { const v = el('g', { transform: `translate(${-R * .85},${-H - R * 1.1})` }, g); el('circle', { r: 8, fill: '#3fae6a', stroke: '#fff4d2', 'stroke-width': 1.5 }, v); const ck = el('text', { y: 4, class: 'gm-rank', fill: '#fff' }, v); ck.textContent = '✓'; }
       const tt = el('title', {}, g); tt.textContent = p.name + (c.acc === '정확' ? '' : ' (위치는 대략이에요)');
     });
     apply();
