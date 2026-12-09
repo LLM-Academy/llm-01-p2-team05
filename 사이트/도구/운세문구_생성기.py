@@ -124,7 +124,7 @@ def summary(persona, tail, style):
     # 성향 문장 잇는 방식 3가지 (v6)
     if style == 0: return f"{persona}, 오늘은 {tail}."
     if style == 1: return f"{persona}이죠. 오늘은 {tail}."
-    return f"오늘은 {tail}. {persona}이라면 더 그렇게 느껴질 수 있어요."
+    return f"{persona}에게 오늘은 {tail}."  # 성향과 상황을 억지로 인과로 묶지 않음
 
 def urgent(style, me_desc, e, sit, act):
     E = EL_KO[e]
