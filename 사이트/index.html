@@ -291,7 +291,14 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 20px;bor
 @keyframes fogA{to{background-position-x:-243vh}}
 @keyframes fogB{to{background-position-x:-187vh}}
 @media (max-width:760px){.cover{padding:3vh 16px}.cover .logo-art{width:min(88vw,420px)}.cover .hook{font-size:15px}}
-@media (prefers-reduced-motion:reduce){#intro .fog,.cover .emblem-img{animation:none}}
+/* 표지 반딧불이: 로고가 놓이는 가운데는 비우고 가장자리에서 떠다닌다 */
+#intro .flies{position:absolute;inset:0;pointer-events:none;transition:opacity .8s}
+#intro.prologue-on .flies{opacity:.35}
+.fly{position:absolute;left:var(--x);top:var(--y);animation:flyMove var(--d) ease-in-out var(--dl) infinite alternate}
+.fly i{display:block;width:var(--s);height:var(--s);border-radius:50%;background:#f4ffb0;box-shadow:0 0 6px 2px rgba(214,255,120,.85),0 0 16px 6px rgba(170,230,90,.35);opacity:0;animation:flyGlow var(--g) ease-in-out var(--gl) infinite}
+@keyframes flyMove{0%{transform:translate(0,0)}25%{transform:translate(var(--ax),var(--ay))}50%{transform:translate(var(--bx),var(--by))}75%{transform:translate(var(--cx),var(--cy))}100%{transform:translate(var(--ex),var(--ey))}}
+@keyframes flyGlow{0%,100%{opacity:0}18%{opacity:.95}45%{opacity:.55}62%{opacity:1}84%{opacity:.1}}
+@media (prefers-reduced-motion:reduce){#intro .fog,.cover .emblem-img,.fly{animation:none}.fly i{animation:none;opacity:.6}}
 
 /* 비주얼노벨식 대화창: 말하는 쪽 초상(왼쪽·밝게), 듣는 쪽(오른쪽·어둡게), 가운데 양피지 말풍선 */
 .cap{max-width:860px;z-index:3}
@@ -375,7 +382,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 20px;bor
  <div class="stars"></div>
  <div class="moon" id="moon"></div>
  <div class="hills"></div>
- <div class="coverbg" id="coverbg"></div><div class="fog f1"></div><div class="fog f2"></div>
+ <div class="coverbg" id="coverbg"></div><div class="fog f1"></div><div class="fog f2"></div><div class="flies" id="flies" aria-hidden="true"></div>
  <div class="cover" id="cover">
   <img class="emblem-img" src="img/emblem.png" alt="">
   <div class="kicker">내 사주에 꼭 맞는 기운을 찾을 기회</div>
@@ -767,6 +774,12 @@ function finishStory(){const b=document.getElementById('sBirth').value;if(!b){do
  state.wishes=new Set([story.wish]);state.subs=story.sub?{[story.wish]:story.sub}:{};state.name=story.name;state.gender=story.g;
  endPrologue();submitSaju()}
 let sc=-1,talkTimers=[];
+(function(){const box=document.getElementById('flies');if(!box)return;let sd=7;const R=()=>(sd=(sd*16807)%2147483647)/2147483647,v=(a,b)=>a+R()*(b-a);
+ const n=innerWidth<600?14:24;let h='',k=0,guard=0;
+ while(k<n&&guard++<400){const x=v(3,97),y=v(8,92);if(x>24&&x<76&&y>24&&y<70)continue; // 로고·문구·버튼 자리는 비움
+  const m=()=>v(-70,70).toFixed(0)+'px';
+  h+=`<span class="fly" style="--x:${x.toFixed(1)}%;--y:${y.toFixed(1)}%;--s:${v(2.5,4.5).toFixed(1)}px;--d:${v(14,26).toFixed(1)}s;--dl:-${v(0,20).toFixed(1)}s;--g:${v(3.2,6.5).toFixed(1)}s;--gl:-${v(0,6).toFixed(1)}s;--ax:${m()};--ay:${m()};--bx:${m()};--by:${m()};--cx:${m()};--cy:${m()};--ex:${m()};--ey:${m()}"><i></i></span>`;k++}
+ box.innerHTML=h})();
 function startPrologue(){document.getElementById('cover').style.display='none';document.getElementById('intro').classList.add('prologue-on');document.getElementById('prolog').classList.add('on');sc=-1;nextScene()}
 
 /* ---- 비주얼노벨식 대화 그리기 ---- */
