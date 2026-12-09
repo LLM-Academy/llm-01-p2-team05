@@ -193,8 +193,8 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 20px;bor
 .gb-orb.on{opacity:1;filter:none;box-shadow:0 0 10px currentColor}
 .gb-orb.木{background:var(--wood);color:#1d3a1e}.gb-orb.火{background:var(--fire);color:#3a140c}.gb-orb.土{background:var(--earth);color:#3a2a08}.gb-orb.金{background:var(--metal);color:#2a2f33}.gb-orb.水{background:var(--water);color:#0c2440}
 .gb-t{font-size:13px;font-weight:800;color:#ffe7a8;white-space:nowrap}
-.gctl{top:78px}
-@media (max-width:760px){.gboard{left:8px;right:8px;transform:none;justify-content:space-between;border-radius:16px;gap:2px;padding:4px}.gb-cell{padding:3px 6px;gap:5px;flex-direction:column;border-radius:12px;flex:1}.gb-k{max-width:none;font-size:10px}.gb-v{font-size:16px}.gb-orb{width:14px;height:14px;font-size:8px}.gb-t{font-size:11px;white-space:normal;text-align:center}.gctl{top:96px}}
+.gctl{top:12px}
+@media (max-width:760px){.gboard{left:8px;right:8px;transform:none;justify-content:space-between;border-radius:16px;gap:2px;padding:4px}.gb-cell{padding:3px 6px;gap:5px;flex-direction:column;border-radius:12px;flex:1}.gb-k{max-width:none;font-size:10px}.gb-v{font-size:16px}.gb-orb{width:14px;height:14px;font-size:8px}.gb-t{font-size:11px;white-space:normal;text-align:center}.gctl{top:70px}}
 
 .recnote small{font-weight:500;color:#cfc6e6;font-size:12px}
 .recnote{color:#ffe39a;font-weight:800;align-self:center;margin-right:6px}
@@ -473,8 +473,7 @@ function logVisit(p){const L=getLog();L.push({id:p.id,el:p.el,buff:`${p.el} · $
 function renderBoard(){const L=getLog(),els=new Set(L.map(v=>v.el)),visited=new Set(L.map(v=>v.id)),today=L.filter(v=>v.date===todayStr()).pop();
   document.getElementById('gboard').innerHTML=`
    <div class="gb-cell"><div class="gb-k">채워야 할 기운</div>${state.result?`<span class="gb-orb big ${state.result.need} on">${state.result.need}</span><div class="gb-t">${ELNAME[state.result.need]} 기운 ${els.has(state.result.need)?'<b class="gb-ok">채움 ✓</b>':'<span class="gb-no">아직</span>'}</div>`:`<button class="gb-go" onclick="openSaju()">사주 넣고 알아보기</button>`}</div>
-   <div class="gb-cell"><div class="gb-k">방문한 명당</div><div class="gb-v">${visited.size}<small>/${P.length}</small></div></div>
-   <div class="gb-cell gb-buff"><div class="gb-k">오늘의 버프</div><div class="gb-t">${today?today.buff:'아직 없어요'}</div></div>`;
+`;
   window.VISITED=visited}
 
 /* ---- 명당 상세 ---- */
