@@ -442,7 +442,6 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 20px;bor
   <div class="card" id="r-saju" style="margin-bottom:14px"></div>
 
   <div class="talk"><div class="face">🧑‍🎓</div><div class="bubble"><b>윤</b><span id="talk-yoon"></span></div></div>
-  <div class="talk"><div class="face">🐯</div><div class="bubble"><b>범이</b><span id="talk-beomi"></span></div></div>
 
   <h2>오늘 조심할 것</h2>
   <div class="card"><ul class="caution" id="r-caution"></ul><p class="tiny">재미와 참고를 위한 풀이예요. 결과를 단정하지 않아요.</p></div>
@@ -689,7 +688,7 @@ function renderResult(){const r=state.result,[cn,cc]=COLOR[r.need];
   document.getElementById('r-need').textContent=`${r.need}(${ELNAME[r.need]})`;document.getElementById('r-need').style.color={木:'var(--wood)',火:'var(--fire)',土:'var(--earth)',金:'var(--metal)',水:'var(--water)'}[r.need];
   document.getElementById('r-date').textContent=new Date().toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'long'})+' 기준 · 고민: '+r.wishes.map(w=>state.subs[w]?w+'('+state.subs[w]+')':w).join(', ');
   document.getElementById('talk-yoon').textContent=`(예시) 네 사주는 ${ELNAME[r.need]} 기운이 조금 모자라. 오늘은 서두르지 않는 게 좋겠어.`;
-  document.getElementById('talk-beomi').textContent=`(예시) 그럼 ${ELNAME[r.need]} 기운 가득한 곳으로 가 보자! '${state.subs[r.wishes[0]]||r.wishes[0]}' 고민에 맞는 데도 골라 놨어.`;
+  if(document.getElementById('talk-honga'))document.getElementById('talk-honga').textContent=`(예시) 그럼 ${ELNAME[r.need]} 기운 가득한 곳으로 가 보자! '${state.subs[r.wishes[0]]||r.wishes[0]}' 고민에 맞는 데도 골라 놨어.`;
   const tj=Manse.today(),F=(window.FORTUNE&&FORTUNE.data[S.dayMaster+'|'+tj.stem+tj.branch]);
   document.getElementById('r-caution').innerHTML=F
     ?`<p style="margin:0 0 8px">${F.summary}</p>${F.cautions.map(t=>`<li>${t}</li>`).join('')}<div class="why" style="margin-top:10px">${F.urgent} 아래 명당 3곳을 골라 뒀어요.</div><p class="tiny">생성 문구 ${FORTUNE.version} · 일간 ${S.dayMaster} × 일진 ${tj.stem+tj.branch} (${F.rel})</p>`
@@ -729,23 +728,23 @@ const PROLOGUE=[
  {nar:'이 땅에는 <b>다섯 가지 기운</b>이 모이는 자리가 있다.',talk:[['범이','저기는 물 기운, 저기는 나무 기운~ 오늘도 반짝반짝하네.']]},
  {nar:'사람도 저마다 다른 기운을 가지고 있고,<br><b>모자란 기운은 그 기운이 모인 자리에서 채운다.</b>',talk:[['윤','그러니까 아무 데나 가면 안 돼. 나한테 맞는 자리를 가야지.']]},
  // 장면 1. 오프닝: 기운이 샌다
- {nar:'밤, 보문산 산길. 바람이 나뭇잎을 훑고 지나간다.',talk:[['범이','잠깐잠깐! 거기 너! 너 지금 힘이 하나도 없어 보여. 기운이 줄줄 새고 있어!'],['윤','…맞네. 요즘 마음에 걸리는 일 있지?']],input:'wish'},
+ {nar:'밤, 보문산 산길. 바람이 나뭇잎을 훑고 지나간다.',talk:[['범이','잠깐잠깐! 거기 너!<br>지금 힘이 하나도 없어 보여. 기운이 줄줄 새고 있어!'],['윤','…맞네. 요즘 마음에 걸리는 일 있지?']],input:'wish'},
  // 장면 2. 고른 것에 바로 반응
  {nar:'',talk:()=>[...(STORY_WISH[story.wish]||[]),['윤','어떤 곳이 너한테 맞는지는 네 사주를 봐야 알 수 있어.']]},
  // 장면 3. 이름 = 등불 의식
- {nar:'',talk:[['윤','산은 이름을 불러야 길을 열어. 네 이름을 이 등불에 적어.']],input:'name'},
- {nar:'꺼져 있던 등불에 주황빛이 번지며 이름이 또렷하게 떠올랐다.',talk:()=>[['범이',`${story.name}! 좋다, 이제 산이 너 알아봤어.`],['윤','…불이 붙었네. 따라와.']],lamp:true},
+ {nar:'',talk:[['윤','이 등불에 네 이름을 적으면 길을 비춰 줄 거야.']],input:'name'},
+ {nar:'꺼져 있던 등불에 주황빛이 번지며 이름이 또렷하게 떠올랐다.',talk:()=>[['범이',`${story.name}! 좋다, 이제 길이 환해졌어.`],['윤','…불이 붙었네. 따라와.']],lamp:true},
  // 장면 4. 태어난 날 받기 (만세력·패철은 입력 뒤 의식 장면에서)
  {nar:'',talk:[['윤','이제 태어난 날과 시, 그리고 성별을 말해 줘.']],input:'birth'}
 ];
 const STORY_WISH={
- 직장:[['범이','직장 때문에 그렇구나~ 요즘 많이 지쳤겠다…'],['윤','직장 일이 안 풀릴 땐, 머무는 곳을 바꾸는 것도 방법이야.']],
- 학업:[['범이','학업 때문에 그렇구나~ 그래서 어깨가 이렇게 굳어 있었네!'],['윤','공부가 잘 안 붙을 땐, 머무는 곳을 바꾸는 것도 방법이야.']],
- 금전:[['범이','금전 때문에 그렇구나~ 돈 걱정은 진짜 무겁지…'],['윤','돈이 잘 안 모일 땐, 머무는 곳을 바꾸는 것도 방법이야.']],
- 애정:[['범이','애정 때문에 그렇구나~ 마음 쓰이는 사람이 있나 봐!'],['윤','마음이 자꾸 엇갈릴 땐, 머무는 곳을 바꾸는 것도 방법이야.']],
- 관계:[['범이','관계 때문에 그렇구나~ 사람 때문에 마음고생 많았겠다…'],['윤','사람 사이가 엉킬 땐, 머무는 곳을 바꾸는 것도 방법이야.']],
- 불안:[['범이','불안 때문에 그렇구나~ 범이 꼬리 잠깐 만져도 돼.'],['윤','마음이 불안할 땐, 머무는 곳을 바꾸는 것도 방법이야.']],
- 건강:[['범이','건강 때문에 그렇구나~ 범이가 같이 천천히 걸어 줄게!'],['윤','몸이 무거울 땐, 머무는 곳을 바꾸는 것도 방법이야.']]
+ 직장:[['범이','직장 때문에 그렇구나~ 요즘 많이 지쳤겠다…'],['윤','직장 일이 안 풀릴 땐, 기운 좋은 곳에 잠깐 다녀오는 것도 방법이야.']],
+ 학업:[['범이','학업 때문에 그렇구나~ 그래서 어깨가 이렇게 굳어 있었네!'],['윤','공부가 잘 안 붙을 땐, 기운 좋은 곳에 잠깐 다녀오는 것도 방법이야.']],
+ 금전:[['범이','금전 때문에 그렇구나~ 돈 걱정은 진짜 무겁지…'],['윤','돈이 잘 안 모일 땐, 기운 좋은 곳에 잠깐 다녀오는 것도 방법이야.']],
+ 애정:[['범이','애정 때문에 그렇구나~ 마음 쓰이는 사람이 있나 봐!'],['윤','마음이 자꾸 엇갈릴 땐, 기운 좋은 곳에 잠깐 다녀오는 것도 방법이야.']],
+ 관계:[['범이','관계 때문에 그렇구나~ 사람 때문에 마음고생 많았겠다…'],['윤','사람 사이가 엉킬 땐, 기운 좋은 곳에 잠깐 다녀오는 것도 방법이야.']],
+ 불안:[['범이','불안 때문에 그렇구나~ 범이 꼬리 잠깐 만져도 돼.'],['윤','마음이 불안할 땐, 기운 좋은 곳에 잠깐 다녀오는 것도 방법이야.']],
+ 건강:[['범이','건강 때문에 그렇구나~ 범이가 같이 천천히 걸어 줄게!'],['윤','몸이 무거울 땐, 기운 좋은 곳에 잠깐 다녀오는 것도 방법이야.']]
 };
 const story={wish:null,sub:null,name:'',g:'여'};
 function storyInput(kind){
@@ -796,18 +795,19 @@ const FACE={'윤':'🏮','범이':'🐯'};let gi=0,gTimers=[];
 function startGuide(){gi=0;document.getElementById('guide').classList.add('on');showGuide()}
 function closeGuide(){gTimers.forEach(clearTimeout);document.getElementById('guide').classList.remove('on')}
 function showGuide(){gTimers.forEach(clearTimeout);gTimers=[];
- const r=state.result,list=r.ranked,p=list[gi]&&list[gi].p,box=document.getElementById('gbox');
+ const r=state.result,ids=(typeof storyR!=='undefined'&&storyR&&storyR.top?storyR.top.map(t=>t.p.id):[]),list=[...ids.map(id=>r.ranked.find(x=>x.p.id===id)).filter(Boolean),...r.ranked.filter(x=>!ids.includes(x.p.id))],p=list[gi]&&list[gi].p,box=document.getElementById('gbox');
  if(!p){box.innerHTML=`<div class="gt show"><i>${FACE['윤']}</i><div><b>윤</b>더 보여 줄 명당이 없네. 리포트에서 다시 골라 보자.</div></div><div class="gbtns show"><button class="go" onclick="closeGuide();go('result')">내 리포트 보기</button></div>`;return}
  const nm=p.name.startsWith(p.region)?p.name:p.region+' '+p.name;const w=r.wishes[0],sub=state.subs&&state.subs[w],tag=sub||w,line=(sub&&window.HKTALK&&HKTALK[p.id]&&HKTALK[p.id][sub])||hkFor(p,w)||p.say;
  const talk=[];
- if(gi===0)talk.push(['범이',`${ELK[r.need]} 기운 채우러 출발! ${tag} 고민에 딱 맞는 곳부터 보여 줄게.`]);
- talk.push(['윤',gi===0?`그럼 첫 번째 명당부터 가 보자. <b style="display:inline;font-size:inherit">${nm}</b>.`:`알았어, 그럼 여긴 어때? <b style="display:inline;font-size:inherit">${nm}</b>.`]);
- talk.push(['범이',line+' 들어가 볼래?']);
+ const told=gi===0&&ids.length&&ids[0]===p.id; // 이야기에서 이미 소개한 명당
+ if(gi===0&&!told)talk.push(['범이',`${ELK[r.need]} 기운 채우러 출발! ${tag} 고민에 딱 맞는 곳부터 보여 줄게.`]);
+ talk.push(['윤',gi===0?`지도에서는 여기야. <b style="display:inline;font-size:inherit">${nm}</b>.`:`알았어, 그럼 여긴 어때? <b style="display:inline;font-size:inherit">${nm}</b>.`]);
+ talk.push(['범이',told?'미리 들어가 볼래?':line+' 들어가 볼래?']);
  box.innerHTML=`<div class="gnum">추천 ${gi+1}</div>`+talk.map(t=>`<div class="gt"><i>${FACE[t[0]]}</i><div><b>${t[0]}</b>${t[1]}</div></div>`).join('')
   +`<div class="gbtns"><button class="go" onclick="closeGuide();enter(${p.id})">들어가 볼래</button><button onclick="gi++;showGuide()">맘에 안 들어</button></div><button class="gskip" onclick="sajuStory()">사주 이야기 더 듣기</button> <button class="gskip" onclick="closeGuide();go('result')">전체 리포트 보기</button>`;
  try{document.getElementById('map').scrollIntoView({block:'start'});GameMap.focus(p.id)}catch(e){}
  const els=[...box.querySelectorAll('.gt'),box.querySelector('.gbtns')];
- els.forEach((el,k)=>gTimers.push(setTimeout(()=>el.classList.add('show'),300+k*900)));
+ els.forEach((el,k)=>gTimers.push(setTimeout(()=>{if(el.classList.contains('gt'))box.querySelectorAll('.gt').forEach(x=>{if(x!==el){x.classList.remove('show');x.style.display='none'}});el.style.display='';el.classList.add('show')},300+k*1800)));
 }
 </script>
 <div id="ritual" onclick="ritualNext()"><div class="rstage" id="rstage"></div><div class="cap" id="rcap"></div></div>
@@ -838,15 +838,17 @@ function buildSteps(lines){const out=[];let cur=null;const flush=()=>{if(cur&&(c
  return m}
 function playSteps(steps,onEnd){rSteps=steps;ri=0;rEnd=onEnd;document.getElementById('ritual').classList.add('on');showRitual()}
 function startRitual(){storyR=StoryEngine.analyze(storyInp());storyS=StoryEngine.script(storyInp(),storyR);const G=id=>storyS.find(s=>s.id===id);
- const s3=G('s3').lines,i0=s3.findIndex(l=>l[0]==='n'&&/만세력/.test(l[2]));
- playSteps(buildSteps([...s3.slice(i0),...G('s6').lines,...G('s7').lines]),()=>startGuide())}
-function sajuStory(){closeGuide();const G=id=>storyS.find(s=>s.id===id);playSteps(buildSteps([...G('s6b').lines,...G('s7b').lines]).concat([moreMenu()]),null)}
+ // 결론 먼저: 명당 → 가서 해 볼 것·다른 두 곳. 사주 설명은 "사주 이야기 더 듣기"로
+ const sIn=G('sIn').lines,r2=G('sR2').lines,cut=r2.findIndex(l=>l[0]==='b'&&/왜 하필/.test(l[2]));
+ playSteps(buildSteps([sIn[sIn.length-1],...G('sR').lines,...(cut<0?r2:r2.slice(0,cut))]),()=>startGuide())}
+function sajuStory(){closeGuide();const G=id=>storyS.find(s=>s.id===id);const r2=G('sR2').lines,cut=r2.findIndex(l=>l[0]==='b'&&/왜 하필/.test(l[2]));
+ playSteps(buildSteps([...(cut<0?[]:r2.slice(cut)),...G('sMs').lines,...G('s6').lines,...G('s7').lines]).concat([moreMenu()]),null)}
 function moreMenu(){return {talk:[['범이','더 궁금한 거 있어? 골라 봐!']],menu:true}}
 function showRitual(){rT.forEach(clearTimeout);rT=[];const st=rSteps[ri],stage=document.getElementById('rstage'),cap=document.getElementById('rcap');
  if(st.html!==undefined)stage.innerHTML=st.html;else if(!st.choice&&!st.keep)stage.innerHTML='';
  let btn='<div class="tapnote">화면을 누르면 넘어가요</div>';
  if(st.choice)btn=`<div class="sin" onclick="event.stopPropagation()"><div class="schips">${st.choice.map((o,k)=>`<button class="${k?'':'on'}" onclick="pickChoice(${k})">${o}</button>`).join('')}</div></div>`;
- if(st.menu)btn=`<div class="sin" onclick="event.stopPropagation()"><div class="schips sub">${storyS.filter(s=>/^d\d/.test(s.id)).map(s=>`<button onclick="playMore('${s.id}')">${fixB(s.title.replace(/^사주 이야기 \d+\.\s*/,''))}</button>`).join('')}<button class="on" onclick="playMore('s9')">이제 그만 들을래</button></div></div>`;
+ if(st.menu)btn=`<div class="sin" onclick="event.stopPropagation()"><div class="schips sub">${storyS.filter(s=>/^(d\d|s6b|s7b|s8r)$/.test(s.id)).map(s=>`<button onclick="playMore('${s.id}')">${fixB(s.title.replace(/^사주 이야기 \d+\.\s*/,''))}</button>`).join('')}<button class="on" onclick="playMore('s9')">이제 그만 들을래</button></div></div>`;
  cap.innerHTML=vnBeats(st.nar,st.talk)+btn;vnShow(cap,0);
  if(st.hanji)[...stage.querySelectorAll('.hanji div')].forEach((d,k)=>rT.push(setTimeout(()=>d.classList.add('show'),400+k*700)));
  if(st.spin){const nd=document.getElementById('needle'),need=storyR.pick.need;nd.style.transition='transform 3.2s cubic-bezier(.2,.7,.2,1)';setTimeout(()=>nd.style.transform=`rotate(${1440+ANG[need]}deg)`,60);
