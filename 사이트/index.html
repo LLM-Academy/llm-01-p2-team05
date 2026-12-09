@@ -349,6 +349,11 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 20px;bor
 .vnb.narb{padding:0}
 .vn-p.yun img{height:200px}
 @media (max-width:760px){.vnb{padding:92px 0 0}.vn-p.yun img{height:128px}}
+/* 시안과 같은 매끈한 말풍선 */
+.vnb:not(.narb) .vn-bub{background:url(img/vn_bubble.svg) center/100% 100% no-repeat;filter:drop-shadow(0 4px 10px rgba(0,0,0,.45));height:136px;display:flex;align-items:flex-start;justify-content:flex-start;text-align:left;padding:26px 110px 24px 84px;color:#3b2c22;font-weight:600}
+.vnb:not(.narb) .vn-bub>span::after{content:" ❖";color:#c9973a}
+#cap{padding-bottom:calc(168px - 2vh)}#rcap{padding-bottom:calc(7vh + 168px)}
+@media (max-width:760px){.vnb:not(.narb) .vn-bub{height:136px;padding:48px 54px 14px 26px}#cap{padding-bottom:calc(250px - 2vh)}#rcap{padding-bottom:calc(7vh + 250px)}}
 </style>
 </head>
 <body>
