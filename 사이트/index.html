@@ -633,12 +633,11 @@ function closeGuide(){gTimers.forEach(clearTimeout);document.getElementById('gui
 function showGuide(){gTimers.forEach(clearTimeout);gTimers=[];
  const r=state.result,list=r.ranked,p=list[gi]&&list[gi].p,box=document.getElementById('gbox');
  if(!p){box.innerHTML=`<div class="gt show"><i>${FACE['윤']}</i><div><b>윤</b>더 보여 줄 명당이 없네. 리포트에서 다시 골라 보자.</div></div><div class="gbtns show"><button class="go" onclick="closeGuide();go('result')">내 리포트 보기</button></div>`;return}
- const nm=p.name.startsWith(p.region)?p.name:p.region+' '+p.name;const w=r.wishes[0],sub=state.subs&&state.subs[w],tag=sub||w,line=hkFor(p,w)||p.say;
+ const nm=p.name.startsWith(p.region)?p.name:p.region+' '+p.name;const w=r.wishes[0],sub=state.subs&&state.subs[w],tag=sub||w,line=(sub&&window.HKTALK&&HKTALK[p.id]&&HKTALK[p.id][sub])||hkFor(p,w)||p.say;
  const talk=[];
  if(gi===0)talk.push(['홍아',`네 사주를 봤어! 지금은 <b style="display:inline;font-size:inherit">${r.need}</b> 기운이 모자라. ${tag} 고민도 있다며?`]);
  talk.push(['윤',gi===0?`그럼 첫 번째 명당부터 가 보자. <b style="display:inline;font-size:inherit">${nm}</b>.`:`알았어, 그럼 여긴 어때? <b style="display:inline;font-size:inherit">${nm}</b>.`]);
- talk.push(['홍아',line]);
- talk.push(['윤','들어가 볼래?']);
+ talk.push(['홍아',line+' 들어가 볼래?']);
  box.innerHTML=`<div class="gnum">추천 ${gi+1}</div>`+talk.map(t=>`<div class="gt"><i>${FACE[t[0]]}</i><div><b>${t[0]}</b>${t[1]}</div></div>`).join('')
   +`<div class="gbtns"><button class="go" onclick="closeGuide();enter(${p.id})">들어가 볼래</button><button onclick="gi++;showGuide()">맘에 안 들어</button></div><button class="gskip" onclick="closeGuide();go('result')">전체 리포트 보기</button>`;
  try{document.getElementById('map').scrollIntoView({block:'start'});GameMap.focus(p.id)}catch(e){}
