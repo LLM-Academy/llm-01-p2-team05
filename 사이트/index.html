@@ -283,6 +283,21 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 20px;bor
 .cover .logo-art{width:min(78%,760px,82vh);margin:.5vh auto 3vh;filter:none}
 .cover .hook{color:#e3b77a;font-family:"Gowun Batang","Nanum Myeongjo",serif;font-weight:400;font-size:clamp(14px,1.5vw,22px);margin:0;text-shadow:none}
 .cover .enter{margin-top:5vh;background:rgba(5,10,10,.6);color:#e3b77a;border:1px solid #e3b77a;box-shadow:0 0 24px rgba(227,183,122,.35)}
+.qform{margin-top:3.2vh;width:min(420px,100%);padding:16px 16px 12px;border-radius:18px;background:rgba(5,10,10,.62);border:1px solid rgba(227,183,122,.55);box-shadow:0 0 28px rgba(227,183,122,.18);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.qlab{color:#f2d8a8;font-family:"Gowun Batang",serif;font-size:14.5px;margin-bottom:10px}
+.qrow{display:flex;gap:8px;margin-bottom:8px}
+.qrow input,.qrow select{flex:1;min-width:0;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid rgba(227,183,122,.45);background:rgba(255,255,255,.06);color:#f3e7c9;font-size:15px;color-scheme:dark}
+.qrow input::placeholder{color:#a8987a}
+.qrow input:focus,.qrow select:focus{outline:2px solid #e3b77a;outline-offset:1px}
+.qg{display:flex;border:1px solid rgba(227,183,122,.45);border-radius:10px;overflow:hidden}
+.qg button{width:44px;border:0;background:transparent;color:#c9a46c;font-size:14px;cursor:pointer}
+.qg button.on{background:#e3b77a;color:#1b1408;font-weight:700}
+.qgo{width:100%;min-height:48px;margin-top:4px;border:0;border-radius:99px;background:linear-gradient(#f0c98a,#d9a35e);color:#1b1408;font-size:16.5px;font-weight:800;cursor:pointer;box-shadow:0 0 22px rgba(227,183,122,.4)}
+.qnote{margin:8px 0 0;font-size:11.5px;color:#9d927c}
+.qform.shake{animation:qshake .35s}
+@keyframes qshake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.enter-s{display:inline-block;margin-top:12px;color:#c9a46c;font-size:13.5px;text-decoration:underline;text-underline-offset:3px}
+.cover .back{margin-top:6px}
 .cover .back{color:#c9a46c}
 #intro .fog{position:absolute;left:0;right:0;bottom:-2vh;pointer-events:none;background:url(img/fog.png) repeat-x 0 100%}
 #intro .fog.f1{height:26vh;background-size:243vh 100%;opacity:.5;animation:fogA 420s linear infinite}
@@ -380,7 +395,15 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 20px;bor
   <div class="kicker">내 사주에 꼭 맞는 기운을 찾을 기회</div>
   <h1 class="logo-word" aria-label="소원길"><span>소</span><span>원</span><span>길</span></h1>
   <p class="hook">사주로 찾는 오늘의 명당, 들어가서 기운 받기</p>
-  <button class="enter" onclick="startPrologue()">입장하기</button>
+  <form class="qform" onsubmit="event.preventDefault();quickStart()" onclick="event.stopPropagation()">
+   <div class="qlab">이름과 생일만 넣으면 내 명당을 바로 찾아 줘요</div>
+   <div class="qrow"><input id="qName" maxlength="10" placeholder="이름 (별명도 OK)" autocomplete="off">
+    <div class="qg"><button type="button" class="on" data-g="여" onclick="qG(this)">여</button><button type="button" data-g="남" onclick="qG(this)">남</button></div></div>
+   <div class="qrow"><input id="qBirth" type="date" max="2026-12-31" required aria-label="생년월일"><select id="qHour" aria-label="태어난 시간"></select></div>
+   <button class="qgo" type="submit">내 명당 확인하기</button>
+   <p class="qnote">계산에만 쓰고 저장하지 않아요</p>
+  </form>
+  <a href="#" class="enter-s" onclick="event.preventDefault();startPrologue()">먼저 이야기부터 볼래요 →</a>
  </div>
  <div class="prolog" id="prolog" onclick="nextScene()">
   <div class="scene" data-s="0">
@@ -456,9 +479,6 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 20px;bor
     <div><div class="tiny">추천 색</div><b id="rx-colorname" style="font-size:18px"></b><p id="rx-text" style="margin:6px 0 0"></p></div>
   </div>
 
-  <h2>웹툰 1화 · 나의 명당 이야기</h2>
-  <div class="toon" id="r-toon"></div>
-  <p class="tiny">콘티 단계 미리보기예요. 생성 에이전트가 만든 장면·대사로 바뀌어요.</p>
 
   <div class="row" style="margin-top:24px">
     <button class="btn" onclick="openSaju()">다시 입력하기</button>
@@ -704,9 +724,7 @@ function renderResult(){const r=state.result,[cn,cc]=COLOR[r.need];
   document.getElementById('rx-color').style.background=cc;document.getElementById('rx-colorname').textContent=cn;
   document.getElementById('rx-text').textContent=`(예시) ${cn} 소품 하나 챙기고, 물가를 10분 걸어 보기`;
   const first=r.top[0].p.name;
-  const TOON_IMG=[state.gender==='남'?'cut1_morning_m.jpg':'cut1_morning.jpg','cut2_yun.jpg','cut3_map.jpg','cut4_place.jpg','cut5_pray.jpg','cut6_end.jpg'];
-  document.getElementById('r-toon').innerHTML=[['나','고민 가득한 출근길','"요즘 왜 이렇게 꼬이지…"'],['윤','책을 든 지관 도령 등장','"네 기운, 내가 읽어 줄까?"'],['범이','범이가 앞발로 지도를 펼침','"'+first+'(으)로 가자!"'],['배경',first,'"여기 공기 좀 달라."'],['나·범이','기도하는 장면','"부디 이번엔…"'],['셋','빛이 감도는 마무리','"오늘 기운, 충전 완료!"']]
-   .map((c,i)=>`<div class="cut"><div class="tiny" style="color:#8a7f6a">#${i+1}</div><div class="art"><img src="img/${TOON_IMG[i]}" alt="${c[1]}" loading="lazy"></div><div class="line">${c[2]}</div></div>`).join('')}
+}
 
 /* ---- 3D 입장 흐름 ---- */
 let cur=null;
@@ -719,7 +737,7 @@ function enter(id){cur=P[id];closeSheet();const s=document.getElementById('stage
 function pray(){logVisit(cur);document.getElementById('stage-play').hidden=true;document.getElementById('stage-buff').hidden=false;
   const b=`${cur.el} · ${cur.wish[0]} 버프`;document.getElementById('buff-text').textContent=b;document.getElementById('buff-line').textContent='(예시) 명당별로 정해진 버프 문구가 들어가요';
   document.getElementById('c-el').className='el '+cur.el;document.getElementById('c-el').textContent=cur.el;document.getElementById('c-place').textContent=cur.name;document.getElementById('c-buff').textContent=b;document.getElementById('c-date').textContent=new Date().toLocaleDateString('ko-KR')}
-function exitStage(){document.getElementById('stage').classList.remove('on');document.getElementById('chatp').classList.remove('on')}
+function exitStage(){document.getElementById('stage').classList.remove('on');document.getElementById('chatp').classList.remove('on');try{closeToon()}catch(e){}document.body.style.overflow='';if((location.hash||'#home')==='#home')route();else go('home');scrollTo(0,0)}
 function toggleChat(){document.getElementById('chatp').classList.toggle('on')}
 function send(){const i=document.getElementById('chatIn');if(!i.value.trim())return;const d=document.createElement('div');d.className='msg me';d.textContent=i.value;document.getElementById('msgs').appendChild(d);i.value=''}
 addEventListener('keydown',e=>{if(e.key==='Escape'){closeSheet();closeSaju()}});
@@ -765,6 +783,17 @@ function finishStory(){const b=document.getElementById('sBirth').value;if(!b){do
  birth.value=b;document.getElementById('hourUnknown').checked=h<0;if(h>=0)hour.selectedIndex=h;
  state.wishes=new Set([story.wish]);state.subs=story.sub?{[story.wish]:story.sub}:{};state.name=story.name;state.gender=story.g;
  endPrologue();submitSaju()}
+/* 표지에서 바로: 이름·생일 → 고민 고르기 → 결과 */
+(function(){const q=document.getElementById('qHour');if(q)q.innerHTML=[...document.getElementById('hour').options].map((o,i)=>`<option value="${i}" ${i===6?'selected':''}>${o.text}</option>`).join('')+'<option value="-1">시간 몰라요</option>'})();
+function qG(b){document.querySelectorAll('.qg button').forEach(x=>x.classList.toggle('on',x===b))}
+function quickStart(){const b=document.getElementById('qBirth').value,f=document.querySelector('.qform');
+ if(!b){f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake');document.getElementById('qBirth').focus();return}
+ const h=+document.getElementById('qHour').value,nm=document.getElementById('qName').value.trim();
+ story.name=nm;story.g=(document.querySelector('.qg button.on')||{}).dataset?.g||'여';
+ state.name=nm;state.gender=story.g;
+ birth.value=b;document.getElementById('hourUnknown').checked=h<0;hour.disabled=h<0;if(h>=0)hour.selectedIndex=h;
+ document.getElementById('next1').disabled=false;
+ endPrologue();openSaju();toStep2()}
 let sc=-1,talkTimers=[];
 function startPrologue(){document.getElementById('cover').style.display='none';document.getElementById('intro').classList.add('prologue-on');document.getElementById('prolog').classList.add('on');sc=-1;nextScene()}
 
@@ -791,8 +820,8 @@ function nextScene(){
  if(vnAdvance(document.getElementById('cap')))return; // 대사를 한 줄씩 넘기기
  if(PROLOGUE[sc]&&PROLOGUE[sc].input)return; if(sc>=PROLOGUE.length-1)return; sc++; showScene(sc)}
 function endPrologue(toSaju){localStorage.setItem('mdm_seenPrologue','1');document.getElementById('intro').classList.add('off');setTimeout(()=>document.getElementById('intro').style.display='none',600);if(toSaju)openSaju()}
-// 이미 프롤로그를 본 사람: 표지의 입장하기가 바로 홈으로
-if(localStorage.getItem('mdm_seenPrologue')){document.querySelector('#cover .enter').setAttribute('onclick','endPrologue()');document.querySelector('#cover .enter').insertAdjacentHTML('afterend','<p class="back">다시 오셨네요! <a href="#" style="color:var(--gold)" onclick="event.preventDefault();startPrologue()">프롤로그 다시 보기</a></p>')}
+// 이미 프롤로그를 본 사람: 표지 아래 링크가 바로 홈으로
+if(localStorage.getItem('mdm_seenPrologue')){document.querySelector('#cover .enter-s').outerHTML='<a href="#" class="enter-s" onclick="event.preventDefault();endPrologue()">이미 해 봤어요, 지도로 갈래요 →</a>';document.querySelector('#cover .enter-s').insertAdjacentHTML('afterend','<p class="back">다시 오셨네요! <a href="#" style="color:var(--gold)" onclick="event.preventDefault();startPrologue()">프롤로그 다시 보기</a></p>')}
 </script>
 <div id="guide" onclick="guideNext()"><div class="cap" id="gcap"></div></div>
 <script>
