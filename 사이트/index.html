@@ -195,6 +195,11 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 20px;bor
 .gb-t{font-size:13px;font-weight:800;color:#ffe7a8;white-space:nowrap}
 .gctl{top:78px}
 @media (max-width:760px){.gboard{left:8px;right:8px;transform:none;justify-content:space-between;border-radius:16px;gap:2px;padding:4px}.gb-cell{padding:3px 6px;gap:5px;flex-direction:column;border-radius:12px;flex:1}.gb-k{max-width:none;font-size:10px}.gb-v{font-size:16px}.gb-orb{width:14px;height:14px;font-size:8px}.gb-t{font-size:11px;white-space:normal;text-align:center}.gctl{top:96px}}
+
+.recnote{color:#ffe39a;font-weight:800;align-self:center;margin-right:6px}
+.filters .allbtn{border-color:#e9c77b;color:#1b1408;background:#e9c77b;font-weight:800}
+.item.rec{border-color:#e9c77b;box-shadow:0 0 12px rgba(233,199,123,.25)}
+.item .rk{font-style:normal;display:inline-flex;width:18px;height:18px;border-radius:50%;background:#e9c77b;color:#2a1c06;font-size:11px;font-weight:900;align-items:center;justify-content:center;margin-right:6px;vertical-align:1px}
 </style>
 </head>
 <body>
@@ -438,11 +443,18 @@ addEventListener('hashchange',route);
 
 /* ---- 지도·목록 ---- */
 let filter='전체';const state={wishes:new Set(),result:null};
-function renderFilters(){document.getElementById('filters').innerHTML=['전체','木','火','土','金','水'].map(f=>`<button class="${f===filter?'on':''}" onclick="filter='${f}';renderFilters();renderMap()">${f==='전체'?'전체':f+' '+ELNAME[f]}</button>`).join('')}
+let showAll=false;
+function recIds(){return state.result?state.result.top.map(t=>t.p.id):[]}
+function recOnly(){return recIds().length&&!showAll}
+function setShowAll(v){showAll=v;filter='전체';renderFilters();renderMap();if(!v)GameMap.fit(recIds());else GameMap.reset()}
+function renderFilters(){const f=document.getElementById('filters');
+  if(recOnly()){f.innerHTML=`<span class="recnote">✦ 나에게 추천된 명당 3곳</span><button class="allbtn" onclick="setShowAll(true)">전체 명당 보기 (${P.length})</button>`;return}
+  f.innerHTML=['전체','木','火','土','金','水'].map(x=>`<button class="${x===filter?'on':''}" onclick="filter='${x}';renderFilters();renderMap()">${x==='전체'?'전체':x+' '+ELNAME[x]}</button>`).join('')+(recIds().length?`<button class="allbtn" onclick="setShowAll(false)">추천만 보기</button>`:'')}
 function renderMap(){
   const m=document.getElementById('map-canvas');renderBoard();
   GameMap.render(m);
-  document.getElementById('list').innerHTML=P.filter(p=>filter==='전체'||p.el===filter).map(p=>`<button class="item" onclick="openPlace(${p.id})"><span class="el ${p.el}">${p.el}</span><span><b>${p.name}</b><span class="tiny">${p.region} · ${p.wish.join('·')}</span></span></button>`).join('')}
+  const R=recIds(),L=recOnly()?R.map(i=>P[i]):P.filter(p=>filter==='전체'||p.el===filter);
+  document.getElementById('list').innerHTML=L.map(p=>{const k=R.indexOf(p.id);return `<button class="item${k>=0?' rec':''}" onclick="openPlace(${p.id})"><span class="el ${p.el}">${p.el}</span><span><b>${k>=0?`<em class="rk">${k+1}</em>`:''}${p.name}</b><span class="tiny">${p.region} · ${p.wish.join('·')}</span></span></button>`}).join('')}
 
 
 /* ---- 진행판: 채운 기운 · 방문한 명당 · 오늘의 버프 (이 기기에만 저장) ---- */
@@ -499,7 +511,7 @@ function submitSaju(){
   // 순위 반영: 먼저 고른 고민에 맞는 명당이 앞에 온다 (같으면 맞는 개수·채울 기운 순). 점수 가중치는 미정.
   const scored=P.filter(p=>p.el!==avoid).map(p=>{const wm=wishes.filter(w=>p.wish.includes(w));const best=wm.length?wishes.indexOf(wm[0]):99;return{p,wm,best,score:(p.el===need?1:0)+wm.length}})
     .sort((a,b)=>a.best-b.best||b.score-a.score||(a.p.region==='대전'?-1:1)).slice(0,3);
-  state.result={need,avoid,wishes,top:scored,saju};closeSaju();renderResult();renderMap();go('result');document.getElementById('reportBtn').hidden=false}
+  state.result={need,avoid,wishes,top:scored,saju};closeSaju();renderResult();showAll=false;renderFilters();renderMap();setTimeout(()=>GameMap.fit(recIds()),50);go('result');document.getElementById('reportBtn').hidden=false}
 function renderResult(){const r=state.result,[cn,cc]=COLOR[r.need];
   const S=r.saju,cols=[['hour','시'],['day','일'],['month','월'],['year','연']];
   document.getElementById('r-saju').innerHTML=`<div class="tiny" style="margin-bottom:8px">나의 사주 여덟 글자 · 오늘 일진 ${Manse.today().stem+Manse.today().branch}</div>

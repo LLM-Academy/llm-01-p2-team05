@@ -132,6 +132,7 @@
     const order = P.map(p => p.id).sort((a, b) => rec.includes(a) - rec.includes(b));
     order.forEach(id => {
       const p = P[id], c = M.places[id]; if (!c) return;
+      if (rec.length && typeof showAll !== 'undefined' && !showAll && !rec.includes(id)) return;
       const dim = (typeof filter !== 'undefined' && filter !== '전체' && p.el !== filter);
       const isRec = rec.includes(id), rank = rec.indexOf(id) + 1;
       const g = el('g', { class: 'gm-pin' + (dim ? ' dim' : '') + (isRec ? ' rec' : ''), 'data-id': id, 'data-x': c.x, 'data-y': c.y }, pinLayer);
@@ -155,6 +156,12 @@
 
   window.GameMap = {
     render(host) { if (!built || !host.contains(svg)) build(host); renderPins(); },
+    fit(ids) { const M = window.MAPDATA; const cs = (ids || []).map(i => M.places[i]).filter(Boolean); if (!cs.length) return reset();
+      const xs = cs.map(c => c.x), ys = cs.map(c => c.y); const pad = 90;
+      let w = Math.max(Math.max(...xs) - Math.min(...xs) + pad * 2, base.w / 6), h = Math.max(Math.max(...ys) - Math.min(...ys) + pad * 2, w * base.h / base.w);
+      w = Math.max(w, h * base.w / base.h); w = Math.min(w, base.w);
+      const cx = (Math.max(...xs) + Math.min(...xs)) / 2, cy = (Math.max(...ys) + Math.min(...ys)) / 2 - 20;
+      vb = { x: cx - w / 2, y: cy - w * base.h / base.w / 2, w, h: w * base.h / base.w }; apply(); },
     zoomIn() { zoomCenter(1.6); }, zoomOut() { zoomCenter(1 / 1.6); }, reset,
     focus(id) { const c = window.MAPDATA.places[id]; if (!c) return; const w = base.w / 4; vb = { x: c.x - w / 2, y: c.y - w * base.h / base.w / 2 - 20, w, h: w * base.h / base.w }; apply(); }
   };
