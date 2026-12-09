@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 270" preserveAspectRatio="none">
+<defs>
+<linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbf4e2"/><stop offset=".6" stop-color="#f6ecd3"/><stop offset="1" stop-color="#efe2c4"/></linearGradient>
+<filter id="paper" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.012 0.03" numOctaves="3" seed="7" result="blot"/>
+<feColorMatrix in="blot" type="matrix" values="0 0 0 0 .62  0 0 0 0 .50  0 0 0 0 .34  0 0 0 .9 -.33" result="b2"/>
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3" result="grain"/>
+<feColorMatrix in="grain" type="matrix" values="0 0 0 0 .45  0 0 0 0 .36  0 0 0 0 .24  0 0 0 .55 -.2" result="g2"/>
+<feMerge result="tex"><feMergeNode in="b2"/><feMergeNode in="g2"/></feMerge>
+<feComposite in="tex" in2="SourceAlpha" operator="in" result="texin"/>
+<feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="texin"/></feMerge>
+</filter>
+<path id="p" d="M30 20 C120 10 230 16 340 11 C470 6 560 16 680 12 C790 9 880 24 940 62 C985 92 998 130 990 166 C978 214 920 246 830 256 C720 266 600 258 480 262 C350 266 240 256 130 258 C80 259 44 256 26 250 C12 245 8 236 8 222 L8 44 C8 30 14 22 30 20 Z"/>
+</defs>
+<use href="#p" fill="url(#g)" fill-opacity=".94" filter="url(#paper)"/>
+<use href="#p" fill="none" stroke="#6a5444" stroke-width="2.2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
+</svg>
