@@ -1,6 +1,5 @@
 /* 팀5 스토리 가상판 엔진 (명당맵_스토리_가상판.html에서 가져옴) */
 
-
 /* 만세력: 생년월일시 → 사주 여덟 글자 + 오행 분포 + 대운
    - 연주: 입춘(태양황경 315°) 기준으로 해가 바뀜
    - 월주: 절기(태양황경 315°부터 30°마다) 기준, 월간은 연간에서 계산
@@ -558,13 +557,13 @@ function script(inp,R){
     y('이제 태어난 날과 시, 그리고 성별을 말해 줘.'),
     ui(`[입력] ${inp.y}년 ${inp.m}월 ${inp.d}일 · ${inp.hLabel} · ${inp.g==='M'?'남자':'여자'}`,`${inp.y}년 ${inp.m}월 ${inp.d}일, ${inp.h==null?'시간은 모름':inp.hLabel.split(' ')[0]}. ${N}${J(N,'이','가')} 하나씩 말할 때마다 등불이 한 번씩 깜빡였다.`),
     n('윤이 품에서 손때 묻은 책 한 권을 꺼냈다. 표지에는 萬歲曆, 만세력이라고 적혀 있었다. 책장 넘기는 소리가 산길에 사락사락 번졌다.'),
-    b('윙크','만세력은 날짜마다 하늘 글자가 적힌 달력이야~ 몇백 년 치가 다 들어 있어!'),
+    b('윙크','만세력은 날짜를 사주 글자로 바꿔 주는 달력이야~ 몇백 년 치가 다 들어 있어!'),
     ...(inp.h==null?[y('태어난 시를 모르니까 해, 달, 날 세 기둥만 세울게. 네 번째 기둥, 열매 자리는 비워 둘 거야. 시간을 알게 되면 다시 와.')]
       :inp.h===0?[y('자시는 밤 11시부터 새벽 1시까지야. 밤 11시가 넘으면 하늘에서는 이미 다음 날이 시작된다고 보는 학파도 있는데, 여기서는 달력 날짜 그대로 세울게.')]:[]),
     ...(yShift?[b('놀람',`어? ${inp.y}년생이면 ${yA}띠 아니야? 근데 왜 ${sA}띠라고 적어?`),y('사주에서는 한 해가 1월 1일이 아니라 입춘, 봄이 들어서는 2월 4일쯤에 시작해. 너는 입춘 전에 태어나서, 사주로는 아직 지난해 사람이야.')]:[]),
     n('윤은 붓에 먹을 듬뿍 묻혀 한지 위에 글자를 써 내려갔다. 획이 하나 그어질 때마다 먹 냄새가 번졌다.'),
-    ui(`[화면: 한지 위에 붓글씨가 한 획씩 써짐] ${pil8}`,`위에 하늘 글자, 아래에 땅 글자. ${pk.hour?'여덟':'여섯'} 글자가 한지 위에 나란히 섰다.`),
-    y('다 썼다. 이게 네가 태어난 순간의 하늘이야.')]);}
+    ui(`[화면: 한지 위에 붓글씨가 한 획씩 써짐] ${pil8}`,`위 줄과 아래 줄에 ${pk.hour?'네 글자씩, 여덟':'세 글자씩, 여섯'} 글자가 한지 위에 나란히 섰다.`),
+    y(`다 썼다. 이게 네 사주야. 태어난 해, 달, 날${pk.hour?', 시':''}를 글자 ${pk.hour?'여덟':'여섯'} 개로 바꿔 적은 거야.`)]);}
   sc('s4','장면 5. 생년월일 = 패철 의식 + 반전','계산 결과를 "발견"처럼 보여 준다','설궁·타이트 로딩 반전',[
     y('이제 이 한지를 패철 위에 올려 볼게. 바늘이 네 기운 쪽으로 돌 거야.'),
     b('윙크','패철은 땅 기운 보는 나침반이야~ 형 보물 1호!'),
@@ -580,9 +579,9 @@ function script(inp,R){
     y(`${N}, 여기 앉아. 네가 어떤 사람인지, 기운이 어디서 새는지, 어디서 채우면 되는지. 딱 이 세 가지만 볼게.`)]);
   const pillarLines=PILLAR.filter(([k])=>pk[k]).map(([k,ko,tree,mean])=>{const p=pk[k];return y(`${ko} 기둥은 <b>${tree}</b>야. ${mean}을 보는 자리지. 너는 ${p.stem}${p.branch}, ${GWA(ELK[p.els[0]])} ${IYA(ELK[p.els[1]])}.`)});
   scD('d1','더 보기 1. 네 기둥과 일간, 자세히','여덟 글자 → 네 기둥(나무 비유) → 천간·지지 → 일간 순서로 쉽게 푼다','사주 용어 정리 md · 근묘화실 비유',[
-    y(V('d1a',[`${inp.y}년 ${inp.m}월 ${inp.d}일, 그 순간의 하늘을 찍은 사진이 이 ${R.hasHour?'여덟':'여섯'} 글자야. 네 사진엔 ${elList}이 찍혀 있어.`,
-      `사주는 태어난 순간을 글자로 찍은 사진이야. 네 사진에서 제일 먼저 눈에 띄는 건 ${ELK[stEl]} 빛이야. 외울 건 없으니까 편하게 들어.`,
-      `${R.season}에 태어난 ${D[1]}의 사진이야. 글자가 ${R.hasHour?'여덟':'여섯'} 개인데, 세어 보면 ${elList}. 이것만 알면 돼.`])),
+    y(V('d1a',[`${inp.y}년 ${inp.m}월 ${inp.d}일${R.hasHour?'과 태어난 시':''}를 글자로 바꾼 게 이 ${R.hasHour?'여덟':'여섯'} 글자야. 기운별로 세면 ${elList}.`,
+      `사주는 태어난 해, 달, 날, 시를 글자로 적은 거야. 네 글자에서 제일 먼저 눈에 띄는 건 ${ELK[stEl]} 기운이야. 외울 건 없으니까 편하게 들어.`,
+      `${R.season}에 태어난 ${D[1]}의 사주야. 글자가 ${R.hasHour?'여덟':'여섯'} 개인데, 기운별로 세면 ${elList}. 이것만 알면 돼.`])),
     ui(`[화면: 원국표] 시 ${pk.hour?pk.hour.stem+pk.hour.branch:'(모름)'} · 날 ${pk.day.stem}${pk.day.branch} · 달 ${pk.month.stem}${pk.month.branch} · 해 ${pk.year.stem}${pk.year.branch}`,`윤이 바위 위에 한지를 펼치고 붓으로 네 칸을 그었다. 오른쪽부터 ${pk.year.stem}${pk.year.branch}, ${pk.month.stem}${pk.month.branch}, ${pk.day.stem}${pk.day.branch}${pk.hour?`, ${pk.hour.stem}${pk.hour.branch}`:''}. 낯선 한자들이 위아래로 나란히 자리를 잡았다.`),
     b('울먹',V('d1b',[`으악, ${pk.day.stem}${pk.day.branch}… ${pk.month.stem}${pk.month.branch}… 한자가 너무 많아! 형, 칸은 왜 ${R.hasHour?'네':'세'} 개야?`,`형, ${pk.year.stem}${pk.year.branch}는 또 뭐야? 칸마다 이름이 있어?`,`잠깐, ${N} 글자 중에 ${pk.day.stem}는 왜 혼자 반짝여? 칸은 다 뭐고?`])),
     y(`칸 하나가 기둥 하나야. ${inp.y}년이 ${pk.year.stem}${pk.year.branch}, ${inp.m}월이 ${pk.month.stem}${pk.month.branch}, ${inp.d}일이 ${pk.day.stem}${pk.day.branch}${pk.hour?`, 태어난 시가 ${pk.hour.stem}${pk.hour.branch}`:''}. 기둥이 넷이라 사주(四柱)라고 불러.`),
@@ -650,7 +649,7 @@ function script(inp,R){
   const salTop=(()=>{const t=wHit?[wHit]:[],pick=f=>{const o=salAll.find(x=>!t.includes(x)&&f(x.n));if(o)t.push(o)};
     pick(isGood);pick(n=>!isGood(n));while(t.length<3&&salAll.some(x=>!t.includes(x)))pick(()=>true);return t.slice(0,3)})();
   sc('s6','장면 7. 너는 어떤 사람일까','사람들이 궁금해하는 것만: 나를 뜻하는 글자, 별명, 잘하는 것, 타고난 매력','포인트만 · 피드백 반영',[
-    y('사주는 네가 태어난 순간을 글자 여덟 개로 찍어 둔 사진이야. 그런데 그중에 딱 한 글자가 너야. 태어난 날의 위 글자인데, 일간(日干)이라고 불러.'),
+    y('사주는 네가 태어난 해, 달, 날, 시를 글자 여덟 개로 적은 거야. 그중에 딱 한 글자가 너 자신을 뜻해. 태어난 날의 위 글자인데, 일간(日干)이라고 불러.'),
     ui(`[화면: 원국표, 일간 칸만 빛남] 시 ${pk.hour?pk.hour.stem+pk.hour.branch:'(모름)'} · 날 ${pk.day.stem}${pk.day.branch} · 달 ${pk.month.stem}${pk.month.branch} · 해 ${pk.year.stem}${pk.year.branch}`,`윤이 한지에 여덟 글자를 적자, 그중 한 글자만 등불처럼 환하게 빛났다. ${R.dm}.`),
     y(`너는 ${R.dm}(${pk.day.ko[0]}), 자연으로 치면 <mark>${D[0]}</mark>${J(D[0],'이야','야')}. ${D[2]}이지.`),
     y(`${DM2[R.dm][0]} ${DM2[R.dm][1]}`,'일간 장점·주의'),
@@ -771,21 +770,56 @@ function script(inp,R){
    const kA=s6.lines.findIndex(l=>l[3]==='일간 장점·주의'),isCore=(l,i)=>i<kA||/별명이 돼|\[화면: 이름 카드\]|기운을 기다리고 있다는 뜻/.test(l[2]);
    const s6core=kA<0?s6.lines:s6.lines.filter(isCore).map(l=>/기운을 기다리고 있다는 뜻/.test(l[2])?[l[0],l[1],l[2].replace('그게 뭔지는 조금 이따 알려 줄게.','그 기운이 뭔지 바로 볼게.'),l[3]]:l);
    const s6deep=kA<0?[]:s6.lines.filter((l,i)=>!isCore(l,i));
-   const N2=[G('s1'),G('s2'),
-     mk('s3','장면 3. 이름과 만세력','이름을 받고, 태어난 날을 하늘 글자로 바꾸는 의식',s3.hook+' · '+sM.hook,[...s3.lines,...sM.lines]),
-     mk('s6','장면 4. 너는 어떤 사람일까','나를 뜻하는 글자와 별명만 짧게',s6.hook,[intro,...s6core]),
-     mk('s7','장면 5. 패철이 가리킨 기운: 무엇을 채워야 할까','패철 반전으로 모자란 기운을 보여 주고, 왜 그 기운인지 짧게',s4.hook+' · '+s7.hook,[...s4.lines,...s7.lines]),
-     mk('s8','장면 6. 그래서 여기로 가',s8.goal,s8.hook,s8.lines),
-     mk('s9a','장면 7. 지금 바로 들어가 보기','추천한 명당에 바로 입장해서 기운을 받는다',s9.hook,enter),
-     mk('s6b','사주 이야기 1. 너를 더 들여다보면','장점·주의·납음·잘하는 것·타고난 스킬',s6.hook,[y('명당은 정했어. 이제 네 사주 이야기를 조금 더 해 줄게.'),...s6deep]),
-     mk('s7b',`사주 이야기 2. ${inp.wish} 고민을 사주로 읽으면`,s7b.goal,s7b.hook,s7b.lines),
+   /* 결론 먼저: 이름·생일 → 너의 명당은 ○○ (이야기 → 고민 → 모자란 기운) → 가서 해 볼 것 · 다른 곳. 사주 설명은 그 뒤로 */
+   const t0=R.top[0],tp=t0?t0.p:null,alt=R.top.find(t=>t.p.el===need);
+   const hkT=tp?((inp.sub&&HKSUB[tp.id]&&HKSUB[tp.id][inp.sub])||(tp.hk&&tp.hk[inp.wish])):'';
+   const salWhy=t0?t0.why.find(w=>/있어서/.test(w)):null;
+   const wishTxt=`${inp.wish}${inp.sub?`, 그중에서도 ${inp.sub}`:''}`;
+   const elWhy=!tp?'':tp.el===need?`네게 모자란 ${ELK[need]} 기운이 바로 여기 모여 있어서, 가기만 해도 그 기운을 채울 수 있어.`
+     :tp.el===MOTHER[need]?`여긴 ${ELK[tp.el]} 터인데, ${EUN(ELK[tp.el])} 네게 모자란 ${EUL(ELK[need])} 살려 주는 기운이라 채우는 데 도움이 돼.`
+     :`네게 모자란 건 ${ELK[need]} 기운이야. 여긴 고민부터 풀어 주는 곳이고, 기운은 ${alt?`${alt.p.name}에서`:'다음 곳에서'} 채우면 돼.`;
+   const sIn=mk('sIn','장면 3. 이름과 생일','입력은 짧게, 바로 결과로',s3.hook,[...s3.lines.slice(0,3),...sM.lines.slice(0,2),
+     y('…잠깐. 지도에서 한 곳이 강하게 걸리네.','로딩 반전')]);
+   const sR=mk('sR',`장면 4. 너의 명당은 ${tp?tp.name:'?'}`,'결론 먼저: 장소 → 얽힌 이야기 → 고민과 맞는 이유 → 모자란 기운을 채우는 이유','결론 먼저 · 장소 중심',tp?[
+     n('윤이 충청 지도를 펼쳤다. 예순한 개의 점 가운데 하나가 유난히 밝게 타올랐다.'),
+     y(`${N}, 네 명당은 <mark>${tp.name}</mark>${J(tp.name,'이야','야')}. ${tp.region}에 있어.`,'결론 먼저'),
+     ui(`[명당 카드] ${tp.name} · ${tp.region} · ${ELK[tp.el]} 기운 · 고민 ${inp.wish}${inp.sub?'·'+inp.sub:''} · 확인된 사실: ${tp.fact} · 출처: ${tp.src}`,`지도 위에 카드 한 장이 떠올랐다. ${tp.name}, ${tp.region}.`),
+     b('뿌듯',`여긴 이런 이야기가 얽혀 있어! ${tp.say}`),
+     ...(hkT?[y(hkT,'고민과 이야기 잇기')]:[]),
+     y(`그래서 ${wishTxt} 고민인 너한테 맞는 곳이야. 그리고 ${elWhy}`,'고민 + 기운 매칭'),
+     ...(salWhy?[b('윙크',`게다가 ${N}한테는 ${salWhy}!`)]:[])]
+     :[y('지금 데이터에는 딱 맞는 명당이 없어. 명당 목록을 늘려야 해.')]);
+   const sR2=mk('sR2','장면 5. 가서 해 볼 것 · 다른 두 곳','할 일 세 가지와 나머지 추천, 피할 곳을 짧게. 그리고 사주 이야기로 넘긴다','구체적 처방 · 떡밥',[
+     ...(FLOW[inp.wish]?[ui(`[가서 해 볼 것] ${FLOW[inp.wish].steps.map((x,i)=>`${i+1}. ${x}`).join(' / ')}`,`윤이 한지 귀퉁이에 할 일 세 가지를 적어 건넸다. ${FLOW[inp.wish].steps.join(', ')}.`)]:[]),
+     y(`${COLOR[need]} 소품 하나 챙겨서, ${ELK[need]} 기운이 센 ${HOURTXT[BEST_TIME[need]]} 사이에 가면 더 좋아.`),
+     ...R.top.slice(1).map(t=>y(`${t.p.name}(${t.p.region})도 좋아. '${t.p.title}' 이야기가 있는 곳이고, ${t.p.el===need?`${ELK[need]} 기운을 바로 채울 수 있어.`:t.p.wish.includes(inp.wish)?`${inp.wish} 고민에 잘 맞아.`:`${ELK[t.p.el]} 기운으로 쉬어 가기 좋아.`}`)),
+     ...(R.bad.length?[y(`반대로 ${R.bad.map(p=>p.name).join(', ')}${J(R.bad[R.bad.length-1].name,'은','는')} 좋은 곳이지만 지금 너한테는 기가 빠질 수 있어. ${ELK[avoid]} 기운이 이미 넉넉하거든.`,'악역은 짧게')]:[]),
+     b('놀람',`근데 형, 왜 하필 ${ELK[need]} 기운이야?`),
+     y('그건 네 사주에 답이 있어. 지금부터 천천히 들려줄게. 궁금한 데까지만 들어도 돼.','사주 이야기로 넘기기')]);
+   const DUP=/\[화면: 명당 카드\]|여길 고른 건|^그리고 형,|여기엔 이런 이야기가 있어!|고민이면 이렇게 다녀와|\[가서 해 볼 것\]|소품을 하나 챙겨서|나머지 두 곳|\[화면: 추천 3곳\]|이야기가 전해지는 곳이야|그럼 진짜/;
+   const s8rest=s8.lines.filter(l=>!(DUP.test(l[2]||'')||/고민별 문구|세부 고민 문구|개인화 이유/.test(l[3]||'')));
+   const N2=[G('s1'),G('s2'),sIn,sR,sR2,
+     mk('sMs','사주 이야기 1. 만세력과 여덟 글자','태어난 날을 하늘 글자로 바꾼 과정',sM.hook,sM.lines.slice(2)),
+     mk('s6','사주 이야기 2. 너는 어떤 사람일까','나를 뜻하는 글자와 별명',s6.hook,s6core),
+     mk('s7','사주 이야기 3. 왜 그 기운이 모자랄까','패철과 화분 비유로 모자란 기운을 보여 준다',s4.hook+' · '+s7.hook,[...s4.lines,...s7.lines]),
+     mk('s6b','사주 이야기 4. 너를 더 들여다보면','장점·주의·납음·잘하는 것·타고난 스킬',s6.hook,s6deep),
+     mk('s7b',`사주 이야기 5. ${inp.wish} 고민을 사주로 읽으면`,s7b.goal,s7b.hook,s7b.lines),
+     mk('s8r','사주 이야기 6. 명당 이야기 더 (피할 곳 · 사실 · 생활 처방)','결론에서 뺀 장소 정보를 몰아서',s8.hook,s8rest),
    ];
-   const closing=mk('s9','마무리 · 세계 밖으로','감정 한 줄로 닫고, 다음 날로 잇는다',s9.hook,close);
    S.length=0;S.push(...N2);
-   Dp.forEach((d,i)=>{d.title=d.title.replace(/^더 보기 (\d+)\./,(m,n)=>`사주 이야기 ${+n+2}.`)});
-   S.push(...Dp,closing);}
+   const closing=mk('s9','마무리 · 세계 밖으로','감정 한 줄로 닫고, 다음 날로 잇는다',s9.hook,close);
+   Dp.forEach((d,i)=>{d.title=d.title.replace(/^더 보기 (\d+)\./,(m,n)=>`사주 이야기 ${+n+6}.`)});
+   const tn=top?top.name:'명당';
+   const pre=mk('s9a','덤 · 미리 가 볼래? (3D 산사, 선택)','부차 기능: 실제로 가기 전에 3D로 미리 맛보기. 안 골라도 흐름이 끝난다',s9.hook,[
+     b('웃음',`아 맞다! ${N}, 실제로 가기 전에 ${tn} 기운 미리 맛볼래?`),
+     ui('[선택] 미리 가 볼래 / 나중에 직접 갈게',`범이가 앞발을 내밀었다. 잡으면 산사로, 손을 흔들면 그냥 집으로.`),
+     ui(`[미리 가 보기 → 3D 산사(온라인 절)] 돌길을 따라 법당까지 걷기 → 염주 굴리기 → 절 한 번 → 버프: ${ELK[need]} 기운 +1 · ${WAIT[need]} ${D[1]}`,`눈앞의 풍경이 접히듯 바뀌었다. 산사의 돌길이었다. 법당까지 걸어가 염주를 한 바퀴 굴리고 절을 한 번 하자, 발끝부터 ${ELK[need]} 기운이 따뜻하게 차올랐다. 옆자리에도 누군가 조용히 앉아 있었다.`),
+     y('여긴 맛보기야. 진짜 기운은 네 발로 걸어가서 받는 거니까, 시간 날 때 꼭 직접 가 봐.'),
+     y('(나중에 직접 갈게를 고르면) 좋아. 그 땅은 안 도망가. 준비되면 그때 가.')]);
+   S.push(...Dp,pre,closing);}
   return S;
 }
+
 
 
 window.StoryEngine={analyze,script,ELK,DIR};

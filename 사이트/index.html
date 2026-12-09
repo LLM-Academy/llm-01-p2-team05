@@ -794,13 +794,14 @@ const FACE={'윤':'🏮','홍아':'🐯'};let gi=0,gTimers=[];
 function startGuide(){gi=0;document.getElementById('guide').classList.add('on');showGuide()}
 function closeGuide(){gTimers.forEach(clearTimeout);document.getElementById('guide').classList.remove('on')}
 function showGuide(){gTimers.forEach(clearTimeout);gTimers=[];
- const r=state.result,list=r.ranked,p=list[gi]&&list[gi].p,box=document.getElementById('gbox');
+ const r=state.result,ids=(typeof storyR!=='undefined'&&storyR&&storyR.top?storyR.top.map(t=>t.p.id):[]),list=[...ids.map(id=>r.ranked.find(x=>x.p.id===id)).filter(Boolean),...r.ranked.filter(x=>!ids.includes(x.p.id))],p=list[gi]&&list[gi].p,box=document.getElementById('gbox');
  if(!p){box.innerHTML=`<div class="gt show"><i>${FACE['윤']}</i><div><b>윤</b>더 보여 줄 명당이 없네. 리포트에서 다시 골라 보자.</div></div><div class="gbtns show"><button class="go" onclick="closeGuide();go('result')">내 리포트 보기</button></div>`;return}
  const nm=p.name.startsWith(p.region)?p.name:p.region+' '+p.name;const w=r.wishes[0],sub=state.subs&&state.subs[w],tag=sub||w,line=(sub&&window.HKTALK&&HKTALK[p.id]&&HKTALK[p.id][sub])||hkFor(p,w)||p.say;
  const talk=[];
- if(gi===0)talk.push(['홍아',`${ELK[r.need]} 기운 채우러 출발! ${tag} 고민에 딱 맞는 곳부터 보여 줄게.`]);
- talk.push(['윤',gi===0?`그럼 첫 번째 명당부터 가 보자. <b style="display:inline;font-size:inherit">${nm}</b>.`:`알았어, 그럼 여긴 어때? <b style="display:inline;font-size:inherit">${nm}</b>.`]);
- talk.push(['홍아',line+' 들어가 볼래?']);
+ const told=gi===0&&ids.length&&ids[0]===p.id; // 이야기에서 이미 소개한 명당
+ if(gi===0&&!told)talk.push(['홍아',`${ELK[r.need]} 기운 채우러 출발! ${tag} 고민에 딱 맞는 곳부터 보여 줄게.`]);
+ talk.push(['윤',gi===0?`지도에서는 여기야. <b style="display:inline;font-size:inherit">${nm}</b>.`:`알았어, 그럼 여긴 어때? <b style="display:inline;font-size:inherit">${nm}</b>.`]);
+ talk.push(['홍아',told?'미리 들어가 볼래?':line+' 들어가 볼래?']);
  box.innerHTML=`<div class="gnum">추천 ${gi+1}</div>`+talk.map(t=>`<div class="gt"><i>${FACE[t[0]]}</i><div><b>${t[0]}</b>${t[1]}</div></div>`).join('')
   +`<div class="gbtns"><button class="go" onclick="closeGuide();enter(${p.id})">들어가 볼래</button><button onclick="gi++;showGuide()">맘에 안 들어</button></div><button class="gskip" onclick="sajuStory()">사주 이야기 더 듣기</button> <button class="gskip" onclick="closeGuide();go('result')">전체 리포트 보기</button>`;
  try{document.getElementById('map').scrollIntoView({block:'start'});GameMap.focus(p.id)}catch(e){}
@@ -836,15 +837,17 @@ function buildSteps(lines){const out=[];let cur=null;const flush=()=>{if(cur&&(c
  return m}
 function playSteps(steps,onEnd){rSteps=steps;ri=0;rEnd=onEnd;document.getElementById('ritual').classList.add('on');showRitual()}
 function startRitual(){storyR=StoryEngine.analyze(storyInp());storyS=StoryEngine.script(storyInp(),storyR);const G=id=>storyS.find(s=>s.id===id);
- const s3=G('s3').lines,i0=s3.findIndex(l=>l[0]==='n'&&/만세력/.test(l[2]));
- playSteps(buildSteps([...s3.slice(i0),...G('s6').lines,...G('s7').lines]),()=>startGuide())}
-function sajuStory(){closeGuide();const G=id=>storyS.find(s=>s.id===id);playSteps(buildSteps([...G('s6b').lines,...G('s7b').lines]).concat([moreMenu()]),null)}
+ // 결론 먼저: 명당 → 가서 해 볼 것·다른 두 곳. 사주 설명은 "사주 이야기 더 듣기"로
+ const sIn=G('sIn').lines,r2=G('sR2').lines,cut=r2.findIndex(l=>l[0]==='b'&&/왜 하필/.test(l[2]));
+ playSteps(buildSteps([sIn[sIn.length-1],...G('sR').lines,...(cut<0?r2:r2.slice(0,cut))]),()=>startGuide())}
+function sajuStory(){closeGuide();const G=id=>storyS.find(s=>s.id===id);const r2=G('sR2').lines,cut=r2.findIndex(l=>l[0]==='b'&&/왜 하필/.test(l[2]));
+ playSteps(buildSteps([...(cut<0?[]:r2.slice(cut)),...G('sMs').lines,...G('s6').lines,...G('s7').lines]).concat([moreMenu()]),null)}
 function moreMenu(){return {talk:[['홍아','더 궁금한 거 있어? 골라 봐!']],menu:true}}
 function showRitual(){rT.forEach(clearTimeout);rT=[];const st=rSteps[ri],stage=document.getElementById('rstage'),cap=document.getElementById('rcap');
  if(st.html!==undefined)stage.innerHTML=st.html;else if(!st.choice&&!st.keep)stage.innerHTML='';
  let btn='<div class="tapnote">화면을 누르면 넘어가요</div>';
  if(st.choice)btn=`<div class="sin" onclick="event.stopPropagation()"><div class="schips">${st.choice.map((o,k)=>`<button class="${k?'':'on'}" onclick="pickChoice(${k})">${o}</button>`).join('')}</div></div>`;
- if(st.menu)btn=`<div class="sin" onclick="event.stopPropagation()"><div class="schips sub">${storyS.filter(s=>/^d\d/.test(s.id)).map(s=>`<button onclick="playMore('${s.id}')">${fixB(s.title.replace(/^사주 이야기 \d+\.\s*/,''))}</button>`).join('')}<button class="on" onclick="playMore('s9')">이제 그만 들을래</button></div></div>`;
+ if(st.menu)btn=`<div class="sin" onclick="event.stopPropagation()"><div class="schips sub">${storyS.filter(s=>/^(d\d|s6b|s7b|s8r)$/.test(s.id)).map(s=>`<button onclick="playMore('${s.id}')">${fixB(s.title.replace(/^사주 이야기 \d+\.\s*/,''))}</button>`).join('')}<button class="on" onclick="playMore('s9')">이제 그만 들을래</button></div></div>`;
  cap.innerHTML=vnBeats(st.nar,st.talk)+btn;vnShow(cap,0);
  if(st.hanji)[...stage.querySelectorAll('.hanji div')].forEach((d,k)=>rT.push(setTimeout(()=>d.classList.add('show'),400+k*700)));
  if(st.spin){const nd=document.getElementById('needle'),need=storyR.pick.need;nd.style.transition='transform 3.2s cubic-bezier(.2,.7,.2,1)';setTimeout(()=>nd.style.transform=`rotate(${1440+ANG[need]}deg)`,60);
