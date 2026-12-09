@@ -855,17 +855,45 @@ function script(inp,R){
    const kA=s6.lines.findIndex(l=>l[3]==='일간 장점·주의'),isCore=(l,i)=>i<kA||/별명이 돼|\[화면: 이름 카드\]|기운을 기다리고 있다는 뜻/.test(l[2]);
    const s6core=kA<0?s6.lines:s6.lines.filter(isCore).map(l=>/기운을 기다리고 있다는 뜻/.test(l[2])?[l[0],l[1],l[2].replace('그게 뭔지는 조금 이따 알려 줄게.','그 기운이 뭔지 바로 볼게.'),l[3]]:l);
    const s6deep=kA<0?[]:s6.lines.filter((l,i)=>!isCore(l,i));
-   const N2=[G('s1'),G('s2'),
-     mk('s3','장면 3. 이름과 만세력','이름을 받고, 태어난 날을 하늘 글자로 바꾸는 의식',s3.hook+' · '+sM.hook,[...s3.lines,...sM.lines]),
-     mk('s6','장면 4. 너는 어떤 사람일까','나를 뜻하는 글자와 별명만 짧게',s6.hook,[intro,...s6core]),
-     mk('s7','장면 5. 패철이 가리킨 기운: 무엇을 채워야 할까','패철 반전으로 모자란 기운을 보여 주고, 왜 그 기운인지 짧게',s4.hook+' · '+s7.hook,[...s4.lines,...s7.lines]),
-     mk('s8','장면 6. 그래서 여기로 가',s8.goal,s8.hook,s8.lines),
-     mk('s6b','사주 이야기 1. 너를 더 들여다보면','장점·주의·납음·잘하는 것·타고난 스킬',s6.hook,[y('명당은 정했어. 이제 네 사주 이야기를 조금 더 해 줄게.'),...s6deep]),
-     mk('s7b',`사주 이야기 2. ${inp.wish} 고민을 사주로 읽으면`,s7b.goal,s7b.hook,s7b.lines),
+   /* 결론 먼저: 이름·생일 → 너의 명당은 ○○ (이야기 → 고민 → 모자란 기운) → 가서 해 볼 것 · 다른 곳. 사주 설명은 그 뒤로 */
+   const t0=R.top[0],tp=t0?t0.p:null,alt=R.top.find(t=>t.p.el===need);
+   const hkT=tp?((inp.sub&&HKSUB[tp.id]&&HKSUB[tp.id][inp.sub])||(tp.hk&&tp.hk[inp.wish])):'';
+   const salWhy=t0?t0.why.find(w=>/있어서/.test(w)):null;
+   const wishTxt=`${inp.wish}${inp.sub?`, 그중에서도 ${inp.sub}`:''}`;
+   const elWhy=!tp?'':tp.el===need?`네게 모자란 ${ELK[need]} 기운이 바로 여기 모여 있어서, 가기만 해도 그 기운을 채울 수 있어.`
+     :tp.el===MOTHER[need]?`여긴 ${ELK[tp.el]} 터인데, ${EUN(ELK[tp.el])} 네게 모자란 ${EUL(ELK[need])} 살려 주는 기운이라 채우는 데 도움이 돼.`
+     :`네게 모자란 건 ${ELK[need]} 기운이야. 여긴 고민부터 풀어 주는 곳이고, 기운은 ${alt?`${alt.p.name}에서`:'다음 곳에서'} 채우면 돼.`;
+   const sIn=mk('sIn','장면 3. 이름과 생일','입력은 짧게, 바로 결과로',s3.hook,[...s3.lines.slice(0,3),...sM.lines.slice(0,2),
+     y('…잠깐. 지도에서 한 곳이 강하게 걸리네.','로딩 반전')]);
+   const sR=mk('sR',`장면 4. 너의 명당은 ${tp?tp.name:'?'}`,'결론 먼저: 장소 → 얽힌 이야기 → 고민과 맞는 이유 → 모자란 기운을 채우는 이유','결론 먼저 · 장소 중심',tp?[
+     n('윤이 충청 지도를 펼쳤다. 예순한 개의 점 가운데 하나가 유난히 밝게 타올랐다.'),
+     y(`${N}, 네 명당은 <mark>${tp.name}</mark>${J(tp.name,'이야','야')}. ${tp.region}에 있어.`,'결론 먼저'),
+     ui(`[명당 카드] ${tp.name} · ${tp.region} · ${ELK[tp.el]} 기운 · 고민 ${inp.wish}${inp.sub?'·'+inp.sub:''} · 확인된 사실: ${tp.fact} · 출처: ${tp.src}`,`지도 위에 카드 한 장이 떠올랐다. ${tp.name}, ${tp.region}.`),
+     b('뿌듯',`여긴 이런 이야기가 얽혀 있어! ${tp.say}`),
+     ...(hkT?[y(hkT,'고민과 이야기 잇기')]:[]),
+     y(`그래서 ${wishTxt} 고민인 너한테 맞는 곳이야. 그리고 ${elWhy}`,'고민 + 기운 매칭'),
+     ...(salWhy?[b('윙크',`게다가 ${N}한테는 ${salWhy}!`)]:[])]
+     :[y('지금 데이터에는 딱 맞는 명당이 없어. 명당 목록을 늘려야 해.')]);
+   const sR2=mk('sR2','장면 5. 가서 해 볼 것 · 다른 두 곳','할 일 세 가지와 나머지 추천, 피할 곳을 짧게. 그리고 사주 이야기로 넘긴다','구체적 처방 · 떡밥',[
+     ...(FLOW[inp.wish]?[ui(`[가서 해 볼 것] ${FLOW[inp.wish].steps.map((x,i)=>`${i+1}. ${x}`).join(' / ')}`,`윤이 한지 귀퉁이에 할 일 세 가지를 적어 건넸다. ${FLOW[inp.wish].steps.join(', ')}.`)]:[]),
+     y(`${COLOR[need]} 소품 하나 챙겨서, ${ELK[need]} 기운이 센 ${HOURTXT[BEST_TIME[need]]} 사이에 가면 더 좋아.`),
+     ...R.top.slice(1).map(t=>y(`${t.p.name}(${t.p.region})도 좋아. '${t.p.title}' 이야기가 있는 곳이고, ${t.p.el===need?`${ELK[need]} 기운을 바로 채울 수 있어.`:t.p.wish.includes(inp.wish)?`${inp.wish} 고민에 잘 맞아.`:`${ELK[t.p.el]} 기운으로 쉬어 가기 좋아.`}`)),
+     ...(R.bad.length?[y(`반대로 ${R.bad.map(p=>p.name).join(', ')}${J(R.bad[R.bad.length-1].name,'은','는')} 좋은 곳이지만 지금 너한테는 기가 빠질 수 있어. ${ELK[avoid]} 기운이 이미 넉넉하거든.`,'악역은 짧게')]:[]),
+     b('놀람',`근데 형, 왜 하필 ${ELK[need]} 기운이야?`),
+     y('그건 네 사주에 답이 있어. 지금부터 천천히 들려줄게. 궁금한 데까지만 들어도 돼.','사주 이야기로 넘기기')]);
+   const DUP=/\[화면: 명당 카드\]|여길 고른 건|^그리고 형,|여기엔 이런 이야기가 있어!|고민이면 이렇게 다녀와|\[가서 해 볼 것\]|소품을 하나 챙겨서|나머지 두 곳|\[화면: 추천 3곳\]|이야기가 전해지는 곳이야|그럼 진짜/;
+   const s8rest=s8.lines.filter(l=>!(DUP.test(l[2]||'')||/고민별 문구|세부 고민 문구|개인화 이유/.test(l[3]||'')));
+   const N2=[G('s1'),G('s2'),sIn,sR,sR2,
+     mk('sMs','사주 이야기 1. 만세력과 여덟 글자','태어난 날을 하늘 글자로 바꾼 과정',sM.hook,sM.lines.slice(2)),
+     mk('s6','사주 이야기 2. 너는 어떤 사람일까','나를 뜻하는 글자와 별명',s6.hook,s6core),
+     mk('s7','사주 이야기 3. 왜 그 기운이 모자랄까','패철과 화분 비유로 모자란 기운을 보여 준다',s4.hook+' · '+s7.hook,[...s4.lines,...s7.lines]),
+     mk('s6b','사주 이야기 4. 너를 더 들여다보면','장점·주의·납음·잘하는 것·타고난 스킬',s6.hook,s6deep),
+     mk('s7b',`사주 이야기 5. ${inp.wish} 고민을 사주로 읽으면`,s7b.goal,s7b.hook,s7b.lines),
+     mk('s8r','사주 이야기 6. 명당 이야기 더 (피할 곳 · 사실 · 생활 처방)','결론에서 뺀 장소 정보를 몰아서',s8.hook,s8rest),
    ];
-   const closing=mk('s9','마무리 · 세계 밖으로','감정 한 줄로 닫고, 다음 날로 잇는다',s9.hook,close);
    S.length=0;S.push(...N2);
-   Dp.forEach((d,i)=>{d.title=d.title.replace(/^더 보기 (\d+)\./,(m,n)=>`사주 이야기 ${+n+2}.`)});
+   const closing=mk('s9','마무리 · 세계 밖으로','감정 한 줄로 닫고, 다음 날로 잇는다',s9.hook,close);
+   Dp.forEach((d,i)=>{d.title=d.title.replace(/^더 보기 (\d+)\./,(m,n)=>`사주 이야기 ${+n+6}.`)});
    const tn=top?top.name:'명당';
    const pre=mk('s9a','덤 · 미리 가 볼래? (3D 산사, 선택)','부차 기능: 실제로 가기 전에 3D로 미리 맛보기. 안 골라도 흐름이 끝난다',s9.hook,[
      b('웃음',`아 맞다! ${N}, 실제로 가기 전에 ${tn} 기운 미리 맛볼래?`),
