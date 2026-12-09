@@ -15,10 +15,12 @@ const css=`
 .tc.in{opacity:1;transform:none}
 .tc .bg{position:relative;width:100%;aspect-ratio:4/3;overflow:hidden}
 .tc .bg.tall{aspect-ratio:3/4}.tc .bg.wide{aspect-ratio:16/9}
-.tc .bg svg{position:absolute;inset:0;width:100%;height:100%;display:block}
-.tc.in .bg.kb svg{animation:t_kb 14s ease-out forwards}
+.tc .bg svg,.tc .bg img.ph{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tc .bg img.ph{object-fit:cover}
+.tc .credit{position:absolute;right:6px;bottom:5px;z-index:6;max-width:80%;font-size:10px;line-height:1.3;color:#f4ead2;background:rgba(0,0,0,.55);padding:2px 6px;border-radius:4px;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tc.in .bg.kb svg,.tc.in .bg.kb img.ph{animation:t_kb 14s ease-out forwards}
 @keyframes t_kb{from{transform:scale(1.02)}to{transform:scale(1.14) translate(-2%,-2%)}}
-.tc .sepia svg{filter:sepia(.75) saturate(.8) brightness(.95)}
+.tc .sepia svg,.tc .sepia img.ph{filter:sepia(.75) saturate(.8) brightness(.95)}
 .tc .who{position:absolute;bottom:0;height:78%;max-height:300px;z-index:2;filter:drop-shadow(0 4px 10px rgba(0,0,0,.45))}
 .tc .who.L{left:-4%}.tc .who.R{right:-4%;transform:scaleX(-1)}
 .tc .who.hong{height:58%}
@@ -136,8 +138,13 @@ function scene(kind,el,opt){opt=opt||{};const [s0,s1,s2]=SKY[el]||SKY.水,id='g'
   }[kind]||'';
   const fig=opt.me?`<g transform="translate(${opt.mx||200} ${opt.my||250})"><ellipse cx="0" cy="2" rx="16" ry="4" fill="#000" opacity=".4"/><path d="M-10 0 Q-12 -30 0 -36 Q12 -30 10 0Z" fill="#2a3446"/><circle cx="0" cy="-44" r="9" fill="#2a3446"/></g>`:'';
   const orbs=opt.orbs?Array.from({length:14},(_,i)=>`<circle cx="${60+(i*53)%290}" cy="${80+(i*41)%150}" r="${3+i%3}" fill="${ELC[el]}" opacity=".85"><animate attributeName="cy" values="${80+(i*41)%150};${60+(i*41)%150};${80+(i*41)%150}" dur="${3+i%4}s" repeatCount="indefinite"/></circle>`).join(''):'';
+  if(opt.photo)return `<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><radialGradient id="${id}r"><stop offset="0" stop-color="${ELC[el]}" stop-opacity=".55"/><stop offset="1" stop-color="${ELC[el]}" stop-opacity="0"/></radialGradient></defs>${opt.me||opt.orbs?glow:''}${fig}${orbs}</svg>`;
   return `<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="${id}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${s0}"/><stop offset=".75" stop-color="${s1}"/></linearGradient><radialGradient id="${id}r"><stop offset="0" stop-color="${ELC[el]}" stop-opacity=".8"/><stop offset="1" stop-color="${ELC[el]}" stop-opacity="0"/></radialGradient></defs><rect width="400" height="300" fill="url(#${id}s)"/>${stars}<circle cx="${opt.moonx||330}" cy="52" r="20" fill="#f6ecd0" opacity=".9"/>${hills}${glow}${fg}${fig}${orbs}</svg>`}
 
+/* ---- 장소 사진 (js/장소_사진.js 의 PLACE_PHOTOS). 없으면 그린 풍경 ---- */
+const photo=p=>(window.PLACE_PHOTOS||{})[p.id];
+const bgArt=(p,kind,el,opt)=>{const ph=photo(p);return ph?`<img class="ph" src="${esc(ph.f)}" alt="${esc(p.name)} 사진" loading="lazy">${scene(kind,el,{...opt,photo:1})}`:scene(kind,el,opt)};
+const credit=p=>{const ph=photo(p);return ph?`<a class="credit" href="${esc(ph.src)}" target="_blank" rel="noopener">사진 ${esc(ph.by)} · ${esc(ph.lic)}</a>`:''};
 /* ---- 컷 조립 도우미 ---- */
 const FACES={yun:['smile','think','firm','wow','worry','base'],hong:['excited','wink','proud','wow','smile','base','curious','cry']};
 const img=(who,face,side)=>`<img class="who ${who==='윤'?'yun':'hong'} ${side}" src="img/${who==='윤'?'yun':'hong'}_${face}.png" alt="${who}" onerror="this.src='img/${who==='윤'?'yun':'hong'}_base.png'">`;
@@ -162,11 +169,11 @@ window.openToon=function(id){
   const yeok=m.sal.includes('역마');
   const H=[];
   // 0. 표지
-  H.push(cut(`<div class="ttl"><small>소원길 · ${epNo()}화</small><h2>${esc(p.title)}</h2><p>${esc(you())}의 ${ELNAME[need]} 기운을 찾아, ${esc(pl)}</p></div><div class="bg wide kb">${scene(kind,el,{gy:210})}</div>`,'in'));
+  H.push(cut(`<div class="ttl"><small>소원길 · ${epNo()}화</small><h2>${esc(p.title)}</h2><p>${esc(you())}의 ${ELNAME[need]} 기운을 찾아, ${esc(pl)}</p></div><div class="bg wide kb">${bgArt(p,kind,el,{gy:210})}${credit(p)}</div>`,'in'));
   // 1. 도착
-  H.push(cut(`<div class="bg kb">${scene(kind,el,{me:1,mx:96,my:262,gx:240})}</div><div class="tcap top">${esc(you())}는 홍아를 따라 ${esc(pl)}에 들어섰다. 발밑이 ${fills?'따뜻하게 울렸다':'조용히 가라앉았다'}.</div><div class="sfx" style="right:16px;top:64px">${fills?'우웅…':'스윽…'}</div>${img('홍아','excited','R')}${bub('홍아',`${esc(call())}! 도착했어! 여기가 <b>${esc(short)}</b>${bat(short)?'이야':'야'}.`,{css:'left:12px;bottom:18%',tail:'tr'},'d2')}`));
+  H.push(cut(`<div class="bg kb">${bgArt(p,kind,el,{me:1,mx:96,my:262,gx:240})}</div><div class="tcap top">${esc(you())}는 홍아를 따라 ${esc(pl)}에 들어섰다. 발밑이 ${fills?'따뜻하게 울렸다':'조용히 가라앉았다'}.</div><div class="sfx" style="right:16px;top:64px">${fills?'우웅…':'스윽…'}</div>${img('홍아','excited','R')}${bub('홍아',`${esc(call())}! 도착했어! 여기가 <b>${esc(short)}</b>${bat(short)?'이야':'야'}.`,{css:'left:12px;bottom:18%',tail:'tr'},'d2')}`));
   // 2. 전해지는 이야기 (옛날 컷, 세피아)
-  H.push(cut(`<div class="bg tall sepia">${scene(kind,el,{gx:200,gy:170,moonx:70})}</div><div class="tcap top">이곳에 얽힌 이야기</div><div class="tcap bot">${esc(say.slice(0,half).join(' '))}</div>`));
+  H.push(cut(`<div class="bg tall sepia">${bgArt(p,kind,el,{gx:200,gy:170,moonx:70})}</div><div class="tcap top">이곳에 얽힌 이야기</div><div class="tcap bot">${esc(say.slice(0,half).join(' '))}</div>`));
   if(say.length>1)H.push(cut(`<div class="bg wide">${scene(kind,el,{orbs:1})}</div>${img('윤','think','L')}${bub('윤',esc(say.slice(half).join(' '))||esc(p.title),{css:'right:10px;top:12px;max-width:62%',tail:'tl'})}`));
   // 3. 내 사주 데이터 카드
   H.push(cut(`<div class="card8"><div class="lab">${esc(subj())} 태어난 순간의 하늘</div><div class="pil">${pil}</div><div class="bars5" id="toon-bars">${bars}</div></div>`));
@@ -174,7 +181,7 @@ window.openToon=function(id){
   // 4. 이 땅과 내 사주를 잇기
   const link=fills?`이 땅은 <b>${esc(p.why||R.place||'')}</b>, ${ELNAME[el]} 기운이 모인 자리야. 네가 비어 있던 바로 그 기운이지.`
     :`이 땅은 <b>${ELNAME[el]}</b> 기운 터라, 네게 비어 있는 ${ELNAME[need]} 기운은 아니야. 그래도 네가 조심할 ${ELNAME[m.avoid]||''} 기운이 아니고, ${esc(tag)} 고민에 잘 맞아서 골랐어.`;
-  H.push(cut(`<div class="bg kb">${scene(kind,el,{me:1,mx:200,my:258,gx:200,gy:230,orbs:1})}</div><div class="sfx" style="left:14px;top:14px">${fills?'번쩍!':'두근'}</div>${img('윤','smile','R')}${bub('윤',link,{css:'left:10px;bottom:22%',tail:'tr'})}`));
+  H.push(cut(`<div class="bg kb">${bgArt(p,kind,el,{me:1,mx:200,my:258,gx:200,gy:230,orbs:1})}</div><div class="sfx" style="left:14px;top:14px">${fills?'번쩍!':'두근'}</div>${img('윤','smile','R')}${bub('윤',link,{css:'left:10px;bottom:22%',tail:'tr'})}`));
   // 5. 고민 컷
   const hs=sentences(hk);if(hs.length){const a=hs.slice(0,Math.ceil(hs.length/2)).join(' '),b=hs.slice(Math.ceil(hs.length/2)).join(' ');
     H.push(cut(`<div class="bg wide">${scene(kind,el,{moonx:60})}</div>${img('홍아','proud','L')}${bub('홍아',`${esc(tag)} 고민이라고 했지? ${esc(a)}`,{css:'right:10px;top:12px',tail:'tl'})}${b?bub('윤',esc(b),{css:'right:10px;bottom:10px;max-width:58%',tail:'tl'},'d3'):''}`))}
@@ -189,7 +196,8 @@ window.openToon=function(id){
    ${steps?`<div class="row2" style="align-items:flex-start"><b>가서 해 볼 것</b><ol>${steps}</ol></div>`:''}
    ${p.food?`<div class="row2"><b>근처에서 먹기</b><span>${esc(p.food)}</span></div>`:''}
    <div class="row2" style="align-items:flex-start"><b>진짜 이야기</b><span>${esc(p.fs||p.fact||'')}</span></div>
-   <div class="row2"><b>관람 주의</b><span style="color:#6b5a45">${esc(p.care||'보호수·종교시설은 관람 예절을 지켜 주세요.')}</span></div></div>`));
+   <div class="row2"><b>관람 주의</b><span style="color:#6b5a45">${esc(p.care||'보호수·종교시설은 관람 예절을 지켜 주세요.')}</span></div>
+   ${photo(p)?`<div class="row2"><b>사진 출처</b><span style="font-size:12.5px;color:#6b5a45"><a href="${esc(photo(p).src)}" target="_blank" rel="noopener" style="color:inherit">${esc(photo(p).by)}</a> · ${esc(photo(p).lic)} · 위키미디어 공용</span></div>`:''}</div>`));
   H.push(`<div class="tend"><button class="go" onclick="toonNext()">다음 추천 명당 볼래</button><button onclick="toonInfo()">장소 정보 자세히 보기</button><button onclick="toonCard()">인증샷 카드 만들기</button></div><p class="tnote">전해지는 이야기와 사주 풀이는 재미와 참고를 위한 거예요.</p>`);
   const strip=document.getElementById('toon-strip');strip.innerHTML=H.join('');
   root.classList.add('on');root.scrollTop=0;document.body.style.overflow='hidden';
