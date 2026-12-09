@@ -1,6 +1,6 @@
 /* 명당 만화: '들어가 볼래' 뒤에 나오는 세로 스크롤 웹툰 한 화.
    내 사주(일간 별명·여덟 글자·빈 기운)와 고른 고민에 맞춰 대사가 바뀐다.
-   그림은 장소 종류별 SVG 풍경 + 윤·홍아 누끼 초상, 글자는 전부 HTML로 얹는다 (청월당 방식).
+   그림은 장소 종류별 SVG 풍경 + 윤·범이 누끼 초상, 글자는 전부 HTML로 얹는다 (청월당 방식).
    필요한 전역: P, state, storyS, storyR, RULE, FLOW, COLOR, ELNAME, hkFor, logVisit, openPlace, go, startGuideAt, gi */
 (function(){
 const css=`
@@ -164,7 +164,7 @@ window.openToon=function(id){
   // 0. 표지
   H.push(cut(`<div class="ttl"><small>소원길 · ${epNo()}화</small><h2>${esc(p.title)}</h2><p>${esc(you())}의 ${ELNAME[need]} 기운을 찾아, ${esc(pl)}</p></div><div class="bg wide kb">${scene(kind,el,{gy:210})}</div>`,'in'));
   // 1. 도착
-  H.push(cut(`<div class="bg kb">${scene(kind,el,{me:1,mx:96,my:262,gx:240})}</div><div class="tcap top">${esc(you())}는 홍아를 따라 ${esc(pl)}에 들어섰다. 발밑이 ${fills?'따뜻하게 울렸다':'조용히 가라앉았다'}.</div><div class="sfx" style="right:16px;top:64px">${fills?'우웅…':'스윽…'}</div>${img('홍아','excited','R')}${bub('홍아',`${esc(call())}! 도착했어! 여기가 <b>${esc(short)}</b>${bat(short)?'이야':'야'}.`,{css:'left:12px;bottom:18%',tail:'tr'},'d2')}`));
+  H.push(cut(`<div class="bg kb">${scene(kind,el,{me:1,mx:96,my:262,gx:240})}</div><div class="tcap top">${esc(you())}는 범이를 따라 ${esc(pl)}에 들어섰다. 발밑이 ${fills?'따뜻하게 울렸다':'조용히 가라앉았다'}.</div><div class="sfx" style="right:16px;top:64px">${fills?'우웅…':'스윽…'}</div>${img('범이','excited','R')}${bub('범이',`${esc(call())}! 도착했어! 여기가 <b>${esc(short)}</b>${bat(short)?'이야':'야'}.`,{css:'left:12px;bottom:18%',tail:'tr'},'d2')}`));
   // 2. 전해지는 이야기 (옛날 컷, 세피아)
   H.push(cut(`<div class="bg tall sepia">${scene(kind,el,{gx:200,gy:170,moonx:70})}</div><div class="tcap top">이곳에 얽힌 이야기</div><div class="tcap bot">${esc(say.slice(0,half).join(' '))}</div>`));
   if(say.length>1)H.push(cut(`<div class="bg wide">${scene(kind,el,{orbs:1})}</div>${img('윤','think','L')}${bub('윤',esc(say.slice(half).join(' '))||esc(p.title),{css:'right:10px;top:12px;max-width:62%',tail:'tl'})}`));
@@ -177,8 +177,8 @@ window.openToon=function(id){
   H.push(cut(`<div class="bg kb">${scene(kind,el,{me:1,mx:200,my:258,gx:200,gy:230,orbs:1})}</div><div class="sfx" style="left:14px;top:14px">${fills?'번쩍!':'두근'}</div>${img('윤','smile','R')}${bub('윤',link,{css:'left:10px;bottom:22%',tail:'tr'})}`));
   // 5. 고민 컷
   const hs=sentences(hk);if(hs.length){const a=hs.slice(0,Math.ceil(hs.length/2)).join(' '),b=hs.slice(Math.ceil(hs.length/2)).join(' ');
-    H.push(cut(`<div class="bg wide">${scene(kind,el,{moonx:60})}</div>${img('홍아','proud','L')}${bub('홍아',`${esc(tag)} 고민이라고 했지? ${esc(a)}`,{css:'right:10px;top:12px',tail:'tl'})}${b?bub('윤',esc(b),{css:'right:10px;bottom:10px;max-width:58%',tail:'tl'},'d3'):''}`))}
-  if(yeok)H.push(cut(`<div class="bg wide">${scene('mountain',el,{})}</div>${img('홍아','wink','R')}${bub('홍아',`그리고 ${esc(you())}한테는 <b>역마</b>가 있어서, 이렇게 멀리 나서는 길이 잘 맞아!`,{css:'left:10px;top:14px',tail:'tr'})}`));
+    H.push(cut(`<div class="bg wide">${scene(kind,el,{moonx:60})}</div>${img('범이','proud','L')}${bub('범이',`${esc(tag)} 고민이라고 했지? ${esc(a)}`,{css:'right:10px;top:12px',tail:'tl'})}${b?bub('윤',esc(b),{css:'right:10px;bottom:10px;max-width:58%',tail:'tl'},'d3'):''}`))}
+  if(yeok)H.push(cut(`<div class="bg wide">${scene('mountain',el,{})}</div>${img('범이','wink','R')}${bub('범이',`그리고 ${esc(you())}한테는 <b>역마</b>가 있어서, 이렇게 멀리 나서는 길이 잘 맞아!`,{css:'left:10px;top:14px',tail:'tr'})}`));
   // 6. 손바닥 터치 (기운 받기)
   H.push(cut(`<div class="touch"><p>${fills?`땅에 손바닥을 대 봐. ${ELNAME[el]} 기운이 올라올 거야.`:`땅에 손바닥을 대고 숨을 고르자.`}</p><div class="palm" id="toon-palm" onclick="toonPalm()"><svg viewBox="0 0 64 64" fill="none" stroke="#e0b272" stroke-width="2.5" stroke-linecap="round"><path d="M20 36V16a3 3 0 0 1 6 0v14M26 14V10a3 3 0 0 1 6 0v18M32 12a3 3 0 0 1 6 0v18M38 16a3 3 0 0 1 6 0v22c0 10-6 18-15 18s-14-6-17-12l-4-8a3 3 0 0 1 5-3l5 7"/></svg><div class="orbs">${Array.from({length:10},(_,i)=>`<i style="left:${30+i*7}%;top:60%;--dx:${(i-5)*9}px;animation-delay:${i*.08}s"></i>`).join('')}</div></div><p id="toon-palm-msg" style="margin:12px 0 0;font-size:14px;color:#c9bfa6">누르면 기운을 받아요</p></div>`));
   // 7. 처방
