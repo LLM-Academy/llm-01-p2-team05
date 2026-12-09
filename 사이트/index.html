@@ -380,6 +380,26 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 20px;bor
  .vn-p i{width:128px;min-width:128px;font-size:13px;padding:8px 0 9px;margin-top:-18px}
  #cap{padding-bottom:calc(266px - 2vh)}#rcap{padding-bottom:calc(7vh + 266px)}#gcap{padding-bottom:calc(7vh + 266px)}
 }
+
+/* 오행 그래프: 기운마다 제 모양(나무·불꽃·흙더미·금덩이·물방울)을 개수만큼 쌓는다 */
+.oc{display:flex;justify-content:center;gap:6px;padding:16px 14px 12px;background:linear-gradient(#f3e8cf,#ead9b4);border-radius:14px;border:1px solid #c9ab76;box-shadow:inset 0 0 0 4px rgba(255,250,235,.55),0 10px 26px rgba(0,0,0,.35)}
+.oc .col{width:52px;display:flex;flex-direction:column;align-items:center}
+.oc .stk{display:flex;flex-direction:column-reverse;align-items:center;justify-content:flex-start;min-height:var(--h,96px);padding-bottom:4px;border-bottom:2px solid rgba(120,90,50,.35);width:100%}
+.oc .tk{width:34px;height:34px;margin-top:-3px;opacity:0;transform:translateY(8px) scale(.6);animation:oc_in .45s cubic-bezier(.3,1.6,.5,1) forwards;filter:drop-shadow(0 2px 1px rgba(70,45,20,.25))}
+.oc .tk svg{width:100%;height:100%;display:block}
+.oc .ghost{width:30px;height:30px;border:2px dashed #b07a2a;border-radius:50%;opacity:.8;display:grid;place-items:center;animation:oc_blink 1s infinite alternate}
+.oc .ghost svg{width:20px;height:20px;opacity:.28}
+.oc .nm{margin-top:7px;font-family:"Gowun Batang",serif;font-weight:700;font-size:15px;color:#3a2a18}
+.oc .n{font-size:12.5px;color:#7a6346}
+.oc .col.need .nm{color:#9a4a1e}
+.oc .col.need .n::after{content:"비었어";display:block;font-size:11.5px;color:#9a4a1e;font-weight:700}
+.oc .tk.pop{animation:oc_pop .8s cubic-bezier(.3,1.6,.5,1) forwards}
+@keyframes oc_in{to{opacity:1;transform:none}}
+@keyframes oc_pop{0%{opacity:0;transform:translateY(-30px) scale(1.6)}60%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes oc_blink{from{opacity:.35}to{opacity:.9}}
+@media (prefers-reduced-motion:reduce){.oc .tk,.oc .ghost{animation:none;opacity:1;transform:none}}
+/* 대사 속 강조: 형광 노랑 대신 한지에 스민 황토색 밑줄 */
+mark{background:linear-gradient(transparent 56%,rgba(190,140,70,.34) 56%,rgba(190,140,70,.34) 92%,transparent 92%);color:inherit;padding:0 1px;border-radius:2px}
 </style>
 </head>
 <body>
@@ -585,6 +605,18 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 20px;bor
 /* ---- 명당 데이터: js/명당_61곳_데이터.js (61곳) ---- */
 const P=window.PLACES.map(p=>({...p,story:p.title+' · '+p.say}));
 // 고민 해석 문구: 세부 고민(예: 취업)을 골랐으면 그 문구, 아니면 큰 고민 문구
+const OCI={木:'<svg viewBox="0 0 24 24"><rect x="10.6" y="16.5" width="2.8" height="5.5" rx="1" fill="#7a5532"/><path d="M12 1.5 6 9.5h3.2L4.5 17h15L14.8 9.5H18z" fill="#6f9a57"/><path d="M12 1.5 9 5.5h6z" fill="#8fb874"/></svg>',
+ 火:'<svg viewBox="0 0 24 24"><path d="M12 1.8c.8 3.6 6.2 6.3 6.2 12.2a6.2 6.2 0 0 1-12.4 0c0-3 1.9-5 3-6.1 0 1.9 1 3.1 2.1 3.2-1-3.1-.2-6.4 1.1-9.3z" fill="#cf5b3c"/><path d="M12.2 11.6c1.6 1.5 3 3.1 3 5.2a3.2 3.2 0 0 1-6.4 0c0-1.6 1.1-2.7 2-3.2 0 1 .5 1.6 1.1 1.6-.3-1.2-.2-2.4.3-3.6z" fill="#f2b445"/></svg>',
+ 土:'<svg viewBox="0 0 24 24"><path d="M1.5 20.5C3.5 13.5 7.5 9 12 9s8.5 4.5 10.5 11.5z" fill="#b4834a"/><path d="M5 20.5c1.6-4 4-6.3 7-6.3s5.4 2.3 7 6.3z" fill="#d4a764"/><circle cx="9" cy="17.5" r=".9" fill="#8c6136"/><circle cx="14.5" cy="16" r=".7" fill="#8c6136"/><path d="M1 21h22" stroke="#7a5532" stroke-width="1.4" stroke-linecap="round"/></svg>',
+ 金:'<svg viewBox="0 0 24 24"><path d="M2.5 10.5c2.2 1.2 4.3 1.2 5.6.2.9 3.4 6.9 3.4 7.8 0 1.3 1 3.4 1 5.6-.2l-2 7.4c-.8 2.3-14.2 2.3-15 0z" fill="#c49a3e"/><ellipse cx="12" cy="10.2" rx="4.2" ry="2.9" fill="#e7c76c"/><path d="M5 16.5c3 1.2 11 1.2 14 0" stroke="#f3dc95" stroke-width="1.1" fill="none" stroke-linecap="round"/></svg>',
+ 水:'<svg viewBox="0 0 24 24"><path d="M12 1.8c3.2 5 7.2 8.8 7.2 13.2a7.2 7.2 0 0 1-14.4 0C4.8 10.6 8.8 6.8 12 1.8z" fill="#4f84b0"/><path d="M8.6 14.2a3.6 3.6 0 0 0 3.4 4.3" stroke="#cfe6f6" stroke-width="1.7" fill="none" stroke-linecap="round"/></svg>'};
+const OCN={木:'나무',火:'불',土:'흙',金:'쇠',水:'물'};
+function ohengChart(cnt,need,id){cnt=cnt||{};const mx=Math.max(3,...Object.values(cnt));let d=0;
+ return `<div class="oc"${id?` id="${id}"`:''}>${['木','火','土','金','水'].map(e=>{const n=cnt[e]||0;
+  const tks=n?Array.from({length:n},()=>`<i class="tk" style="animation-delay:${(d++)*.09}s">${OCI[e]}</i>`).join(''):`<i class="ghost">${OCI[e]}</i>`;
+  return `<div class="col${e===need?' need':''}" data-e="${e}"><div class="stk" style="--h:${mx*32+10}px">${tks}</div><div class="nm">${OCN[e]}</div><div class="n">${n}</div></div>`}).join('')}</div>`}
+function ohengAdd(id,e){const c=document.querySelector(`#${id} .col[data-e="${e}"]`);if(!c)return;const s=c.querySelector('.stk'),g=s.querySelector('.ghost');if(g)g.remove();
+ s.insertAdjacentHTML('beforeend',`<i class="tk pop">${OCI[e]}</i>`);c.classList.remove('need');const n=c.querySelector('.n');n.textContent=(+n.textContent||0)+1}
 function hkFor(p,w){const sub=state.subs&&state.subs[w];return (sub&&window.HKSUB[p.id]&&HKSUB[p.id][sub])||(p.hk&&p.hk[w])||''}
 // 지도 좌표: 이전에 정밀 지오코딩한 13곳은 그 값 유지
 const KEEP={"보문산":[0,0],"식장산":0,"계족산 황톳길":0,"유성온천":0,"만인산 태조대왕태실":0,"우암사적공원":0,"동춘당":0,"구봉산 신선바위":0,"영동 영국사 은행나무":0,"금산 보석사 은행나무":0,"보은 정이품송":0,"천안 광덕사 호두나무":0,"태안 꽃지 할미할아비바위":0};
@@ -849,7 +881,7 @@ function compassHTML(){
 function stageFor(t){const r=storyR,P=r.P,ks=['hour','day','month','year'].filter(k=>P[k]);
  if(/나침반/.test(t))return {html:compassHTML(),spin:true};
  if(/한지|원국표/.test(t))return {html:`<div class="hanji">${ks.slice().reverse().map(k=>`<div>${P[k].stem}<br>${P[k].branch}<small>${({year:'해',month:'달',day:'날',hour:'시'})[k]}</small></div>`).join('')}</div>`,hanji:true};
- if(/오행 막대/.test(t)){const mx=Math.max(...Object.values(r.cnt),1);return {html:`<div class="hanji bars">${['木','火','土','金','水'].map(e=>`<div class="show"><i style="height:${8+r.cnt[e]/mx*70}px"></i>${ELK[e]}<small>${r.cnt[e]}</small></div>`).join('')}</div>`}}
+ if(/오행 막대/.test(t))return {html:ohengChart(r.cnt,r.need||(r.pick&&r.pick.need))};
  const body=t.replace(/^\[[^\]]*\]\s*/,'');return {html:`<div class="scard">${body.split(' / ').join('<br>')}</div>`}}
 function buildSteps(lines){const out=[];let cur=null;const flush=()=>{if(cur&&(cur.talk.length||cur.nar))out.push(cur);cur=null};
  for(let k=0;k<lines.length;k++){const [w,e,t]=lines[k];
