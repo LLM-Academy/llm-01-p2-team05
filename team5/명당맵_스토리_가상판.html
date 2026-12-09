@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>명당맵 스토리 가상판 (고민별 풀이 포함)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+/* VOICE 스토리·사주 담당이 대본을 검토하는 작업 문서. 꾸밈 없이 흐름과 근거가 먼저 보이게
+   IDEA 생년월일을 넣으면 그 사람의 대본이 장면 순서대로 찍혀 나오는 "대본 인쇄기"
+   PICTURE 왼쪽 입력과 사주 계산 근거, 오른쪽 장면별 대본(누가·무엇을·왜)
+   COLOUR 흰 바탕, 먹색 글자, 윤은 회색, 범이는 주황, 훅 라벨은 노랑 / TYPE Pretendard 하나
+   LAYOUT 넓은 화면 2단, 좁은 화면 1단. UI는 신경 쓰지 않고 읽기 편한 것만 */
+:root{color-scheme:light;--ink:#1b1b1f;--sub:#666;--line:#e6e3dc;--y:#3a3a42;--b:#d9701c;--acc:#c0392b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#f5f4f0;color:var(--ink);font:15.5px/1.7 Pretendard,system-ui,sans-serif}
+h1{font-size:24px;margin:0}h2{font-size:18px;margin:0 0 10px}h3{font-size:15px;margin:16px 0 6px}
+.wrap{max-width:1240px;margin:0 auto;padding:20px 16px 60px}
+.grid{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:18px;align-items:start;margin-top:14px}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px}
+label{display:block;font-size:13px;color:var(--sub);margin:10px 0 4px}
+input,select{width:100%;min-height:42px;font:inherit;font-size:16px;padding:6px 10px;border:1px solid #ccc;border-radius:8px;background:#fff}
+.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}.tags button{min-height:38px;padding:4px 12px;border-radius:999px;border:1px solid #ccc;background:#fff;font:inherit;font-size:14px;cursor:pointer}
+.tags button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.go{width:100%;min-height:48px;margin-top:14px;border:0;border-radius:10px;background:var(--acc);color:#fff;font:inherit;font-weight:700;font-size:16px;cursor:pointer}
+.small{font-size:12.5px;color:var(--sub)}
+.pil{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;text-align:center;margin:8px 0}
+.pil div{border:1px solid var(--line);border-radius:8px;padding:4px 0}.pil b{display:block;font-size:20px}.pil span{font-size:11.5px;color:var(--sub)}
+.kv{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:4px 8px;font-size:14px;margin:0}.kv dt{color:var(--sub)}.kv dd{margin:0}
+.flag{background:#fff6d6;border-radius:8px;padding:8px 10px;font-size:13px;margin-top:10px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.toolbar button{min-height:38px;padding:4px 12px;border-radius:8px;border:1px solid #ccc;background:#fff;font:inherit;font-size:14px;cursor:pointer}
+.flow{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}.flow a{font-size:13px;padding:3px 10px;border-radius:999px;background:#eee;color:var(--ink);text-decoration:none}
+.scene{border-top:2px solid var(--ink);padding-top:10px;margin-top:22px}
+.scene h3{margin:0 0 2px;font-size:16px}.scene .goal{font-size:13px;color:var(--sub);margin:0 0 8px}
+.novel p{margin:0 0 12px;font-size:16.5px;line-height:1.9}.novel p.nar{color:#555}.novel h3{font-size:18px;margin:30px 0 4px}.novel .goal{font-size:12.5px;color:#999;margin:0 0 12px}.novel q{quotes:"“" "”"}.novel .yq{font-weight:600}.novel .bq{color:#b25a12;font-weight:600}
+.ln{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:8px;padding:5px 0;border-bottom:1px dashed #eee}
+.ln .w{font-weight:700;font-size:14px}.ln.y .w{color:var(--y)}.ln.b .w{color:var(--b)}
+.ln .e{font-size:11.5px;color:var(--b);display:block;font-weight:400}
+.ln.n{color:var(--sub);font-style:italic}.ln.n .w{font-style:normal}
+.ln.ui .t{background:#f1f0ec;border-radius:6px;padding:4px 8px;font-size:14px}
+.hk{display:inline-block;font-size:11.5px;color:#7a5c00;background:#fff3c4;border-radius:5px;padding:0 6px;margin-left:6px;font-style:normal;font-weight:400}
+body.nohook .hk{display:none}
+mark{background:#ffe0d6}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>명당맵 스토리 가상판</h1>
+  <p class="small" style="margin:4px 0 0">생년월일시를 넣으면 그 사람의 사주를 계산하고, 윤과 범이의 대본을 장면 순서대로 만들어요. 화면 디자인 없이 스토리 흐름과 사주 근거만 봐요. 사주 계산은 team5 사이트의 만세력 계산식을 이 파일 안에 넣어서 써요. 이 HTML 파일 하나만 있으면 돼요.</p>
+
+  <div class="grid">
+    <div>
+      <form class="box" id="f" autocomplete="off">
+        <h2>입력</h2>
+        <label for="nm">이름</label><input id="nm" value="홍길동" maxlength="10">
+        <label>양력 생년월일</label>
+        <div class="row"><input id="yy" type="number" inputmode="numeric" value="1995" min="1900" max="2030" aria-label="년"><input id="mm" type="number" inputmode="numeric" value="5" min="1" max="12" aria-label="월"><input id="dd" type="number" inputmode="numeric" value="5" min="1" max="31" aria-label="일"></div>
+        <label for="hh">태어난 시</label>
+        <select id="hh"></select>
+        <label for="gd">성별 (대운 방향 계산용)</label>
+        <select id="gd"><option value="M" selected>남</option><option value="F">여</option></select>
+        <label>고민 태그 (하나)</label>
+        <div class="tags" id="wish"></div>
+        <button class="go" type="submit">대본 만들기</button>
+        <p class="small" style="margin:8px 0 0">양력만 받아요. 음력 생일은 양력으로 바꿔서 넣어 주세요. 시간은 한국 표준시 기준이에요. 지역시 보정(서울 약 -32분)과 야자시 구분은 하지 않아요.</p>
+      </form>
+      <div class="box" id="calc" style="margin-top:14px"></div>
+    </div>
+
+    <div class="box">
+      <div class="toolbar"><b style="margin-right:auto">사주풀이 이야기</b><button type="button" id="modeBtn">대본으로 보기</button><button type="button" id="hkBtn">훅 라벨 숨기기</button><button type="button" id="copy">대본 텍스트 복사</button></div>
+      <nav class="flow" id="flow"></nav>
+      <div id="out"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* 만세력: 생년월일시 → 사주 여덟 글자 + 오행 분포 + 대운
+   - 연주: 입춘(태양황경 315°) 기준으로 해가 바뀜
+   - 월주: 절기(태양황경 315°부터 30°마다) 기준, 월간은 연간에서 계산
+   - 일주: 율리우스 적일(JDN)로 60갑자 계산 (2000-01-01 = 戊午)
+   - 시주: 시진(자~해) + 일간으로 시간 계산
+   - calcAt: 시계 시각 → 진태양시 보정(출생지 경도), 서머타임·표준시 변경기 반영,
+             밤 11시(진태양시) 이후는 다음 날 자시로 봄(통자시)
+   - daewoon: 성별·연간 음양으로 순행/역행, 가장 가까운 절기까지 날수 ÷ 3 = 대운수 */
+const Manse=(()=>{
+  const STEM="甲乙丙丁戊己庚辛壬癸", BRANCH="子丑寅卯辰巳午未申酉戌亥";
+  const STEM_KO="갑을병정무기경신임계", BRANCH_KO="자축인묘진사오미신유술해";
+  const STEM_EL="木木火火土土金金水水", BRANCH_EL="水土木木土火火土金金土水";
+  const jdn=(y,m,d)=>{const a=Math.floor((14-m)/12),yy=y+4800-a,mm=m+12*a-3;return d+Math.floor((153*mm+2)/5)+365*yy+Math.floor(yy/4)-Math.floor(yy/100)+Math.floor(yy/400)-32045};
+  const fromJdn=j=>{const dt=new Date(Date.UTC(2000,0,1)+(j-2451545)*864e5);return [dt.getUTCFullYear(),dt.getUTCMonth()+1,dt.getUTCDate()]};
+  // 태양 황경 (저정밀 공식, 오차 약 0.01°)
+  function sunLon(jd){const n=jd-2451545.0,r=Math.PI/180;const g=(357.529+0.98560028*n)*r,q=280.459+0.98564736*n;
+    return ((q+1.915*Math.sin(g)+0.020*Math.sin(2*g))%360+360)%360}
+  const pillar=(s,b)=>({stem:STEM[s],branch:BRANCH[b],ko:STEM_KO[s]+BRANCH_KO[b],els:[STEM_EL[s],BRANCH_EL[b]],si:s,bi:b});
+  const order=["木","火","土","金","水"];
+  function finish(P,extra){
+    const count={木:0,火:0,土:0,金:0,水:0};
+    Object.values(P).forEach(p=>p.els.forEach(e=>count[e]++));
+    const min=Math.min(...order.map(e=>count[e])), max=Math.max(...order.map(e=>count[e]));
+    const ds=STEM.indexOf(P.day.stem);
+    return Object.assign({pillars:P,count,need:order.find(e=>count[e]===min),avoid:order.find(e=>count[e]===max),
+      dayMaster:STEM[ds],dayMasterEl:STEM_EL[ds]},extra||{});
+  }
+  // 공통: 태양 황경으로 연·월주, 일자로 일주, 시진으로 시주
+  function core(y,m,jdSun,dayJ,hourIdx){
+    const lon=sunLon(jdSun);
+    let sy=y; if(m<=2 && (lon<315 && lon>=270)) sy=y-1;
+    const ys=((sy-4)%10+10)%10, yb=((sy-4)%12+12)%12;
+    const mIdx=Math.floor(((lon-315+360)%360)/30);
+    const mb=(2+mIdx)%12, ms=((ys%5)*2+2+mIdx)%10;
+    const di=(dayJ+49)%60, ds=di%10, db=di%12;
+    const P={year:pillar(ys,yb),month:pillar(ms,mb),day:pillar(ds,db)};
+    if(hourIdx!=null) P.hour=pillar(((ds%5)*2+hourIdx)%10,hourIdx);
+    return {P,lon,sy};
+  }
+  // 시진만 아는 경우 (예전 방식, 시간 모름이면 hourIdx=null)
+  function calc(y,m,d,hourIdx){
+    const hourMid=hourIdx==null?12:(hourIdx===0?0:hourIdx*2);
+    const jd=jdn(y,m,d)-0.5+(hourMid-9)/24;
+    const c=core(y,m,jd,jdn(y,m,d),hourIdx);
+    return finish(c.P,{jd,lon:c.lon,yearShift:c.sy!==y,info:null});
+  }
+  // 한국 표준시 역사: 1954.3.21~1961.8.9는 UTC+8:30, 1987·1988 여름은 서머타임(+1시간)
+  function tzInfo(y,m,d,H,M){
+    const t=((((y*100+m)*100+d)*100+H)*100+M);
+    const std=(t>=195403210000&&t<196108100000)?8.5:9;
+    const dst=((t>=198705100200&&t<198710110300)||(t>=198805080200&&t<198810090300))?1:0;
+    return {std,dst,mer:std*15};
+  }
+  const hm=x=>{x=((Math.round(x)%1440)+1440)%1440;return String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0')};
+  const sijin=x=>Math.floor((((x%1440)+1440)%1440+60)/120)%12;
+  // 정확한 시각을 아는 경우: H시 M분(시계), lon=출생지 경도
+  function calcAt(y,m,d,H,M,lon){
+    const tz=tzInfo(y,m,d,H,M),clock=H*60+M;
+    const jd=jdn(y,m,d)-0.5+(clock-(tz.std+tz.dst)*60)/1440;      // 시계 → 세계시
+    const diff=(lon-tz.mer)*4-tz.dst*60;                           // 진태양시 보정(분)
+    const sm=clock+diff;                                           // 진태양시(분, 날짜 넘김 가능)
+    const dayOff=Math.floor(sm/1440), smN=((sm%1440)+1440)%1440;
+    const nextDay=smN>=1380;                                       // 밤 11시 이후 → 다음 날 자시
+    const dayJ=jdn(y,m,d)+dayOff+(nextDay?1:0);
+    const hourIdx=sijin(smN), hourClock=sijin(clock);
+    const c=core(y,m,jd,dayJ,hourIdx);
+    return finish(c.P,{jd,lon:c.lon,yearShift:c.sy!==y,info:{clock:hm(clock),solar:hm(smN),diff:Math.round(diff),
+      std:tz.std,dst:tz.dst,hourIdx,hourClock,sijinChanged:hourIdx!==hourClock,nextDay,
+      dayShift:dayOff+(nextDay?1:0),dayDate:fromJdn(dayJ)}});
+  }
+  // 대운: male=true/false, r=calc/calcAt 결과
+  function daewoon(r,male){
+    const ys=r.pillars.year.si, yang=ys%2===0, fwd=(yang&&male)||(!yang&&!male);
+    const lon=r.lon, off=((lon-15)%30+30)%30;                      // 절(節)은 황경 15°+30°k
+    let target=fwd?lon+(30-off):lon-off; target=(target+360)%360;
+    let t=r.jd+(fwd?(30-off):-off)/0.9856;
+    for(let i=0;i<6;i++){let dl=((target-sunLon(t))+540)%360-180;t+=dl/0.9856}
+    const days=Math.abs(t-r.jd), num=Math.max(1,Math.round(days/3));
+    const mp=r.pillars.month; let mi=0; for(let i=0;i<60;i++)if(i%10===mp.si&&i%12===mp.bi){mi=i;break}
+    const list=[];for(let k=1;k<=9;k++){const i=((mi+(fwd?k:-k))%60+60)%60;list.push(Object.assign(pillar(i%10,i%12),{age:num+10*(k-1)}))}
+    return {fwd,num,days:Math.round(days),list};
+  }
+  function today(date=new Date()){const k=new Date(date.getTime()+(9*60+date.getTimezoneOffset())*60000);
+    const di=(jdn(k.getFullYear(),k.getMonth()+1,k.getDate())+49)%60;return pillar(di%10,di%12)}
+  return {calc,calcAt,daewoon,today,tzInfo};
+})();
+if(typeof module!=='undefined')module.exports=Manse;
+
+</script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const EL=['木','火','土','金','水'];
+const ELK={木:'나무',火:'불',土:'흙',金:'쇠',水:'물'};
+const GEN={木:'火',火:'土',土:'金',金:'水',水:'木'};           // 내가 살리는 것
+const MOTHER={木:'水',火:'木',土:'火',金:'土',水:'金'};        // 나를 살리는 것
+const COLOR={木:'초록색',火:'빨간색',土:'노란색',金:'흰색',水:'검은색'};
+const DIR={木:'동쪽',火:'남쪽',土:'가운데',金:'서쪽',水:'북쪽'};
+/* 일간 10종: 자연물 비유 · 짧은 이름 · 성향 한 줄 (사주용어 정리 md의 표) */
+const DM={
+ 甲:['곧게 뻗은 큰 나무','큰 나무','한번 정하면 위로 곧게 자라는 사람'],
+ 乙:['풀이나 덩굴','풀','바람이 불면 휘었다가도 다시 일어서는 사람'],
+ 丙:['하늘의 태양','태양','어디서든 환하게 드러나는 사람'],
+ 丁:['밤을 밝히는 촛불','촛불','가까운 사람의 마음을 먼저 비추는 사람'],
+ 戊:['우뚝 선 큰 산','큰 산','흔들리지 않고 사람을 품는 사람'],
+ 己:['곡식을 키우는 논밭','논밭','조용히 실속을 챙기며 키워 내는 사람'],
+ 庚:['단단한 바위','바위','결단이 빠르고 일머리가 좋은 사람'],
+ 辛:['반짝이는 보석','보석','섬세하고 자기 선이 분명한 사람'],
+ 壬:['넓은 바다','바다','넓게 품고 자유롭게 흐르는 사람'],
+ 癸:['조용히 내리는 빗물','빗물','깊이 생각하고 감이 좋은 사람']
+};
+const ANIMAL={子:'쥐',丑:'소',寅:'호랑이',卯:'토끼',辰:'용',巳:'뱀',午:'말',未:'양',申:'원숭이',酉:'닭',戌:'개',亥:'돼지'};
+const STEMCOLOR={甲:'푸른',乙:'푸른',丙:'붉은',丁:'붉은',戊:'노란',己:'노란',庚:'흰',辛:'흰',壬:'검은',癸:'검은'};
+const SEASON={寅:'봄',卯:'봄',辰:'봄',巳:'여름',午:'여름',未:'여름',申:'가을',酉:'가을',戌:'가을',亥:'겨울',子:'겨울',丑:'겨울'};
+/* 화분 비유: 다섯 기운 = 화분을 키우는 다섯 가지 */
+const POT={木:'뻗어 나갈 가지',火:'창가의 볕',土:'화분의 흙',金:'모양을 다듬는 가위',水:'물뿌리개의 물'};
+const LACK={木:'가지가 뻗을 힘이 모자란 화분',火:'흙도 물도 있는데 창가에 못 놓인 화분',土:'흙이 얕아서 뿌리가 잘 못 박힌 화분',金:'가지치기를 못 해서 이리저리 웃자란 화분',水:'볕은 드는데 물을 못 받아 바싹 마른 화분'};
+const MUCH={木:'가지가 너무 무성해서 서로 엉킨',火:'볕이 너무 세서 잎이 타기 쉬운',土:'흙을 너무 꾹꾹 눌러 담은',金:'가위질을 너무 많이 한',水:'물을 너무 많이 줘서 축축한'};
+const WAIT={木:'숲을 기다리는',火:'해를 기다리는',土:'땅을 기다리는',金:'가위를 기다리는',水:'비를 기다리는'};
+const PILLAR=[['year','해','뿌리','어릴 적 바탕과 집안'],['month','달','줄기','사회와 일터, 태어난 계절'],['day','날','꽃','나 자신과 가장 가까운 사람'],['hour','시','열매','앞으로 맺을 것, 늦게 오는 것']];
+/* team5 사이트 명당 데이터(충청 19곳) 그대로 */
+const TAGMAP={재물:'금전',건강:'건강',합격:'학업',연애:'애정',가족:'관계',시작:'직장',액막이:'불안',휴식:'불안'};
+const PL=[
+ ["대전","보문산","土","재물","두꺼비가 준 접시를 묻어 보물산이 됐다는 전설","1965년 공원 지정, 보문산성","대전 중구청 관광"],
+ ["대전","식장산","火","재물·액막이","먹을 것이 끝없이 나오는 밥그릇을 묻었다는 전설","대전 최고봉, 노을·야경 명소","대전 동구청, 한국민족문화대백과"],
+ ["대전","계족산 황톳길","土","건강·휴식","가뭄 때 산이 울면 비가 온다는 이야기","황톳길 약 14.5km, 계족산성","대전시"],
+ ["대전","유성온천","金","건강·휴식","날개 다친 학이 온천물로 나았다는 전설","태조 목욕 기록(동국여지승람)","대전일보, 한국민족문화대백과"],
+ ["대전","괴곡동 느티나무","木","가족","홍수 때 어머니를 구한 아이 자리에서 났다는 전설","천연기념물(2013), 약 700년","국가유산포털"],
+ ["대전","만인산 태조대왕태실","土","시작","연꽃 같은 봉우리 명당에 태조의 태를 묻음","1393년 태 안치, 충남 유형문화재","금산군 관광"],
+ ["대전","우암사적공원","水","합격","송시열 공부방 이름마다 새긴 다짐","무료, 05~21시","대전 동구청"],
+ ["대전","동춘당","木","합격·휴식","'늘 봄과 같다'는 뜻, 굴뚝을 숨긴 선비 정신","보물","국가유산 디지털 서비스"],
+ ["대전","구봉산 신선바위","木","휴식","신선이 내려와 바둑을 뒀다는 전설","대전둘레산길","대전이즈유"],
+ ["대전","금병산","水","액막이","용이 살던 굴 세 개가 있다는 전설","대전둘레산길 7구간","숲나들e"],
+ ["충북","영동 영국사 은행나무","土","가족·액막이","나라가 어려울 때 운다는 전설","천연기념물(1970), 약 1000년","한국민족문화대백과"],
+ ["충남","금산 보석사 은행나무","土","액막이·건강","1945·1950·1992년에 울었다는 이야기","천연기념물(1990)","국가유산포털"],
+ ["충북","보은 정이품송","木","시작·연애","세조 가마 앞에서 가지를 들어 벼슬을 받았다는 이야기","천연기념물(1962), 약 600년","국가유산포털"],
+ ["충남","천안 광덕사 호두나무","木","시작","1290년 유청신이 호두를 들여와 심었다는 이야기","천연기념물(1998), 약 400년","국가유산포털"],
+ ["충남","예산 용궁리 백송","金","합격","추사 김정희가 씨앗을 가져와 심었다는 흰 소나무","천연기념물(1962)","국가유산 디지털 서비스"],
+ ["충남","태안 꽃지 할미할아비바위","火","연애","남편을 기다리다 바위가 된 아내 전설","명승(2009), 낙조 명소","한국민족문화대백과"],
+ ["충남","서산 용현리 마애여래삼존상","金","연애·가족","해 방향에 따라 미소가 달라 보이는 '백제의 미소'","국보(1962)","국가유산 디지털 서비스"],
+ ["충남","공주 유구·마곡 (십승지)","水","액막이·휴식","정감록이 꼽은 재난을 피하는 땅","한국민족문화대백과 수록","한국민족문화대백과"],
+ ["충남","예산 남연군묘","土","재물·시작","'2대 천자가 나는 자리'라는 풍수가 말","예산군 관광 안내","예산군 관광"]
+].map(r=>({region:r[0],name:r[1],el:r[2],wish:[...new Set(r[3].split('·').map(t=>TAGMAP[t]))],story:r[4],fact:r[5],src:r[6]}));
+/* 십성(十星): 일간 기준으로 다른 글자가 나에게 무엇인지. 지지는 본기(가장 센 숨은 천간)로 계산 */
+const STEMS='甲乙丙丁戊己庚辛壬癸';
+const S_EL={甲:'木',乙:'木',丙:'火',丁:'火',戊:'土',己:'土',庚:'金',辛:'金',壬:'水',癸:'水'};
+const YANG=c=>'甲丙戊庚壬'.includes(c);
+const BONGI={子:'癸',丑:'己',寅:'甲',卯:'乙',辰:'戊',巳:'丙',午:'丁',未:'己',申:'庚',酉:'辛',戌:'戊',亥:'壬'};
+function tenGod(dm,c){const x=STEMS.includes(c)?c:BONGI[c];const a=S_EL[dm],b=S_EL[x],same=YANG(dm)===YANG(x);
+  if(a===b)return same?'비견':'겁재';if(GEN[a]===b)return same?'식신':'상관';if(GEN[b]===a)return same?'편인':'정인';
+  if(GEN[GEN[a]]===b)return same?'편재':'정재';return same?'편관':'정관'}
+const TG={
+ 비견:['比肩','어깨를 나란히 하는 사람','나와 같은 편에 선 친구나 형제, 그리고 나를 지키는 자존심이야.'],
+ 겁재:['劫財','내 몫을 나눠 가지는 사람','경쟁하면서 나를 자극하는 라이벌이야. 이기고 싶은 마음, 승부욕이기도 해.'],
+ 식신:['食神','먹을 복을 부르는 손','꾸준히 무언가를 만들어 내는 힘이야. 요리하듯 차근차근 결과물을 쌓는 재능이지.'],
+ 상관:['傷官','틀을 깨는 말솜씨','규칙을 뒤집고 새로운 걸 보여 주는 표현력이야. 말과 아이디어로 판을 바꿔.'],
+ 편재:['偏財','크게 들어오고 나가는 돈','사업이나 투자처럼 굴리는 돈, 넓게 벌리는 손이야.'],
+ 정재:['正財','꼬박꼬박 쌓이는 돈','월급처럼 꾸준히 모으는 돈, 알뜰하게 지키는 손이야.'],
+ 편관:['偏官','나를 다그치는 힘','압박과 시련이지만, 그걸 견디면 카리스마와 추진력이 돼.'],
+ 정관:['正官','반듯한 규칙과 이름','직장, 질서, 명예야. 사람들에게 믿음을 주는 반듯함이지.'],
+ 편인:['偏印','나만의 독특한 공부','남들과 다른 방식으로 파고드는 공부, 직감과 아이디어야.'],
+ 정인:['正印','정석으로 배우는 공부','교과서 같은 공부, 자격증, 그리고 나를 돌봐 주는 어머니 같은 존재야.']
+};
+const TGROUP=[['비겁','나 자신과 친구','비견','겁재'],['식상','내가 만들어 내는 것','식신','상관'],['재성','내가 다루는 돈과 성과','편재','정재'],['관성','나를 이끄는 규칙과 일터','편관','정관'],['인성','나를 키워 주는 공부와 어른','편인','정인']];
+/* 신살(神煞): 특정 글자 조합에 붙는 별명. 간단 판별 (지지 그룹 + 일간 기준 표) */
+const CHEONEUL={甲:'丑未',戊:'丑未',庚:'丑未',乙:'子申',己:'子申',丙:'亥酉',丁:'亥酉',辛:'寅午',壬:'巳卯',癸:'巳卯'};
+const MUNCHANG={甲:'巳',乙:'午',丙:'申',丁:'酉',戊:'申',己:'酉',庚:'亥',辛:'子',壬:'寅',癸:'卯'};
+const HONGYEOM={甲:'午',乙:'申',丙:'寅',丁:'未',戊:'辰',己:'辰',庚:'戌',辛:'酉',壬:'子',癸:'申'};
+const YANGIN={甲:'卯',丙:'午',戊:'午',庚:'酉',壬:'子'};
+const BAEKHO=['甲辰','乙未','丙戌','丁丑','戊辰','壬戌','癸丑'];
+const SALO=['삼기귀인','천을귀인','천덕귀인','월덕귀인','괴강살','금여록','일귀','일덕','홍란성','천희성','도화','홍염살','암록','학당귀인','문창귀인','문곡귀인','태극귀인','천의성','천문성','귀문관살','장성살','반안살','역마','화개','건록','양인살','백호살','현침살','고란살','효신살','음양차착살','원진살','망신살','지살','고신살','과숙살','비인살','천라지망','급각살','겁살','재살','천살','월살','육해살','상문살','조객살','공망'];
+const SAL_DOM={천을귀인:['관계','불안'],괴강살:['직장'],금여록:['애정','금전'],도화:['애정'],홍염살:['애정'],암록:['금전','불안'],학당귀인:['학업'],문창귀인:['학업'],문곡귀인:['학업','직장'],역마:['직장'],귀문관살:['불안'],화개:['학업'],양인살:['직장'],백호살:['건강'],현침살:['직장','학업'],천덕귀인:['불안','건강'],월덕귀인:['관계'],태극귀인:['학업'],건록:['금전','직장'],일덕:['관계'],일귀:['관계'],삼기귀인:['직장'],장성살:['직장'],반안살:['직장'],지살:['직장'],망신살:['직장'],재살:['학업'],월살:['불안'],육해살:['관계'],원진살:['관계','애정'],고신살:['애정'],과숙살:['애정'],홍란성:['애정'],천희성:['애정'],천의성:['건강'],급각살:['건강'],고란살:['애정'],효신살:['학업'],천문성:['불안'],천라지망:['직장'],음양차착살:['애정'],천살:['불안'],상문살:['관계'],조객살:['관계'],겁살:['금전'],비인살:['직장'],공망:[]};
+const POSM={해:'어릴 때부터 몸에 밴 기운이라 집안이나 어린 시절에서 먼저 보여',달:'학교나 직장 같은 사회에서 특히 잘 드러나',날:'너 자신, 그리고 가장 가까운 사람 사이에서 드러나',시:'나이가 들수록, 시간이 갈수록 점점 짙어져'};
+const SAL={
+ 도화:['桃花','복숭아꽃','복숭아꽃처럼 사람들 눈길을 끄는 매력이야. 옛날엔 바람기라고 겁줬지만, 요즘엔 인기와 주목을 받는 재능으로 읽어.'],
+ 역마:['驛馬','역참의 말','옛날 역에서 갈아타던 말처럼 늘 움직이는 기운이야. 이동, 여행, 해외, 바쁜 활동에서 힘이 나.'],
+ 화개:['華蓋','빛나는 덮개','혼자 깊이 파고들 때 빛나는 기운이야. 공부, 예술, 전문 분야에서 대체 불가능한 사람이 돼.'],
+ 천을귀인:['天乙貴人','하늘이 보낸 귀한 사람','막힐 때마다 도와주는 사람이 나타나는 별이야. 가장 좋은 별로 꼽혀.'],
+ 문창귀인:['文昌貴人','글이 빛나는 별','공부와 글재주가 빛나는 별이야. 말과 글로 사람을 움직여.'],
+ 홍염살:['紅艶煞','붉고 고운 기운','일대일로 마주했을 때 마음을 사로잡는 은은한 매력이야.'],
+ 백호살:['白虎煞','흰 호랑이','큰일 앞에서 오히려 강해지는 기운이야. 몸 쓰는 일이나 위기 관리에 강해. 대신 서두르면 다치기 쉬우니까 천천히 가.'],
+ 현침살:['懸針煞','매달린 바늘','바늘처럼 날카로운 눈썰미야. 남이 놓친 한 끗을 잡아내지. 디자인, 의료, 분석처럼 정밀한 일과 잘 맞아.'],
+ 학당귀인:['學堂貴人','공부하는 집의 귀인','배우는 자리에서 특히 운이 따르는 별이야. 시험, 자격증, 새로 배우는 일에서 힘이 나.'],
+ 암록:['暗祿','숨은 곳간','남들 모르게 채워지는 복이야. 급할 때 어디선가 길이 트이는 기운이지.'],
+ 금여록:['金輿祿','금으로 꾸민 수레','좋은 사람, 좋은 짝을 만나 함께 편해지는 복이야. 귀하게 대접받는 기운이기도 해.'],
+ 괴강살:['魁罡煞','북두칠성의 우두머리 별','우두머리처럼 강하고 판단이 빠른 기운이야. 리더 자리에서 빛나지만, 너무 혼자 다 하려고 하면 지쳐.'],
+ 귀문관살:['鬼門關煞','귀신이 드나드는 문','예민하고 직감이 아주 좋은 기운이야. 남들이 못 느끼는 걸 먼저 느껴. 대신 피곤할 땐 생각이 많아지니까 푹 쉬어야 해.'],
+ 공망:['空亡','비어 있는 자리','그 칸의 힘이 비어서 가볍게 작용한다는 뜻이야. 비어 있으니까 오히려 욕심을 덜고 새로 채울 여지가 있어.'],
+ 천덕귀인:['天德貴人','하늘의 덕','하늘이 덕을 베풀어 큰 탈을 막아 주는 별이야. 위기가 와도 생각보다 순하게 지나가. 착하게 쌓은 마음이 그대로 돌아오는 기운이지.'],
+ 월덕귀인:['月德貴人','달의 덕','달빛처럼 은은하게 지켜 주는 복이야. 주변 사람들이 너를 편하게 여겨서 도움이 자연스럽게 모여.'],
+ 태극귀인:['太極貴人','우주의 시작','시작과 끝을 꿰뚫는 별이야. 철학, 종교, 깊은 공부에 끌리고, 한 분야를 끝까지 파면 이름을 얻어.'],
+ 건록:['建祿','스스로 세운 녹봉','내 힘으로 밥그릇을 만드는 기운이야. 누구한테 기대지 않아도 자립할 수 있는 단단한 바탕이지.'],
+ 문곡귀인:['文曲貴人','글의 별','말과 글에 재주가 있는 별이야. 기획서, 콘텐츠, 강의처럼 생각을 정리해서 전하는 일에서 빛나.'],
+ 일덕:['日德','날의 덕','마음씨가 곱고 너그러운 기운이야. 사람들이 너를 믿고 따르는 바탕이 돼.'],
+ 일귀:['日貴','날의 귀인','태어난 날 자체에 귀인이 앉은 거야. 품위가 있고, 어려울 때 손 내미는 사람이 꼭 있어.'],
+ 삼기귀인:['三奇貴人','세 가지 기이한 보물','하늘의 세 보물이 한 줄로 선 드문 조합이야. 남다른 재주와 넓은 시야를 타고났어.'],
+ 장성살:['將星煞','장군의 별','무리를 이끄는 장군의 기운이야. 사람들 앞에 서는 자리, 책임지는 자리에서 힘이 나.'],
+ 반안살:['攀鞍煞','말안장에 오르는 기운','말에 올라탄 장수처럼 출세와 승진의 기운이야. 노력한 만큼 자리가 올라가고 대접받아.'],
+ 지살:['地煞','땅을 옮기는 기운','자리를 옮기며 새 출발하는 기운이야. 이사, 이직, 새 환경에서 오히려 운이 트여.'],
+ 망신살:['亡身煞','몸을 드러내는 기운','나를 세상에 드러내는 기운이야. 옛날엔 체면 구길 일로 봤지만, 요즘엔 SNS나 무대처럼 나를 보여 주는 일에서 강점이 돼.'],
+ 겁살:['劫煞','빼앗는 기운','갑자기 휘몰아치는 변화의 기운이야. 대신 결단력이 있어서 판이 흔들릴 때 기회를 잡아.'],
+ 재살:['災煞','갇히는 기운','답답하게 갇히는 느낌을 주는 기운이야. 그만큼 한 자리에서 버티는 집중력이 강해서, 시험이나 연구처럼 오래 앉아 있는 일에 맞아.'],
+ 천살:['天煞','하늘이 내린 시험','하늘에서 오는 뜻밖의 일을 뜻해. 내 힘으로 안 되는 일은 내려놓을 줄 알면, 오히려 마음이 단단해져.'],
+ 월살:['月煞','마른 달','땅이 말라 싹이 늦게 트는 기운이야. 결과가 늦게 와도 조급해하지 말고 차근차근 준비하면 돼.'],
+ 육해살:['六害煞','여섯 가지 걸림','작은 걸림돌이 자주 생기는 기운이야. 대신 눈치가 빠르고 남의 아픔을 잘 알아서, 돌보는 일이나 상담에서 빛나.'],
+ 원진살:['怨嗔煞','미움과 원망','가까운 사이에 괜히 서운함이 쌓이는 기운이야. 마음에 담아 두지 말고 그때그때 말로 풀면 오히려 관계가 깊어져.'],
+ 고신살:['孤神煞','외로운 신','혼자 있는 시간이 필요한 기운이야. 홀로서기에 강하고, 혼자서도 일을 끝까지 해내.'],
+ 과숙살:['寡宿煞','홀로 지내는 별','곁에 사람이 있어도 마음 한쪽은 혼자인 기운이야. 독립적이라서 자기 일을 스스로 꾸려 가는 힘이 있어.'],
+ 홍란성:['紅鸞星','붉은 난새','붉은 봉황 같은 새가 경사를 물어 오는 별이야. 결혼, 연애, 좋은 소식과 인연이 따라.'],
+ 천희성:['天喜星','하늘의 기쁨','하늘이 기쁜 일을 내려 주는 별이야. 축하받을 일, 웃을 일이 자주 생겨.'],
+ 천의성:['天醫星','하늘의 의사','남을 낫게 하는 손을 가진 별이야. 의료, 상담, 돌봄처럼 사람을 치유하는 일과 인연이 깊어.'],
+ 급각살:['急脚煞','급한 다리','발걸음이 급해지기 쉬운 기운이야. 서두르면 넘어지기 쉬우니까 한 템포 쉬어 가면 다리도 마음도 편해.'],
+ 음양차착살:['陰陽差錯煞','음과 양이 엇갈림','타이밍이 살짝씩 엇갈리는 기운이야. 남들과 다른 박자를 가졌다는 뜻이라, 내 속도를 믿으면 돼.'],
+ 고란살:['孤鸞煞','외로운 난새','짝 없는 봉황 같은 기운이야. 혼자서도 당당하고 자기 일에서 성과를 내는 독립심이 강해.'],
+ 효신살:['梟神煞','올빼미 신','혼자 깊이 생각하는 올빼미 같은 기운이야. 남다른 관찰력과 연구 능력이 있어.'],
+ 비인살:['飛刃煞','날아오는 칼','양인의 반대편에서 날아오는 칼이야. 순간 판단이 빠르고, 위기 대응이 남달라.'],
+ 상문살:['喪門煞','슬픔의 문','남의 슬픔에 깊이 공감하는 기운이야. 큰일 앞에서 침착하게 사람들을 챙기는 힘이 있어.'],
+ 조객살:['弔客煞','위로하러 온 손님','누군가를 위로하러 가는 손님의 기운이야. 마음이 따뜻해서 힘든 사람 곁을 지켜 줘.'],
+ 천라지망:['天羅地網','하늘의 그물, 땅의 그물','그물에 걸린 듯 답답할 때가 있는 기운이야. 그만큼 규칙과 시스템을 잘 다뤄서, 법·의료·관리처럼 틀을 지키는 일에 강해.'],
+ 천문성:['天門星','하늘의 문','하늘로 통하는 문이 열린 별이야. 직감, 영감, 정신세계에 밝아서 남들이 못 보는 걸 봐.'],
+ 양인살:['羊刃煞','날이 선 칼','결정이 빠르고 한번 정하면 끝까지 미는 힘이야. 칼이 쓰는 사람에 따라 도구가 되듯, 방향만 잘 잡으면 큰 추진력이 돼.']
+};
+/* 신살 판별 (기준을 엄격하게: 년지·일지의 삼합 그룹으로 도화·역마·화개, 자기 자신 칸은 제외) */
+const SAMHAP={申:'水',子:'水',辰:'水',寅:'火',午:'火',戌:'火',巳:'金',酉:'金',丑:'金',亥:'木',卯:'木',未:'木'};
+const GRP={水:{도화:'酉',역마:'寅',화개:'辰'},火:{도화:'卯',역마:'申',화개:'戌'},金:{도화:'午',역마:'亥',화개:'丑'},木:{도화:'子',역마:'巳',화개:'未'}};
+const HAKDANG={甲:'亥',乙:'午',丙:'寅',丁:'酉',戊:'寅',己:'酉',庚:'巳',辛:'子',壬:'申',癸:'卯'};
+const AMROK={甲:'亥',乙:'戌',丙:'申',丁:'未',戊:'申',己:'未',庚:'巳',辛:'辰',壬:'寅',癸:'丑'};
+const GEUMYEO={甲:'辰',乙:'巳',丙:'未',丁:'申',戊:'未',己:'申',庚:'戌',辛:'亥',壬:'丑',癸:'寅'};
+const GOEGANG=['庚辰','庚戌','壬辰','壬戌','戊戌'];
+const GWIMUN=['子酉','丑午','寅未','卯申','辰亥','巳戌'];
+const BR='子丑寅卯辰巳午未申酉戌亥';
+const CHEONDEOK={寅:'丁',卯:'申',辰:'壬',巳:'辛',午:'亥',未:'甲',申:'癸',酉:'寅',戌:'丙',亥:'乙',子:'巳',丑:'庚'};
+const WOLDEOK={火:'丙',水:'壬',木:'甲',金:'庚'};
+const TAEGEUK={甲:'子午',乙:'子午',丙:'卯酉',丁:'卯酉',戊:'辰戌丑未',己:'辰戌丑未',庚:'寅亥',辛:'寅亥',壬:'巳申',癸:'巳申'};
+const GEONROK={甲:'寅',乙:'卯',丙:'巳',丁:'午',戊:'巳',己:'午',庚:'申',辛:'酉',壬:'亥',癸:'子'};
+const MUNGOK={甲:'亥',乙:'子',丙:'寅',丁:'卯',戊:'寅',己:'卯',庚:'巳',辛:'午',壬:'申',癸:'酉'};
+const SAENGJI={水:'申',火:'寅',金:'巳',木:'亥'};
+const SAL12=['겁살','재살','천살','지살','도화','월살','망신살','장성살','반안살','역마','육해살','화개'];
+const WONJIN=['子未','丑午','寅酉','卯申','辰亥','巳戌'];
+const GOSIN={子:['寅','戌'],丑:['寅','戌'],亥:['寅','戌'],寅:['巳','丑'],卯:['巳','丑'],辰:['巳','丑'],巳:['申','辰'],午:['申','辰'],未:['申','辰'],申:['亥','未'],酉:['亥','未'],戌:['亥','未']};
+const GEUPGAK={寅:'亥子',卯:'亥子',辰:'亥子',巳:'卯未',午:'卯未',未:'卯未',申:'寅戌',酉:'寅戌',戌:'寅戌',亥:'丑辰',子:'丑辰',丑:'丑辰'};
+const ILDEOK=['甲寅','丙辰','戊辰','庚辰','壬戌'],ILGWI=['丁酉','丁亥','癸巳','癸卯'];
+const EUMYANG=['丙子','丙午','丁丑','丁未','戊寅','戊申','辛卯','辛酉','壬辰','壬戌','癸巳','癸亥'];
+const GORAN=['甲寅','乙巳','丁巳','戊申','辛亥'];
+const HYOSIN=['甲子','乙亥','丙寅','丁卯','戊午','己巳','庚辰','庚戌','辛丑','辛未','壬申','癸酉'];
+function findSal(P,dm){
+  const ks=['hour','day','month','year'].filter(k=>P[k]),ko={hour:'시',day:'날',month:'달',year:'해'},out=[];
+  const add=(n,k)=>{let f=out.find(o=>o.n===n);if(!f){f={n,at:[]};out.push(f)}if(!f.at.includes(ko[k]))f.at.push(ko[k])};
+  // 도화·역마·화개: 년지와 일지 각각의 그룹 기준, 다른 칸에 그 글자가 있을 때만
+  ['year','day'].forEach(base=>{const g0=(BR.indexOf(SAENGJI[SAMHAP[P[base].branch]])+9)%12;
+    ks.forEach(k=>{if(k===base)return;add(SAL12[(BR.indexOf(P[k].branch)-g0+12)%12],k)})});
+  ks.forEach(k=>{const br=P[k].branch,st=P[k].stem;
+    if(CHEONEUL[dm].includes(br))add('천을귀인',k);if(MUNCHANG[dm]===br)add('문창귀인',k);if(HAKDANG[dm]===br)add('학당귀인',k);
+    if(AMROK[dm]===br)add('암록',k);if(GEUMYEO[dm]===br)add('금여록',k);if(HONGYEOM[dm]===br)add('홍염살',k);
+    if(YANGIN[dm]===br)add('양인살',k);if(BAEKHO.includes(st+br))add('백호살',k)});
+  if(GOEGANG.includes(P.day.stem+P.day.branch))add('괴강살','day');
+  // 현침: 바늘 모양 글자(甲辛卯午申)가 날·시 기둥에 있고, 전체에 두 개 이상일 때만
+  const nd=ks.flatMap(k=>[P[k].stem,P[k].branch].filter(c=>'甲辛卯午申'.includes(c)).map(()=>k));
+  if(nd.length>=2)nd.filter(k=>k==='day'||k==='hour').forEach(k=>add('현침살',k));
+  // 귀문관살: 붙어 있는 두 기둥의 지지가 짝일 때
+  const order=['hour','day','month','year'].filter(k=>P[k]);
+  for(let i=0;i<order.length-1;i++){const a=P[order[i]].branch,b2=P[order[i+1]].branch;if(GWIMUN.some(x=>x===a+b2||x===b2+a)){add('귀문관살',order[i]);add('귀문관살',order[i+1])}}
+  // 공망: 일주가 속한 열 글자 묶음에서 짝이 없는 두 지지
+  const di=(()=>{for(let i=0;i<60;i++)if('甲乙丙丁戊己庚辛壬癸'[i%10]===P.day.stem&&BR[i%12]===P.day.branch)return i})();
+  const st=di-di%10,gm=[BR[(st+10)%12],BR[(st+11)%12]];
+  ks.forEach(k=>{if(k!=='day'&&gm.includes(P[k].branch))add('공망',k)});
+  const mb=P.month.branch,yb=P.year.branch,dz=P.day.stem+P.day.branch,bi=c=>BR.indexOf(c);
+  ks.forEach(k=>{const br=P[k].branch,st=P[k].stem;
+    if(k!=='month'&&(CHEONDEOK[mb]===st||CHEONDEOK[mb]===br))add('천덕귀인',k);
+    if(k!=='month'&&WOLDEOK[SAMHAP[mb]]===st)add('월덕귀인',k);
+    if(TAEGEUK[dm].includes(br))add('태극귀인',k);
+    if(GEONROK[dm]===br)add('건록',k);
+    if(MUNGOK[dm]===br)add('문곡귀인',k);
+    if(k!=='year'){if(GOSIN[yb][0]===br)add('고신살',k);if(GOSIN[yb][1]===br)add('과숙살',k);
+      if(BR[(15-bi(yb))%12]===br)add('홍란성',k);if(BR[(21-bi(yb))%12]===br)add('천희성',k);
+      if(BR[(bi(yb)+2)%12]===br)add('상문살',k);if(BR[(bi(yb)+10)%12]===br)add('조객살',k)}
+    if(k!=='month'){if(BR[(bi(mb)+11)%12]===br)add('천의성',k);if(GEUPGAK[mb].includes(br))add('급각살',k)}
+    if(YANGIN[dm]&&BR[(bi(YANGIN[dm])+6)%12]===br)add('비인살',k);
+    if((k==='day'||k==='hour')&&'戌亥'.includes(br))add('천문성',k);
+    if(k!=='day'&&WONJIN.some(x=>x===P.day.branch+br||x===br+P.day.branch)){add('원진살',k);add('원진살','day')}});
+  if(ILDEOK.includes(dz))add('일덕','day');if(ILGWI.includes(dz))add('일귀','day');
+  if(EUMYANG.includes(dz))add('음양차착살','day');if(GORAN.includes(dz))add('고란살','day');if(HYOSIN.includes(dz))add('효신살','day');
+  const sts=ks.map(k=>P[k].stem).join('');if(['甲戊庚','乙丙丁','壬癸辛'].some(t=>[...t].every(c=>sts.includes(c))))add('삼기귀인','day');
+  const bs=ks.map(k=>P[k].branch).join('');
+  if(bs.includes('戌')&&bs.includes('亥'))ks.filter(k=>'戌亥'.includes(P[k].branch)).forEach(k=>add('천라지망',k));
+  if(bs.includes('辰')&&bs.includes('巳'))ks.filter(k=>'辰巳'.includes(P[k].branch)).forEach(k=>add('천라지망',k));
+  return out;
+}
+const WISHES=['직장','학업','금전','애정','관계','불안','건강'];
+const WISH_R={
+ 직장:[['b','울먹','직장 때문에 그렇구나~ 요즘 많이 지쳤겠다…'],['y','','직장 일이 안 풀릴 땐, 머무는 곳을 바꾸는 것도 방법이야.']],
+ 학업:[['b','놀람','학업 때문에 그렇구나~ 그래서 어깨가 이렇게 굳어 있었네!'],['y','','공부가 잘 안 붙을 땐, 머무는 곳을 바꾸는 것도 방법이야.']],
+ 금전:[['b','침 흘림','금전 때문에 그렇구나~ 돈 걱정은 진짜 무겁지…'],['y','','돈이 잘 안 모일 땐, 머무는 곳을 바꾸는 것도 방법이야.']],
+ 애정:[['b','윙크','애정 때문에 그렇구나~ 마음 쓰이는 사람이 있나 봐!'],['y','','마음이 자꾸 엇갈릴 땐, 머무는 곳을 바꾸는 것도 방법이야.']],
+ 관계:[['b','울먹','관계 때문에 그렇구나~ 사람 때문에 마음고생 많았겠다…'],['y','','사람 사이가 엉킬 땐, 머무는 곳을 바꾸는 것도 방법이야.']],
+ 불안:[['b','울먹','불안 때문에 그렇구나~ 범이 꼬리 잠깐 만져도 돼.'],['y','','마음이 불안할 땐, 머무는 곳을 바꾸는 것도 방법이야.']],
+ 건강:[['b','웃음','건강 때문에 그렇구나~ 범이가 같이 천천히 걸어 줄게!'],['y','','몸이 무거울 땐, 머무는 곳을 바꾸는 것도 방법이야.']]
+};
+const WISH_END={직장:'앉는 자리가 바뀌면 일도 따라 돌아.',학업:'뿌리는 이미 내렸어. 모자란 걸 채우면 올라와.',금전:'돈은 기운 다음이야. 기운부터 채워.',애정:'네가 채워지면 사람이 먼저 알아봐.',관계:'네가 편해지면 사람도 다가와.',불안:'모자란 기운만 채워도 숨이 한결 편해질 거야.',건강:'모자란 기운이 센 곳을 천천히 걸어. 그게 제일 빨라.'};
+const HOURS=[['모름',null],['자시 (23~01시)',0],['축시 (01~03시)',1],['인시 (03~05시)',2],['묘시 (05~07시)',3],['진시 (07~09시)',4],['사시 (09~11시)',5],['오시 (11~13시)',6],['미시 (13~15시)',7],['신시 (15~17시)',8],['유시 (17~19시)',9],['술시 (19~21시)',10],['해시 (21~23시)',11]];
+const HOURTXT={0:'밤 열한 시에서 새벽 한 시',1:'새벽 한 시에서 세 시',2:'새벽 세 시에서 다섯 시',3:'아침 다섯 시에서 일곱 시',4:'아침 일곱 시에서 아홉 시',5:'오전 아홉 시에서 열한 시',6:'오전 열한 시에서 오후 한 시',7:'오후 한 시에서 세 시',8:'오후 세 시에서 다섯 시',9:'오후 다섯 시에서 일곱 시',10:'저녁 일곱 시에서 아홉 시',11:'밤 아홉 시에서 열한 시'};
+const BEST_TIME={木:3,火:6,土:7,金:9,水:0}; // 그 기운이 센 시진 (묘·오·미·유·자)
+$('#hh').innerHTML=HOURS.map(([t,v],i)=>`<option value="${v==null?'':v}" ${i===7?'selected':''}>${t}</option>`).join('');
+$('#wish').innerHTML=WISHES.map((w,i)=>`<button type="button" data-w="${w}" aria-pressed="${i===1}">${w}</button>`).join('');
+$('#wish').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;document.querySelectorAll('#wish button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));});
+const esc=t=>String(t).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const josa=(w,a,b)=>{const c=w.charCodeAt(w.length-1)-0xAC00;return w+(c>=0&&c<=11171&&c%28?a:b)};
+const J=(w,a,b)=>josa(w,a,b).slice(w.length);
+const KOR=c=>({甲:'갑',乙:'을',丙:'병',丁:'정',戊:'무',己:'기',庚:'경',辛:'신',壬:'임',癸:'계',子:'자',丑:'축',寅:'인',卯:'묘',辰:'진',巳:'사',午:'오',未:'미',申:'신',酉:'유',戌:'술',亥:'해'})[c];
+const o2=n=>josa(n,'이','가');
+const I=w=>josa(w,'이','가'),EUN=w=>josa(w,'은','는'),EUL=w=>josa(w,'을','를'),GWA=w=>josa(w,'과','와'),IYA=w=>josa(w,'이야','야');
+
+/* ===== 보강: 빠져 있던 사주 지식 (용신 억부·조후, 합충형해, 병존·간여지동, 음양, 12운성, 대운·세운, 오행 배속) ===== */
+const CTRL={木:'土',火:'金',土:'水',金:'木',水:'火'};
+const GROUP_EL=e=>({비겁:e,식상:GEN[e],재성:CTRL[e],관성:MOTHER[MOTHER[e]],인성:MOTHER[e]});
+/* 오행 배속: 전통 상징 (건강 조언 아님) */
+const OH={
+ 木:{season:'봄',num:'3·8',taste:'신맛',act:'숲길을 걷거나 화분을 키우고, 아침에 몸을 쭉 펴 봐',item:'나무 소품이나 초록 손수건',food:'푸른 채소, 새싹'},
+ 火:{season:'여름',num:'2·7',taste:'쓴맛',act:'햇볕을 쬐고, 땀 나게 움직이고, 사람을 만나 봐',item:'빨간 소품이나 따뜻한 조명',food:'구운 음식, 쌉싸름한 차'},
+ 土:{season:'환절기',num:'5·10',taste:'단맛',act:'흙길이나 황톳길을 걷고, 하루 루틴을 일정하게 지켜 봐',item:'도자기나 황토색 소품',food:'고구마, 호박, 잡곡'},
+ 金:{season:'가을',num:'4·9',taste:'매운맛',act:'깊게 숨 쉬고, 방을 정리하고, 계획표를 써 봐',item:'금속 액세서리나 흰 소품',food:'무, 배, 도라지'},
+ 水:{season:'겨울',num:'1·6',taste:'짠맛',act:'물가를 걷고, 잠을 충분히 자고, 혼자 생각을 정리해 봐',item:'남색 소품이나 물병',food:'해조류, 검은콩'}
+};
+/* 일간별 장점 · 주의 · 한마디 (반말, 윤 대사용) */
+const DM2={
+ 甲:['한번 정한 방향으로 끝까지 밀고 나가. 시작하는 힘과 이끄는 힘이 있어.','대신 굽힐 줄 몰라서 고집으로 보일 때가 있어.','가지를 다듬을 줄 아는 나무가 제일 멀리 자라.'],
+ 乙:['어디서든 살아남는 적응력과 사람을 잇는 친화력이 있어.','대신 남 눈치를 보다가 네 뿌리를 놓치기 쉬워.','기댈 담장만 있으면 덩굴은 어디든 올라가.'],
+ 丙:['밝고 솔직해서 사람이 모여. 일 시작하는 속도도 빨라.','대신 확 타올랐다가 금방 식을 수 있어. 마무리가 숙제야.','해는 매일 떠. 하루에 다 태울 필요 없어.'],
+ 丁:['사람 마음을 세심하게 읽고 따뜻하게 비춰. 한 가지에 깊게 집중해.','대신 속으로 끙끙 앓고 예민해지기 쉬워.','바람만 막아 주면 촛불은 밤새 타.'],
+ 戊:['듬직해서 사람들이 기대. 큰 그림을 보고 중심을 잡아.','대신 속을 잘 안 보여서 답답해 보일 때가 있어.','산은 움직이지 않아도 사람이 찾아와.'],
+ 己:['실속 있고 꼼꼼하게 키워 내. 생활력과 돌보는 힘이 있어.','대신 걱정이 많아서 시작 전에 오래 망설여.','밭은 한 번 갈아엎어야 다음 해 더 잘 자라.'],
+ 庚:['결단이 빠르고 의리가 있어. 일 처리가 시원시원해.','대신 말이 날카로워서 의도보다 세게 들릴 때가 있어.','바위도 불에 달궈져야 칼이 돼. 다듬어지는 걸 겁내지 마.'],
+ 辛:['감각이 섬세하고 기준이 높아. 자기 관리를 잘해.','대신 완벽하려다 스스로를 깎아 먹기 쉬워.','보석은 닦을수록 빛나지만, 너무 깎으면 작아져.'],
+ 壬:['시야가 넓고 품이 커. 아이디어가 자유롭게 흘러.','대신 한곳에 오래 머물지 못하고 흩어지기 쉬워.','바다도 둑이 있어야 항구가 돼.'],
+ 癸:['생각이 깊고 감이 좋아. 한 분야를 꼼꼼하게 파고들어.','대신 생각이 많아 시작이 늦고 혼자 앓기 쉬워.','빗방울도 모이면 강이 돼.']
+};
+/* 12운성: 일간이 일지 위에서 어느 인생 단계에 있나 */
+const US=['장생','목욕','관대','건록','제왕','쇠','병','사','묘','절','태','양'];
+const US_START={甲:'亥',丙:'寅',戊:'寅',庚:'巳',壬:'申',乙:'午',丁:'酉',己:'酉',辛:'子',癸:'卯'};
+const unseong=(dm,br)=>{const s=BR.indexOf(US_START[dm]),b=BR.indexOf(br);return US[YANG(dm)?(b-s+12)%12:(s-b+12)%12]};
+const US_M={장생:'갓 태어난 아기 같아. 새로 시작하는 힘이 좋아',목욕:'처음 씻기는 아이 같아. 호기심이 많고 꾸미는 걸 좋아해',관대:'옷을 갖춰 입은 청년 같아. 자신감과 패기가 넘쳐',건록:'첫 월급을 받은 어른 같아. 내 힘으로 서는 자립심이 있어',제왕:'한창때의 왕 같아. 기운이 가장 센 자리야',쇠:'노련한 중년 같아. 힘을 아끼며 지혜롭게 써',병:'잠시 쉬어 가는 몸 같아. 남의 아픔을 잘 알아',사:'멈춰서 돌아보는 때 같아. 생각이 깊어',묘:'곳간에 거둬 둔 것 같아. 모으고 아끼는 힘이 있어',절:'끊어졌다 새로 이어지는 때 같아. 변화에 강해',태:'막 생긴 생명 같아. 가능성이 많아',양:'뱃속에서 자라는 아기 같아. 보살핌 속에서 크게 자라'};
+/* 합·충·형·해, 병존·간여지동 */
+const KHAP={甲己:'土',乙庚:'金',丙辛:'水',丁壬:'木',戊癸:'火'},KCHUNG=['甲庚','乙辛','丙壬','丁癸'];
+const YUKHAP={子丑:'土',寅亥:'木',卯戌:'火',辰酉:'金',巳申:'水',午未:'火'};
+const JCHUNG=['子午','丑未','寅申','卯酉','辰戌','巳亥'],HAE=['子未','丑午','寅巳','卯辰','申亥','酉戌'];
+const SAMHAP_G={水:'申子辰',火:'寅午戌',金:'巳酉丑',木:'亥卯未'};
+const REL_M={천간합:'두 하늘 글자가 손을 잡은 거야. 마음 맞는 짝이 있다는 뜻이고, 합쳐져서 다른 기운으로 바뀌기도 해.',천간충:'두 하늘 글자가 정면으로 부딪혀. 생각이 두 갈래라 고민이 많지만, 그만큼 결단할 때 힘이 커.',육합:'땅 글자 둘이 짝꿍처럼 붙었어. 가까운 사람과 정이 깊고 협력이 잘 돼.',삼합:'땅 글자 셋이 한 팀이 됐어. 한 기운이 크게 뭉쳐서 그 방향으로 큰일을 해.',반합:'삼합 팀에서 둘만 모였어. 나머지 한 글자가 운이나 장소로 들어오면 크게 뭉쳐.',지지충:'땅 글자 둘이 부딪혀. 이사, 이직, 여행처럼 자리가 바뀌는 일이 잦아. 나쁜 게 아니라 인생을 움직이는 기폭제야.',형:'글자끼리 서로 깎아 다듬는 관계야. 처음엔 마찰이지만, 법·의료·기술처럼 다듬는 일에서 실력이 돼.',해:'은근히 서로 방해하는 관계야. 가까운 사이일수록 서운함을 그때그때 말로 풀면 돼.',병존:'같은 글자가 나란히 서 있어. 그 기운이 두 배로 세게 드러나.',간여지동:'한 기둥의 위아래가 같은 기운이야. 그 자리의 성격이 아주 뚜렷해.'};
+function relations(P){
+  const ks=['hour','day','month','year'].filter(k=>P[k]),ko={hour:'시',day:'날',month:'달',year:'해'},out=[];
+  const pair=(a,b,x)=>x.includes(a+b)||x.includes(b+a);
+  for(let i=0;i<ks.length;i++)for(let j=i+1;j<ks.length;j++){const A=P[ks[i]],B=P[ks[j]],w=`${ko[ks[i]]}·${ko[ks[j]]}`,nr=j-i===1;
+    const kh=KHAP[A.stem+B.stem]||KHAP[B.stem+A.stem];if(kh)out.push({t:'천간합',w,nr,txt:`${KHAP[A.stem+B.stem]?A.stem+B.stem:B.stem+A.stem} 합(${ELK[kh]})`});
+    if(pair(A.stem,B.stem,KCHUNG))out.push({t:'천간충',w,nr,txt:`${A.stem}${B.stem} 충`});
+    const yh=YUKHAP[A.branch+B.branch]||YUKHAP[B.branch+A.branch];if(yh)out.push({t:'육합',w,nr,txt:`${A.branch}${B.branch} 합(${ELK[yh]})`});
+    if(pair(A.branch,B.branch,JCHUNG))out.push({t:'지지충',w,nr,txt:`${A.branch}${B.branch} 충`});
+    if(pair(A.branch,B.branch,HAE))out.push({t:'해',w,nr,txt:`${A.branch}${B.branch} 해`});
+    if(pair(A.branch,B.branch,['子卯']))out.push({t:'형',w,nr,txt:'子卯 형'});
+    if(A.branch===B.branch&&'辰午酉亥'.includes(A.branch))out.push({t:'형',w,nr,txt:`${A.branch}${B.branch} 자형`});}
+  const bs=ks.map(k=>P[k].branch);
+  Object.entries(SAMHAP_G).forEach(([el,g])=>{const has=[...new Set([...g].filter(c=>bs.includes(c)))];
+    if(has.length===3)out.push({t:'삼합',w:'',nr:false,txt:`${g} 삼합(${ELK[el]})`});
+    else if(has.length===2&&has.includes(g[1]))out.push({t:'반합',w:'',nr:false,txt:`${has.join('')} 반합(${ELK[el]})`});});
+  ['寅巳申','丑戌未'].forEach(g=>{const has=[...new Set([...g].filter(c=>bs.includes(c)))];if(has.length>=2)out.push({t:'형',w:'',nr:false,txt:`${has.join('')} ${has.length===3?'삼형':'형'}`})});
+  for(let i=0;i<ks.length-1;i++){const A=P[ks[i]],B=P[ks[i+1]],w=`${ko[ks[i]]}·${ko[ks[i+1]]}`;
+    if(A.stem===B.stem)out.push({t:'병존',w,nr:true,txt:`${A.stem}${B.stem} 천간 병존`});
+    if(A.branch===B.branch)out.push({t:'병존',w,nr:true,txt:`${A.branch}${B.branch} 지지 병존`});}
+  ks.forEach(k=>{if(P[k].els[0]===P[k].els[1])out.push({t:'간여지동',w:ko[k],nr:false,txt:`${ko[k]} 기둥 ${P[k].stem}${P[k].branch} 간여지동`})});
+  return out;
+}
+/* 용신: 억부(강약) → 조후(계절) → 개수 순. 월지 ×3, 일지 ×1.5 가중 */
+function yongsin(P,dmEl,cnt,season,A){
+  const G=GROUP_EL(dmEl),W={};EL.forEach(e=>W[e]=0);
+  ['hour','day','month','year'].filter(k=>P[k]).forEach(k=>P[k].els.forEach((e,j)=>{if(k==='day'&&j===0)return;W[e]+=(k==='month'&&j===1)?3:(k==='day'&&j===1)?1.5:1}));
+  const tot=Object.values(W).reduce((a,b)=>a+b,0),ratio=(W[G.비겁]+W[G.인성])/tot;
+  const label=ratio<0.25?'극신약':ratio<0.42?'신약':ratio<0.55?'중화':ratio<0.7?'신강':'극신강';
+  const weak=ratio<0.42,strong=ratio>=0.55;
+  const fav=weak?['인성','비겁']:strong?['식상','재성','관성']:null,unf=weak?['재성','관성','식상']:strong?['인성','비겁']:null;
+  let need,avoid,why;
+  if(fav){need=G[fav.slice().sort((a,b)=>W[G[a]]-W[G[b]])[0]];avoid=G[unf.slice().sort((a,b)=>W[G[b]]-W[G[a]])[0]];why='억부'}
+  else{need=A.need;avoid=A.avoid;why='개수'}
+  const favEls=fav?fav.map(g=>G[g]):EL;
+  if(season==='겨울'&&cnt['火']<=1&&favEls.includes('火')&&need!=='火'){need='火';why='조후'}
+  else if(season==='여름'&&cnt['水']<=1&&favEls.includes('水')&&need!=='水'){need='水';why='조후'}
+  if(avoid===need)avoid=EL.filter(e=>e!==need).sort((a,b)=>W[b]-W[a])[0];
+  return {need,avoid,why,label,ratio,W,weak,strong};
+}
+/* 대운·세운 (만세력_계산.js와 같은 태양 황경 공식) */
+const sunLon2=jd=>{const n=jd-2451545.0,r=Math.PI/180,g=(357.529+0.98560028*n)*r,q=280.459+0.98564736*n;return ((q+1.915*Math.sin(g)+0.020*Math.sin(2*g))%360+360)%360};
+const jdn2=(y,m,d)=>{const a=Math.floor((14-m)/12),yy=y+4800-a,mm=m+12*a-3;return d+Math.floor((153*mm+2)/5)+365*yy+Math.floor(yy/4)-Math.floor(yy/100)+Math.floor(yy/400)-32045};
+const BR_EL={子:'水',丑:'土',寅:'木',卯:'木',辰:'土',巳:'火',午:'火',未:'土',申:'金',酉:'金',戌:'土',亥:'水'};
+const GZ=i=>{i=((i%60)+60)%60;const s=STEMS[i%10],b=BR[i%12];return {stem:s,branch:b,ko:KOR(s)+KOR(b),els:[S_EL[s],BR_EL[b]]}};
+const gzIdx=p=>{for(let i=0;i<60;i++)if(STEMS[i%10]===p.stem&&BR[i%12]===p.branch)return i};
+function daeun(inp,P){
+  const fwd=YANG(P.year.stem)===(inp.g==='M'); // 양남음녀 순행, 음남양녀 역행
+  const hm=inp.h==null?12:(inp.h===0?0:inp.h*2),jd0=jdn2(inp.y,inp.m,inp.d)-0.5+(hm-9)/24;
+  const seg=jd=>Math.floor(((sunLon2(jd)-315+360)%360)/30),s0=seg(jd0);
+  let k=0;while(seg(jd0+(fwd?1:-1)*k*0.25)===s0&&k<200)k++;
+  const su=Math.max(1,Math.round(k*0.25/3)),mi=gzIdx(P.month),age=new Date().getFullYear()-inp.y;
+  const list=Array.from({length:9},(_,i)=>({age:su+i*10,p:GZ(mi+(fwd?1:-1)*(i+1))}));
+  return {fwd,su,list,age,cur:age<su?null:list[Math.min(8,Math.floor((age-su)/10))]};
+}
+const sewun=y=>GZ(y-4);
+/* ===== 고민 태그별 풀이: 고민마다 보는 십성·기둥·신살·관계가 다르다 ===== */
+const OH_ORGAN={木:'간과 눈, 힘줄',火:'심장과 혈액순환',土:'위장과 소화',金:'폐와 피부, 호흡',水:'신장과 방광, 수면'};
+const G_MEAN={비견:'나 자신과 친구',식상:'내가 만들어 내는 것',재성:'내가 다루는 돈과 성과',관성:'나를 이끄는 규칙과 일터',인성:'나를 키워 주는 공부와 어른'};
+G_MEAN.비겁=G_MEAN.비견;
+const G_BRIDGE={비겁:'너를 단단하게 세워서',식상:'네 실력을 꺼내 줘서',재성:'결과를 손에 쥐어 줘서',관성:'자리를 잡아 줘서',인성:'마음과 머리를 받쳐 줘서'};
+const TAGR={
+ 직장:{main:()=>'관성',sub:'식상',focus:'month',focusWhy:'달 기둥은 학교와 일터, 사회 자리야',
+  zero:'관성이 하나도 없어. 누가 정해 준 틀보다 내가 판을 짜는 게 맞는 사람이라, 조직에서 답답함을 느끼기 쉬워. 내 이름을 거는 일에서 숨통이 트여.',
+  few:'관성이 적당히 있어. 규칙 안에서 인정받는 힘이 있으니까, 지금 일이 힘든 건 네 탓보다 자리와 시기 탓일 가능성이 커.',
+  many:'관성이 많아. 책임감이 강한 만큼 압박도 몸에 쌓여. 일을 줄이는 것보다 숨 쉴 틈을 만드는 게 먼저야.',
+  subLine:n=>n?`식상도 ${n}개 있어서 실력을 보여 주는 힘은 충분해. 보여 줄 무대만 맞추면 돼.`:'식상이 없어서 묵묵히 해 놓고도 티가 안 나기 쉬워. 한 일을 말과 글로 남기는 습관이 필요해.',
+  sal:['역마','장성살','반안살','괴강살','건록','지살','천라지망'],
+  relT:['지지충','형'],relWhy:'일터 자리에 부딪힘이 있어서 이직, 부서 이동 같은 변화가 잦은 편이야. 버티는 것보다 옮겨 가며 크는 타입이야.',
+  act:'출근 가방이나 책상에 둬'},
+ 학업:{main:()=>'인성',sub:'식상',focus:'month',focusWhy:'달 기둥은 학교와 사회 자리야',
+  zero:'인성이 없어. 앉아서 외우는 공부보다 직접 해 보고 부딪치며 배우는 타입이야. 문제를 풀고 남한테 설명해 보면서 공부하면 훨씬 잘 붙어.',
+  few:'인성이 적당히 있어. 배우는 힘은 있으니까, 안 붙는 건 머리 문제가 아니라 환경과 리듬 문제야.',
+  many:'인성이 많아. 생각과 자료는 넘치는데 손이 늦게 가. 덜 읽고 먼저 풀어 보는 게 답이야.',
+  subLine:n=>n?`식상이 ${n}개 있어서 배운 걸 답안으로 꺼내는 힘이 있어. 시험장에서 강한 타입이야.`:'식상이 없어서 아는데 답으로 안 나오는 답답함이 있을 수 있어. 소리 내어 설명하는 연습이 제일 잘 들어.',
+  sal:['문창귀인','학당귀인','문곡귀인','화개','태극귀인','현침살','재살','효신살'],
+  relT:['천간충'],relWhy:'하늘 글자끼리 부딪혀서 생각이 두 갈래로 갈리기 쉬워. 과목이나 진로를 여러 개 쥐고 있으면 하나로 좁혀야 힘이 모여.',
+  act:'책상 위 눈에 띄는 곳에 둬'},
+ 금전:{main:()=>'재성',sub:'식상',focus:'hour',focusWhy:'시 기둥은 앞으로 맺을 열매, 모아서 거두는 자리야',
+  zero:'재성이 하나도 없어. 돈 복이 없다는 게 아니라, 돈을 직접 쫓으면 오히려 새. 실력과 이름을 먼저 쌓으면 돈이 따라오는 구조야.',
+  few:'재성이 적당히 있어. 버는 힘은 있으니까 새는 곳만 막으면 모여.',
+  many:'재성이 많아. 돈이 들어오는 길은 여럿인데, 내 힘보다 크면 지키기 힘들어. 벌리기보다 하나를 굳히는 게 먼저야.',
+  subLine:n=>n?`식상이 ${n}개 있어서 재주가 돈으로 바뀌는 통로가 있어. 재주를 팔아야 돈이 돌아.`:'식상이 없어서 버는 길이 월급처럼 정해진 길에 가까워. 작은 기술이나 부업 하나가 새 통로가 돼.',
+  sal:['금여록','암록','건록','격살','역마','반안살'],
+  relT:['지지충','해'],relWhy:'부딪히는 글자가 있어서 돈이 확 들어왔다 확 나가는 흐름이 있어. 들어오는 날 바로 떼어 두는 통장이 필요해.',
+  act:'지갑이나 현관에 둬'},
+ 애정:{main:g=>g==='M'?'재성':'관성',sub:'식상',focus:'day',focusWhy:'날 기둥 아래 글자는 가장 가까운 사람, 짝의 자리야',
+  note:g=>`옛 해석에서는 ${g==='M'?'남자는 재성':'여자는 관성'}을 짝의 글자로 봐. 요즘엔 성별 상관없이 둘 다 보기도 해.`,
+  zero:'짝을 뜻하는 글자가 타고난 여덟 글자에는 없어. 인연이 없다는 게 아니라, 운에서 그 기운이 들어올 때 한꺼번에 와. 그때를 놓치지 않는 게 중요해.',
+  few:'짝을 뜻하는 글자가 적당히 있어. 마음은 열려 있으니까, 엇갈림은 타이밍 문제야.',
+  many:'짝을 뜻하는 글자가 많아. 인연은 자주 오는데 고르기가 어려워. 끌리는 사람보다 편한 사람을 봐.',
+  subLine:n=>n?`식상이 ${n}개 있어서 마음을 표현하는 힘이 있어. 좋아하는 걸 숨기지 않아도 돼.`:'식상이 없어서 마음이 있어도 표현이 늦어. 상대는 그걸 무관심으로 읽기 쉬우니까 한 번 더 말로 꺼내.',
+  sal:['도화','홍염살','홍란성','천희성','금여록','원진살','고란살','고신살','과숙살','음양차착살'],
+  relT:['육합','지지충','해','형'],relWhy:'',act:'약속에 나갈 때 몸에 지녔'},
+ 관계:{main:()=>'비겁',sub:'인성',focus:'year',focusWhy:'해 기둥은 집안과 어릴 적 사람들, 내 뿌리야',
+  zero:'비겁이 없어. 혼자서도 잘하는 대신 기댈 사람이 적다고 느끼기 쉬워. 먼저 손 내미는 한 번이 크게 돌아와.',
+  few:'비겁이 적당히 있어. 사람 복은 있으니까, 지금 엉킨 건 몇 사람과의 문제지 네가 문제인 게 아니야.',
+  many:'비겁이 많아. 사람이 많은 만큼 경쟁과 비교도 많아. 모두와 잘 지내려 하지 말고 거리를 정해.',
+  subLine:n=>n?`인성이 ${n}개 있어서 기댈 수 있는 어른이나 선배 복이 있어. 힘들 땐 위로 물어봐.`:'인성이 없어서 조언해 줄 어른이 아쉬울 수 있어. 믿는 선배 한 명을 정해 두면 좋아.',
+  sal:['천을귀인','월덕귀인','일덕','일귀','원진살','육해살','상문살','조객살'],
+  relT:['해','형','지지충'],relWhy:'글자끼리 은근히 걸리는 자리가 있어. 가까운 사이일수록 서운함을 쌓아 두지 말고 그때그때 풀어.',
+  act:'사람을 만나는 날 지니고 나가'},
+ 불안:{main:()=>'인성',sub:'관성',focus:'hour',focusWhy:'시 기둥은 속마음과 혼자 있는 시간의 자리야',
+  zero:'인성, 그러니까 마음을 받쳐 주는 쿠션이 없어. 그래서 작은 일에도 혼자 버티는 느낌이 들기 쉬워. 쉬는 시간을 일정처럼 정해 둬.',
+  few:'마음을 받쳐 주는 인성이 있어. 지금 불안은 지나가는 날씨지, 네 바탕이 흔들리는 건 아니야.',
+  many:'인성이 많아서 생각이 생각을 낳아. 머리보다 몸을 먼저 움직이면 불안이 줄어.',
+  subLine:n=>n>=3?`관성도 ${n}개나 있어서 압박을 남보다 크게 받아. 네 불안의 상당 부분은 너무 잘하려는 마음에서 와.`:n?'관성이 적당해서 긴장이 오히려 집중으로 바뀌기도 해.':'관성이 없어서 정해진 틀이 없을 때 막막함이 커져. 작은 규칙 하나를 스스로 만들어 봐.',
+  sal:['귀문관살','천문성','천덕귀인','천을귀인','월살','천살','암록'],
+  relT:['지지충','천간충','형'],relWhy:'부딪히는 글자가 있어서 마음이 자주 출렁여. 네가 약해서가 아니라 판이 원래 움직이는 사주야.',
+  act:'잠들기 전 머리맡에 둬'},
+ 건강:{main:()=>null,sub:null,focus:'day',focusWhy:'날 기둥은 네 몸 자체야',
+  sal:['백호살','천의성','급각살','천덕귀인','건록','양인살'],
+  relT:['지지충','형'],relWhy:'부딪히는 글자가 있어서 급하게 움직이다 다치기 쉽다고 봐. 새 운동은 천천히 시작해.',
+  act:'물병이나 운동 가방에 달아'}
+};
+const tagEl=(inp,dmEl)=>{const g=TAGR[inp.wish].main(inp.g);return g?GROUP_EL(dmEl)[g]:null};
+
+function analyze(inp){
+  const r=Manse.calc(inp.y,inp.m,inp.d,inp.h);
+  const P=r.pillars,cnt=r.count,dm=r.dayMaster,dmEl=r.dayMasterEl,mb=P.month.branch,season=SEASON[mb];
+  const A={need:r.need,avoid:r.avoid};
+  const Y=yongsin(P,dmEl,cnt,season,A),B={need:Y.need,avoid:Y.avoid};
+  const pick=B;
+  const total=Object.values(cnt).reduce((a,b)=>a+b,0);
+  const strong=Y.strong;
+  const rel=relations(P),DU=daeun(inp,P),thisY=new Date().getFullYear(),SW=[sewun(thisY),sewun(thisY+1)],us=unseong(dm,P.day.branch);
+  const nCell=P.hour?8:6,yangN=['hour','day','month','year'].filter(k=>P[k]).flatMap(k=>[P[k].stem,P[k].branch]).filter(c=>'甲丙戊庚壬子寅辰午申戌'.includes(c)).length;
+  const where=PILLAR.filter(([k])=>P[k]).flatMap(([k,ko,tree])=>P[k].els.map((e,j)=>e===pick.need?{ko,tree,pos:j?'아래':'위',ch:j?P[k].branch:P[k].stem}:null).filter(Boolean));
+  // 명당 추천: 피할 기운 제외 → 채울 기운 +3, 채울 기운을 살리는 기운 +1, 고민 태그 +2
+  const tEl=tagEl(inp,dmEl);
+  const scored=PL.filter(p=>p.el!==pick.avoid).map(p=>({p,s:(p.el===pick.need?3:0)+(p.el===MOTHER[pick.need]?1:0)+(p.wish.includes(inp.wish)?2:0)+(tEl&&p.el===tEl?1:0)})).sort((a,b)=>b.s-a.s);
+  const top=scored.slice(0,3);
+  const bad=PL.filter(p=>p.el===pick.avoid).sort((a,b)=>(b.wish.includes(inp.wish)?1:0)-(a.wish.includes(inp.wish)?1:0)).slice(0,2);
+  const tg=['hour','month','year'].filter(k=>P[k]).flatMap(k=>[[k,P[k].stem],[k,P[k].branch]]).concat([['day',P.day.branch]]).map(([k,c])=>({k,c,g:tenGod(dm,c)}));
+  const tgc={};TGROUP.forEach(([g,,a,b2])=>tgc[g]=tg.filter(t=>t.g===a||t.g===b2).length);
+  /* 신살은 47종을 전부 판별하되, 한 사람에게는 핵심 4개만 보여 준다.
+     점수 = 신살 자체의 무게(SALO 순서) + 놓인 기둥의 무게(날>달>시>해) + 여러 기둥에 겹치면 가산 + 고른 고민과 맞으면 가산 */
+  const salFull=findSal(P,dm),PW={날:8,달:6,시:4,해:3};
+  const salScore=o=>(SALO.length-SALO.indexOf(o.n))*0.6+Math.max(...o.at.map(a=>PW[a]))+(o.at.length-1)*3+((SAL_DOM[o.n]||[]).includes(inp.wish)?6:0);
+  const sal=salFull.map(o=>({...o,score:salScore(o)})).sort((x,y)=>y.score-x.score).slice(0,4);
+  const today=Manse.today();
+  return {P,cnt,dm,dmEl,mb,season,A,B,pick,total,strong,where,top,bad,today,hasHour:!!P.hour,tg,tgc,sal,salFull,Y,rel,DU,SW,thisY,us,nCell,yangN};
+}
+
+function script(inp,R){
+  const N=inp.name||'너',Na=josa(N,'아','야'),D=DM[R.dm],need=R.pick.need,avoid=R.pick.avoid,top=R.top[0]?.p;
+  const S=[],Dp=[];const sc=(id,title,goal,hook,lines)=>S.push({id,title,goal,hook,lines});const scD=(id,title,goal,hook,lines)=>Dp.push({id,title,goal,hook,lines,fold:true});
+  const y=(t,h)=>['y','',t,h],b=(e,t,h)=>['b',e,t,h],n=t=>['n','',t],ui=(t,nv)=>['ui','',t,null,nv];
+  const pk=R.P;
+  const yearMsg=p=>p.els.includes(need)?`네게 모자란 ${ELK[need]} 기운이 들어오는 해라서 반가운 해야.`:p.els.includes(avoid)?`조심할 ${ELK[avoid]} 기운이 센 해라서, 명당에서 ${ELK[need]} 기운을 채우는 게 더 중요해.`:'큰 치우침 없는 해야.';
+  sc('s1','장면 1. 오프닝: 기운이 샌다','사건 한가운데서 시작하고, 3탭 안에 첫 선택을 준다','제타 서태오 · 크랙',[
+    n('밤, 보문산 산길. 바람이 나뭇잎을 훑고 지나간다.'),
+    b('놀람','잠깐잠깐! 거기 너! 너 지금 힘이 하나도 없어 보여. 기운이 줄줄 새고 있어!'),
+    n('윤이 등불을 들어 너를 비춘다.'),
+    y('…맞네. 요즘 마음에 걸리는 일 있지?'),
+    ui(`[선택] ${WISHES.join(' / ')} / 직접 말하기 → 고른 것: ${inp.wish}`,`${N}은 잠시 망설이다가, 요즘 마음을 가장 무겁게 하던 한 단어를 꺼냈다. ${inp.wish}.`)]);
+  sc('s2','장면 2. 고른 것에 바로 반응','사용자의 선택을 무시하지 않고 받아 준다','크랙 혹평 대응',[
+    ...WISH_R[inp.wish].map(([w,e,t])=>w==='y'?y(t):b(e,t)),
+    y('어떤 곳이 너한테 맞는지는 네 사주를 봐야 알 수 있어.')]);
+  sc('s3','장면 3. 이름 = 등불 의식','입력을 의식으로 바꾸고, 입력하면 화면이 변한다','명당맵 개선안',[
+    y('산은 이름을 불러야 길을 열어. 네 이름을 이 등불에 적어.'),
+    ui(`[입력] 이름 → "${N}" / 등불이 켜지며 이름이 떠오름`,`${N}이 손가락으로 등불 위에 이름을 적자, 꺼져 있던 등불에 주황빛이 번지며 글자가 또렷하게 떠올랐다.`),
+    b('웃음',`${Na}! 좋다, 이제 산이 너 알아봤어.`),
+    y('…불이 붙었네. 따라와.')]);
+  const lackWord=R.cnt[need]===0?'하나도 없어':R.cnt[need]===1?'1개뿐이야':`${R.cnt[need]}개 있지만 너를 받쳐 주기엔 힘이 모자라`;
+  {const yA=ANIMAL['子丑寅卯辰巳午未申酉戌亥'[((inp.y-4)%12+12)%12]],sA=ANIMAL[pk.year.branch],yShift=yA!==sA;
+   const pil8=['year','month','day','hour'].filter(k=>pk[k]).map(k=>`${({year:'해',month:'달',day:'날',hour:'시'})[k]} ${pk[k].stem}${pk[k].branch}`).join(' · ');
+   sc('sM','장면 4. 만세력과 붓: 여덟 글자 세우기','태어난 날을 하늘 글자로 바꾸는 과정을 의식처럼 보여 준다','만세력 · 입춘',[
+    y('이제 태어난 날과 시, 그리고 성별을 말해 줘.'),
+    ui(`[입력] ${inp.y}년 ${inp.m}월 ${inp.d}일 · ${inp.hLabel} · ${inp.g==='M'?'남자':'여자'}`,`${inp.y}년 ${inp.m}월 ${inp.d}일, ${inp.h==null?'시간은 모름':inp.hLabel.split(' ')[0]}. ${N}${J(N,'이','가')} 하나씩 말할 때마다 등불이 한 번씩 깜빡였다.`),
+    n('윤이 품에서 손때 묻은 책 한 권을 꺼냈다. 표지에는 萬歲曆, 만세력이라고 적혀 있었다. 책장 넘기는 소리가 산길에 사락사락 번졌다.'),
+    b('윙크','만세력은 날짜마다 하늘 글자가 적힌 달력이야~ 몇백 년 치가 다 들어 있어!'),
+    ...(inp.h==null?[y('태어난 시를 모르니까 해, 달, 날 세 기둥만 세울게. 네 번째 기둥, 열매 자리는 비워 둘 거야. 시간을 알게 되면 다시 와.')]
+      :inp.h===0?[y('자시는 밤 11시부터 새벽 1시까지야. 밤 11시가 넘으면 하늘에서는 이미 다음 날이 시작된다고 보는 학파도 있는데, 여기서는 달력 날짜 그대로 세울게.')]:[]),
+    ...(yShift?[b('놀람',`어? ${inp.y}년생이면 ${yA}띠 아니야? 근데 왜 ${sA}띠라고 적어?`),y('사주에서는 한 해가 1월 1일이 아니라 입춘, 봄이 들어서는 2월 4일쯤에 시작해. 너는 입춘 전에 태어나서, 사주로는 아직 지난해 사람이야.')]:[]),
+    n('윤은 붓에 먹을 듬뿍 묻혀 한지 위에 글자를 써 내려갔다. 획이 하나 그어질 때마다 먹 냄새가 번졌다.'),
+    ui(`[화면: 한지 위에 붓글씨가 한 획씩 써짐] ${pil8}`,`위에 하늘 글자, 아래에 땅 글자. ${pk.hour?'여덟':'여섯'} 글자가 한지 위에 나란히 섰다.`),
+    y('다 썼다. 이게 네가 태어난 순간의 하늘이야.')]);}
+  sc('s4','장면 5. 생년월일 = 패철 의식 + 반전','계산 결과를 "발견"처럼 보여 준다','설궁·타이트 로딩 반전',[
+    y('이제 이 한지를 패철 위에 올려 볼게. 바늘이 네 기운 쪽으로 돌 거야.'),
+    b('윙크','패철은 땅 기운 보는 나침반이야~ 형 보물 1호!'),
+    ui(`[화면] 여덟 글자를 쓴 한지를 패철 위에 올림 → 패철이 돌다가 ${need}(${DIR[need]}) 칸에서 멈추고, 그 칸이 비어 깜빡임`,`한지를 올려놓자 패철의 바늘이 혼자 빙글빙글 돌기 시작했다. 한참을 돌던 바늘은 ${ELK[need]}의 칸, ${DIR[need]}을 가리키며 멈췄다. 그 칸만 색이 바랜 채 희미하게 깜빡이고 있었다.`),
+    y('…어?'),
+    y(`${ELK[need]} 쪽이 ${R.cnt[need]===0?'텅 비었네':R.cnt[need]===1?'거의 비었네':'있긴 한데 힘을 못 쓰네'}. 그래서 새고 있던 거야. 채울 데가 비어 있으니까.`),
+    b('놀람',`형, 그럼 ${ELK[need]} 기운 센 데로 가야겠다! 범이가 길 알아!`),
+    b('웃음',`${N}, 같이 가자! 따라올 거지?`),
+    ui('[선택] 응, 같이 가자 / 잠깐, 뭐가 샌다는 건데?'),
+    y('(두 번째를 고르면) 기운은 다섯 가지야. 나무, 불, 흙, 쇠, 물. 다섯이 골고루 있어야 편한데, 넌 '+`${I(ELK[need])} ${lackWord}. 물통 바닥에 구멍 난 거랑 비슷해.`)]);
+  sc('s5','장면 6. 목차 먼저','오늘 볼 것을 먼저 말해서 겁을 덜어 준다','도화도르 화법',[
+    n('산길이 끝나는 곳에 넓적한 바위가 하나 있었다. 윤은 그 위에 등불을 내려놓고 앉았다.'),
+    y(`${N}, 여기 앉아. 네가 어떤 사람인지, 기운이 어디서 새는지, 어디서 채우면 되는지. 딱 이 세 가지만 볼게.`)]);
+  const pillarLines=PILLAR.filter(([k])=>pk[k]).map(([k,ko,tree,mean])=>{const p=pk[k];return y(`${ko} 기둥은 <b>${tree}</b>야. ${mean}을 보는 자리지. 너는 ${p.stem}${p.branch}, ${GWA(ELK[p.els[0]])} ${IYA(ELK[p.els[1]])}.`)});
+  scD('d1','더 보기 1. 네 기둥과 일간, 자세히','여덟 글자 → 네 기둥(나무 비유) → 천간·지지 → 일간 순서로 쉽게 푼다','사주 용어 정리 md · 근묘화실 비유',[
+    y('사주는 네가 태어난 순간의 하늘을 글자 여덟 개로 찍어 둔 사진이야. 외울 건 하나도 없으니까 겁먹지 않아도 돼.'),
+    ui(`[화면: 원국표] 시 ${pk.hour?pk.hour.stem+pk.hour.branch:'(모름)'} · 날 ${pk.day.stem}${pk.day.branch} · 달 ${pk.month.stem}${pk.month.branch} · 해 ${pk.year.stem}${pk.year.branch}`,`윤이 바위 위에 한지를 펼치고 붓으로 네 칸을 그었다. 오른쪽부터 ${pk.year.stem}${pk.year.branch}, ${pk.month.stem}${pk.month.branch}, ${pk.day.stem}${pk.day.branch}${pk.hour?`, ${pk.hour.stem}${pk.hour.branch}`:''}. 낯선 한자들이 위아래로 나란히 자리를 잡았다.`),
+    b('울먹','으악 한자가 너무 많아… 형, 칸이 왜 네 개나 있어? 시, 날, 달, 해는 또 뭐야?'),
+    y('네 칸은 네가 태어난 해, 달, 날, 시를 하나씩 적은 기둥이야. 기둥이 넷이라서 사주(四柱)라고 불러. 읽을 때는 오른쪽 해부터 왼쪽 시까지 거꾸로 읽어.'),
+    y('네 기둥은 나무 한 그루라고 생각하면 쉬워. 해는 뿌리, 달은 줄기, 날은 꽃, 시는 열매야.'),
+    ui('[화면: 나무 그림 + 네 기둥 표]','윤은 한지 옆에 나무 한 그루를 쓱쓱 그렸다. 땅 아래 뿌리, 굵은 줄기, 활짝 핀 꽃, 그리고 가지 끝에 매달린 열매.'),
+    ...pillarLines,
+    ...(R.hasHour?[]:[y('태어난 시를 몰라서 열매 칸은 비워 뒀어. 그래도 나머지 여섯 글자로 충분히 읽을 수 있어.')]),
+    y(`그리고 달 기둥 아래 글자가 여덟 글자 중에 힘이 제일 세. 태어난 계절을 정하거든. 너는 ${R.mb}, ${R.season}이야. 그러니까 너는 <mark>${R.season}에 태어난 ${D[1]}</mark>${IYA(D[1]).slice(D[1].length)}.`),
+    b('놀람','오~ 뿌리, 줄기, 꽃, 열매! 그럼 위 칸이랑 아래 칸은 뭐가 달라?'),
+    y('위 칸은 천간(天干)이라고 해. 하늘 천(天)에 줄기 간(干), 하늘에 뻗은 줄기라는 뜻이야. 하늘 글자라서 겉으로 드러나는 마음과 생각이야. 아래 칸은 지지(地支)라고 해. 땅 지(地)에 가지 지(支), 땅에 뻗은 가지라는 뜻이야. 땅 글자라서 네가 발 딛고 있는 환경과 몸이야. 아래 칸은 띠 동물로도 읽을 수 있어.'),
+    y(`이제 제일 중요한 칸을 알려 줄게. 꽃 자리인 날 기둥의 위 글자, ${R.dm}(${pk.day.ko[0]})${J(pk.day.ko[0],'이야','야')}. 날 일(日)에 천간의 간(干)을 써서 일간이라고 불러.`),
+    y('여덟 글자 중에서 일간이 바로 너 자신이야. 나머지 일곱 글자는 전부 너를 둘러싼 날씨나 환경, 사람이라고 보면 돼. 그래서 사주는 늘 일간을 기준으로 읽어.'),
+    b('뿌듯','아하! 여덟 칸짜리 게임 카드에서 일간이 주인공 캐릭터고, 나머지는 장비랑 배경이구나!'),
+    y(`맞아. 네 일간 ${R.dm}(${pk.day.ko[0]})${J(pk.day.ko[0],'은','는')} ${ELK[R.dmEl]} 기운인데, 자연으로 치면 <mark>${D[0]}</mark>${IYA(D[0]).slice(D[0].length)}. ${D[2]}이지.`),
+    y(`일간 바로 아래 글자는 일지(日支), 날 기둥의 땅 글자라고 해. 네가 딛고 선 땅이고, 가장 가까운 사람의 자리이기도 해. 너는 ${pk.day.branch}(${pk.day.ko[1]}), 동물로는 ${IYA(ANIMAL[pk.day.branch])}.`),
+    y(`그리고 ${EUN(D[1])} 이 땅 위에서 <b>${R.us}</b> 자리에 있어. 사람의 한평생을 열두 단계로 나누면, ${US_M[R.us]}. 이걸 십이운성(十二運星)이라고 해.`,'12운성'),
+    b('뿌듯',`그래서 날 기둥 두 글자를 색이랑 동물로 부르면 별명이 돼! ${R.dm}(${pk.day.ko[0]})${J(pk.day.ko[0],'은','는')} ${STEMCOLOR[R.dm]}색이고 ${pk.day.branch}(${pk.day.ko[1]})${J(pk.day.ko[1],'은','는')} ${josa(ANIMAL[pk.day.branch],'이니까','니까')}, <b>${STEMCOLOR[R.dm]} ${ANIMAL[pk.day.branch]} ${N}</b>!`,'포스텔러 일주 별명'),
+    y('이걸 다 합쳐서, 우리는 네 팔자를 이렇게 불러.'),
+    ui(`[화면: 이름 카드] ${WAIT[need]} ${D[1]}`,`한지 맨 위에, 윤이 굵은 글씨로 이름을 하나 적었다. <b>${WAIT[need]} ${D[1]}</b>.`),
+    y(`${R.season}에 태어난 ${D[1]}인데, ${ELK[need]} 기운을 기다리고 있다는 뜻이야.`)]);
+  const KO={hour:'시',day:'날',month:'달',year:'해'};
+  const gMax=TGROUP.reduce((a,g)=>R.tgc[g[0]]>R.tgc[a[0]]?g:a,TGROUP[0]);
+  const gZero=TGROUP.filter(g=>R.tgc[g[0]]===0);
+  const tgLines=TGROUP.filter(g=>R.tgc[g[0]]>0).map(([g,gm,a,b2])=>{const names=[a,b2].filter(x=>R.tg.some(t=>t.g===x));return y(`${g}(${gm})${J(g,'이','가')} ${R.tgc[g]}개 있어. ${names.map(x=>`${x}(${TG[x][0]})${J(x,'은','는')} 한자 뜻 그대로 '${TG[x][1]}'${J(TG[x][1],'이야','야')}. ${TG[x][2]}`).join(' ')}`)});
+  scD('d2','더 보기 2. 너를 둘러싼 일곱 글자 (십성 전체)','일간 말고 나머지 일곱 글자가 나에게 무엇인지, 한자 뜻부터 쉽게 푼다','사주 용어 정리 md · 십성',[
+    b('놀람','형, 그럼 나머지 일곱 글자는 그냥 배경이야? 아무 의미 없어?'),
+    y('아니. 일곱 글자는 전부 너하고 어떤 관계인지가 정해져 있어. 그걸 십성(十星), 열 가지 별이라고 불러.'),
+    y('예를 들면 같은 흙이라도 누구한테는 돈이 되고, 누구한테는 일이 되고, 누구한테는 공부가 돼. 그건 주인공인 일간이 누구냐에 따라 달라져.'),
+    y('열 가지는 둘씩 짝지어 다섯 묶음이야. 나 자신과 친구, 내가 만들어 내는 것, 내가 다루는 돈, 나를 이끄는 규칙, 나를 키워 주는 공부. 외울 필요는 없어. 화면에 다 적혀 있으니까.'),
+    ui(`[화면: 십성 표] ${R.tg.map(t=>`${KO[t.k]} ${t.c} ${t.g}`).join(' · ')}`,`윤은 여덟 글자 옆에 작은 글씨로 관계를 적어 내려갔다. ${R.tg.map(t=>`${KO[t.k]} 기둥의 ${t.c}(${KOR(t.c)})${J(KOR(t.c),'은','는')} ${t.g}`).join(', ')}.`),
+    ...tgLines,
+    y(`네 사주에서 제일 많은 건 ${gMax[0]}, 그러니까 ${IYA(gMax[1])}. 너는 이쪽에서 힘을 제일 많이 쓰는 사람이야.`),
+    ...(gZero.length?[y(`대신 ${gZero.map(g=>`${g[0]}(${g[1]})`).join(', ')}은 하나도 없어. 없다고 그 복이 없는 게 아니야. 운이나 장소로 들어올 때 더 크게 느껴진다는 뜻이야.`),b('뿌듯','없는 건 나중에 들어오면 선물처럼 느껴지는 거구나!')]:[b('뿌듯','다섯 묶음이 골고루 다 있네! 범이 부럽다~')])]);
+  const salLines=R.sal.map(o=>{const d=SAL[o.n];return y(`${o.n}(${d[0]}). 한자로 '${d[1]}'${J(d[1],'이라는','라는')} 뜻이야. ${o.at.join('·')} 기둥에 있어서, ${POSM[o.at[0]]}. ${d[2]}`)});
+  scD('d3','더 보기 3. 타고난 특수 능력 (신살 전체)','무섭게 들리는 "살"을 게임의 특수 스킬처럼, 한자 뜻부터 풀어서 강점으로 바꾼다','설궁 "살이라고 다 무서운 게 아니야" · 사주 용어 정리 md',[
+    b('울먹','형… 아까 화면에 "살"이라는 글자가 보였어. 살은 무서운 거 아니야?'),
+    y('살(煞)은 원래 기운이 아주 세다는 뜻이야. 센 기운은 잘 쓰면 무기가 되고, 못 쓰면 다치는 거지. 칼이랑 같아.'),
+    y('그리고 귀인(貴人)은 이름 그대로 귀한 사람, 도와주는 사람이 붙는 별이야. 둘을 합쳐서 신살(神煞)이라고 해. 게임 캐릭터로 치면 타고난 특수 스킬이야.'),
+    ...(R.sal.length?[ui(`[화면: 신살 뱃지] ${R.sal.map(o=>`${o.n}(${o.at.join('·')})`).join(' · ')}`,`윤의 손끝을 따라 카드 위에 작은 뱃지들이 하나씩 떠올랐다. ${R.sal.map(o=>o.n).join(', ')}.`),...salLines,
+      b('뿌듯',`우와, ${N} 특수 스킬 중에 제일 센 것만 골라도 ${R.sal.length}개야! 범이는 하나도 없는데…`),
+      y('살이 많다고 팔자가 센 게 아니야. 쓸 수 있는 무기가 많다는 뜻이야. 어디에 쓸지는 네가 정하면 돼.')]:[y('눈에 띄는 신살은 없어. 특별한 스킬 없이도 기본기가 고른 사람이라는 뜻이야.')])]);
+  const much=avoid; // 피할 기운 = 이미 넉넉해서 더 보태면 넘치는 기운 (억부로 고르면 개수 1등이 아닐 수 있음)
+  scD('d4','더 보기 4. 오행과 강약, 자세히','많은 것과 모자란 것을 화분 비유로 보여 주고, 약점을 처방으로 바꾼다','설궁 "보통은~너는" · 도화도르 "좋다/나쁘다 금지"',[
+    y('이제 두 번째로, 네 기운이 어디서 새고 있는지 볼게.'),
+    ui(`[화면: 오행 막대] ${EL.map(e=>`${ELK[e]} ${R.cnt[e]}`).join(' · ')}`,`여덟 글자가 저마다 색을 띠기 시작했다. 초록은 나무, 빨강은 불, 노랑은 흙, 흰색은 쇠, 검정은 물. 세어 보니 ${EL.map(e=>`${ELK[e]} ${R.cnt[e]}`).join(', ')}이었다.`),
+    y('이 다섯 가지를 오행(五行)이라고 해. 다섯 오(五)에 다닐 행(行), 세상을 돌아다니는 다섯 가지 기운이라는 뜻이야.'),
+    y('다섯 기운을 화분 하나 키우는 데 필요한 것들이라고 생각해 봐. 나무는 뻗어 나갈 가지, 불은 창가의 볕, 흙은 화분의 흙, 쇠는 모양을 다듬는 가위, 물은 물뿌리개의 물이야.'),
+    b('뿌듯',`범이가 세어 볼게! ${I(ELK[much])} ${R.cnt[much]}개나 있어!`),
+    y(`보통은 하나만 있어도 충분하다고 하는데, 너는 ${I(POT[much])} 넉넉한 편이야. 그래서 ${MUCH[much]} 화분 같아. 많다는 건 그만큼 힘이 있다는 뜻이니까 나쁜 게 아니야.`),
+    y(`그런데 ${EUN(ELK[need])} ${lackWord}. 지금 너는 <mark>${LACK[need]}</mark>이야.`),
+    ...(R.where.length?[y(`그 ${EUN(ELK[need])} ${R.where.map(w=>`${w.ko} 기둥 ${w.pos} 칸(${w.ch}), ${w.tree} 자리`).join('하고 ')}에 있어. ${R.where.some(w=>w.tree==='열매')?'열매 자리에 있으니까 늦게라도 꼭 들어오긴 해. 다만 기다리기보다 직접 찾아가는 게 빨라.':'안에 조금은 있으니까, 밖에서 조금만 보태 주면 금방 살아나.'}`)]:[y(`여덟 글자 안에는 ${I(ELK[need])} 아예 없어. 그러니까 안에서 만들기보다 바깥, 그러니까 장소에서 채우는 게 제일 빨라.`)]),
+    y(`그리고 힘의 크기를 보면, 너는 <mark>${R.Y.label}</mark>이야. 신강(身强)·신약(身弱)의 몸 신(身)은 너 자신, 일간을 뜻해. 너를 돕는 글자, 그러니까 같은 기운과 너를 낳아 주는 기운이 ${Math.round(R.Y.ratio*100)}% 정도야. 태어난 달 아래 글자는 계절을 정하니까 세 배로 쳤어.`),
+    y(R.Y.weak?'겨울 해처럼 힘이 조금 약한 사주야. 약하다는 게 나쁜 게 아니라, 나를 도와주는 기운을 채우면 잘 풀린다는 뜻이지.':R.Y.strong?'한여름 정오의 해처럼 힘이 센 사주야. 넘치는 힘을 표현하고, 벌고, 책임지는 쪽으로 흘려보내야 편해.':'한쪽으로 기울지 않은 고른 사주야. 그래서 제일 모자란 기운 하나만 채우면 돼.','억부 · 월지 가중'),
+    y(`네게 필요한 기운을 용신(用神)이라고 해. 쓸 용(用)에 귀신 신(神), 꺼내 써야 할 기운이라는 뜻이야. ${R.Y.why==='억부'?`너는 ${R.Y.weak?'약하니까 너를 돕는':'강하니까 힘을 빼 주는'} 쪽에서 골랐어. 이걸 억부(抑扶), 센 건 누르고 약한 건 돕는다고 해.`:R.Y.why==='조후'?`너는 ${R.season}에 태어나서 ${R.season==='겨울'?'사주가 차. 그래서 먼저 불로 데워야 해':'사주가 더워. 그래서 먼저 물로 식혀야 해'}. 이걸 조후(調候), 계절의 온도를 맞춘다고 해.`:'여덟 글자 중 가장 모자란 기운으로 골랐어.'}`,'용신 찾는 법'),
+    y('용신 찾는 법은 학파마다 조금씩 달라. 여기선 초보도 따라오기 쉬운 방법으로 골랐어.','유파 차이 고지'),
+    y(`그래서 네 채울 기운은 ${ELK[need]}, 조심할 기운은 ${IYA(ELK[avoid])}. 색으로는 ${COLOR[need]}, 방향으로는 ${I(DIR[need])} 너하고 맞아.`),
+    y(`오늘은 ${R.today.stem}${R.today.branch}일, ${GWA(ELK[R.today.els[0]])} ${ELK[R.today.els[1]]}의 날이야. ${R.today.els.includes(avoid)?`네가 조심할 ${ELK[avoid]} 기운이 센 날이라서, 오늘만큼은 ${ELK[avoid]} 터는 피하는 게 좋아.`:R.today.els.includes(need)?`네게 모자란 ${ELK[need]} 기운이 들어오는 날이라서, 오늘 가면 더 잘 받아.`:'무난한 날이니까 마음 편히 다녀와.'}`,'오늘의 일진 · 팀 PRD')]);
+  const gMain=(()=>{const g=TGROUP.reduce((a,x)=>R.tgc[x[0]]>R.tgc[a[0]]?x:a,TGROUP[0]);const a=R.tg.filter(t=>t.g===g[2]).length,b2=R.tg.filter(t=>t.g===g[3]).length;return {g,m:a>=b2?g[2]:g[3]}})();
+  const salAll=SALO.map(n=>R.sal.find(o=>o.n===n)).filter(Boolean),wHit=salAll.find(o=>(SAL_DOM[o.n]||[]).includes(inp.wish));
+  const isGood=n=>/귀인|덕|록|성$|일귀/.test(n);
+  const salTop=(()=>{const t=wHit?[wHit]:[],pick=f=>{const o=salAll.find(x=>!t.includes(x)&&f(x.n));if(o)t.push(o)};
+    pick(isGood);pick(n=>!isGood(n));while(t.length<3&&salAll.some(x=>!t.includes(x)))pick(()=>true);return t.slice(0,3)})();
+  sc('s6','장면 7. 너는 어떤 사람일까','사람들이 궁금해하는 것만: 나를 뜻하는 글자, 별명, 잘하는 것, 타고난 매력','포인트만 · 피드백 반영',[
+    y('사주는 네가 태어난 순간을 글자 여덟 개로 찍어 둔 사진이야. 그런데 그중에 딱 한 글자가 너야. 태어난 날의 위 글자인데, 일간(日干)이라고 불러.'),
+    ui(`[화면: 원국표, 일간 칸만 빛남] 시 ${pk.hour?pk.hour.stem+pk.hour.branch:'(모름)'} · 날 ${pk.day.stem}${pk.day.branch} · 달 ${pk.month.stem}${pk.month.branch} · 해 ${pk.year.stem}${pk.year.branch}`,`윤이 한지에 여덟 글자를 적자, 그중 한 글자만 등불처럼 환하게 빛났다. ${R.dm}.`),
+    y(`너는 ${R.dm}(${pk.day.ko[0]}), 자연으로 치면 <mark>${D[0]}</mark>${J(D[0],'이야','야')}. ${D[2]}이지.`),
+    y(`${DM2[R.dm][0]} ${DM2[R.dm][1]}`,'일간 장점·주의'),
+    y(DM2[R.dm][2],'일간 한마디'),
+    b('뿌듯',`그리고 태어난 날 두 글자를 색이랑 띠 동물로 부르면 별명이 돼! 너는 <b>${STEMCOLOR[R.dm]} ${ANIMAL[pk.day.branch]} ${N}</b>!`,'포스텔러 일주 별명'),
+    ui(`[화면: 이름 카드] ${WAIT[need]} ${D[1]}`,`한지 맨 위에, 윤이 굵은 글씨로 이름을 하나 적었다. <b>${WAIT[need]} ${D[1]}</b>.`),
+    y(`${R.season}에 태어난 ${D[1]}인데, ${ELK[need]} 기운을 기다리고 있다는 뜻이야. 그게 뭔지는 조금 이따 알려 줄게.`,'떡밥'),
+    b('놀람',`형, 그럼 ${EUN(N)} 뭘 잘해?`),
+    y(`네 여덟 글자에는 ${gMain.g[0]}, 그러니까 '${gMain.g[1]}'에 해당하는 글자가 제일 많아. 그중에서도 ${gMain.m}(${TG[gMain.m][0]}), 한자 뜻으로 '${TG[gMain.m][1]}'${J(TG[gMain.m][1],'이야','야')}. ${TG[gMain.m][2]}`,'십성 중 제일 강한 것 하나만'),
+    ...(salTop.length?[
+      b('윙크',`그리고 ${N}한테는 타고난 스킬도 있어! 범이가 제일 멋진 것만 골라 왔어~`,'신살 중 관심 갈 것 최대 3개'),
+      ...salTop.map(o=>{const d=SAL[o.n],pos=o.at[0];return y(`${o.n}(${d[0]}), 한자로 '${d[1]}'${J(d[1],'이라는','라는')} 뜻이야. ${d[2].split('. ')[0].replace(/\.$/,'')}. 너는 이게 ${pos} 기둥에 있어서, ${POSM[pos]}.`)}),
+      ...(()=>{const hit=wHit;return hit?[b('뿌듯',`어! 형, ${inp.wish} 고민에는 ${o2(hit.n)} 딱이잖아!`),y(`맞아. ${inp.wish} 고민이라면 ${EUN(hit.n)} 네 편이야. ${SAL[hit.n][2].split('. ').slice(-1)[0]}`)]:[]})(),
+      ...(R.sal.length>salTop.length?[b('웃음',`하나 더 숨겨 둔 게 있어! 맨 아래 '더 보기'에 적어 뒀어~`)]:[])
+    ]:[])]);
+  sc('s7','장면 8. 기운은 어디서 새고 있을까','많은 것과 모자란 것 하나씩만, 화분 비유로 짧게','포인트만 · 피드백 반영',[
+    ui(`[화면: 오행 막대] ${EL.map(e=>`${ELK[e]} ${R.cnt[e]}`).join(' · ')}`,`여덟 글자가 저마다 색을 띠었다. ${EL.map(e=>`${ELK[e]} ${R.cnt[e]}`).join(', ')}.`),
+    y(`네 기운을 화분 하나라고 생각해 봐. 너는 <mark>${LACK[need]}</mark>이야. ${ELK[need]}이 ${R.cnt[need]===0?'하나도 없거든':`${R.cnt[need]}개뿐이거든`}.`.replace(`${ELK[need]}이`,I(ELK[need]))),
+    y(`대신 ${EUN(ELK[much])} 넉넉해. 그만큼 힘이 있다는 뜻이니까 나쁜 게 아니야. 다만 더 보태면 넘쳐.`),
+    y(`그래서 네가 채울 기운은 ${ELK[need]}, 조심할 기운은 ${IYA(ELK[avoid])}. ${COLOR[need]}이랑 ${I(DIR[need])} 너하고 잘 맞아.`),
+    y(`올해 ${R.thisY}년은 ${R.SW[0].ko}년이야. ${yearMsg(R.SW[0])} 내년 ${R.SW[1].ko}년은 ${yearMsg(R.SW[1])===yearMsg(R.SW[0])?'그 흐름이 한 해 더 이어져.':yearMsg(R.SW[1])}`,'세운'),
+    y(`오늘은 ${R.today.stem}${R.today.branch}일이야. ${R.today.els.includes(avoid)?`네가 조심할 ${ELK[avoid]} 기운이 센 날이라 오늘은 ${ELK[avoid]} 터는 피해.`:R.today.els.includes(need)?`네게 모자란 ${ELK[need]} 기운이 들어오는 날이라 오늘 가면 더 잘 받아.`:'무난한 날이니까 마음 편히 다녀와.'}`,'오늘의 일진')]);
+  /* 장면 7-2: 고민 태그별 풀이 */
+  const T=TAGR[inp.wish],mainG=T.main(inp.g),G=GROUP_EL(R.dmEl),gOf=t=>TGROUP.find(x=>x[2]===t||x[3]===t)[0];
+  const needG=Object.keys(G).find(k=>G[k]===need),KOP={hour:'시',day:'날',month:'달',year:'해'};
+  const tagLines=[];
+  if(mainG){const n=R.tgc[mainG],at=[...new Set(R.tg.filter(t=>gOf(t.g)===mainG).map(t=>KOP[t.k]))];
+    tagLines.push(y(`${inp.wish} 고민은 사주에서 ${mainG}, '${G_MEAN[mainG]}'${J(G_MEAN[mainG],'을','를')} 봐. 너한테 ${mainG}은 ${ELK[G[mainG]]} 기운이야.`,'고민별 십성'));
+    if(T.note)tagLines.push(y(T.note(inp.g)));
+    tagLines.push(y(`${n===0?T.zero:n<=2?T.few:T.many}${at.length?` ${at.join('·')} 기둥에 있어.`:''}`));
+    tagLines.push(y(T.subLine(R.tgc[T.sub])));
+    const fk=T.focus,fp=pk[fk];if(fp){const g2=gOf(tenGod(R.dm,fk==='day'?fp.branch:fp.branch));tagLines.push(y(`${T.focusWhy}. 너는 거기에 ${fp.branch}(${KOR(fp.branch)}), 너한테 ${I(g2)} 앉아 있어. ${g2===mainG?`고민의 중심 자리에 ${I(mainG)} 직접 있으니까, 이 고민은 네 인생에서 오래 크게 다루는 주제야.`:`그 자리는 ${G_MEAN[g2]}에 더 가까워서, ${inp.wish} 일도 그쪽 방식으로 풀리기 쉬워.`}`,'고민별 기둥'))}
+  }else{
+    tagLines.push(y(`건강은 사주에서 오행의 균형으로 봐. 옛사람들은 넘치는 ${EUN(ELK[avoid])} ${OH_ORGAN[avoid]}, 모자란 ${EUN(ELK[need])} ${OH_ORGAN[need]}${J(OH_ORGAN[need],'과','와')} 이어진다고 봤어.`,'오행 배속'));
+    tagLines.push(y(`병을 진단하는 게 아니라, 생활에서 조금 더 아끼면 좋은 쪽이라는 뜻이야. ${R.Y.weak?'너는 힘이 약한 쪽이라 몰아서 쓰면 금방 지쳐. 잠과 끼니부터 지켜.':R.Y.strong?'너는 힘이 센 쪽이라 쌓인 힘을 땀으로 빼 줘야 몸이 가벼워져.':'너는 힘이 고른 편이라, 모자란 하나만 챙기면 돼.'}`));
+    tagLines.push(y(`일간 ${R.dm}의 12운성은 ${R.us}. ${['장생','관대','건록','제왕'].includes(R.us)?'타고난 체력이 좋은 자리야. 대신 과신하기 쉬워.':['병','사','절','태'].includes(R.us)?'체력을 아껴 써야 하는 자리야. 회복 시간을 남보다 넓게 잡아.':'무리만 안 하면 꼾꼾하게 오래 가는 자리야.'}`,'12운성'))}
+  if(needG){const hit=needG===mainG||needG===T.sub;tagLines.push(y(`그리고 네가 채울 ${ELK[need]} 기운은 너한테 ${needG}, '${G_MEAN[needG]}'${J(G_MEAN[needG],'이야','야')}. ${!mainG?`${ELK[need]}을 채우면 ${OH_ORGAN[need]} 쪽이 편해진다고 봐.`.replace(`${ELK[need]}을`,EUL(ELK[need])):hit?`그래서 ${inp.wish} 고민에 바로 닿는 기운이야. 채우는 만큼 고민이 직접 풀려.`:`${inp.wish} 고민에 직접 닿진 않지만, ${G_BRIDGE[needG]} 돌아서 풀어 줘.`}`,'고민 × 용신'))}
+  if(mainG){const cg=R.DU.cur?gOf(tenGod(R.dm,R.DU.cur.p.stem)):null,yg=gOf(tenGod(R.dm,R.SW[0].stem)),ng=gOf(tenGod(R.dm,R.SW[1].stem));
+    tagLines.push(y(cg===mainG?`지금 10년 대운이 바로 ${mainG}의 계절이야. ${inp.wish} 문제가 요즘 유난히 크게 느껴지는 건 당연해. 움직이면 움직인 만큼 결과가 나는 때야.`:yg===mainG?`올해 ${R.SW[0].ko}년이 ${mainG}의 해야. ${inp.wish} 일이 올해 마음에 걸리는 건 운의 흐름도 있어. 미루지 말고 올해 안에 한 걸음 내디돼.`:ng===mainG?`내년 ${R.SW[1].ko}년이 ${mainG}의 해야. 올해는 준비하고 내년에 움직이면 힘을 받아.`:`지금 대운이나 올해, 내년에는 ${mainG} 기운이 직접 들어오진 않아. 그래서 운을 기다리기보다 장소와 습관으로 일부러 만들어야 하는 때야.`,'고민 × 운'))}
+  const tSal=R.salFull.filter(o=>T.sal.includes(o.n)).slice(0,2);
+  if(tSal.length){tagLines.push(b('놀람',`형! ${N} 스킬 중에 ${josa(inp.wish,'이랑','랑')} 이어진 게 있어! ${tSal.map(o=>o.n).join(', ')}!`));
+    tSal.forEach(o=>tagLines.push(y(`${o.n}(${SAL[o.n][0]}). ${SAL[o.n][2]} ${o.at.join('·')} 기둥에 있어.`)))}
+  else tagLines.push(b('웃음',`${inp.wish} 쪽 특수 스킬은 없지만, 그럴수록 장소 힘이 더 잘 들어!`));
+  const tRel=R.rel.filter(x=>T.relT.includes(x.t)&&(!x.w||x.w.includes(KOP[T.focus])));
+  if(tRel.length)tagLines.push(y(inp.wish==='애정'?`짝 자리에 ${tRel.map(x=>x.txt).join(', ')}${J(tRel[tRel.length-1].txt,'이','가')} 걸려 있어. ${tRel.some(x=>x.t==='육합')?'합이 있어서 한번 맺은 인연은 정이 깊어.':'부딪힘이 있어서 가까울수록 부딪히기도 해. 싸움이 아니라 서로 다듬는 중이라고 생각해.'}`:`${tRel.map(x=>x.txt).join(', ')}. ${T.relWhy}`,'고민별 합충'));
+  const tPlace=R.top.find(t=>t.p.wish.includes(inp.wish))||R.top[0];
+  if(tPlace)tagLines.push(y(`그래서 ${inp.wish} 고민이라면 오늘 고를 세 곳 중 <b>${tPlace.p.name}</b>부터 가. ${tPlace.p.wish.includes(inp.wish)?`'${inp.wish}' 태그가 붙은 곳이고, `:''}${tPlace.p.el===need?`네게 모자란 ${ELK[need]} 터야.`:mainG&&tPlace.p.el===G[mainG]?`${mainG} 기운인 ${ELK[tPlace.p.el]} 터야.`:`${ELK[tPlace.p.el]} 터야.`} ${COLOR[need]} 소품은 ${T.act}.`,'고민별 명당'));
+  sc('s7b',`장면 8-2. ${inp.wish} 고민을 사주로 읽으면`,'고른 고민에 맞는 십성·기둥·운·신살·합충만 골라 읽는다. 고민이 바뀌면 여기가 통째로 바뀐다','피드백: 고민별 차이',[
+    b('울먹',`형, 그런데 ${N} 고민은 ${josa(inp.wish,'이잖아','잖아')}. 그건 사주에서 어떻게 봐?`),
+    ...tagLines]);
+  sc('s8','장면 9. 어디서 채울까','피할 곳 먼저(악역) → 명당 카드(구원) → 3단 해설 → 나머지 두 곳','청월당 홍연 악역 vs 운명 · 논문 비보·3단 해설',[
+    y('그럼 이제, 새는 기운을 어디서 채우면 되는지 알려 줄게.'),
+    y('방법은 간단해. 모자란 기운은 그 기운이 센 땅에 가서 채우면 돼.'),
+    y('옛사람들도 모자란 땅에 숲을 심고 탑을 세워 채웠어. 그걸 비보(裨補)라고 해. 너한테는 장소가 비보야.','비보풍수'),
+    y('충청에는 명당이 열아홉 곳 있어. 그중에서 네가 피해야 할 곳부터 먼저 빼 볼게.'),
+    ...(R.bad.length?[ui(`[화면: 기 빠지는 곳] ${R.bad.map(p=>`${p.name}(${p.el})`).join(' · ')}`,`윤이 충청 지도를 펼치자 열아홉 개의 점이 반짝였다. 그중 ${R.bad.map(p=>p.name).join(', ')}의 불빛이 하나씩 꺼졌다.`),y(`${EUN(R.bad[0].name)} 좋은 곳이야. 다만 ${ELK[avoid]} 기운 터라서, ${I(ELK[avoid])} 이미 넉넉한 너한테는 ${EUL(POT[avoid])} 더 붓는 셈이 돼.`)]:[]),
+    b('윙크',`그럼 진짜 ${N}의 자리는 어디일까? ${ELK[need]} 기운이 센 곳이야!`),
+    ...(top?[ui(`[화면: 명당 카드] ${top.name} (${top.region} · ${top.el}) / 전해지는 이야기: ${top.story} / 확인된 사실: ${top.fact} / 출처: ${top.src} / 오늘의 처방: 추천 색 ${COLOR[need]}`,`그리고 지도 위의 한 점이 다른 점들보다 훨씬 밝게 타올랐다. ${top.region}, ${top.name}.`),
+      y(`크게 보면, ${EUN(top.name)} ${top.region}에 있는 ${ELK[top.el]} 기운 터야. ${top.el===need?`네가 기다리던 ${ELK[need]} 기운이 바로 여기 모여 있어.`:`${EUN(ELK[top.el])} ${EUL(ELK[need])} 살려 주는 기운이라 너한테 도움이 돼.`}`,'풍수 3단 해설'),
+      y(`여기에 대해선 이렇게 알려져 있어. ${top.fact}.`),
+      b('뿌듯',`그리고 여기엔 이런 이야기가 전해진대! ${top.story}!`),
+      y(`${COLOR[need]} 소품을 하나 챙겨서, 그 기운이 센 ${HOURTXT[BEST_TIME[need]]} 사이에 가 봐. ${top.el===need?'창가로 화분을 옮기는 것과 같아.':'모자란 기운을 옆에서 살려 주는 거야.'}`),
+      y(`평소에도 채울 수 있어. ${OH[need].act}. ${EUL(OH[need].item)} 곁에 두고, ${OH[need].taste} 나는 ${OH[need].food} 같은 걸 챙겨 먹어도 좋아. ${ELK[need]} 기운의 계절은 ${OH[need].season}, 숫자는 ${OH[need].num}이야.`,'오행 배속 처방'),
+      y('나머지 두 곳도 알려 줄게.'),
+      ui(`[화면: 추천 3곳] ${R.top.map((t,i)=>`${i+1}. ${t.p.name}(${t.p.el}, 점수 ${t.s})`).join(' / ')}`,`밝게 남은 점은 모두 세 개였다. ${R.top.map(t=>t.p.name).join(', ')}.`),
+      ...R.top.slice(1).map(t=>y(`${EUN(t.p.name)} ${t.p.story}${J(t.p.story,'이','가')} 전해지는 곳이야. ${t.p.el===need?`${ELK[need]} 기운이 센 곳이야.`:t.p.el===MOTHER[need]?`${ELK[t.p.el]} 터인데, ${EUN(ELK[t.p.el])} ${EUL(ELK[need])} 살려 주는 기운이야.`:`${ELK[t.p.el]} 터라서 큰 무리 없이 쉬어 가기 좋아.`}${t.p.wish.includes(inp.wish)?` 게다가 '${inp.wish}' 고민에도 잘 맞는 곳이야.`:''}`))]:[y('지금 데이터에는 딱 맞는 명당이 없어. 명당 목록을 늘려야 해.')])]);
+  sc('s9','장면 10. 입장 · 클로징 · 세계 밖으로','못 가도 바로 들어가 보게 하고, 감정 한 줄로 닫고, 다음 날로 잇는다','팀 PRD 입장 · 타이트 클로징 · 크랙 게임 속 폰',[
+    b('웃음',`당장 못 가도 괜찮아! 지금 바로 ${top?top.name:'명당'}에 들어가 볼 수 있어~`),
+    ui(`[입장하기] → 3D ${top?top.name:'명당'}에 ${ELK[need]} 속성 캐릭터로 입장 → 버프: ${ELK[need]} 기운 +1 · ${WAIT[need]} ${D[1]}`,`범이가 앞발로 지도 위의 점을 톡 누르자, 눈앞의 풍경이 접히듯 바뀌었다. 정신을 차려 보니 ${top?top.name:'명당'}이었다. 발밑에서 ${ELK[need]} 기운이 천천히 차올랐다.`),
+    y(WISH_END[inp.wish]),
+    y('누구도 네 대신 걸어 줄 수는 없어. 그래도 어디로 걸을지는 짚어 줄 수 있지.'),
+    b('웃음','아 맞다! 내일 아침에 범이가 문자 보낼게~'),
+    ui(`[범이 문자] ${N}! 어제 기운 받았지? 오늘은 ${ELK[avoid]} 기운 센 데만 조심하고, ${COLOR[need]} 하나 챙겨 다녀~ 범이가 지켜본다범`),
+    ui(`[인증샷 카드] ${STEMCOLOR[R.dm]} ${ANIMAL[pk.day.branch]} ${N} · 오늘의 터 ${top?top.name:'-'} · 채운 기운 ${ELK[need]}`)]);
+  const relKey=R.rel.filter(x=>!['병존','간여지동'].includes(x.t)),relDup=R.rel.filter(x=>['병존','간여지동'].includes(x.t));
+  const yy=R.yangN===R.nCell?'양팔통':R.yangN===0?'음팔통':null;
+  scD('d5','더 보기 5. 글자끼리의 관계 (합·충·형·해, 병존, 음양)','글자들이 손잡고 부딪히는 모습을 사람 관계처럼 풀고, 충도 기폭제로 읽는다','도화도르 순서 4 · 포스텔러 관계 탭',[
+    b('놀람','형, 여덟 글자끼리도 친하고 싸우고 그래?'),
+    y('그럼. 손잡는 걸 합(合), 부딪히는 걸 충(沖)이라고 해. 합이라고 무조건 좋고 충이라고 무조건 나쁜 게 아니야. 어디서 얼마나 붙어 있느냐가 중요해.'),
+    ...(relKey.length?[ui(`[화면: 관계 선] ${relKey.map(x=>`${x.txt}${x.w?`(${x.w})`:''}`).join(' · ')}`,`윤이 붓끝으로 글자와 글자 사이에 가는 선을 이었다. ${relKey.map(x=>x.txt).join(', ')}.`),
+      ...[...new Set(relKey.map(x=>x.t))].map(t=>{const xs=relKey.filter(x=>x.t===t);return y(`${xs.map(x=>x.w?`${x.txt}(${x.w} 기둥)`:x.txt).join(', ')}. ${REL_M[t]}${xs.some(x=>x.nr)?' 바로 옆 칸끼리라서 더 세게 작용해.':''}`)})]
+      :[y('네 여덟 글자는 서로 크게 손잡거나 부딪히는 게 없어. 조용하고 안정된 판이라는 뜻이야.')]),
+    ...(relDup.length?[y(`그리고 ${relDup.map(x=>x.txt).join(', ')}. ${[...new Set(relDup.map(x=>REL_M[x.t]))].join(' ')}`),b('뿌듯','같은 속성 콤보구나!')]:[]),
+    y(`마지막으로 음양(陰陽). 네 사주 ${R.nCell}글자 중 ${R.yangN}개가 밖으로 뻗는 양, ${R.nCell-R.yangN}개가 안으로 모으는 음이야. ${yy==='양팔통'?'전부 양이라서 양팔통이라고 불러. 추진력과 리더십이 아주 세.':yy==='음팔통'?'전부 음이라서 음팔통이라고 불러. 치밀하고 끝까지 버티는 힘이 아주 세.':R.yangN>R.nCell/2?'양이 조금 더 많아서 먼저 움직이는 편이야.':R.yangN<R.nCell/2?'음이 조금 더 많아서 신중하게 다지고 움직이는 편이야.':'반반이라 움직일 때와 쉴 때를 고르게 알아.'}`,'음양')]);
+  const DU=R.DU,cur=DU.cur,tgName=c=>tenGod(R.dm,c),tgMean=c=>TG[tenGod(R.dm,c)][1];
+  scD('d6','더 보기 6. 운의 흐름 (대운·세운)','사주는 타고난 카드, 운은 그 카드가 지나는 계절. 10년 계절과 올해 날씨를 채울 기운과 잇는다','포스텔러 대운 · 도화도르 운 리딩',[
+    y('사주가 타고난 카드라면, 운은 그 카드가 지나가는 계절이야. 10년마다 바뀌는 큰 계절을 대운(大運), 해마다 바뀌는 날씨를 세운(歲運)이라고 해.'),
+    y(`너는 대운이 ${DU.fwd?'앞으로':'거꾸로'} 흐르고, ${DU.su}살 무렵에 첫 계절이 바뀌어. ${inp.g==='M'?'남자':'여자'}이고 태어난 해 하늘 글자가 ${YANG(pk.year.stem)?'양':'음'}이라서 방향이 이렇게 정해져.`),
+    ui(`[화면: 대운 띠] ${DU.list.map(d=>`${d.age}세 ${d.p.stem}${d.p.branch}`).join(' · ')}`),
+    ...(cur?[y(`지금 너는 ${cur.age}살부터 시작된 ${cur.p.stem}${cur.p.branch}(${cur.p.ko}) 대운에 있어. ${GWA(ELK[cur.p.els[0]])} ${ELK[cur.p.els[1]]}의 계절이야. ${cur.p.els.includes(need)?`네게 모자란 ${ELK[need]} 기운이 들어오는 10년이라 하나씩 풀리기 쉬워.`:cur.p.els.includes(avoid)?`조심할 ${ELK[avoid]} 기운이 센 10년이라, 장소와 습관으로 ${ELK[need]} 기운을 일부러 채우는 게 중요해.`:'큰 치우침 없는 계절이라 네 힘대로 가면 돼.'} 이 계절의 하늘 글자는 너한테 ${tgName(cur.p.stem)}, '${tgMean(cur.p.stem)}'${J(tgMean(cur.p.stem),'이야','야')}.`,'대운')]:[y('아직 첫 대운 전이야. 지금은 태어난 달 기둥의 기운으로 지내.')]),
+    y(`올해 ${R.thisY}년은 ${R.SW[0].stem}${R.SW[0].branch}(${R.SW[0].ko})년. 하늘 글자가 너한테 ${tgName(R.SW[0].stem)}, '${tgMean(R.SW[0].stem)}'의 해야. ${yearMsg(R.SW[0])}`,'세운'),
+    y(`내년 ${R.thisY+1}년 ${R.SW[1].stem}${R.SW[1].branch}(${R.SW[1].ko})년은 ${tgName(R.SW[1].stem)}, '${tgMean(R.SW[1].stem)}'의 해야. ${yearMsg(R.SW[1])}`),
+    b('뿌듯','같은 해가 와도 사람마다 다르게 받는구나! 그래서 남의 신년운세가 나랑 안 맞았던 거야~'),
+    y('대운이 바뀌는 나이는 태어난 날부터 가까운 절기까지 날짜를 세서 셋으로 나눈 값이야. 만세력마다 한두 해 차이가 날 수 있어.')]);
+  scD('d7','더 보기 7. 명당은 어떻게 고를까 (풍수 기초 · 윤과 범이 이야기)','사주(사람)와 풍수(땅)를 잇는 세계관 배경과 풍수 기본 용어','논문 정리 md · 비보풍수 · 충청 풍수설화',[
+    b('놀람','형, 근데 명당은 대체 어떻게 알아보는 거야?'),
+    y('풍수(風水)는 바람 풍(風)에 물 수(水). 바람을 갈무리하고 물을 얻는 땅, 장풍득수(藏風得水)가 좋은 땅이라는 뜻이야.'),
+    y('제일 기본은 배산임수(背山臨水). 뒤로는 산을 등지고 앞으로는 물을 바라보는 자리야. 옛 마을들이 대부분 이렇게 앉았어.'),
+    y('그 자리를 네 방향에서 감싸는 산을 사신사(四神砂)라고 해. 왼쪽 청룡, 오른쪽 백호, 앞쪽 주작, 뒤쪽 현무. 청룡은 나무의 초록, 주작은 불의 빨강, 백호는 쇠의 흰색, 현무는 물의 검정이야.'),
+    b('웃음','백호! 범이 친척이다~'),
+    y('명당은 세 단계로 봐. 먼저 산줄기가 어디서 흘러왔는지, 다음은 그 자리를 둘러싼 산과 물, 마지막으로 기운이 딱 모이는 자리, 혈(穴)을 찾아.','3단 해설 · 박경정 2021'),
+    y('완벽한 땅은 드물어. 그래서 옛사람들은 모자란 곳에 숲을 심고, 탑을 세우고, 연못을 팠어. 땅의 모자란 기운을 사람이 채우는 것, 그게 비보(裨補)야.','비보풍수'),
+    y('사주도 똑같아. 여덟 글자에 모자란 기운이 있으면, 그 기운이 센 땅에 가서 채우면 돼. 사람의 비보지.'),
+    y('나는 땅을 읽는 사람, 지관(地官)이야. 조선에서는 음양과라는 시험으로 땅 보는 관리를 뽑기도 했어. 충청에도 지관이 명당을 잡아 준 이야기가 많이 전해져.','윤 배경 · 서훈정 2005'),
+    b('뿌듯','그리고 범이는 산신령님 곁을 지키는 호랑이야! 산길은 범이가 제일 잘 알아!','범이 배경 · 산신도'),
+    y('다만 기억해. 풍수도 사주도 정답표가 아니라 오래 쌓인 지혜야. 학파마다 해석이 다르고, 결국 걷는 건 너야.','유파 차이 고지')]);
+  S.push(...Dp);
+  return S;
+}
+
+function render(){
+  const w=document.querySelector('#wish button[aria-pressed=true]')?.dataset.w||'학업';
+  const hv=$('#hh').value;
+  const inp={name:$('#nm').value.trim(),y:+$('#yy').value,m:+$('#mm').value,d:+$('#dd').value,h:hv===''?null:+hv,hLabel:$('#hh').selectedOptions[0].textContent,wish:w,g:$('#gd').value};
+  if(!inp.y||inp.m<1||inp.m>12||inp.d<1||inp.d>31){$('#out').innerHTML='<p>생년월일을 확인해 주세요.</p>';return}
+  const R=analyze(inp),P=R.P;
+  $('#calc').innerHTML=`<h2>사주 계산 근거</h2>
+   <div class="pil">${[['hour','시'],['day','날'],['month','달'],['year','해']].map(([k,ko])=>`<div><span>${ko}</span><b>${P[k]?P[k].stem:'?'}</b><b>${P[k]?P[k].branch:'?'}</b><span>${P[k]?P[k].els.map(e=>ELK[e]).join('·'):'모름'}</span></div>`).join('')}</div>
+   <dl class="kv"><dt>일간</dt><dd>${R.dm} (${ELK[R.dmEl]}) · ${DM[R.dm][0]}</dd><dt>일주 별명</dt><dd>${STEMCOLOR[R.dm]} ${ANIMAL[P.day.branch]}</dd><dt>태어난 계절</dt><dd>월지 ${R.mb} · ${R.season}</dd><dt>오행 개수</dt><dd>${EL.map(e=>`${ELK[e]} ${R.cnt[e]}`).join(' · ')}</dd><dt>강약</dt><dd>${R.Y.label} (돕는 기운 ${Math.round(R.Y.ratio*100)}%, 월지 ×3·일지 ×1.5)</dd><dt>채울 기운</dt><dd><b>${ELK[R.pick.need]}</b></dd><dt>피할 기운</dt><dd><b>${ELK[R.pick.avoid]}</b></dd><dt>용신 근거</dt><dd>${R.Y.why} (개수만 보면 채울 ${ELK[R.A.need]} · 피할 ${ELK[R.A.avoid]})</dd><dt>12운성</dt><dd>${R.dm} → 일지 ${P.day.branch}: ${R.us}</dd><dt>합충 등</dt><dd>${R.rel.map(x=>x.txt).join(', ')||'없음'}</dd><dt>음양</dt><dd>양 ${R.yangN} · 음 ${R.nCell-R.yangN}</dd><dt>대운</dt><dd>${R.DU.fwd?'순행':'역행'}, 대운수 ${R.DU.su} · 지금 ${R.DU.cur?R.DU.cur.age+'세 '+R.DU.cur.p.stem+R.DU.cur.p.branch:'대운 전'}</dd><dt>세운</dt><dd>${R.thisY} ${R.SW[0].stem}${R.SW[0].branch} · ${R.thisY+1} ${R.SW[1].stem}${R.SW[1].branch}</dd><dt>십성 묶음</dt><dd>${TGROUP.map(g=>`${g[0]} ${R.tgc[g[0]]}`).join(' · ')}</dd><dt>신살(핵심)</dt><dd>${R.sal.map(o=>`${o.n}(${o.at.join('·')})`).join(', ')||'없음'}</dd><dt>신살(전체 판별)</dt><dd>${R.salFull.length}개 중 핵심 ${R.sal.length}개만 이야기에 사용</dd><dt>오늘 일진</dt><dd>${R.today.stem}${R.today.branch} (${R.today.els.map(e=>ELK[e]).join('·')})</dd><dt>추천 3곳</dt><dd>${R.top.map(t=>`${t.p.name}(${t.p.el}, ${t.s}점)`).join(', ')}</dd><dt>피할 곳</dt><dd>${R.bad.map(p=>p.name).join(', ')||'없음'}</dd></dl>
+   <p class="small" style="margin:10px 0 0">명당 점수: 피할 기운 터는 제외, 채울 기운 터 +3, 채울 기운을 살리는 터 +1, 고민 태그가 맞으면 +2, 고민의 십성 기운(예: 직장=관성) 터면 +1. 팀 기획서에 가중치가 아직 미정이라 임시로 정했어요.</p><p class="flag">시간은 한국 표준시 그대로라서, 시 경계 근처에 태어난 사람은 포스텔러(지역시 보정)와 시주가 다를 수 있어요. 용신은 억부 → 조후 → 개수 순서의 간이 규칙이라 유파마다 결과가 다를 수 있어요.</p>`;
+  const S=script(inp,R);window._S=S;
+  $('#flow').innerHTML=S.map(s=>`<a href="#${s.id}">${s.title.split('.')[0]}</a>`).join('');
+  draw();
+  window._txt=S.map(s=>`## ${s.title}\n목적: ${s.goal}\n`+s.lines.map(([w,e,t])=>`${w==='y'?'윤':w==='b'?'범이':w==='n'?'지문':'화면'}${e?`(${e})`:''}: ${t.replace(/<[^>]+>/g,'')}`).join('\n')).join('\n\n');
+}
+const YA=['윤이 말했다.','윤이 덤덤하게 말했다.','윤이 패철을 내려다보며 말했다.','윤이 잠시 뜸을 들이고 말을 이었다.','윤이 낮은 목소리로 말했다.','윤이 등불을 조금 더 가까이 들었다.'];
+const BA={놀람:'범이가 눈을 동그랗게 뜨고 외쳤다.',울먹:'범이가 귀를 축 늘어뜨린 채 울상을 지었다.',웃음:'범이가 꼬리를 붕붕 흔들며 웃었다.',윙크:'범이가 한쪽 눈을 찡긋했다.',뿌듯:'범이가 가슴을 쭉 펴고 말했다.','침 흘림':'범이가 침을 꼴깍 삼켰다.','':'범이가 말했다.'};
+let mode='novel';
+function draw(){
+  const S=window._S||[];let yi=0;
+  if(mode==='novel'){
+    $('#out').className='novel';
+    $('#out').innerHTML=S.map(s=>`${s.fold&&s.id==='d1'?'<h3 style="margin-top:40px">더 보기</h3><p class="goal">궁금한 사람만 펼쳐 보는 자세한 풀이예요.</p>':''}<${s.fold?'details':'section'} id="${s.id}">${s.fold?`<summary style="cursor:pointer;font-weight:700;margin:10px 0">${s.title}</summary>`:`<h3>${s.title.replace(/^장면 /,'')}<span class="hk">${s.hook}</span></h3><p class="goal">이 장면의 목적: ${s.goal}</p>`}${s.lines.map(([w,e,t,h,nv])=>{
+      if(w==='n')return `<p class="nar">${t}</p>`;
+      if(w==='ui')return nv?`<p class="nar">${nv}</p>`:`<p class="nar">${t.replace(/^\[[^\]]*\]\s*/,'').replace(/^화면:\s*/,'')}</p>`;
+      if(w==='y')return `<p><q class="yq">${t}</q> ${YA[(yi++)%YA.length]}${h?`<span class="hk">${h}</span>`:''}</p>`;
+      return `<p><q class="bq">${t}</q> ${BA[e]||BA['']}${h?`<span class="hk">${h}</span>`:''}</p>`}).join('')}</${s.fold?'details':'section'}>`).join('');
+  }else{
+    $('#out').className='';
+    $('#out').innerHTML=S.map(s=>`<section class="scene" id="${s.id}"><h3>${s.title}<span class="hk">${s.hook}</span></h3><p class="goal">목적: ${s.goal}</p>${s.lines.map(([w,e,t,h])=>`<div class="ln ${w}"><span class="w">${w==='y'?'윤':w==='b'?'범이':w==='n'?'지문':'화면'}${e?`<span class="e">${e}</span>`:''}</span><span class="t">${t}${h?`<span class="hk">${h}</span>`:''}</span></div>`).join('')}</section>`).join('');
+  }
+}
+$('#modeBtn').addEventListener('click',ev=>{mode=mode==='novel'?'script':'novel';ev.currentTarget.textContent=mode==='novel'?'대본으로 보기':'소설로 읽기';draw()});
+$('#f').addEventListener('submit',ev=>{ev.preventDefault();render()});
+$('#hkBtn').addEventListener('click',ev=>{const on=document.body.classList.toggle('nohook');ev.currentTarget.textContent=on?'훅 라벨 보기':'훅 라벨 숨기기'});
+$('#copy').addEventListener('click',async ev=>{try{await navigator.clipboard.writeText(window._txt||'');ev.currentTarget.textContent='복사했어요'}catch(_){ev.currentTarget.textContent='복사가 막혀 있어요'}setTimeout(()=>ev.currentTarget.textContent='대본 텍스트 복사',1800)});
+render();
+}
+</script>
+</body>
+</html>
