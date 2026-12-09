@@ -428,10 +428,13 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 20px;bor
 <script src="js/오늘의운세_문구.js"></script>
 <script src="js/게임지도_데이터.js"></script>
 <script src="js/명당_61곳_데이터.js"></script>
+<script src="js/세부고민_해석문구.js"></script>
 <script src="js/게임지도.js"></script>
 <script>
 /* ---- 명당 데이터: js/places.js (61곳) ---- */
 const P=window.PLACES.map(p=>({...p,story:p.title+' · '+p.say}));
+// 고민 해석 문구: 세부 고민(예: 취업)을 골랐으면 그 문구, 아니면 큰 고민 문구
+function hkFor(p,w){const sub=state.subs&&state.subs[w];return (sub&&window.HKSUB[p.id]&&HKSUB[p.id][sub])||(p.hk&&p.hk[w])||''}
 // 지도 좌표: 이전에 정밀 지오코딩한 13곳은 그 값 유지
 const KEEP={"보문산":[0,0],"식장산":0,"계족산 황톳길":0,"유성온천":0,"만인산 태조대왕태실":0,"우암사적공원":0,"동춘당":0,"구봉산 신선바위":0,"영동 영국사 은행나무":0,"금산 보석사 은행나무":0,"보은 정이품송":0,"천안 광덕사 호두나무":0,"태안 꽃지 할미할아비바위":0};
 (function(){const old=window.MAPDATA.places||[],oldNames=["보문산","식장산","계족산 황톳길","유성온천","괴곡동 느티나무","만인산 태조대왕태실","우암사적공원","동춘당","구봉산 신선바위","금병산","영동 영국사 은행나무","금산 보석사 은행나무","보은 정이품송","천안 광덕사 호두나무","예산 용궁리 백송","태안 꽃지 할미할아비바위","서산 용현리 마애여래삼존상","공주 유구·마곡 (십승지)","예산 남연군묘"];
@@ -479,7 +482,7 @@ function renderBoard(){const L=getLog(),els=new Set(L.map(v=>v.el)),visited=new 
 
 /* ---- 명당 상세 ---- */
 function openPlace(id,why){const p=P[id];const myW=state.result?state.result.wishes:[];const R=RULE[p.el];
-  const hk=Object.entries(p.hk||{}).sort((a,b)=>(myW.includes(b[0])-myW.includes(a[0])));
+  const hk=Object.keys(p.hk||{}).map(w=>[w,hkFor(p,w)]).sort((a,b)=>(myW.includes(b[0])-myW.includes(a[0])));
   const mid=(p.cf||'').startsWith('중간');
   document.getElementById('sheet-body').innerHTML=`
    <div class="tiny">${p.region}</div><h1 style="font-size:24px;margin-top:2px">${p.name}</h1>
@@ -489,7 +492,7 @@ function openPlace(id,why){const p=P[id];const myW=state.result?state.result.wis
    ${mid?`<div class="tiny" style="margin-bottom:8px">※ 지역에서 전해지는 이야기예요. 자세한 내용은 출처마다 조금씩 달라요.</div>`:''}
    ${why?`<div class="why" style="margin-bottom:10px">추천 이유 · ${why}</div>`:''}
    <div class="kv"><div class="k">전해지는 이야기</div>${p.say}</div>
-   ${hk.map(([w,t])=>`<div class="kv"><div class="k">${w} 고민이라면</div>${t}</div>`).join('')}
+   ${hk.map(([w,t])=>`<div class="kv"><div class="k">${(state.subs&&state.subs[w])||w} 고민이라면</div>${t}</div>`).join('')}
    <div class="kv"><div class="k">왜 ${ELNAME[p.el]} 기운?</div>${p.why?p.why+' · ':''}${R.mean}</div>
    ${p.md?`<div class="kv"><div class="k">명당 이야기</div>${p.md}</div>`:''}
    <div class="kv"><div class="k">확인된 사실</div>${p.fs||p.fact}</div>
@@ -550,8 +553,8 @@ function renderResult(){const r=state.result,[cn,cc]=COLOR[r.need];
     ?`<p style="margin:0 0 8px">${F.summary}</p>${F.cautions.map(t=>`<li>${t}</li>`).join('')}<div class="why" style="margin-top:10px">${F.urgent} 아래 명당 3곳을 골라 뒀어요.</div><p class="tiny">생성 문구 ${FORTUNE.version} · 일간 ${S.dayMaster} × 일진 ${tj.stem+tj.branch} (${F.rel})</p>`
     :`<li class="muted">일간 ${S.dayMaster} × 오늘 일진 ${tj.stem+tj.branch} 조합의 문구는 아직 생성 전이에요.</li>`;
   const FL=FLOW[r.wishes[0]];document.getElementById('r-course').innerHTML=FL?`<p style="margin:0 0 10px">${FL.intro}</p><ol style="margin:0;padding-left:20px">${FL.steps.map(t=>`<li>${t}</li>`).join('')}</ol>`:'';document.getElementById('r-course-wrap').hidden=!FL;
-  document.getElementById('r-places').innerHTML=r.top.map((t,i)=>{const p=t.p;const why=[p.el===r.need?`채울 기운 ${p.el}`:null,t.wm.length?`고민 '${t.wm.join(', ')}'`:null].filter(Boolean).join(' + ')||'피할 기운과 겹치지 않는 곳';
-    return `<div class="card pcard"><div class="row"><span class="rank grow">추천 ${i+1}</span><span class="el ${p.el}">${p.el}</span></div><h3>${p.name}</h3><span class="tiny">${p.region}</span><div class="why">${why}</div><p style="margin:0 0 4px;color:var(--gold);font-weight:800">"${p.title}"</p><p class="muted" style="margin:0">${(p.hk&&p.hk[r.wishes[0]])||p.say}</p><div class="row" style="margin-top:auto"><button class="btn grow" onclick="openPlace(${p.id},'${why}')">자세히</button><button class="btn gold grow" onclick="enter(${p.id})">입장</button></div></div>`}).join('');
+  document.getElementById('r-places').innerHTML=r.top.map((t,i)=>{const p=t.p;const why=[p.el===r.need?`채울 기운 ${p.el}`:null,t.wm.length?`고민 '${t.wm.map(w=>state.subs[w]?w+'·'+state.subs[w]:w).join(', ')}'`:null].filter(Boolean).join(' + ')||'피할 기운과 겹치지 않는 곳';
+    return `<div class="card pcard"><div class="row"><span class="rank grow">추천 ${i+1}</span><span class="el ${p.el}">${p.el}</span></div><h3>${p.name}</h3><span class="tiny">${p.region}</span><div class="why">${why}</div><p style="margin:0 0 4px;color:var(--gold);font-weight:800">"${p.title}"</p><p class="muted" style="margin:0">${hkFor(p,r.wishes[0])||p.say}</p><div class="row" style="margin-top:auto"><button class="btn grow" onclick="openPlace(${p.id},'${why}')">자세히</button><button class="btn gold grow" onclick="enter(${p.id})">입장</button></div></div>`}).join('');
   document.getElementById('rx-color').style.background=cc;document.getElementById('rx-colorname').textContent=cn;
   document.getElementById('rx-text').textContent=`(예시) ${cn} 소품 하나 챙기고, 물가를 10분 걸어 보기`;
   const first=r.top[0].p.name;
