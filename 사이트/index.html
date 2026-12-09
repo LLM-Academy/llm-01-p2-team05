@@ -4,7 +4,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@700;800&family=Gowun+Batang&display=swap" rel="stylesheet">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>명당맵 — 내 사주에 맞는 명당 찾기</title>
+<title>소원길 — 내 사주에 맞는 명당 찾기</title>
 <style>
 :root{--bg:#0d1216;--panel:#161e24;--panel2:#1d272e;--line:#2a3640;--text:#ece6d6;--muted:#9aa3a8;--gold:#e0b272;
 --wood:#6fbf73;--fire:#e2725b;--earth:#d9b45a;--metal:#cfd6dc;--water:#5aa6e0;--r:14px}
@@ -231,21 +231,20 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 20px;bor
 .fsearch{flex:1;max-width:340px;padding:8px 12px;border-radius:99px;border:1px solid #3a3f4a;background:#12161c;color:#eee}
 .chip.on{border-color:#e9c77b;color:#ffe39a}
 
+/* 표지 제목 글자: 금빛 명조 + 보라 별빛 (예전 제목 그림과 같은 느낌) */
+.cover .logo-word{margin:.5vh auto 3vh;font-family:"Nanum Myeongjo",serif;font-weight:800;font-size:clamp(76px,17vw,168px);line-height:1;letter-spacing:.04em;display:flex;justify-content:center;gap:.06em;color:#dca865;background:linear-gradient(180deg,#f3cf8e 0%,#dca865 55%,#b98443 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 6px 10px rgba(10,5,30,.6))}
+.cover .logo-word span{position:relative}
+.cover .logo-word span::after{content:"✦";position:absolute;left:50%;bottom:.02em;transform:translateX(-50%);font-size:.18em;-webkit-text-fill-color:#b77ad8;color:#b77ad8;filter:drop-shadow(0 0 6px rgba(183,122,216,.8))}
 /* 사주 입력 뒤 캐릭터 추천 대화 */
-#guide{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(620px,calc(100% - 24px));z-index:150;display:none;padding:16px 18px 12px;background:rgba(8,11,20,.97);border:1px solid rgba(224,178,114,.6);border-radius:18px;box-shadow:0 10px 40px rgba(0,0,0,.6);max-height:62vh;overflow:auto}
-#guide.on{display:block}
-#guide .gbox{max-width:640px;margin:0 auto}
-#guide .gnum{font-size:12px;color:var(--gold);letter-spacing:.2em;margin-bottom:6px}
-#guide .gt{display:flex;gap:10px;align-items:flex-start;margin:6px 0;opacity:0;transform:translateY(8px);transition:.4s}
-#guide .gt.show{opacity:1;transform:none}
-#guide .gt i{flex:none;font-style:normal;width:40px;height:40px;border-radius:50%;border:1px solid var(--gold);display:flex;align-items:center;justify-content:center;font-size:20px;background:#141a2a}
-#guide .gt div{background:#141a2a;border-radius:12px;padding:8px 12px;font-size:14.5px;line-height:1.6}
-#guide .gt b{display:block;color:var(--gold);font-size:12px;margin-bottom:2px}
-#guide .gbtns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;opacity:0;transition:.4s}
-#guide .gbtns.show{opacity:1}
-#guide .gbtns button{flex:1;min-width:120px;padding:12px;border-radius:99px;font-weight:700;cursor:pointer;border:1px solid var(--gold);background:transparent;color:var(--gold)}
+/* 추천 대화: 앞 장면(만세력·패철)과 같은 초상화 + 말풍선. 위쪽은 지도가 보이게 비워 둠 */
+#guide{position:fixed;inset:0;z-index:150;display:none;flex-direction:column;justify-content:flex-end;align-items:center;padding:0 18px;background:linear-gradient(180deg,rgba(5,7,13,0) 22%,rgba(5,7,13,.88) 46%,rgba(5,7,13,.97) 100%);cursor:pointer}
+#guide.on{display:flex}
+#guide .gnum{display:inline-block;font-size:13px;color:#1b1408;background:var(--gold);border-radius:99px;padding:3px 12px;font-weight:700;margin-bottom:8px}
+#guide .gbtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#guide .gbtns button{flex:1;min-width:130px;max-width:240px;min-height:46px;padding:10px 16px;border-radius:99px;font-weight:700;font-size:15px;cursor:pointer;border:1px solid var(--gold);background:rgba(10,14,24,.85);color:var(--gold)}
 #guide .gbtns button.go{background:var(--gold);color:#1b1408}
-#guide .gskip{display:block;margin:10px auto 0;background:none;border:0;color:var(--muted);font-size:13px;cursor:pointer;text-decoration:underline}
+#guide .glinks{display:flex;gap:14px;justify-content:center;margin-top:6px}
+#guide .gskip{background:none;border:0;color:#cfc6b2;font-size:13px;cursor:pointer;text-decoration:underline;min-height:32px}
 
 /* 스토리 입력 */
 .sin{transition:opacity .4s;margin-top:10px}
@@ -315,14 +314,14 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 20px;bor
 }
 
 /* 말풍선은 항상 화면 아래 같은 자리에 고정. 입력 칸은 그 위에 나옴 */
-#cap{position:static;padding-bottom:calc(150px - 2vh)}#rcap{position:static;padding-bottom:calc(7vh + 150px)}
+#cap{position:static;padding-bottom:calc(150px - 2vh)}#rcap{position:static;padding-bottom:calc(7vh + 150px)}#gcap{position:static;padding-bottom:calc(7vh + 150px)}
 .vnb.show{position:absolute;left:0;right:0;margin:0 auto;bottom:7vh;width:min(860px,94vw);z-index:3}
 .vn-bub{height:118px;min-height:0;overflow:hidden}
 #cap .dots{position:absolute;left:0;right:0;bottom:2.4vh;margin:0}
 #cap .tapnote,#rcap .tapnote{display:none}
 #ritual{padding-bottom:0}
 @media (max-width:760px){
- #cap{padding-bottom:calc(212px - 2vh)}#rcap{padding-bottom:calc(7vh + 212px)}
+ #cap{padding-bottom:calc(212px - 2vh)}#rcap{padding-bottom:calc(7vh + 212px)}#gcap{padding-bottom:calc(7vh + 212px)}
  .vn-bub{height:132px;font-size:15px;padding:30px 18px 18px}
 }
 
@@ -342,7 +341,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 20px;bor
  .vn-p{top:0;bottom:auto}.vn-p.L{left:2px}.vn-p.R{right:2px}
  .vn-p img{width:auto;height:122px}.vn-p.hong img{height:100px;margin-top:22px}
  .vn-p i{width:104px;min-width:104px;font-size:13px;padding:6px 0 7px;margin-top:-22px}
- #cap{padding-bottom:calc(250px - 2vh)}#rcap{padding-bottom:calc(7vh + 250px)}
+ #cap{padding-bottom:calc(250px - 2vh)}#rcap{padding-bottom:calc(7vh + 250px)}#gcap{padding-bottom:calc(7vh + 250px)}
 }
 /* 말하는 사람만 왼쪽에 */
 .vnb{padding:0 0 0 120px}
@@ -358,14 +357,14 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 20px;bor
 .vn-p img,.vn-p.yun img{height:190px;width:auto;filter:drop-shadow(0 3px 8px rgba(0,0,0,.5))}
 .vn-p.hong img{height:150px}
 .vn-p i{width:184px;min-width:184px;margin:-26px auto 0;padding:11px 0 12px;font-size:16px;letter-spacing:.25em;color:#f3e2b6;text-shadow:0 1px 2px #1a0e08}
-#cap{padding-bottom:calc(204px - 2vh)}#rcap{padding-bottom:calc(7vh + 204px)}
+#cap{padding-bottom:calc(204px - 2vh)}#rcap{padding-bottom:calc(7vh + 204px)}#gcap{padding-bottom:calc(7vh + 204px)}
 @media (max-width:760px){
  .vnb{padding:100px 0 0}
  .vnb:not(.narb) .vn-bub{height:140px;padding:50px 56px 14px 28px;font-size:15px}
  .vn-p.L{left:4px;top:0;bottom:auto;width:128px}
  .vn-p img,.vn-p.yun img{height:128px}.vn-p.hong img{height:104px;margin-top:24px}
  .vn-p i{width:128px;min-width:128px;font-size:13px;padding:8px 0 9px;margin-top:-18px}
- #cap{padding-bottom:calc(266px - 2vh)}#rcap{padding-bottom:calc(7vh + 266px)}
+ #cap{padding-bottom:calc(266px - 2vh)}#rcap{padding-bottom:calc(7vh + 266px)}#gcap{padding-bottom:calc(7vh + 266px)}
 }
 </style>
 </head>
@@ -378,7 +377,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 20px;bor
  <div class="cover" id="cover">
   <img class="emblem-img" src="img/emblem.png" alt="">
   <div class="kicker">내 사주에 꼭 맞는 기운을 찾을 기회</div>
-  <img class="logo-art" src="img/title.png" alt="명당맵">
+  <h1 class="logo-word" aria-label="소원길"><span>소</span><span>원</span><span>길</span></h1>
   <p class="hook">사주로 찾는 오늘의 명당, 들어가서 기운 받기</p>
   <button class="enter" onclick="startPrologue()">입장하기</button>
  </div>
@@ -404,7 +403,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 20px;bor
 
 
 <header>
-  <a class="logo" href="#home">명당맵</a>
+  <a class="logo" href="#home">소원길</a>
   <button class="hbtn gold" id="sajuBtn" onclick="state.result?go('result'):openSaju()">내 사주 입력</button>
 </header>
 
@@ -475,7 +474,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 20px;bor
     <div class="row" style="justify-content:center"><span class="el" id="c-el">水</span><b id="c-place">명당</b></div>
     <div class="buff" style="font-size:24px;margin:8px 0" id="c-buff"></div>
     <div class="tiny" id="c-date"></div>
-    <div class="tiny" style="margin-top:8px;color:var(--gold)">명당맵</div>
+    <div class="tiny" style="margin-top:8px;color:var(--gold)">소원길</div>
   </div>
   <div class="row" style="justify-content:center;margin-top:18px">
     <button class="btn gold">이미지로 저장</button>
@@ -490,7 +489,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 20px;bor
 </section>
 </main>
 
-<footer>명당맵의 풀이와 추천은 재미와 참고를 위한 것이며 효과를 약속하지 않아요. 보호수·종교시설은 관람 예절을 지켜 주세요.</footer>
+<footer>소원길의 풀이와 추천은 재미와 참고를 위한 것이며 효과를 약속하지 않아요. 보호수·종교시설은 관람 예절을 지켜 주세요.</footer>
 
 <!-- ============ 명당 상세 시트 ============ -->
 <div class="scrim" id="scrim" onclick="closeSheet()"></div>
@@ -637,11 +636,12 @@ function openPlace(id,why){const p=P[id];const myW=state.result?state.result.wis
    ${p.food?`<div class="kv"><div class="k">근처에서 먹기</div>${p.food}</div>`:''}
    <div class="kv"><div class="k">관람 주의</div><span class="muted">${p.care||'보호수·종교시설은 관람 예절을 지켜 주세요.'}</span></div>
    <div class="kv"><div class="k">출처</div><span class="muted">${p.src}</span></div>
-   <button class="btn gold block" style="margin-top:14px" onclick="enter(${p.id})">3D로 입장해 기운 받기</button>
+   ${fromGuide?`<div class="row" style="margin-top:14px"><button class="btn gold grow" onclick="closeSheet();gi++;startGuideAt()">다른 추천 명당 볼래</button><button class="btn grow" onclick="closeSheet();go('result')">전체 리포트 보기</button></div>`:''}
+   <button class="btn ${fromGuide?'':'gold '}block" style="margin-top:${fromGuide?8:14}px" onclick="enter(${p.id})">3D로 입장해 기운 받기</button>
    ${state.result?'':`<button class="btn block" style="margin-top:8px" onclick="closeSheet();openSaju()">내 사주로 맞는지 확인하기</button>`}`;
   document.getElementById('sheet').classList.add('on');document.getElementById('scrim').classList.add('on');
   document.querySelectorAll('.pin').forEach((b,i)=>b.classList.toggle('on',i===id))}
-function closeSheet(){document.getElementById('sheet').classList.remove('on');document.getElementById('scrim').classList.remove('on')}
+function closeSheet(){fromGuide=false;document.getElementById('sheet').classList.remove('on');document.getElementById('scrim').classList.remove('on')}
 
 /* ---- 사주 입력 ---- */
 const birth=document.getElementById('birth'),hour=document.getElementById('hour');
@@ -788,32 +788,38 @@ function endPrologue(toSaju){localStorage.setItem('mdm_seenPrologue','1');docume
 // 이미 프롤로그를 본 사람: 표지의 입장하기가 바로 홈으로
 if(localStorage.getItem('mdm_seenPrologue')){document.querySelector('#cover .enter').setAttribute('onclick','endPrologue()');document.querySelector('#cover .enter').insertAdjacentHTML('afterend','<p class="back">다시 오셨네요! <a href="#" style="color:var(--gold)" onclick="event.preventDefault();startPrologue()">프롤로그 다시 보기</a></p>')}
 </script>
-<div id="guide"><div class="gbox" id="gbox"></div></div>
+<div id="guide" onclick="guideNext()"><div class="cap" id="gcap"></div></div>
 <script>
-const FACE={'윤':'🏮','홍아':'🐯'};let gi=0,gTimers=[];
+const FACE={'윤':'🏮','홍아':'🐯'};let gi=0,gTimers=[];var fromGuide=false;
+function startGuideAt(){document.getElementById('guide').classList.add('on');showGuide()}
 function startGuide(){gi=0;document.getElementById('guide').classList.add('on');showGuide()}
 function closeGuide(){gTimers.forEach(clearTimeout);document.getElementById('guide').classList.remove('on')}
 function showGuide(){gTimers.forEach(clearTimeout);gTimers=[];
- const r=state.result,ids=(typeof storyR!=='undefined'&&storyR&&storyR.top?storyR.top.map(t=>t.p.id):[]),list=[...ids.map(id=>r.ranked.find(x=>x.p.id===id)).filter(Boolean),...r.ranked.filter(x=>!ids.includes(x.p.id))],p=list[gi]&&list[gi].p,box=document.getElementById('gbox');
- if(!p){box.innerHTML=`<div class="gt show"><i>${FACE['윤']}</i><div><b>윤</b>더 보여 줄 명당이 없네. 리포트에서 다시 골라 보자.</div></div><div class="gbtns show"><button class="go" onclick="closeGuide();go('result')">내 리포트 보기</button></div>`;return}
- const nm=p.name.startsWith(p.region)?p.name:p.region+' '+p.name;const w=r.wishes[0],sub=state.subs&&state.subs[w],tag=sub||w,line=(sub&&window.HKTALK&&HKTALK[p.id]&&HKTALK[p.id][sub])||hkFor(p,w)||p.say;
- const talk=[];
- const told=gi===0&&ids.length&&ids[0]===p.id; // 이야기에서 이미 소개한 명당
- if(gi===0&&!told)talk.push(['홍아',`${ELK[r.need]} 기운 채우러 출발! ${tag} 고민에 딱 맞는 곳부터 보여 줄게.`]);
- talk.push(['윤',gi===0?`지도에서는 여기야. <b style="display:inline;font-size:inherit">${nm}</b>.`:`알았어, 그럼 여긴 어때? <b style="display:inline;font-size:inherit">${nm}</b>.`]);
- talk.push(['홍아',told?'미리 들어가 볼래?':line+' 들어가 볼래?']);
- box.innerHTML=`<div class="gnum">추천 ${gi+1}</div>`+talk.map(t=>`<div class="gt"><i>${FACE[t[0]]}</i><div><b>${t[0]}</b>${t[1]}</div></div>`).join('')
-  +`<div class="gbtns"><button class="go" onclick="closeGuide();enter(${p.id})">들어가 볼래</button><button onclick="gi++;showGuide()">맘에 안 들어</button></div><button class="gskip" onclick="sajuStory()">사주 이야기 더 듣기</button> <button class="gskip" onclick="closeGuide();go('result')">전체 리포트 보기</button>`;
- try{document.getElementById('map').scrollIntoView({block:'start'});GameMap.focus(p.id)}catch(e){}
- const els=[...box.querySelectorAll('.gt'),box.querySelector('.gbtns')];
- els.forEach((el,k)=>gTimers.push(setTimeout(()=>el.classList.add('show'),300+k*900)));
-}
+ const r=state.result,list=r.ranked,p=list[gi]&&list[gi].p,cap=document.getElementById('gcap');
+ const B='style="display:inline;font-size:inherit"';
+ let talk,btns;
+ if(!p){talk=[['윤','더 보여 줄 명당이 없네. 리포트에서 다시 골라 보자.']];btns=`<button class="go" onclick="closeGuide();go('result')">내 리포트 보기</button>`}
+ else{
+  const nm=p.name.startsWith(p.region)?p.name:p.region+' '+p.name;const w=r.wishes[0],sub=state.subs&&state.subs[w],tag=sub||w,line=(sub&&window.HKTALK&&HKTALK[p.id]&&HKTALK[p.id][sub])||hkFor(p,w)||p.say;
+  talk=[];
+  if(gi===0)talk.push(['홍아',`${ELK[r.need]} 기운 채우러 출발! ${tag} 고민에 딱 맞는 곳부터 보여 줄게.`,'웃음']);
+  talk.push(['윤',gi===0?`그럼 첫 번째 명당부터 가 보자. <b ${B}>${nm}</b>.`:`알았어, 그럼 여긴 어때? <b ${B}>${nm}</b>.`]);
+  // 말풍선 크기가 앞 장면과 같도록 긴 설명은 문장 단위로 나눠서 넘기기
+  const parts=[];String(line+' 들어가 볼래?').split(/(?<=[.!?。])\s+/).forEach(x=>{const L=parts.length-1;if(L>=0&&(parts[L]+' '+x).length<=48)parts[L]+=' '+x;else parts.push(x)});
+  parts.forEach((t,k)=>talk.push(['홍아',t,k===parts.length-1?'윙크':'웃음']));
+  btns=`<button class="go" onclick="event.stopPropagation();closeGuide();openToon(${p.id})">들어가 볼래</button><button onclick="event.stopPropagation();gi++;showGuide()">맘에 안 들어</button>`;
+  try{document.getElementById('map').scrollIntoView({block:'start'});GameMap.focus(p.id)}catch(e){}
+ }
+ cap.innerHTML=`<div class="gnum">추천 ${gi+1}</div>`+vnBeats('',talk)
+  +`<div class="sin" onclick="event.stopPropagation()"><div class="gbtns">${btns}</div><div class="glinks"><button class="gskip" onclick="sajuStory()">사주 이야기 더 듣기</button><button class="gskip" onclick="closeGuide();go('result')">전체 리포트 보기</button></div></div>`;
+ vnShow(cap,0)}
+function guideNext(){vnAdvance(document.getElementById('gcap'))}
 </script>
 <div id="ritual" onclick="ritualNext()"><div class="rstage" id="rstage"></div><div class="cap" id="rcap"></div></div>
 <script>
 const ELK={木:'나무',火:'불',土:'흙',金:'쇠',水:'물'};
 const POS={火:[50,12],木:[88,50],金:[12,50],水:[50,88],土:[50,50]},ANG={火:180,木:270,金:90,水:0,土:0};
-let rSteps=[],ri=0,rT=[],rEnd=null,storyS=null,storyR=null;
+let rSteps=[],ri=0,rT=[],rEnd=null,storyS=null,storyR=null,rLock=0;
 const fixB=t=>String(t).replace(/명당 얘기 끝나고 사주 이야기 할 때 알려 줄게~/,'조금 있다가 골라 들을 수 있게 해 줄게~').replace(/범이/g,'홍아').replace(/(^|\s)형([,!…])/g,'$1윤$2').replace(/형 보물/g,'윤 보물');
 function storyInp(){const b=birth.value.split('-').map(Number),hu=document.getElementById('hourUnknown').checked;
  return {name:state.name||'',y:b[0],m:b[1],d:b[2],h:hu?null:hour.selectedIndex,hLabel:hu?'모름':hour.options[hour.selectedIndex].text,wish:[...state.wishes][0]||'직장',sub:(state.subs||{})[[...state.wishes][0]]||'',g:state.gender||'여'}}
@@ -837,26 +843,33 @@ function buildSteps(lines){const out=[];let cur=null;const flush=()=>{if(cur&&(c
  return m}
 function playSteps(steps,onEnd){rSteps=steps;ri=0;rEnd=onEnd;document.getElementById('ritual').classList.add('on');showRitual()}
 function startRitual(){storyR=StoryEngine.analyze(storyInp());storyS=StoryEngine.script(storyInp(),storyR);const G=id=>storyS.find(s=>s.id===id);
- // 결론 먼저: 명당 → 가서 해 볼 것·다른 두 곳. 사주 설명은 "사주 이야기 더 듣기"로
- const sIn=G('sIn').lines,r2=G('sR2').lines,cut=r2.findIndex(l=>l[0]==='b'&&/왜 하필/.test(l[2]));
- playSteps(buildSteps([sIn[sIn.length-1],...G('sR').lines,...(cut<0?r2:r2.slice(0,cut))]),()=>startGuide())}
-function sajuStory(){closeGuide();const G=id=>storyS.find(s=>s.id===id);const r2=G('sR2').lines,cut=r2.findIndex(l=>l[0]==='b'&&/왜 하필/.test(l[2]));
- playSteps(buildSteps([...(cut<0?[]:r2.slice(cut)),...G('sMs').lines,...G('s6').lines,...G('s7').lines]).concat([moreMenu()]),null)}
+ // 짧은 버전: 여덟 글자 → 나는 어떤 사람 → 패철 → 채울 기운, 화면 두 번만 넘기면 바로 추천 명당
+ const one=(id,re)=>G(id).lines.find(l=>re.test(l[2]));
+ const a=[one('sMs',/^\[화면: 한지/),one('sMs',/^다 썼다/),one('s6',/자연으로 치면/)],
+  b=[one('s7',/^\[화면\].*패철/),one('s7',/^이제 이 한지를 패철/)],
+  c=[one('s7',/^…어\?/),one('s7',/쪽이 .*비었네/),one('s7',/^그래서 네가 채울 기운은/)];
+ if([...a,...b,...c].every(Boolean)){
+  // ① 여덟 글자·나는 어떤 사람 ② 한지를 패철에 올림(바늘 돎) ③ 바늘이 멈춘 뒤: 어? → 비었네 → 채울 기운
+  const C=buildSteps(c).map(x=>({...x,keep:true}));
+  playSteps([...buildSteps(a),...buildSteps(b),...C],()=>startGuide());return}
+ playSteps(buildSteps([...G('sMs').lines,...G('s6').lines,...G('s7').lines]),()=>startGuide())}
+function sajuStory(){closeGuide();const G=id=>storyS.find(s=>s.id===id);playSteps(buildSteps([...G('s6b').lines,...G('s7b').lines]).concat([moreMenu()]),null)}
 function moreMenu(){return {talk:[['홍아','더 궁금한 거 있어? 골라 봐!']],menu:true}}
 function showRitual(){rT.forEach(clearTimeout);rT=[];const st=rSteps[ri],stage=document.getElementById('rstage'),cap=document.getElementById('rcap');
  if(st.html!==undefined)stage.innerHTML=st.html;else if(!st.choice&&!st.keep)stage.innerHTML='';
  let btn='<div class="tapnote">화면을 누르면 넘어가요</div>';
  if(st.choice)btn=`<div class="sin" onclick="event.stopPropagation()"><div class="schips">${st.choice.map((o,k)=>`<button class="${k?'':'on'}" onclick="pickChoice(${k})">${o}</button>`).join('')}</div></div>`;
- if(st.menu)btn=`<div class="sin" onclick="event.stopPropagation()"><div class="schips sub">${storyS.filter(s=>/^(d\d|s6b|s7b|s8r)$/.test(s.id)).map(s=>`<button onclick="playMore('${s.id}')">${fixB(s.title.replace(/^사주 이야기 \d+\.\s*/,''))}</button>`).join('')}<button class="on" onclick="playMore('s9')">이제 그만 들을래</button></div></div>`;
+ if(st.menu)btn=`<div class="sin" onclick="event.stopPropagation()"><div class="schips sub">${storyS.filter(s=>/^(sMs|s7|s8r|d\d)$/.test(s.id)).map(s=>`<button onclick="playMore('${s.id}')">${fixB(s.title.replace(/^사주 이야기 \d+\.\s*/,''))}</button>`).join('')}<button class="on" onclick="playMore('s9')">이제 그만 들을래</button></div></div>`;
  cap.innerHTML=vnBeats(st.nar,st.talk)+btn;vnShow(cap,0);
  if(st.hanji)[...stage.querySelectorAll('.hanji div')].forEach((d,k)=>rT.push(setTimeout(()=>d.classList.add('show'),400+k*700)));
- if(st.spin){const nd=document.getElementById('needle'),need=storyR.pick.need;nd.style.transition='transform 3.2s cubic-bezier(.2,.7,.2,1)';setTimeout(()=>nd.style.transform=`rotate(${1440+ANG[need]}deg)`,60);
+ if(st.spin){rLock=Date.now()+3400;const nd=document.getElementById('needle'),need=storyR.pick.need;nd.style.transition='transform 3.2s cubic-bezier(.2,.7,.2,1)';setTimeout(()=>nd.style.transform=`rotate(${1440+ANG[need]}deg)`,60);
   rT.push(setTimeout(()=>{const c=document.querySelector(`#comp .cel[data-e="${need}"]`);c&&c.classList.add('empty')},3300))}}
 function pickChoice(k){const st=rSteps[ri];st.choice=null;if(k===1&&st.alt){rSteps.splice(ri+1,0,{talk:[['윤',st.alt]],keep:true})}ri++;showRitual()}
 function playMore(id){const s=storyS.find(x=>x.id===id),steps=buildSteps(s.lines);if(id==='s9'){playSteps(steps,null);return}playSteps(steps.concat([moreMenu()]),null)}
-function ritualNext(){if(vnAdvance(document.getElementById('rcap')))return;
+function ritualNext(){if(Date.now()<rLock)return;if(vnAdvance(document.getElementById('rcap')))return;
  const st=rSteps[ri];if(st.choice||st.menu)return;if(ri<rSteps.length-1){ri++;showRitual()}else endRitual()}
 function endRitual(){rT.forEach(clearTimeout);document.getElementById('ritual').classList.remove('on');const f=rEnd;rEnd=null;f&&f()}
 </script>
+<script src="js/명당_만화.js"></script>
 </body>
 </html>
