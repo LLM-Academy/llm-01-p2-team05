@@ -204,6 +204,10 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 20px;bor
 .areachips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}
 .areachips button{padding:8px 14px;border-radius:99px;border:1px solid #3a3f4a;background:#12161c;color:#e6e6e6;font-weight:700;cursor:pointer}
 .areachips button.on{background:#e9c77b;border-color:#e9c77b;color:#1b1408}
+.gb-orb.big{width:26px;height:26px;font-size:13px;animation:gbp 1.8s ease-in-out infinite}
+@keyframes gbp{50%{box-shadow:0 0 18px currentColor}}
+.gb-ok{color:#7fe0a0}.gb-no{color:#b8b0d0;font-weight:600}
+.gb-go{white-space:nowrap;background:#e9c77b;color:#1b1408;border:0;border-radius:99px;padding:5px 10px;font-weight:800;font-size:12px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -468,7 +472,7 @@ function getLog(){try{return JSON.parse(localStorage.getItem('mdm_log')||'[]')}c
 function logVisit(p){const L=getLog();L.push({id:p.id,el:p.el,buff:`${p.el} · ${p.wish[0]} 버프`,date:todayStr()});localStorage.setItem('mdm_log',JSON.stringify(L));renderMap()}
 function renderBoard(){const L=getLog(),els=new Set(L.map(v=>v.el)),visited=new Set(L.map(v=>v.id)),today=L.filter(v=>v.date===todayStr()).pop();
   document.getElementById('gboard').innerHTML=`
-   <div class="gb-cell"><div class="gb-k">채운 기운</div><div class="gb-orbs">${['木','火','土','金','水'].map(e=>`<span class="gb-orb ${e}${els.has(e)?' on':''}" title="${ELNAME[e]} 기운">${e}</span>`).join('')}</div><div class="gb-v">${els.size}<small>/5</small></div></div>
+   <div class="gb-cell"><div class="gb-k">채워야 할 기운</div>${state.result?`<span class="gb-orb big ${state.result.need} on">${state.result.need}</span><div class="gb-t">${ELNAME[state.result.need]} 기운 ${els.has(state.result.need)?'<b class="gb-ok">채움 ✓</b>':'<span class="gb-no">아직</span>'}</div>`:`<button class="gb-go" onclick="openSaju()">사주 넣고 알아보기</button>`}</div>
    <div class="gb-cell"><div class="gb-k">방문한 명당</div><div class="gb-v">${visited.size}<small>/${P.length}</small></div></div>
    <div class="gb-cell gb-buff"><div class="gb-k">오늘의 버프</div><div class="gb-t">${today?today.buff:'아직 없어요'}</div></div>`;
   window.VISITED=visited}
