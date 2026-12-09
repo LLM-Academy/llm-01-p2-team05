@@ -430,7 +430,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 20px;bor
 <script src="js/세부고민_해석문구.js"></script>
 <script src="js/게임지도.js"></script>
 <script>
-/* ---- 명당 데이터: js/places.js (61곳) ---- */
+/* ---- 명당 데이터: js/명당_61곳_데이터.js (61곳) ---- */
 const P=window.PLACES.map(p=>({...p,story:p.title+' · '+p.say}));
 // 고민 해석 문구: 세부 고민(예: 취업)을 골랐으면 그 문구, 아니면 큰 고민 문구
 function hkFor(p,w){const sub=state.subs&&state.subs[w];return (sub&&window.HKSUB[p.id]&&HKSUB[p.id][sub])||(p.hk&&p.hk[w])||''}
@@ -532,10 +532,13 @@ function submitSaju(){
   const area=document.getElementById('area').value,M=window.MAPDATA;
   const rc=area?M.regions.filter(r=>r.p===area).map(r=>r.c):[];const ax=rc.length?rc.reduce((s,c)=>s+c[0],0)/rc.length:0,ay=rc.length?rc.reduce((s,c)=>s+c[1],0)/rc.length:0;
   const dist=p=>area?Math.hypot(M.places[p.id].x-ax,M.places[p.id].y-ay):0;
+  // 세부 고민(재회·가족·친구·동료)은 그 운을 높여 주는 명당(SUBFIT.main)을 먼저, 보조(plus)는 그다음
+  const SF=window.SUBFIT||{},sfs=wishes.map(w=>state.subs&&state.subs[w]).filter(x=>x&&SF[x]);
+  const subRank=p=>{if(!sfs.length)return 2;const f=SF[sfs[0]];return f.main.includes(p.id)?0:f.plus.includes(p.id)?1:2};
   const scored=P.filter(p=>p.el!==avoid).map(p=>{const wm=wishes.filter(w=>p.wish.includes(w));const best=wm.length?wishes.indexOf(wm[0]):99;return{p,wm,best,score:(p.el===need?2:0)+wm.length+wishes.filter(w=>RULE[p.el].fit.includes(w)).length*0.5,inArea:!area||p.region===area}})
     // 고민이 맞는 곳이 먼저: ①지역 안+고민 ②가까운 지역+고민 ③지역 안+기운만 ④그 밖
-    .map(t=>({...t,tier:t.wm.length?(t.inArea?0:1):(t.inArea?2:3)}))
-    .sort((a,b)=>a.tier-b.tier||a.best-b.best||(a.tier===1||a.tier===3?dist(a.p)-dist(b.p):0)||b.score-a.score||(b.p.cf.startsWith('높음')-a.p.cf.startsWith('높음'))).slice(0,3);
+    .map(t=>({...t,tier:t.wm.length?(t.inArea?0:1):(t.inArea?2:3),sr:subRank(t.p)}))
+    .sort((a,b)=>a.sr-b.sr||a.tier-b.tier||a.best-b.best||(a.tier===1||a.tier===3?dist(a.p)-dist(b.p):0)||b.score-a.score||(b.p.cf.startsWith('높음')-a.p.cf.startsWith('높음'))).slice(0,3);
   state.result={need,avoid,wishes,top:scored,saju,area};closeSaju();renderResult();showAll=false;renderFilters();renderMap();setTimeout(()=>GameMap.fit(recIds()),50);go('result');document.getElementById('sajuBtn').textContent='내 사주 보기'}
 function renderResult(){const r=state.result,[cn,cc]=COLOR[r.need];
   const S=r.saju,cols=[['hour','시'],['day','일'],['month','월'],['year','연']];
