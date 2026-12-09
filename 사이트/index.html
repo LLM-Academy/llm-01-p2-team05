@@ -247,8 +247,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 20px;bor
 
 <header>
   <a class="logo" href="#home">명당맵</a>
-  <button class="hbtn" id="reportBtn" onclick="go('result')" hidden>내 결과</button>
-  <button class="hbtn gold" onclick="openSaju()">내 사주 입력</button>
+  <button class="hbtn gold" id="sajuBtn" onclick="state.result?go('result'):openSaju()">내 사주 입력</button>
 </header>
 
 <main>
@@ -525,7 +524,7 @@ function submitSaju(){
   const dist=p=>area?Math.hypot(M.places[p.id].x-ax,M.places[p.id].y-ay):0;
   const scored=P.filter(p=>p.el!==avoid).map(p=>{const wm=wishes.filter(w=>p.wish.includes(w));const best=wm.length?wishes.indexOf(wm[0]):99;return{p,wm,best,score:(p.el===need?1:0)+wm.length,inArea:!area||p.region===area}})
     .sort((a,b)=>(b.inArea-a.inArea)||(a.inArea?(a.best-b.best||b.score-a.score):(dist(a.p)-dist(b.p)))||dist(a.p)-dist(b.p)).slice(0,3);
-  state.result={need,avoid,wishes,top:scored,saju,area};closeSaju();renderResult();showAll=false;renderFilters();renderMap();setTimeout(()=>GameMap.fit(recIds()),50);go('result');document.getElementById('reportBtn').hidden=false}
+  state.result={need,avoid,wishes,top:scored,saju,area};closeSaju();renderResult();showAll=false;renderFilters();renderMap();setTimeout(()=>GameMap.fit(recIds()),50);go('result');document.getElementById('sajuBtn').textContent='내 사주 보기'}
 function renderResult(){const r=state.result,[cn,cc]=COLOR[r.need];
   const S=r.saju,cols=[['hour','시'],['day','일'],['month','월'],['year','연']];
   document.getElementById('r-saju').innerHTML=`<div class="tiny" style="margin-bottom:8px">나의 사주 여덟 글자 · 오늘 일진 ${Manse.today().stem+Manse.today().branch}</div>
