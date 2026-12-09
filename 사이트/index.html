@@ -117,8 +117,8 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 20px;bor
 #intro.off{opacity:0;pointer-events:none}
 .stars{position:absolute;inset:0;background-image:radial-gradient(1.5px 1.5px at 20% 30%,#fff,transparent),radial-gradient(1px 1px at 70% 20%,#fff,transparent),radial-gradient(1.2px 1.2px at 40% 70%,#fff,transparent),radial-gradient(1px 1px at 85% 60%,#fff,transparent),radial-gradient(1.5px 1.5px at 10% 80%,#fff,transparent),radial-gradient(1px 1px at 55% 45%,#fff,transparent),radial-gradient(1px 1px at 30% 10%,#fff,transparent),radial-gradient(1.3px 1.3px at 90% 85%,#fff,transparent);opacity:.7;animation:tw 4s ease-in-out infinite alternate}
 @keyframes tw{to{opacity:.35}}
-.moon{position:absolute;top:6%;left:50%;width:min(36vw,220px);aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle at 40% 38%,#fff6dc,#f0d79c 45%,#c9a35f 80%);box-shadow:0 0 80px 20px rgba(240,215,156,.35)}
-.hills{position:absolute;left:0;right:0;bottom:0;height:34%;background:linear-gradient(#0c1424,#05070d);clip-path:polygon(0 45%,12% 30%,25% 48%,38% 22%,52% 44%,66% 18%,80% 40%,92% 28%,100% 38%,100% 100%,0 100%)}
+.moon{display:none;position:absolute;top:6%;left:50%;width:min(36vw,220px);aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle at 40% 38%,#fff6dc,#f0d79c 45%,#c9a35f 80%);box-shadow:0 0 80px 20px rgba(240,215,156,.35)}
+.hills{display:none;position:absolute;left:0;right:0;bottom:0;height:34%;background:linear-gradient(#0c1424,#05070d);clip-path:polygon(0 45%,12% 30%,25% 48%,38% 22%,52% 44%,66% 18%,80% 40%,92% 28%,100% 38%,100% 100%,0 100%)}
 .cover{position:relative;text-align:center;padding:24px;margin-top:26vh}
 .cover h1{font-size:clamp(44px,11vw,84px);margin:0;color:var(--gold);letter-spacing:.12em;text-shadow:0 0 30px rgba(224,178,114,.5)}
 .cover p{color:#cfd4dc;margin:6px 0 26px}
@@ -144,6 +144,23 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 20px;bor
 .skip{position:absolute;right:18px;bottom:18px;background:rgba(0,0,0,.4);border:1px solid var(--line);color:var(--muted);border-radius:99px;padding:6px 14px;font-size:13px;cursor:pointer;z-index:2}
 .dots{display:flex;gap:6px;justify-content:center;margin-top:12px}.dots i{width:6px;height:6px;border-radius:50%;background:#4a5560}.dots i.on{background:var(--gold)}
 .tapnote{font-size:12px;color:var(--muted);margin-top:8px}
+
+/* 표지 그림 (배경 E + 장식 로고) */
+.coverbg{position:absolute;inset:0;background:url(img/cover_bg.jpg) 22% center/cover no-repeat;transition:opacity .8s}
+.coverbg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 70%,rgba(8,8,24,.75))}
+#intro.prologue-on .coverbg{opacity:.18}
+.cover{position:absolute;margin:0;right:3%;top:3%;bottom:6%;width:46%;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0}
+.cover .logo-art{width:min(100%,560px);margin-bottom:-6px;filter:drop-shadow(0 6px 10px rgba(10,5,30,.6))}
+.cover .sub{color:#ffe7a8;font-size:clamp(12px,1.4vw,17px);letter-spacing:.5em;font-weight:700;text-shadow:0 0 10px rgba(0,0,0,.8)}
+.cover .hook{color:#fff;font-size:clamp(18px,2vw,26px);line-height:1.45;font-weight:700;margin:10px 0 0;text-shadow:0 2px 10px #000}
+.cover .enter{margin-top:auto;background:rgba(20,16,40,.72);color:#ffe7a8;border:1px solid #ffe7a8;box-shadow:0 0 24px rgba(255,210,120,.45)}
+.cover .back{margin:8px 0 0;font-size:13px;color:#cfd4dc}
+@media (max-width:760px){
+ .coverbg{background-position:18% center}
+ .cover{left:0;right:0;width:auto;top:2%;bottom:5%;padding:0 16px}
+ .cover .logo-art{width:min(86vw,420px)}
+ .cover .hook{font-size:19px}
+}
 </style>
 </head>
 <body>
@@ -151,10 +168,11 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 20px;bor
  <div class="stars"></div>
  <div class="moon" id="moon"></div>
  <div class="hills"></div>
+ <div class="coverbg" id="coverbg"></div>
  <div class="cover" id="cover">
-  <h1>명당맵</h1>
-  <p>오늘 당신에게 필요한 기운은, 대전 어딘가에 있다</p>
-  <div class="duo"><span><i>🧭</i>윤</span><span><i>🏮</i>홍아</span></div>
+  <img class="logo-art" src="img/logo.png" alt="명당맵">
+  <div class="sub">✦ 기운이 모이는 자리 ✦</div>
+  <p class="hook">지금 나에게 모자란 기운,<br>어느 명당에서 채울까?</p>
   <button class="enter" onclick="startPrologue()">입장하기</button>
  </div>
  <div class="prolog" id="prolog" onclick="nextScene()">
@@ -484,7 +502,7 @@ const PROLOGUE=[
  {nar:'',talk:[['윤','생일만 알려 줘. 네 기운에 맞는 명당, 찾아 줄게.'],['홍아','대전 안에 분명 있어요. 당신 자리!']],last:true}
 ];
 let sc=-1,talkTimers=[];
-function startPrologue(){document.getElementById('cover').style.display='none';document.getElementById('moon').style.opacity='.35';document.getElementById('prolog').classList.add('on');sc=-1;nextScene()}
+function startPrologue(){document.getElementById('cover').style.display='none';document.getElementById('intro').classList.add('prologue-on');document.getElementById('prolog').classList.add('on');sc=-1;nextScene()}
 function showScene(i){
  talkTimers.forEach(clearTimeout);talkTimers=[];
  document.querySelectorAll('#prolog .scene').forEach(e=>e.classList.toggle('on',+e.dataset.s===i));
@@ -500,7 +518,7 @@ function nextScene(){
  if(sc>=PROLOGUE.length-1)return; sc++; showScene(sc)}
 function endPrologue(toSaju){localStorage.setItem('mdm_seenPrologue','1');document.getElementById('intro').classList.add('off');setTimeout(()=>document.getElementById('intro').style.display='none',600);if(toSaju)openSaju()}
 // 이미 프롤로그를 본 사람: 표지의 입장하기가 바로 홈으로
-if(localStorage.getItem('mdm_seenPrologue')){document.querySelector('#cover .enter').setAttribute('onclick','endPrologue()');document.querySelector('#cover p').insertAdjacentHTML('afterend','<p style="margin:-18px 0 22px;font-size:13px;color:var(--muted)">다시 오셨네요! <a href="#" style="color:var(--gold)" onclick="event.preventDefault();startPrologue()">프롤로그 다시 보기</a></p>')}
+if(localStorage.getItem('mdm_seenPrologue')){document.querySelector('#cover .enter').setAttribute('onclick','endPrologue()');document.querySelector('#cover .enter').insertAdjacentHTML('afterend','<p class="back">다시 오셨네요! <a href="#" style="color:var(--gold)" onclick="event.preventDefault();startPrologue()">프롤로그 다시 보기</a></p>')}
 </script>
 </body>
 </html>
