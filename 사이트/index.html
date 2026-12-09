@@ -665,8 +665,10 @@ function pickArea(b){document.getElementById('area').value=b.dataset.v;document.
 function submitSaju(){
   const [y,m,d]=birth.value.split('-').map(Number);
   const saju=Manse.calc(y,m,d,document.getElementById('hourUnknown').checked?null:hour.selectedIndex);
-  const need=saju.need,avoid=saju.avoid;
   const wishes=[...state.wishes];
+  // 채울 기운·피할 기운은 패철 장면(스토리 엔진)과 같은 계산을 쓴다. 엔진을 못 쓰면 글자 개수 기준으로.
+  let need=saju.need,avoid=saju.avoid,eTop=[];
+  try{const R=StoryEngine.analyze(storyInp());need=R.pick.need;avoid=R.pick.avoid;eTop=R.top.map(t=>t.p.id)}catch(e){}
   // 순위 반영: 먼저 고른 고민에 맞는 명당이 앞에 온다 (같으면 맞는 개수·채울 기운 순). 점수 가중치는 미정.
   // 지역 우선: 고른 지역 명당을 먼저, 모자라면 그 지역에서 가까운 명당으로 채운다.
   const area=document.getElementById('area').value,M=window.MAPDATA;
@@ -679,13 +681,15 @@ function submitSaju(){
     // 고민이 맞는 곳이 먼저: ①지역 안+고민 ②가까운 지역+고민 ③지역 안+기운만 ④그 밖
     .map(t=>({...t,tier:t.wm.length?(t.inArea?0:1):(t.inArea?2:3),sr:subRank(t.p)}))
     .sort((a,b)=>a.sr-b.sr||a.tier-b.tier||a.best-b.best||(a.tier===1||a.tier===3?dist(a.p)-dist(b.p):0)||b.score-a.score||(b.p.cf.startsWith('높음')-a.p.cf.startsWith('높음')));
-  const ranked=scored;state.result={need,avoid,wishes,top:ranked.slice(0,3),ranked,saju,area};closeSaju();renderResult();showAll=false;renderFilters();renderMap();go('home');startRitual();document.getElementById('sajuBtn').textContent='내 사주 보기'}
+  // 지역을 고르지 않았으면 이야기에서 말하는 세 곳을 그대로 앞에 둔다. 골랐으면 그 지역 안의 곳만 앞으로.
+  const lead=eTop.map(id=>scored.find(t=>t.p.id===id)).filter(t=>t&&(!area||t.inArea)&&(!sfs.length||t.sr<2||!scored.some(x=>x.sr<2)));
+  const ranked=[...lead,...scored.filter(t=>!lead.includes(t))];state.result={need,avoid,wishes,top:ranked.slice(0,3),ranked,saju,area};closeSaju();renderResult();showAll=false;renderFilters();renderMap();go('home');startRitual();document.getElementById('sajuBtn').textContent='내 사주 보기'}
 function renderResult(){const r=state.result,[cn,cc]=COLOR[r.need];
   const S=r.saju,cols=[['hour','시'],['day','일'],['month','월'],['year','연']];
   document.getElementById('r-saju').innerHTML=`<div class="tiny" style="margin-bottom:8px">나의 사주 여덟 글자 · 오늘 일진 ${Manse.today().stem+Manse.today().branch}</div>
    <div class="row" style="gap:8px">${cols.map(([k,l])=>{const p=S.pillars[k];return `<div style="flex:1;min-width:60px;text-align:center"><div class="tiny">${l}주</div>${p?`<div style="font-size:24px">${p.stem}<br>${p.branch}</div><div class="tiny">${p.ko}</div>`:'<div class="muted" style="padding:14px 0">모름</div>'}</div>`}).join('')}</div>
    <div class="row" style="margin-top:12px;gap:6px">${Object.entries(S.count).map(([e,n])=>`<span class="chip"><span class="el ${e}" style="width:18px;height:18px;font-size:10px">${e}</span> ${n}</span>`).join('')}</div>
-   <div class="tiny" style="margin-top:6px">가장 적은 기운 ${r.need}(채울 기운) · 가장 많은 기운 ${r.avoid}(피할 기운, 추천에서 제외)</div>`;
+   <div class="tiny" style="margin-top:6px">채울 기운 ${r.need} · 피할 기운 ${r.avoid}(추천에서 제외)</div>`;
   document.getElementById('r-need').textContent=`${r.need}(${ELNAME[r.need]})`;document.getElementById('r-need').style.color={木:'var(--wood)',火:'var(--fire)',土:'var(--earth)',金:'var(--metal)',水:'var(--water)'}[r.need];
   document.getElementById('r-date').textContent=new Date().toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'long'})+' 기준 · 고민: '+r.wishes.map(w=>state.subs[w]?w+'('+state.subs[w]+')':w).join(', ');
   document.getElementById('talk-yoon').textContent=`(예시) 네 사주는 ${ELNAME[r.need]} 기운이 조금 모자라. 오늘은 서두르지 않는 게 좋겠어.`;
