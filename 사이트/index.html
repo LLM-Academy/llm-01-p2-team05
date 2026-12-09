@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@700;800&family=Gowun+Batang&display=swap" rel="stylesheet">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>명당맵 — 내 사주에 맞는 명당 찾기</title>
@@ -271,6 +271,26 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 20px;bor
 .compass .needle{position:absolute;left:50%;top:50%;width:6px;height:44%;margin-left:-3px;transform-origin:50% 0;background:linear-gradient(#e64a3a,#ffcf6e);border-radius:3px;transform:rotate(0deg)}
 .scard{background:rgba(239,228,200,.95);color:#1d140b;border-radius:10px;padding:14px 18px;max-width:min(88vw,520px);font-size:15px;line-height:1.6;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.6)}
 .hanji.bars{align-items:flex-end}.hanji.bars div{font-size:15px;display:flex;flex-direction:column;align-items:center;gap:4px}.hanji.bars i{display:block;width:26px;background:#8a6a3a;border-radius:4px 4px 0 0}
+
+/* 표지: 기획안 발표 표지와 같은 모습 (밤하늘·문양·금빛 제목·안개) */
+.coverbg{background:#050a0a url(img/night_bg.jpg) center/cover no-repeat}
+.coverbg::after{display:none}
+#intro.prologue-on .coverbg{opacity:.45}
+.cover{left:0;right:0;top:0;bottom:0;width:auto;justify-content:center;padding:3vh 6%;gap:0}
+.cover .emblem-img{width:min(15vw,19vh,180px);min-width:96px;margin-bottom:2.2vh;animation:pulse2 5s ease-in-out infinite}
+@keyframes pulse2{50%{filter:brightness(1.25) drop-shadow(0 0 10px rgba(224,178,114,.5))}}
+.cover .kicker{color:#e3b77a;font-family:"Gowun Batang","Nanum Myeongjo",serif;font-size:clamp(14px,1.7vw,24px);letter-spacing:.12em;margin-bottom:1.2vh}
+.cover .logo-art{width:min(78%,760px,82vh);margin:.5vh auto 3vh;filter:none}
+.cover .hook{color:#e3b77a;font-family:"Gowun Batang","Nanum Myeongjo",serif;font-weight:400;font-size:clamp(14px,1.5vw,22px);margin:0;text-shadow:none}
+.cover .enter{margin-top:5vh;background:rgba(5,10,10,.6);color:#e3b77a;border:1px solid #e3b77a;box-shadow:0 0 24px rgba(227,183,122,.35)}
+.cover .back{color:#c9a46c}
+#intro .fog{position:absolute;left:0;right:0;bottom:-2vh;pointer-events:none;background:url(img/fog.png) repeat-x 0 100%}
+#intro .fog.f1{height:26vh;background-size:243vh 100%;opacity:.5;animation:fogA 420s linear infinite}
+#intro .fog.f2{height:20vh;background-size:187vh 100%;opacity:.3;transform:scaleX(-1);animation:fogB 300s linear infinite}
+@keyframes fogA{to{background-position-x:-243vh}}
+@keyframes fogB{to{background-position-x:-187vh}}
+@media (max-width:760px){.cover{padding:3vh 16px}.cover .logo-art{width:min(88vw,420px)}.cover .hook{font-size:15px}}
+@media (prefers-reduced-motion:reduce){#intro .fog,.cover .emblem-img{animation:none}}
 </style>
 </head>
 <body>
@@ -278,11 +298,12 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 20px;bor
  <div class="stars"></div>
  <div class="moon" id="moon"></div>
  <div class="hills"></div>
- <div class="coverbg" id="coverbg"></div>
+ <div class="coverbg" id="coverbg"></div><div class="fog f1"></div><div class="fog f2"></div>
  <div class="cover" id="cover">
-  <img class="logo-art" src="img/logo.png" alt="명당맵">
-  <div class="sub">✦ 기운이 모이는 자리 ✦</div>
-  <p class="hook">지금 나에게 모자란 기운,<br>어느 명당에서 채울까?</p>
+  <img class="emblem-img" src="img/emblem.png" alt="">
+  <div class="kicker">내 사주에 꼭 맞는 기운을 찾을 기회</div>
+  <img class="logo-art" src="img/title.png" alt="명당맵">
+  <p class="hook">사주로 찾는 오늘의 명당, 들어가서 기운 받기</p>
   <button class="enter" onclick="startPrologue()">입장하기</button>
  </div>
  <div class="prolog" id="prolog" onclick="nextScene()">
