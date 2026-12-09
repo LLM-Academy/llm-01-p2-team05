@@ -344,6 +344,11 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 20px;bor
  .vn-p i{width:104px;min-width:104px;font-size:13px;padding:6px 0 7px;margin-top:-22px}
  #cap{padding-bottom:calc(250px - 2vh)}#rcap{padding-bottom:calc(7vh + 250px)}
 }
+/* 말하는 사람만 왼쪽에 */
+.vnb{padding:0 0 0 120px}
+.vnb.narb{padding:0}
+.vn-p.yun img{height:200px}
+@media (max-width:760px){.vnb{padding:92px 0 0}.vn-p.yun img{height:128px}}
 </style>
 </head>
 <body>
@@ -744,7 +749,7 @@ const HONG_FACE={놀람:'wow',울먹:'cry',웃음:'smile',윙크:'wink',뿌듯:'
 function hongFace(t,e){if(e&&HONG_FACE[e])return HONG_FACE[e];if(/잠깐|어\?|우와/.test(t))return 'wow';if(/…|구나~|겠다/.test(t))return 'cry';if(/출발|가자|알아!/.test(t))return 'excited';if(/좋다|~$|~!/.test(t))return 'smile';if(/\?\s*$/.test(t))return 'curious';return 'base'}
 function yunFace(t){if(/^…어\?|어\?$/.test(t))return 'wow';if(/비었|새고|모자라|없어|힘을 못/.test(t))return 'worry';if(/따라와|다 썼다|불이 붙었/.test(t))return 'smile';if(/안 돼|가야지|봐야|기억해/.test(t))return 'firm';if(/방법이야|뜻이야|라고 해|라고 불러|거야\.?$/.test(t))return 'think';return 'base'}
 function vnBeats(nar,talks){const port=(who,side,dim,t,e)=>`<div class="vn-p ${side} ${who==='윤'?'yun':'hong'} ${dim?'dim':''}"><img src="img/${who==='윤'?'yun_'+(dim?'base':yunFace(t)):'hong_'+(dim?'base':hongFace(t,e))}.png" alt=""><i>${who}</i></div>`;
- return (nar?`<div class="vnb narb"><div class="vn-bub"><span>${nar}</span></div></div>`:'')+talks.map(([w,t,e])=>{const o=w==='윤'?'홍아':'윤';return `<div class="vnb">${port(w,'L',false,t,e)}<div class="vn-bub"><span>${t}</span></div>${port(o,'R',true,t,e)}</div>`}).join('')}
+ return (nar?`<div class="vnb narb"><div class="vn-bub"><span>${nar}</span></div></div>`:'')+talks.map(([w,t,e])=>{const o=w==='윤'?'홍아':'윤';return `<div class="vnb">${port(w,'L',false,t,e)}<div class="vn-bub"><span>${t}</span></div></div>`}).join('')}
 function vnShow(cap,idx){const B=[...cap.querySelectorAll('.vnb')];if(!B.length)return;if(idx<0)idx=B.length-1;B.forEach((b,k)=>b.classList.toggle('show',k===idx));cap.dataset.vi=idx;
  const last=idx>=B.length-1,si=cap.querySelector('.sin'),tn=cap.querySelector('.tapnote');if(si){si.style.display=last?'':'none';si.style.opacity=1}}
 function vnAdvance(cap){const n=cap.querySelectorAll('.vnb').length,i=+cap.dataset.vi||0;if(i<n-1){vnShow(cap,i+1);return true}return false}
