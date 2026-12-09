@@ -82,7 +82,8 @@ input[type=date],select{width:100%;background:#0f161b;border:1px solid var(--lin
 .swatch{width:84px;height:84px;border-radius:18px;border:2px solid var(--line)}
 .toon{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .cut{background:#f3ede0;color:#222;border-radius:8px;aspect-ratio:1/1.1;padding:8px;display:flex;flex-direction:column;font-size:12px}
-.cut .art{flex:1;border:1.5px dashed #b9ae99;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#8a7f6a;text-align:center;padding:4px}
+.cut .art{flex:1;border-radius:6px;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#8a7f6a;text-align:center;background:#e8e0cf}
+.cut .art img{width:100%;height:100%;object-fit:cover;display:block}
 .cut .line{margin-top:6px;font-weight:600}
 .caution li{margin:4px 0}
 /* 3D */
@@ -349,23 +350,23 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 20px;bor
 .vnb.narb{padding:0}
 .vn-p.yun img{height:200px}
 @media (max-width:760px){.vnb{padding:92px 0 0}.vn-p.yun img{height:128px}}
-/* 시안과 같은 말풍선·이름칸 (GPT 그림) */
-.vnb.show{width:min(740px,94vw)}
-.vnb{padding:0 0 0 128px}.vnb.narb{padding:0}
-.vnb:not(.narb) .vn-bub{background:url(img/vn_bubble.png) center/100% 100% no-repeat;filter:drop-shadow(0 3px 8px rgba(0,0,0,.4));height:176px;display:flex;align-items:flex-start;justify-content:flex-start;text-align:left;padding:44px 110px 30px 84px;color:#3b2c22;font-family:"Gowun Batang",serif;font-weight:700;font-size:clamp(15px,1.5vw,18px);line-height:1.7;border-radius:0;box-shadow:none;opacity:.97}
+/* 시안과 같은 말풍선·이름칸 */
+.vnb.show{width:min(800px,94vw)}
+.vnb{padding:0 0 0 132px}.vnb.narb{padding:0}
+.vnb:not(.narb) .vn-bub{background:url(img/vn_bubble.svg) center/100% 100% no-repeat;filter:drop-shadow(0 3px 8px rgba(0,0,0,.4));height:150px;display:flex;align-items:flex-start;justify-content:flex-start;text-align:left;padding:30px 120px 30px 78px;color:#3b2c22;font-family:"Gowun Batang",serif;font-weight:700;font-size:clamp(15px,1.5vw,18px);line-height:1.7;border-radius:0;box-shadow:none}
 .vnb:not(.narb) .vn-bub>span::after{content:" ❖";color:#c9973a;font-size:.85em}
-.vn-p.L{left:0;bottom:-18px;width:190px}
-.vn-p img,.vn-p.yun img{height:196px;width:auto;filter:drop-shadow(0 3px 8px rgba(0,0,0,.5))}
-.vn-p.hong img{height:160px}
-.vn-p i{width:190px;min-width:190px;margin:-26px auto 0;padding:10px 0 11px;font-size:16px;letter-spacing:.25em;color:#f3e2b6;text-shadow:0 1px 2px #1a0e08}
-#cap{padding-bottom:calc(222px - 2vh)}#rcap{padding-bottom:calc(7vh + 222px)}
+.vn-p.L{left:0;bottom:-20px;width:184px}
+.vn-p img,.vn-p.yun img{height:190px;width:auto;filter:drop-shadow(0 3px 8px rgba(0,0,0,.5))}
+.vn-p.hong img{height:150px}
+.vn-p i{width:184px;min-width:184px;margin:-26px auto 0;padding:11px 0 12px;font-size:16px;letter-spacing:.25em;color:#f3e2b6;text-shadow:0 1px 2px #1a0e08}
+#cap{padding-bottom:calc(204px - 2vh)}#rcap{padding-bottom:calc(7vh + 204px)}
 @media (max-width:760px){
- .vnb{padding:104px 0 0}
- .vnb:not(.narb) .vn-bub{height:150px;padding:52px 60px 14px 30px;font-size:15px}
- .vn-p.L{left:4px;top:0;bottom:auto;width:132px}
- .vn-p img,.vn-p.yun img{height:132px}.vn-p.hong img{height:108px;margin-top:24px}
- .vn-p i{width:132px;min-width:132px;font-size:13px;padding:7px 0 8px;margin-top:-18px}
- #cap{padding-bottom:calc(280px - 2vh)}#rcap{padding-bottom:calc(7vh + 280px)}
+ .vnb{padding:100px 0 0}
+ .vnb:not(.narb) .vn-bub{height:140px;padding:50px 56px 14px 28px;font-size:15px}
+ .vn-p.L{left:4px;top:0;bottom:auto;width:128px}
+ .vn-p img,.vn-p.yun img{height:128px}.vn-p.hong img{height:104px;margin-top:24px}
+ .vn-p i{width:128px;min-width:128px;font-size:13px;padding:8px 0 9px;margin-top:-18px}
+ #cap{padding-bottom:calc(266px - 2vh)}#rcap{padding-bottom:calc(7vh + 266px)}
 }
 </style>
 </head>
@@ -699,8 +700,9 @@ function renderResult(){const r=state.result,[cn,cc]=COLOR[r.need];
   document.getElementById('rx-color').style.background=cc;document.getElementById('rx-colorname').textContent=cn;
   document.getElementById('rx-text').textContent=`(예시) ${cn} 소품 하나 챙기고, 물가를 10분 걸어 보기`;
   const first=r.top[0].p.name;
-  document.getElementById('r-toon').innerHTML=[['나','고민 가득한 출근길','"요즘 왜 이렇게 꼬이지…"'],['윤','책을 든 지관 도령 등장','"네 기운, 내가 읽어 줄까?"'],['범이','여우가 꼬리로 지도를 펼침','"'+first+'(으)로 가자!"'],['배경',first,'"여기 공기 좀 달라."'],['나·범이','기도하는 장면','"부디 이번엔…"'],['셋','빛이 감도는 마무리','"오늘 기운, 충전 완료!"']]
-   .map((c,i)=>`<div class="cut"><div class="tiny" style="color:#8a7f6a">#${i+1}</div><div class="art">${c[1]}</div><div class="line">${c[2]}</div></div>`).join('')}
+  const TOON_IMG=[state.gender==='남'?'cut1_morning_m.jpg':'cut1_morning.jpg','cut2_yun.jpg','cut3_map.jpg','cut4_place.jpg','cut5_pray.jpg','cut6_end.jpg'];
+  document.getElementById('r-toon').innerHTML=[['나','고민 가득한 출근길','"요즘 왜 이렇게 꼬이지…"'],['윤','책을 든 지관 도령 등장','"네 기운, 내가 읽어 줄까?"'],['범이','범이가 앞발로 지도를 펼침','"'+first+'(으)로 가자!"'],['배경',first,'"여기 공기 좀 달라."'],['나·범이','기도하는 장면','"부디 이번엔…"'],['셋','빛이 감도는 마무리','"오늘 기운, 충전 완료!"']]
+   .map((c,i)=>`<div class="cut"><div class="tiny" style="color:#8a7f6a">#${i+1}</div><div class="art"><img src="img/${TOON_IMG[i]}" alt="${c[1]}" loading="lazy"></div><div class="line">${c[2]}</div></div>`).join('')}
 
 /* ---- 3D 입장 흐름 ---- */
 let cur=null;
@@ -763,7 +765,7 @@ let sc=-1,talkTimers=[];
 function startPrologue(){document.getElementById('cover').style.display='none';document.getElementById('intro').classList.add('prologue-on');document.getElementById('prolog').classList.add('on');sc=-1;nextScene()}
 
 /* ---- 비주얼노벨식 대화 그리기 ---- */
-const HONG_FACE={놀람:'wow',울먹:'cry',웃음:'smile',윙크:'wink',뿌듯:'proud','침 흘림':'excited'};
+const HONG_FACE={놀람:'wow',울먹:'cry',웃음:'smile',윙크:'wink',뿌듯:'proud','침 흘림':'drool'};
 function hongFace(t,e){if(e&&HONG_FACE[e])return HONG_FACE[e];if(/잠깐|어\?|우와/.test(t))return 'wow';if(/…|구나~|겠다/.test(t))return 'cry';if(/출발|가자|알아!/.test(t))return 'excited';if(/좋다|~$|~!/.test(t))return 'smile';if(/\?\s*$/.test(t))return 'curious';return 'base'}
 function yunFace(t){if(/^…어\?|어\?$/.test(t))return 'wow';if(/비었|새고|모자라|없어|힘을 못/.test(t))return 'worry';if(/따라와|다 썼다|불이 붙었/.test(t))return 'smile';if(/안 돼|가야지|봐야|기억해/.test(t))return 'firm';if(/방법이야|뜻이야|라고 해|라고 불러|거야\.?$/.test(t))return 'think';return 'base'}
 function vnBeats(nar,talks){const port=(who,side,dim,t,e)=>`<div class="vn-p ${side} ${who==='윤'?'yun':'hong'} ${dim?'dim':''}"><img src="img/${who==='윤'?'yun_'+(dim?'base':yunFace(t)):'hong_'+(dim?'base':hongFace(t,e))}.png" alt=""><i>${who}</i></div>`;
