@@ -111,9 +111,72 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 20px;bor
   .sheet.on{transform:none}
   header{padding:10px 14px}.hbtn{padding:6px 11px;font-size:13px}
 }
+
+/* ===== 표지 + 프롤로그 ===== */
+#intro{position:fixed;inset:0;z-index:200;background:radial-gradient(ellipse at 50% 30%,#1b2440 0%,#0b0f1c 55%,#05070d 100%);display:flex;align-items:center;justify-content:center;overflow:hidden;transition:opacity .6s}
+#intro.off{opacity:0;pointer-events:none}
+.stars{position:absolute;inset:0;background-image:radial-gradient(1.5px 1.5px at 20% 30%,#fff,transparent),radial-gradient(1px 1px at 70% 20%,#fff,transparent),radial-gradient(1.2px 1.2px at 40% 70%,#fff,transparent),radial-gradient(1px 1px at 85% 60%,#fff,transparent),radial-gradient(1.5px 1.5px at 10% 80%,#fff,transparent),radial-gradient(1px 1px at 55% 45%,#fff,transparent),radial-gradient(1px 1px at 30% 10%,#fff,transparent),radial-gradient(1.3px 1.3px at 90% 85%,#fff,transparent);opacity:.7;animation:tw 4s ease-in-out infinite alternate}
+@keyframes tw{to{opacity:.35}}
+.moon{position:absolute;top:6%;left:50%;width:min(36vw,220px);aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle at 40% 38%,#fff6dc,#f0d79c 45%,#c9a35f 80%);box-shadow:0 0 80px 20px rgba(240,215,156,.35)}
+.hills{position:absolute;left:0;right:0;bottom:0;height:34%;background:linear-gradient(#0c1424,#05070d);clip-path:polygon(0 45%,12% 30%,25% 48%,38% 22%,52% 44%,66% 18%,80% 40%,92% 28%,100% 38%,100% 100%,0 100%)}
+.cover{position:relative;text-align:center;padding:24px;margin-top:26vh}
+.cover h1{font-size:clamp(44px,11vw,84px);margin:0;color:var(--gold);letter-spacing:.12em;text-shadow:0 0 30px rgba(224,178,114,.5)}
+.cover p{color:#cfd4dc;margin:6px 0 26px}
+.cover .duo{display:flex;gap:28px;justify-content:center;margin-bottom:22px;font-size:13px;color:var(--muted)}
+.cover .duo span{display:flex;flex-direction:column;align-items:center;gap:4px}
+.cover .duo i{font-style:normal;width:54px;height:54px;border-radius:50%;border:1px solid var(--gold);display:flex;align-items:center;justify-content:center;font-size:24px;background:rgba(0,0,0,.35)}
+.enter{font-size:18px;padding:14px 44px;border-radius:99px;background:var(--gold);color:#1b1408;border:0;font-weight:800;cursor:pointer;box-shadow:0 0 30px rgba(224,178,114,.45);animation:pulse 2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 50px rgba(224,178,114,.75)}}
+.prolog{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 20px 9vh;cursor:pointer}
+.prolog.on{display:flex}
+.scene{position:absolute;inset:0;opacity:0;transition:opacity .8s}.scene.on{opacity:1}
+.orb{position:absolute;border-radius:50%;filter:blur(1px);animation:float 3s ease-in-out infinite alternate}
+@keyframes float{to{transform:translateY(-12px)}}
+.o-wood{background:#5fc27a;box-shadow:0 0 24px #5fc27a}.o-fire{background:#ef6a5a;box-shadow:0 0 24px #ef6a5a}.o-earth{background:#e8c35a;box-shadow:0 0 24px #e8c35a}.o-metal{background:#f2f2f2;box-shadow:0 0 24px #fff}.o-water{background:#5aa0ef;box-shadow:0 0 24px #5aa0ef}
+.me{position:absolute;left:50%;top:40%;width:26px;height:26px;margin-left:-13px;border-radius:50%;background:#cfe7ff;box-shadow:0 0 30px #9fd0ff;animation:blink 1.4s infinite}
+@keyframes blink{50%{opacity:.25}}
+.cap{position:relative;max-width:560px;width:100%;text-align:center}
+.cap .nar{font-size:clamp(17px,4.4vw,21px);line-height:1.6;margin-bottom:14px;color:#f3ecd9}
+.cap .nar b{color:var(--gold)}
+.talk{background:rgba(10,14,24,.82);border:1px solid rgba(224,178,114,.5);border-radius:14px;padding:10px 14px;margin:8px 0;text-align:left;font-size:15px;opacity:0;transform:translateY(8px);transition:.4s}
+.talk.show{opacity:1;transform:none}
+.talk b{color:var(--gold);margin-right:6px}
+.skip{position:absolute;right:18px;bottom:18px;background:rgba(0,0,0,.4);border:1px solid var(--line);color:var(--muted);border-radius:99px;padding:6px 14px;font-size:13px;cursor:pointer;z-index:2}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:12px}.dots i{width:6px;height:6px;border-radius:50%;background:#4a5560}.dots i.on{background:var(--gold)}
+.tapnote{font-size:12px;color:var(--muted);margin-top:8px}
 </style>
 </head>
 <body>
+<div id="intro">
+ <div class="stars"></div>
+ <div class="moon" id="moon"></div>
+ <div class="hills"></div>
+ <div class="cover" id="cover">
+  <h1>명당맵</h1>
+  <p>오늘 당신에게 필요한 기운은, 대전 어딘가에 있다</p>
+  <div class="duo"><span><i>🧭</i>윤</span><span><i>🏮</i>홍아</span></div>
+  <button class="enter" onclick="startPrologue()">입장하기</button>
+ </div>
+ <div class="prolog" id="prolog" onclick="nextScene()">
+  <div class="scene" data-s="0">
+   <div class="orb o-wood" style="left:14%;top:58%;width:14px;height:14px"></div><div class="orb o-fire" style="left:32%;top:50%;width:12px;height:12px;animation-delay:.4s"></div>
+   <div class="orb o-earth" style="left:52%;top:60%;width:15px;height:15px;animation-delay:.8s"></div><div class="orb o-metal" style="left:70%;top:52%;width:11px;height:11px;animation-delay:1.2s"></div>
+   <div class="orb o-water" style="left:86%;top:62%;width:14px;height:14px;animation-delay:1.6s"></div>
+  </div>
+  <div class="scene" data-s="1">
+   <div class="orb o-water" style="left:30%;top:58%;width:16px;height:16px"></div>
+   <div class="orb o-water" style="left:48%;top:34%;width:30px;height:30px;opacity:.9;animation-delay:.5s"></div>
+   <div class="orb o-fire" style="left:66%;top:44%;width:22px;height:22px;animation-delay:1s"></div>
+  </div>
+  <div class="scene" data-s="2"><div class="me"></div></div>
+  <div class="scene" data-s="3">
+   <div class="orb o-earth" style="left:42%;top:30%;width:18px;height:18px"></div><div class="orb o-wood" style="left:58%;top:36%;width:14px;height:14px;animation-delay:.6s"></div>
+  </div>
+  <div class="cap" id="cap"></div>
+  <button class="skip" onclick="event.stopPropagation();endPrologue()">건너뛰기 ›</button>
+ </div>
+</div>
+
 
 <header>
   <a class="logo" href="#home">명당맵</a>
@@ -410,6 +473,34 @@ addEventListener('keydown',e=>{if(e.key==='Escape'){closeSheet();closeSaju()}});
 
 renderFilters();renderMap();route();
 if(!location.hash)setTimeout(openSaju,600); // 첫 접속 시 사주 팝업 (닫아도 지도 이용 가능)
+</script>
+
+<script>
+/* ===== 표지 + 프롤로그 ===== */
+const PROLOGUE=[
+ {nar:'이 땅에는 <b>다섯 가지 기운</b>이 모이는 자리가 있다.',talk:[['홍아','저기는 물 기운, 저기는 나무 기운~ 오늘도 반짝반짝하네.']]},
+ {nar:'사람도 저마다 다른 기운을 가지고 있고,<br><b>모자란 기운은 그 기운이 모인 자리에서 채운다.</b>',talk:[['윤','그러니까 아무 데나 가면 안 돼. 나한테 맞는 자리를 가야지.']]},
+ {nar:'',talk:[['홍아','어? 저기 또 한 명 들어왔다!'],['윤','딱 보니 알겠네. 요즘 되는 일 없지?'],['홍아','야! 첫인사부터 그러면 어떡해!']]},
+ {nar:'',talk:[['윤','생일만 알려 줘. 네 기운에 맞는 명당, 찾아 줄게.'],['홍아','대전 안에 분명 있어요. 당신 자리!']],last:true}
+];
+let sc=-1,talkTimers=[];
+function startPrologue(){document.getElementById('cover').style.display='none';document.getElementById('moon').style.opacity='.35';document.getElementById('prolog').classList.add('on');sc=-1;nextScene()}
+function showScene(i){
+ talkTimers.forEach(clearTimeout);talkTimers=[];
+ document.querySelectorAll('#prolog .scene').forEach(e=>e.classList.toggle('on',+e.dataset.s===i));
+ const P=PROLOGUE[i],cap=document.getElementById('cap');
+ cap.innerHTML=(P.nar?`<div class="nar">${P.nar}</div>`:'')+P.talk.map(t=>`<div class="talk"><b>${t[0]}</b>${t[1]}</div>`).join('')
+  +(P.last?`<button class="enter" style="margin-top:14px" onclick="event.stopPropagation();endPrologue(true)">내 명당 찾기</button>`:`<div class="tapnote">화면을 누르면 넘어가요</div>`)
+  +`<div class="dots">${PROLOGUE.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div>`;
+ cap.querySelectorAll('.talk').forEach((el,k)=>talkTimers.push(setTimeout(()=>el.classList.add('show'),350+k*900)));
+}
+function nextScene(){
+ const hidden=[...document.querySelectorAll('#cap .talk:not(.show)')];
+ if(hidden.length){talkTimers.forEach(clearTimeout);hidden.forEach(e=>e.classList.add('show'));return} // 대사가 다 안 나왔으면 먼저 다 보여주기
+ if(sc>=PROLOGUE.length-1)return; sc++; showScene(sc)}
+function endPrologue(toSaju){localStorage.setItem('mdm_seenPrologue','1');document.getElementById('intro').classList.add('off');setTimeout(()=>document.getElementById('intro').style.display='none',600);if(toSaju)openSaju()}
+// 이미 프롤로그를 본 사람: 표지의 입장하기가 바로 홈으로
+if(localStorage.getItem('mdm_seenPrologue')){document.querySelector('#cover .enter').setAttribute('onclick','endPrologue()');document.querySelector('#cover p').insertAdjacentHTML('afterend','<p style="margin:-18px 0 22px;font-size:13px;color:var(--muted)">다시 오셨네요! <a href="#" style="color:var(--gold)" onclick="event.preventDefault();startPrologue()">프롤로그 다시 보기</a></p>')}
 </script>
 </body>
 </html>
