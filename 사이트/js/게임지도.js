@@ -3,7 +3,7 @@
 (function () {
   const NS = 'http://www.w3.org/2000/svg';
   const PROV_FILL = { 충남: '#3f6f5c', 충북: '#4d7d64', 세종: '#5f8f6c', 대전: '#86b673' };
-  const EL_COLOR = { 木: '#6fbf73', 火: '#e2725b', 土: '#d9b45a', 金: '#e6ebef', 水: '#5aa6e0' };
+  const EL_COLOR = { 木: '#4f9a55', 火: '#c8513a', 土: '#c99a3a', 金: '#b9c2c9', 水: '#3d7fc0' };
   const MIN_Z = 1, MAX_Z = 12;
   let svg, world, pinLayer, labelLayer, vb, base, z = 1, built = false;
 
@@ -23,31 +23,40 @@
     svg = el('svg', { class: 'gmap', preserveAspectRatio: 'xMidYMid meet' }, host);
     const defs = el('defs', {}, svg);
     defs.innerHTML = `
-      <radialGradient id="gm-sea" cx="50%" cy="45%" r="75%"><stop offset="0" stop-color="#2a2f6b"/><stop offset=".6" stop-color="#171a45"/><stop offset="1" stop-color="#0b0d26"/></radialGradient>
-      <linearGradient id="gm-land" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#000" stop-opacity=".12"/></linearGradient>
-      <filter id="gm-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>`;
-    // 바다 + 별
+      <radialGradient id="gm-sea" cx="50%" cy="45%" r="80%"><stop offset="0" stop-color="#22344f"/><stop offset=".65" stop-color="#16243a"/><stop offset="1" stop-color="#0c1526"/></radialGradient>
+      <radialGradient id="gm-par" cx="45%" cy="40%" r="75%"><stop offset="0" stop-color="#f1e2bf"/><stop offset=".7" stop-color="#e3cc9c"/><stop offset="1" stop-color="#c9ab74"/></radialGradient>
+      <filter id="gm-rough" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="3" seed="7"/><feDisplacementMap in="SourceGraphic" scale="2.5"/></filter>
+      <filter id="gm-paper"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .25  0 0 0 0 .12  0 0 0 .22 0"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+      <filter id="gm-blur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7"/></filter>
+      <symbol id="gm-rose" viewBox="-50 -50 100 100"><circle r="34" fill="none" stroke="#c9b48a" stroke-width="1"/><circle r="27" fill="none" stroke="#c9b48a" stroke-width=".6" stroke-dasharray="2 2"/><path d="M0,-46 L6,-6 L0,0 L-6,-6Z M0,46 L6,6 L0,0 L-6,6Z M-46,0 L-6,-6 L0,0 L-6,6Z M46,0 L6,-6 L0,0 L6,6Z" fill="#c9b48a"/><path d="M0,-46 L6,-6 L0,0Z M0,46 L-6,6 L0,0Z M-46,0 L-6,6 L0,0Z M46,0 L6,-6 L0,0Z" fill="#7d6a48"/><path d="M-24,-24 L3,-3 L0,0Z M24,24 L-3,3 L0,0Z M24,-24 L3,3 L0,0Z M-24,24 L-3,-3 L0,0Z" fill="#a8946a"/><circle r="3" fill="#f1e2bf"/></symbol>`;
+    // 바다 + 격자 + 방위선
     el('rect', { x: -3000, y: -3000, width: 7000, height: 7000, fill: 'url(#gm-sea)' }, svg);
-    const stars = el('g', { opacity: '.55' }, svg);
-    for (let i = 0; i < 70; i++) el('circle', { cx: Math.random() * (M.w + 400) - 200, cy: Math.random() * (M.h + 400) - 200, r: Math.random() * 1.6 + .3, fill: '#fff' }, stars);
+    const grid = el('g', { stroke: '#8fa6c4', 'stroke-opacity': '.12', 'stroke-width': '1', 'vector-effect': 'non-scaling-stroke' }, svg);
+    for (let x = -400; x <= M.w + 400; x += 80) el('line', { x1: x, y1: -400, x2: x, y2: M.h + 400, 'vector-effect': 'non-scaling-stroke' }, grid);
+    for (let y = -400; y <= M.h + 400; y += 80) el('line', { x1: -400, y1: y, x2: M.w + 400, y2: y, 'vector-effect': 'non-scaling-stroke' }, grid);
+    const RC = [M.w * .1, M.h * .2];
+    const rays = el('g', { stroke: '#c9b48a', 'stroke-opacity': '.16', 'vector-effect': 'non-scaling-stroke' }, svg);
+    for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8; el('line', { x1: RC[0], y1: RC[1], x2: RC[0] + Math.cos(a) * 2000, y2: RC[1] + Math.sin(a) * 2000, 'vector-effect': 'non-scaling-stroke' }, rays); }
+    el('use', { href: '#gm-rose', x: RC[0] - 55, y: RC[1] - 55, width: 110, height: 110, opacity: '.75' }, svg);
 
     world = el('g', {}, svg);
     const allD = M.regions.map(r => r.d).join('');
-    // 섬 두께(입체감): 아래로 겹겹이
-    el('path', { d: allD, fill: '#000', opacity: '.35', transform: 'translate(0,26)', filter: 'url(#gm-glow)' }, world);
-    el('path', { d: allD, fill: '#1b3a3a', transform: 'translate(0,14)' }, world);
-    el('path', { d: allD, fill: '#24504a', transform: 'translate(0,7)' }, world);
-    // 구역 면
-    const land = el('g', {}, world);
+    // 해안 번짐 + 그림자
+    el('path', { d: allD, fill: '#000', opacity: '.45', transform: 'translate(4,10)', filter: 'url(#gm-blur)' }, world);
+    el('path', { d: allD, fill: 'none', stroke: '#d9c49a', 'stroke-opacity': '.18', 'stroke-width': 18, 'stroke-linejoin': 'round', filter: 'url(#gm-blur)' }, world);
+    // 양피지 땅
+    const land = el('g', { filter: 'url(#gm-rough)' }, world);
+    el('path', { d: allD, fill: 'url(#gm-par)' }, land);
     M.regions.forEach(r => {
-      const p = el('path', { d: r.d, fill: PROV_FILL[r.p], stroke: '#cfe6c9', 'stroke-opacity': '.35', 'stroke-width': '.8', 'vector-effect': 'non-scaling-stroke', class: 'gm-reg' }, land);
+      const p = el('path', { d: r.d, fill: r.p === '대전' ? '#f6e4b6' : 'transparent', 'fill-opacity': r.p === '대전' ? '.9' : '1', stroke: '#8a6d42', 'stroke-opacity': '.35', 'stroke-width': '.7', 'stroke-dasharray': '3 2', 'vector-effect': 'non-scaling-stroke', class: 'gm-reg' }, land);
       const t = el('title', {}, p); t.textContent = `${r.p} ${r.n}`;
     });
-    el('path', { d: allD, fill: 'url(#gm-land)', 'pointer-events': 'none' }, world);
-    // 도 경계 금빛 테두리
+    el('path', { d: allD, fill: '#fff', filter: 'url(#gm-paper)', 'pointer-events': 'none' }, world);
+    // 도 경계(잉크선) + 해안선
     ['충남', '충북', '세종', '대전'].forEach(pv => {
-      el('path', { d: M.regions.filter(r => r.p === pv).map(r => r.d).join(''), fill: 'none', stroke: '#e9c77b', 'stroke-width': pv === '대전' ? 2.4 : 1.4, 'stroke-opacity': '.9', 'vector-effect': 'non-scaling-stroke', 'pointer-events': 'none' }, world);
+      el('path', { d: M.regions.filter(r => r.p === pv).map(r => r.d).join(''), fill: 'none', stroke: pv === '대전' ? '#9a6a1e' : '#6b5232', 'stroke-width': pv === '대전' ? 2 : 1.1, 'stroke-opacity': '.8', 'vector-effect': 'non-scaling-stroke', 'pointer-events': 'none', filter: 'url(#gm-rough)' }, world);
     });
+    el('path', { d: allD, fill: 'none', stroke: '#4a3620', 'stroke-width': 1.8, 'vector-effect': 'non-scaling-stroke', 'pointer-events': 'none', filter: 'url(#gm-rough)' }, world);
     // 라벨
     labelLayer = el('g', { 'pointer-events': 'none' }, world);
     const provC = {};
