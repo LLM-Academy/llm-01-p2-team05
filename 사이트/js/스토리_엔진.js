@@ -785,6 +785,7 @@ function script(inp,R){
      y(`${N}, 네 명당은 <mark>${tp.name}</mark>${J(tp.name,'이야','야')}. ${tp.region}에 있어.`,'결론 먼저'),
      ui(`[명당 카드] ${tp.name} · ${tp.region} · ${ELK[tp.el]} 기운 · 고민 ${inp.wish}${inp.sub?'·'+inp.sub:''} · 확인된 사실: ${tp.fact} · 출처: ${tp.src}`,`지도 위에 카드 한 장이 떠올랐다. ${tp.name}, ${tp.region}.`),
      b('뿌듯',`여긴 이런 이야기가 얽혀 있어! ${tp.say}`),
+     y(`이 이야기에 흐르는 건 ${ELK[tp.el]} 기운이야. ${ELK[tp.el]} 기운은 ${RULE[tp.el].mean.replace(/ \(.*\)/,'')}이고. ${tp.el===need?`${D[1]}인 너한테 지금 제일 모자란 게 바로 이 기운이라, 이야기 속 그 힘을 그대로 받아 오면 돼.`:tp.el===MOTHER[need]?`이 기운이 네게 모자란 ${EUL(ELK[need])} 살려 줘서, ${D[1]}인 너한테 힘이 돼.`:`${D[1]}인 너는 ${inp.wish} 고민부터 이 이야기에서 답을 얻고, 모자란 ${ELK[need]} 기운은 다음 장소에서 채우면 돼.`}`,'설화 → 기운 → 내 사주'),
      ...(hkT?[y(hkT,'고민과 이야기 잇기')]:[]),
      y(`그래서 ${wishTxt} 고민인 너한테 맞는 곳이야. 그리고 ${elWhy}`,'고민 + 기운 매칭'),
      ...(salWhy?[b('윙크',`게다가 ${N}한테는 ${salWhy}!`)]:[])]
