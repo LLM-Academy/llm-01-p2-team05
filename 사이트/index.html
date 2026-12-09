@@ -291,6 +291,28 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 20px;bor
 @keyframes fogB{to{background-position-x:-187vh}}
 @media (max-width:760px){.cover{padding:3vh 16px}.cover .logo-art{width:min(88vw,420px)}.cover .hook{font-size:15px}}
 @media (prefers-reduced-motion:reduce){#intro .fog,.cover .emblem-img{animation:none}}
+
+/* 비주얼노벨식 대화창: 말하는 쪽 초상(왼쪽·밝게), 듣는 쪽(오른쪽·어둡게), 가운데 양피지 말풍선 */
+.cap{max-width:860px;z-index:3}
+.vnb{display:none;position:relative;padding:0 96px;min-height:150px;align-items:flex-end}
+.vnb.show{display:flex;animation:vnin .35s ease}
+@keyframes vnin{from{opacity:0;transform:translateY(8px)}}
+.vn-bub{flex:1;background:radial-gradient(ellipse at 50% 40%,#fbf1d6,#ecdcb4);color:#3a2a14;border-radius:46% 46% 44% 44%/38% 38% 46% 46%;padding:26px 44px 30px;font-size:clamp(15px,2vw,19px);line-height:1.6;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.55),inset 0 0 0 2px rgba(160,120,60,.35);font-family:"Gowun Batang","Nanum Myeongjo",serif;min-height:96px;display:flex;align-items:center;justify-content:center}
+.vn-bub>span::after{content:" ✦";color:#b07a2a;font-size:.8em;animation:tw 1s infinite alternate}
+.vn-bub b{color:#8a4a12;display:inline;margin:0}
+.vn-p{position:absolute;bottom:-6px;width:128px;text-align:center;transition:.3s;z-index:1}
+.vn-p.L{left:-10px}.vn-p.R{right:-10px}
+.vn-p img{width:112px;height:112px;border-radius:50%;object-fit:cover;border:3px solid #c9a35f;background:#f6ecd2;box-shadow:0 4px 14px rgba(0,0,0,.6);display:block;margin:0 auto}
+.vn-p i{display:block;font-style:normal;margin:-12px auto 0;position:relative;width:max-content;min-width:84px;padding:3px 14px;background:#1c1410;color:#f0d9a8;border:1px solid #c9a35f;border-radius:4px;font-size:14px;font-family:"Gowun Batang",serif;clip-path:polygon(8px 0,calc(100% - 8px) 0,100% 50%,calc(100% - 8px) 100%,8px 100%,0 50%)}
+.vn-p.dim{filter:brightness(.45) saturate(.6)}
+.vnb.narb{padding:0 40px}.vnb.narb .vn-bub{background:rgba(10,14,24,.82);color:#f3ecd9;border-radius:14px;box-shadow:inset 0 0 0 1px rgba(224,178,114,.5);font-style:italic}
+.vnb.narb .vn-bub b{color:var(--gold)}
+@media (max-width:760px){
+ .vnb{padding:64px 0 0;min-height:0}.vnb.narb{padding:0}
+ .vn-p{bottom:auto;top:0;width:84px}.vn-p.L{left:6px}.vn-p.R{right:6px}
+ .vn-p img{width:72px;height:72px}.vn-p i{font-size:12px;min-width:60px;margin-top:-10px}
+ .vn-bub{border-radius:28px;padding:30px 20px 22px}
+}
 </style>
 </head>
 <body>
@@ -685,21 +707,28 @@ function finishStory(){const b=document.getElementById('sBirth').value;if(!b){do
  endPrologue();submitSaju()}
 let sc=-1,talkTimers=[];
 function startPrologue(){document.getElementById('cover').style.display='none';document.getElementById('intro').classList.add('prologue-on');document.getElementById('prolog').classList.add('on');sc=-1;nextScene()}
+
+/* ---- 비주얼노벨식 대화 그리기 ---- */
+const HONG_FACE={놀람:'wow',울먹:'cry',웃음:'smile',윙크:'wink',뿌듯:'proud','침 흘림':'drool'};
+function hongFace(t,e){if(e&&HONG_FACE[e])return HONG_FACE[e];if(/잠깐|어\?|!\s*$/.test(t)&&/잠깐|어\?|우와/.test(t))return 'wow';if(/…|구나~|겠다/.test(t))return 'cry';if(/좋다|가자|출발|~$/.test(t))return 'smile';return 'base'}
+function vnBeats(nar,talks){const port=(who,side,dim,t,e)=>`<div class="vn-p ${side} ${dim?'dim':''}"><img src="img/${who==='윤'?'yun':'hong_'+(dim?'base':hongFace(t,e))}.jpg" alt=""><i>${who}</i></div>`;
+ return (nar?`<div class="vnb narb"><div class="vn-bub"><span>${nar}</span></div></div>`:'')+talks.map(([w,t,e])=>{const o=w==='윤'?'홍아':'윤';return `<div class="vnb">${port(w,'L',false,t,e)}<div class="vn-bub"><span>${t}</span></div>${port(o,'R',true,t,e)}</div>`}).join('')}
+function vnShow(cap,idx){const B=[...cap.querySelectorAll('.vnb')];if(!B.length)return;if(idx<0)idx=B.length-1;B.forEach((b,k)=>b.classList.toggle('show',k===idx));cap.dataset.vi=idx;
+ const last=idx>=B.length-1,si=cap.querySelector('.sin'),tn=cap.querySelector('.tapnote');if(si){si.style.display=last?'':'none';si.style.opacity=1}}
+function vnAdvance(cap){const n=cap.querySelectorAll('.vnb').length,i=+cap.dataset.vi||0;if(i<n-1){vnShow(cap,i+1);return true}return false}
 function showScene(i,keep){
  talkTimers.forEach(clearTimeout);talkTimers=[];
  document.querySelectorAll('#prolog .scene').forEach(e=>e.classList.toggle('on',+e.dataset.s===Math.min(i,3)));
  const P=PROLOGUE[i],cap=document.getElementById('cap');
  const TK=typeof P.talk==='function'?P.talk():P.talk;
- cap.innerHTML=(P.nar?`<div class="nar">${P.nar}</div>`:'')+(P.lamp?'<div class="lamp lit"><span>'+story.name+'</span></div>':'')+TK.map(t=>`<div class="talk"><b>${t[0]}</b>${t[1]}</div>`).join('')
+ cap.innerHTML=(P.lamp?'<div class="lamp lit"><span>'+story.name+'</span></div>':'')+vnBeats(P.nar,TK)
   +(P.input?storyInput(P.input):`<div class="tapnote">화면을 누르면 넘어가요</div>`)
   +`<div class="dots">${PROLOGUE.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div>`;
- cap.querySelectorAll('.talk').forEach((el,k)=>keep?el.classList.add('show'):talkTimers.push(setTimeout(()=>el.classList.add('show'),350+k*900)));
- const si=cap.querySelector('.sin');if(si&&!keep){si.style.opacity=0;talkTimers.push(setTimeout(()=>si.style.opacity=1,350+TK.length*900))}
+ vnShow(cap,keep?-1:0);
 }
 function nextScene(){
- const hidden=[...document.querySelectorAll('#cap .talk:not(.show)')];
- if(hidden.length){talkTimers.forEach(clearTimeout);hidden.forEach(e=>e.classList.add('show'));const si=document.querySelector('#cap .sin');if(si)si.style.opacity=1;return} // 대사가 다 안 나왔으면 먼저 다 보여주기
- if(PROLOGUE[sc]&&PROLOGUE[sc].input){const si=document.querySelector('#cap .sin');if(si)si.style.opacity=1;return} if(sc>=PROLOGUE.length-1)return; sc++; showScene(sc)}
+ if(vnAdvance(document.getElementById('cap')))return; // 대사를 한 줄씩 넘기기
+ if(PROLOGUE[sc]&&PROLOGUE[sc].input)return; if(sc>=PROLOGUE.length-1)return; sc++; showScene(sc)}
 function endPrologue(toSaju){localStorage.setItem('mdm_seenPrologue','1');document.getElementById('intro').classList.add('off');setTimeout(()=>document.getElementById('intro').style.display='none',600);if(toSaju)openSaju()}
 // 이미 프롤로그를 본 사람: 표지의 입장하기가 바로 홈으로
 if(localStorage.getItem('mdm_seenPrologue')){document.querySelector('#cover .enter').setAttribute('onclick','endPrologue()');document.querySelector('#cover .enter').insertAdjacentHTML('afterend','<p class="back">다시 오셨네요! <a href="#" style="color:var(--gold)" onclick="event.preventDefault();startPrologue()">프롤로그 다시 보기</a></p>')}
@@ -745,7 +774,7 @@ function buildSteps(lines){const out=[];let cur=null;const flush=()=>{if(cur&&(c
    if(/^\[입력\]/.test(t))continue;flush();const st=stageFor(t);out.push({talk:[],...st,stageOnly:true});continue}
   if(!cur||cur.talk.length>=3)flush(),cur={talk:[]};
   if(w==='n'){if(cur.talk.length){flush();cur={talk:[]}}cur.nar=(cur.nar?cur.nar+' ':'')+t}
-  else cur.talk.push([w==='y'?'윤':'홍아',w==='b'?fixB(t):t])}
+  else cur.talk.push([w==='y'?'윤':'홍아',w==='b'?fixB(t):t,e])}
  flush();
  // 그림 단계는 다음 대사와 합치기
  const m=[];for(let i=0;i<out.length;i++){const s=out[i];if(s.stageOnly&&out[i+1]&&!out[i+1].stageOnly&&!out[i+1].choice){const n=out[++i];m.push({...n,html:s.html,hanji:s.hanji,spin:s.spin})}else m.push(s)}
@@ -761,15 +790,13 @@ function showRitual(){rT.forEach(clearTimeout);rT=[];const st=rSteps[ri],stage=d
  let btn='<div class="tapnote">화면을 누르면 넘어가요</div>';
  if(st.choice)btn=`<div class="sin" onclick="event.stopPropagation()"><div class="schips">${st.choice.map((o,k)=>`<button class="${k?'':'on'}" onclick="pickChoice(${k})">${o}</button>`).join('')}</div></div>`;
  if(st.menu)btn=`<div class="sin" onclick="event.stopPropagation()"><div class="schips sub">${storyS.filter(s=>/^d\d/.test(s.id)).map(s=>`<button onclick="playMore('${s.id}')">${fixB(s.title.replace(/^사주 이야기 \d+\.\s*/,''))}</button>`).join('')}<button class="on" onclick="playMore('s9')">이제 그만 들을래</button></div></div>`;
- cap.innerHTML=(st.nar?`<div class="nar">${st.nar}</div>`:'')+st.talk.map(t=>`<div class="talk"><b>${t[0]}</b>${t[1]}</div>`).join('')+btn;
- const els=[...cap.querySelectorAll('.talk')];els.forEach((el,k)=>rT.push(setTimeout(()=>el.classList.add('show'),350+k*900)));
- const si=cap.querySelector('.sin');if(si){si.style.opacity=0;rT.push(setTimeout(()=>si.style.opacity=1,350+els.length*900))}
+ cap.innerHTML=vnBeats(st.nar,st.talk)+btn;vnShow(cap,0);
  if(st.hanji)[...stage.querySelectorAll('.hanji div')].forEach((d,k)=>rT.push(setTimeout(()=>d.classList.add('show'),400+k*700)));
  if(st.spin){const nd=document.getElementById('needle'),need=storyR.pick.need;nd.style.transition='transform 3.2s cubic-bezier(.2,.7,.2,1)';setTimeout(()=>nd.style.transform=`rotate(${1440+ANG[need]}deg)`,60);
   rT.push(setTimeout(()=>{const c=document.querySelector(`#comp .cel[data-e="${need}"]`);c&&c.classList.add('empty')},3300))}}
 function pickChoice(k){const st=rSteps[ri];st.choice=null;if(k===1&&st.alt){rSteps.splice(ri+1,0,{talk:[['윤',st.alt]],keep:true})}ri++;showRitual()}
 function playMore(id){const s=storyS.find(x=>x.id===id),steps=buildSteps(s.lines);if(id==='s9'){playSteps(steps,null);return}playSteps(steps.concat([moreMenu()]),null)}
-function ritualNext(){const hid=[...document.querySelectorAll('#rcap .talk:not(.show)')];if(hid.length){rT.forEach(clearTimeout);hid.forEach(e=>e.classList.add('show'));const si=document.querySelector('#rcap .sin');if(si)si.style.opacity=1;return}
+function ritualNext(){if(vnAdvance(document.getElementById('rcap')))return;
  const st=rSteps[ri];if(st.choice||st.menu)return;if(ri<rSteps.length-1){ri++;showRitual()}else endRitual()}
 function endRitual(){rT.forEach(clearTimeout);document.getElementById('ritual').classList.remove('on');const f=rEnd;rEnd=null;f&&f()}
 </script>
