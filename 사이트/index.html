@@ -356,7 +356,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 20px;bor
       </select>
       <label class="check"><input type="checkbox" id="hourUnknown" onchange="hour.disabled=this.checked"> 태어난 시간을 몰라요</label>
       <label class="lab" for="area" style="display:block;margin-top:14px;font-size:13px;color:var(--muted,#aab)">어디서 명당을 찾을까요?</label>
-      <input type="hidden" id="area" value=""><div class="areachips" id="areachips"><button type="button" data-v="" class="on" onclick="pickArea(this)">지역 상관없어요</button><button type="button" data-v="대전" class="" onclick="pickArea(this)">대전</button><button type="button" data-v="세종" class="" onclick="pickArea(this)">세종</button><button type="button" data-v="충남" class="" onclick="pickArea(this)">충남</button><button type="button" data-v="충북" class="" onclick="pickArea(this)">충북</button></div>
+      <input type="hidden" id="area" value=""><div class="areachips" id="areachips"><button type="button" data-v="대전" class="" onclick="pickArea(this)">대전</button><button type="button" data-v="세종" class="" onclick="pickArea(this)">세종</button><button type="button" data-v="충남" class="" onclick="pickArea(this)">충남</button><button type="button" data-v="충북" class="" onclick="pickArea(this)">충북</button><button type="button" data-v="" class="on" onclick="pickArea(this)">지역 상관없어요</button></div>
       <div class="row" style="margin-top:20px">
         <button class="btn grow" onclick="closeSaju()">나중에 할게요</button>
         <button class="btn gold grow" id="next1" onclick="toStep2()" disabled>다음</button>
