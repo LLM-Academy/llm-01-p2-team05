@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>명당맵 — 내 사주에 맞는 명당 찾기</title>
+<style>
+:root{--bg:#0d1216;--panel:#161e24;--panel2:#1d272e;--line:#2a3640;--text:#ece6d6;--muted:#9aa3a8;--gold:#e0b272;
+--wood:#6fbf73;--fire:#e2725b;--earth:#d9b45a;--metal:#cfd6dc;--water:#5aa6e0;--r:14px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;line-height:1.6}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit}
+/* header */
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:12px 20px;background:rgba(13,18,22,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.logo{font-weight:800;font-size:20px;color:var(--gold);letter-spacing:.06em;text-decoration:none;margin-right:auto}
+.hbtn{background:none;border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:14px}
+.hbtn.gold{background:var(--gold);color:#1b1408;border-color:var(--gold);font-weight:700}
+main{max-width:1100px;margin:0 auto;padding:20px 20px 120px}
+.view{display:none;animation:fade .25s}.view.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+h1{font-size:clamp(22px,4vw,30px);margin:0 0 6px;line-height:1.3}h2{font-size:18px;margin:28px 0 12px}
+.sub{color:var(--muted);margin:0 0 18px}.muted{color:var(--muted);font-size:14px}.tiny{color:var(--muted);font-size:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:11px 16px;font-size:15px;min-height:44px;text-decoration:none}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#1b1408;font-weight:700}.btn.block{width:100%}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.el{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font-size:13px;font-weight:700;color:#111}
+.el.木{background:var(--wood)}.el.火{background:var(--fire)}.el.土{background:var(--earth)}.el.金{background:var(--metal)}.el.水{background:var(--water)}
+.chip{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:999px;padding:2px 9px;margin:2px 4px 2px 0;color:var(--muted)}
+.banner{border:1px dashed var(--gold);color:var(--gold);border-radius:10px;padding:8px 12px;font-size:13px;margin-bottom:16px}
+/* home */
+.hero{display:grid;grid-template-columns:1.1fr 1fr;gap:20px;align-items:center;margin:10px 0 26px}
+.hero .cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.guides{display:flex;gap:12px}
+.guide{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px;text-align:center}
+.face{width:64px;height:64px;border-radius:50%;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;font-size:28px;background:var(--panel2);border:1px solid var(--gold)}
+.filters{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px}
+.filters button{flex:none;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:14px}
+.filters button.on{border-color:var(--gold);color:var(--gold)}
+.mapwrap{display:grid;grid-template-columns:1.3fr 1fr;gap:16px}
+.map{position:relative;min-height:440px;border-radius:var(--r);border:1px solid var(--line);background:radial-gradient(ellipse at 40% 55%,#1c2a33,#10171c 70%);overflow:hidden}
+.map .lbl{position:absolute;color:#3c4a54;font-size:22px;font-weight:800;letter-spacing:.3em}
+.pin{position:absolute;transform:translate(-50%,-50%);border:none;background:none;padding:0}
+.pin .el{box-shadow:0 0 0 4px rgba(0,0,0,.35);transition:transform .15s}.pin:hover .el,.pin.on .el{transform:scale(1.3)}
+.pin.dim{opacity:.2}
+.list{display:flex;flex-direction:column;gap:8px;max-height:440px;overflow:auto}
+.item{display:flex;gap:10px;align-items:center;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%}
+.item.on{border-color:var(--gold)}.item b{display:block;font-size:15px}
+/* sheet */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:40;display:none}.scrim.on{display:block}
+.sheet{position:fixed;z-index:41;right:0;top:0;bottom:0;width:min(440px,100%);background:var(--panel);border-left:1px solid var(--line);transform:translateX(100%);transition:transform .25s;overflow:auto;padding:20px 20px 40px}
+.sheet.on{transform:none}
+.sheet .close{position:absolute;right:14px;top:12px;background:none;border:none;font-size:26px;color:var(--muted)}
+.ph{background:var(--panel2);border:1px dashed var(--line);border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:13px;min-height:160px;margin:10px 0}
+.kv{border-top:1px solid var(--line);padding:12px 0}.kv .k{font-size:12px;color:var(--gold);margin-bottom:2px}
+/* modal */
+.modal{position:fixed;z-index:50;inset:0;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.7)}
+.modal.on{display:flex}
+.dialog{background:var(--panel);border:1px solid var(--gold);border-radius:18px;padding:22px;width:min(480px,100%);max-height:92vh;overflow:auto}
+.steps{display:flex;gap:6px;margin-bottom:14px}.steps i{flex:1;height:4px;border-radius:4px;background:var(--line)}.steps i.on{background:var(--gold)}
+label.f{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}
+input[type=date],select{width:100%;background:#0f161b;border:1px solid var(--line);color:var(--text);padding:12px;border-radius:10px;font-size:16px;min-height:46px}
+.check{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px;color:var(--muted)}
+.wishes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.wishes button{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 4px;font-size:14px}
+.wishes .rk{position:absolute;top:-7px;left:-7px;width:20px;height:20px;border-radius:50%;background:var(--gold);color:#1b1408;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.wishes button.on{border-color:var(--gold);color:var(--gold);background:#2a2416}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.grow{flex:1}
+/* result */
+.talk{display:flex;gap:12px;align-items:flex-start;margin:10px 0}
+.talk .face{width:48px;height:48px;font-size:22px;margin:0;flex:none}
+.bubble{background:var(--panel2);border:1px solid var(--line);border-radius:4px 14px 14px 14px;padding:10px 14px}
+.bubble b{color:var(--gold);font-size:13px;display:block}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.pcard{display:flex;flex-direction:column;gap:6px}
+.pcard .rank{font-size:12px;color:var(--gold)}
+.pcard h3{margin:0;font-size:17px}
+.why{background:#11181d;border-radius:10px;padding:8px 10px;font-size:13px}
+.rx{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center}
+.swatch{width:84px;height:84px;border-radius:18px;border:2px solid var(--line)}
+.toon{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.cut{background:#f3ede0;color:#222;border-radius:8px;aspect-ratio:1/1.1;padding:8px;display:flex;flex-direction:column;font-size:12px}
+.cut .art{flex:1;border:1.5px dashed #b9ae99;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#8a7f6a;text-align:center;padding:4px}
+.cut .line{margin-top:6px;font-weight:600}
+.caution li{margin:4px 0}
+/* 3D */
+.stage{position:fixed;inset:0;z-index:30;background:radial-gradient(circle at 50% 65%,#24404d,#081014 75%);display:none}
+.stage.on{display:block}
+.stage .center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--muted);text-align:center;padding:20px}
+.hud{position:absolute;display:flex;gap:8px;align-items:center}
+.hud.tl{top:max(14px,env(safe-area-inset-top));left:14px}.hud.tr{top:max(14px,env(safe-area-inset-top));right:14px}
+.hud.bottom{left:0;right:0;bottom:max(18px,env(safe-area-inset-bottom));justify-content:center}
+.hud .btn{background:rgba(22,30,36,.85)}
+.npc{position:absolute;left:50%;bottom:110px;transform:translateX(-50%);width:min(520px,90%)}
+.chatp{position:absolute;right:14px;top:70px;bottom:90px;width:min(340px,calc(100% - 28px));background:rgba(22,30,36,.95);border:1px solid var(--line);border-radius:14px;padding:12px;display:none;flex-direction:column}
+.chatp.on{display:flex}
+.msgs{flex:1;overflow:auto}.msg{background:var(--panel2);border-radius:10px;padding:7px 10px;margin:6px 0;font-size:14px;max-width:85%}.msg.me{margin-left:auto;background:#3a3220}
+.chatp input{flex:1;background:#0f161b;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px;font-size:15px}
+.progress{width:min(320px,80%);height:8px;background:#1d272e;border-radius:99px;overflow:hidden;margin:14px 0}.progress i{display:block;height:100%;width:0;background:var(--gold);transition:width 1.2s}
+.buff{font-size:clamp(26px,6vw,40px);color:var(--gold);font-weight:800;text-shadow:0 0 24px rgba(224,178,114,.6)}
+/* share card */
+.share{max-width:360px;margin:0 auto;background:linear-gradient(160deg,#1d2a33,#0f161b);border:1px solid var(--gold);border-radius:20px;padding:18px;text-align:center}
+footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 20px;border-top:1px solid var(--line)}
+.hero>*,.mapwrap>*,.grid3>*{min-width:0}html,body{overflow-x:hidden}
+@media(max-width:820px){
+  .hero,.mapwrap{grid-template-columns:1fr}.grid3{grid-template-columns:1fr}
+  .map{min-height:340px}.list{max-height:none}
+  .wishes{grid-template-columns:repeat(4,1fr)}.toon{grid-template-columns:repeat(2,1fr)}
+  .sheet{top:auto;height:86vh;width:100%;border-left:none;border-top:1px solid var(--line);border-radius:18px 18px 0 0;transform:translateY(100%)}
+  .sheet.on{transform:none}
+  header{padding:10px 14px}.hbtn{padding:6px 11px;font-size:13px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <a class="logo" href="#home">명당맵</a>
+  <button class="hbtn" id="reportBtn" onclick="go('result')" hidden>내 결과</button>
+  <button class="hbtn gold" onclick="openSaju()">내 사주 입력</button>
+</header>
+
+<main>
+<!-- ============ 홈 ============ -->
+<section class="view" id="v-home">
+  <div class="hero">
+    <div>
+      <h1>지금 나에게 모자란 기운,<br>어느 명당에서 채울까?</h1>
+      <p class="sub">생년월일시와 고민을 알려주면 충청 명당 19곳 중 나에게 맞는 3곳을 골라 드려요. 대표 명당에는 캐릭터로 직접 들어가 기운을 받을 수 있어요.</p>
+      <div class="cta">
+        <button class="btn gold" onclick="openSaju()">내 명당 찾기</button>
+        <a class="btn" href="#map">지도 먼저 둘러보기</a>
+      </div>
+    </div>
+    <div class="guides">
+      <div class="guide"><div class="face">🧑‍🎓</div><b>윤</b><div class="tiny">지관 도령 · 땅의 기운을 읽어요</div></div>
+      <div class="guide"><div class="face">🦊</div><b>홍아</b><div class="tiny">산신 여우 · 명당 길을 안내해요</div></div>
+    </div>
+  </div>
+
+  <h2 id="map">충청 명당 지도</h2>
+  <div class="filters" id="filters"></div>
+  <div class="mapwrap">
+    <div class="map" id="map-canvas">
+      <span class="lbl" style="left:8%;top:12%">충남</span>
+      <span class="lbl" style="right:10%;top:12%">충북</span>
+      <span class="lbl" style="left:46%;top:62%">대전</span>
+    </div>
+    <div class="list" id="list"></div>
+  </div>
+  <p class="tiny">지도는 위치를 대략 표시한 예시예요. 실제 지도는 지도 API로 붙일 예정이에요.</p>
+</section>
+
+<!-- ============ 결과 ============ -->
+<section class="view" id="v-result">
+  <div class="banner">사주·오행은 만세력으로 계산했어요. 대사·운세 문구는 아직 예시예요.</div>
+  <h1>오늘 <span id="r-name">당신</span>에게 필요한 건 <span id="r-need" style="color:var(--water)">水</span> 기운</h1>
+  <p class="sub" id="r-date"></p>
+  <div class="card" id="r-saju" style="margin-bottom:14px"></div>
+
+  <div class="talk"><div class="face">🧑‍🎓</div><div class="bubble"><b>윤</b><span id="talk-yoon"></span></div></div>
+  <div class="talk"><div class="face">🦊</div><div class="bubble"><b>홍아</b><span id="talk-honga"></span></div></div>
+
+  <h2>오늘 조심할 것</h2>
+  <div class="card"><ul class="caution" id="r-caution"></ul><p class="tiny">재미와 참고를 위한 풀이예요. 결과를 단정하지 않아요.</p></div>
+
+  <h2>나에게 맞는 명당 3곳</h2>
+  <div class="grid3" id="r-places"></div>
+
+  <h2>오늘의 처방</h2>
+  <div class="card rx">
+    <div class="swatch" id="rx-color"></div>
+    <div><div class="tiny">추천 색</div><b id="rx-colorname" style="font-size:18px"></b><p id="rx-text" style="margin:6px 0 0"></p></div>
+  </div>
+
+  <h2>웹툰 1화 · 나의 명당 이야기</h2>
+  <div class="toon" id="r-toon"></div>
+  <p class="tiny">콘티 단계 미리보기예요. 생성 에이전트가 만든 장면·대사로 바뀌어요.</p>
+
+  <div class="row" style="margin-top:24px">
+    <button class="btn" onclick="openSaju()">다시 입력하기</button>
+    <a class="btn" href="#home">지도 보기</a>
+  </div>
+</section>
+
+<!-- ============ 인증샷 카드 ============ -->
+<section class="view" id="v-card">
+  <h1 style="text-align:center">기운을 받았어요</h1>
+  <p class="sub" style="text-align:center">오늘의 인증샷 카드를 저장하거나 친구에게 보내 보세요</p>
+  <div class="share">
+    <div class="ph" style="min-height:220px">명당 체험 인증샷</div>
+    <div class="row" style="justify-content:center"><span class="el" id="c-el">水</span><b id="c-place">명당</b></div>
+    <div class="buff" style="font-size:24px;margin:8px 0" id="c-buff"></div>
+    <div class="tiny" id="c-date"></div>
+    <div class="tiny" style="margin-top:8px;color:var(--gold)">명당맵</div>
+  </div>
+  <div class="row" style="justify-content:center;margin-top:18px">
+    <button class="btn gold">이미지로 저장</button>
+    <button class="btn">공유하기</button>
+    <button class="btn">링크 복사</button>
+  </div>
+  <div class="card" style="max-width:420px;margin:24px auto 0;text-align:center">
+    <b>친구도 자기 명당을 찾아볼까요?</b>
+    <p class="muted">링크로 들어오면 바로 사주 입력부터 시작해요</p>
+    <a class="btn" href="#home">처음 화면으로</a>
+  </div>
+</section>
+</main>
+
+<footer>명당맵의 풀이와 추천은 재미와 참고를 위한 것이며 효과를 약속하지 않아요. 보호수·종교시설은 관람 예절을 지켜 주세요.</footer>
+
+<!-- ============ 명당 상세 시트 ============ -->
+<div class="scrim" id="scrim" onclick="closeSheet()"></div>
+<aside class="sheet" id="sheet" aria-modal="true">
+  <button class="close" onclick="closeSheet()" aria-label="닫기">×</button>
+  <div id="sheet-body"></div>
+</aside>
+
+<!-- ============ 사주 입력 ============ -->
+<div class="modal" id="saju">
+  <div class="dialog">
+    <div class="steps"><i id="st1" class="on"></i><i id="st2"></i></div>
+    <div id="step1">
+      <h1 style="font-size:22px">생년월일시를 알려주세요</h1>
+      <p class="muted">부족한 기운을 계산하는 데만 쓰고, 저장하지 않아요.</p>
+      <label class="f">생년월일</label>
+      <input type="date" id="birth" max="2026-12-31">
+      <label class="f">태어난 시간</label>
+      <select id="hour">
+        <option>자시 (23~01시)</option><option>축시 (01~03시)</option><option>인시 (03~05시)</option><option>묘시 (05~07시)</option><option>진시 (07~09시)</option><option>사시 (09~11시)</option><option>오시 (11~13시)</option><option>미시 (13~15시)</option><option>신시 (15~17시)</option><option>유시 (17~19시)</option><option>술시 (19~21시)</option><option>해시 (21~23시)</option>
+      </select>
+      <label class="check"><input type="checkbox" id="hourUnknown" onchange="hour.disabled=this.checked"> 태어난 시간을 몰라요</label>
+      <div class="row" style="margin-top:20px">
+        <button class="btn grow" onclick="closeSaju()">나중에 할게요</button>
+        <button class="btn gold grow" id="next1" onclick="toStep2()" disabled>다음</button>
+      </div>
+    </div>
+    <div id="step2" hidden>
+      <h1 style="font-size:22px">요즘 가장 마음 쓰이는 건?</h1>
+      <p class="muted" id="wishNote">최대 3개까지 고를 수 있어요. <b>먼저 누른 순서대로 1순위</b>가 되고, 순위가 높은 고민에 맞는 명당을 먼저 추천해요.</p>
+      <div class="wishes" id="wishes"></div>
+      <div id="subs"></div>
+      <div class="row" style="margin-top:20px">
+        <button class="btn grow" onclick="toStep1()">이전</button>
+        <button class="btn gold grow" id="next2" onclick="submitSaju()" disabled>명당 찾기</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 3D 입장 ============ -->
+<div class="stage" id="stage">
+  <div class="center" id="stage-loading">
+    <div class="face" style="width:72px;height:72px">🦊</div>
+    <b id="load-title">명당으로 가는 중…</b>
+    <div class="progress"><i id="bar"></i></div>
+    <span class="tiny">방향키·WASD 또는 화면 터치로 움직여요</span>
+  </div>
+  <div id="stage-play" hidden>
+    <div class="center"><span>3D 명당 공간 (Three.js로 별도 제작)</span><span class="tiny">내 캐릭터 · 다른 방문자 캐릭터가 여기에 보여요</span></div>
+    <div class="hud tl"><button class="btn" onclick="exitStage()">← 나가기</button></div>
+    <div class="hud tr"><span class="chip" style="background:rgba(22,30,36,.85)">접속 중 ○명</span><button class="btn" onclick="toggleChat()">💬 채팅</button></div>
+    <div class="npc talk"><div class="face">🦊</div><div class="bubble"><b>홍아</b><span id="npc-line"></span></div></div>
+    <div class="hud bottom"><button class="btn gold" onclick="pray()">🙏 기도하고 기운 받기</button></div>
+    <div class="chatp" id="chatp">
+      <div class="row"><b class="grow">명당 채팅</b><button class="btn" style="min-height:32px;padding:4px 10px" onclick="toggleChat()">닫기</button></div>
+      <div class="tiny">대화 내용은 저장되지 않아요</div>
+      <div class="msgs" id="msgs"><div class="msg">반가워요! 다들 어떤 소원 빌러 오셨어요?</div></div>
+      <div class="row" style="flex-wrap:nowrap"><input id="chatIn" placeholder="메시지 입력" onkeydown="if(event.key==='Enter')send()"><button class="btn gold" onclick="send()">전송</button></div>
+    </div>
+  </div>
+  <div class="center" id="stage-buff" hidden>
+    <div class="tiny">기도 완료</div>
+    <div class="buff" id="buff-text"></div>
+    <p class="muted" id="buff-line"></p>
+    <button class="btn gold" onclick="exitStage();go('card')">인증샷 카드 만들기</button>
+  </div>
+</div>
+
+<script src="js/만세력_계산.js"></script>
+<script src="js/오늘의운세_문구.js"></script>
+<script>
+/* ---- 명당 데이터: 기획안 '명당 후보' 표 그대로 (x,y는 지도 표시용 대략 위치) ---- */
+/* 기존 소원 태그 → 고민 카테고리 */
+const TAGMAP={재물:'금전',건강:'건강',합격:'학업',연애:'애정',가족:'관계',시작:'직장',액막이:'불안',휴식:'불안'};
+const P=[
+ ["대전","보문산","土","재물","두꺼비가 준 접시를 묻어 보물산이 됐다는 전설","1965년 공원 지정, 보문산성","대전 중구청 관광",52,68],
+ ["대전","식장산","火","재물·액막이","먹을 것이 끝없이 나오는 밥그릇을 묻었다는 전설","대전 최고봉, 노을·야경 명소","대전 동구청, 한국민족문화대백과",58,67],
+ ["대전","계족산 황톳길","土","건강·휴식","가뭄 때 산이 울면 비가 온다는 이야기","황톳길 약 14.5km, 계족산성","대전시",57,60],
+ ["대전","유성온천","金","건강·휴식","날개 다친 학이 온천물로 나았다는 전설","태조 목욕 기록(동국여지승람)","대전일보, 한국민족문화대백과",47,61],
+ ["대전","괴곡동 느티나무","木","가족","홍수 때 어머니를 구한 아이 자리에서 났다는 전설","천연기념물(2013), 약 700년","국가유산포털",45,69],
+ ["대전","만인산 태조대왕태실","土","시작","연꽃 같은 봉우리 명당에 태조의 태를 묻음","1393년 태 안치, 충남 유형문화재","금산군 관광",54,76],
+ ["대전","우암사적공원","水","합격","송시열 공부방 이름마다 새긴 다짐","무료, 05~21시","대전 동구청",55,63],
+ ["대전","동춘당","木","합격·휴식","'늘 봄과 같다'는 뜻, 굴뚝을 숨긴 선비 정신","보물","국가유산 디지털 서비스",54,61],
+ ["대전","구봉산 신선바위","木","휴식","신선이 내려와 바둑을 뒀다는 전설","대전둘레산길","대전이즈유",48,72],
+ ["대전","금병산","水","액막이","용이 살던 굴 세 개가 있다는 전설","대전둘레산길 7구간","숲나들e",50,56],
+ ["충북","영동 영국사 은행나무","土","가족·액막이","나라가 어려울 때 운다는 전설","천연기념물(1970), 약 1000년","한국민족문화대백과",70,80],
+ ["충남","금산 보석사 은행나무","土","액막이·건강","1945·1950·1992년에 울었다는 이야기","천연기념물(1990)","국가유산포털",56,86],
+ ["충북","보은 정이품송","木","시작·연애","세조 가마 앞에서 가지를 들어 벼슬을 받았다는 이야기","천연기념물(1962), 약 600년","국가유산포털",72,55],
+ ["충남","천안 광덕사 호두나무","木","시작","1290년 유청신이 호두를 들여와 심었다는 이야기","천연기념물(1998), 약 400년","국가유산포털",40,28],
+ ["충남","예산 용궁리 백송","金","합격","추사 김정희가 씨앗을 가져와 심었다는 흰 소나무","천연기념물(1962)","국가유산 디지털 서비스",27,30],
+ ["충남","태안 꽃지 할미할아비바위","火","연애","남편을 기다리다 바위가 된 아내 전설","명승(2009), 낙조 명소","한국민족문화대백과",8,38],
+ ["충남","서산 용현리 마애여래삼존상","金","연애·가족","해 방향에 따라 미소가 달라 보이는 '백제의 미소'","국보(1962)","국가유산 디지털 서비스",20,26],
+ ["충남","공주 유구·마곡 (십승지)","水","액막이·휴식","정감록이 꼽은 재난을 피하는 땅","한국민족문화대백과 수록","한국민족문화대백과",34,44],
+ ["충남","예산 남연군묘","土","재물·시작","'2대 천자가 나는 자리'라는 풍수가 말","예산군 관광 안내","예산군 관광",25,34],
+].map((r,i)=>({id:i,region:r[0],name:r[1],el:r[2],wish:[...new Set(r[3].split('·').map(t=>TAGMAP[t]))],story:r[4],fact:r[5],src:r[6],x:r[7],y:r[8]}));
+const CAT={직장:["취업","이직"],학업:[],금전:["사업","투자","빚"],애정:["연애","재회","결혼"],관계:["가족","친구","동료"],불안:["번아웃","외로움"],건강:[]};
+const WISH=Object.keys(CAT);
+const COLOR={木:["초록색","#6fbf73"],火:["붉은색","#e2725b"],土:["노란색","#d9b45a"],金:["흰색","#e8edf0"],水:["검정·남색","#1f3550"]};
+const ELNAME={木:"나무",火:"불",土:"흙",金:"쇠",水:"물"};
+
+/* ---- 라우팅 ---- */
+function go(v){location.hash=v}
+function route(){const h=(location.hash||'#home').slice(1);const v=['home','map','result','card'].includes(h)?(h==='map'?'home':h):'home';
+  if(v==='result'&&!state.result){location.hash='home';return}
+  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
+  if(h==='map')document.getElementById('map').scrollIntoView({behavior:'smooth'});else scrollTo(0,0)}
+addEventListener('hashchange',route);
+
+/* ---- 지도·목록 ---- */
+let filter='전체';const state={wishes:new Set(),result:null};
+function renderFilters(){document.getElementById('filters').innerHTML=['전체','木','火','土','金','水'].map(f=>`<button class="${f===filter?'on':''}" onclick="filter='${f}';renderFilters();renderMap()">${f==='전체'?'전체':f+' '+ELNAME[f]}</button>`).join('')}
+function renderMap(){
+  const m=document.getElementById('map-canvas');m.querySelectorAll('.pin').forEach(p=>p.remove());
+  P.forEach(p=>{const b=document.createElement('button');b.className='pin'+(filter!=='전체'&&p.el!==filter?' dim':'');b.style.left=p.x+'%';b.style.top=p.y+'%';b.title=p.name;b.innerHTML=`<span class="el ${p.el}">${p.el}</span>`;b.onclick=()=>openPlace(p.id);m.appendChild(b)});
+  document.getElementById('list').innerHTML=P.filter(p=>filter==='전체'||p.el===filter).map(p=>`<button class="item" onclick="openPlace(${p.id})"><span class="el ${p.el}">${p.el}</span><span><b>${p.name}</b><span class="tiny">${p.region} · ${p.wish.join('·')}</span></span></button>`).join('')}
+
+/* ---- 명당 상세 ---- */
+function openPlace(id,why){const p=P[id];
+  document.getElementById('sheet-body').innerHTML=`
+   <div class="tiny">${p.region}</div><h1 style="font-size:24px;margin-top:2px">${p.name}</h1>
+   <div><span class="el ${p.el}">${p.el}</span> <span class="chip">${ELNAME[p.el]} 기운</span>${p.wish.map(w=>`<span class="chip">${w}</span>`).join('')}</div>
+   <div class="ph">명당 사진</div>
+   <p style="font-size:17px;color:var(--gold);margin:4px 0 12px">후킹 문구 자리 (생성 에이전트가 만든 문구가 들어가요)</p>
+   ${why?`<div class="why" style="margin-bottom:10px">추천 이유 · ${why}</div>`:''}
+   <div class="kv"><div class="k">전해지는 이야기</div>${p.story}</div>
+   <div class="kv"><div class="k">확인된 사실</div>${p.fact}</div>
+   <div class="kv"><div class="k">출처</div><span class="muted">${p.src}</span></div>
+   <div class="kv"><div class="k">관람 주의</div><span class="muted">보호수·종교시설은 관람 예절을 지켜 주세요.</span></div>
+   <button class="btn gold block" style="margin-top:14px" onclick="enter(${p.id})">3D로 입장해 기운 받기</button>
+   ${state.result?'':`<button class="btn block" style="margin-top:8px" onclick="closeSheet();openSaju()">내 사주로 맞는지 확인하기</button>`}`;
+  document.getElementById('sheet').classList.add('on');document.getElementById('scrim').classList.add('on');
+  document.querySelectorAll('.pin').forEach((b,i)=>b.classList.toggle('on',i===id))}
+function closeSheet(){document.getElementById('sheet').classList.remove('on');document.getElementById('scrim').classList.remove('on')}
+
+/* ---- 사주 입력 ---- */
+const birth=document.getElementById('birth'),hour=document.getElementById('hour');
+birth.oninput=()=>document.getElementById('next1').disabled=!birth.value;
+state.subs={};
+function renderWishes(){const order=[...state.wishes];document.getElementById('wishes').innerHTML=WISH.map(w=>{const r=order.indexOf(w);return `<button class="${r>=0?'on':''}" onclick="toggleWish('${w}')" style="position:relative">${r>=0?`<span class="rk">${r+1}</span>`:''}${w}</button>`}).join('');
+  const subs=order.filter(w=>CAT[w].length);
+  document.getElementById('subs').innerHTML=subs.map(w=>`<div class="tiny" style="margin:12px 0 6px">${w} · 어떤 쪽이에요? (선택)</div><div class="row" style="gap:6px">${CAT[w].map(x=>`<button class="hbtn${state.subs[w]===x?' gold':''}" onclick="pickSub('${w}','${x}')">${x}</button>`).join('')}</div>`).join('');
+  document.getElementById('next2').disabled=!state.wishes.size}
+function toggleWish(w){if(state.wishes.has(w)){state.wishes.delete(w);delete state.subs[w]}else if(state.wishes.size<3)state.wishes.add(w);else{const n=document.getElementById('wishNote');n.style.color='var(--gold)';setTimeout(()=>n.style.color='',900);return}renderWishes()}
+function pickSub(w,x){state.subs[w]=state.subs[w]===x?undefined:x;renderWishes()}
+renderWishes();
+function openSaju(){closeSheet();toStep1();document.getElementById('saju').classList.add('on')}
+function closeSaju(){document.getElementById('saju').classList.remove('on')}
+function toStep1(){step1.hidden=false;step2.hidden=true;st2.classList.remove('on')}
+function toStep2(){step1.hidden=true;step2.hidden=false;st2.classList.add('on')}
+
+/* ---- 추천 (시연용 규칙: 실제 만세력·가중치는 미정) ---- */
+function submitSaju(){
+  const [y,m,d]=birth.value.split('-').map(Number);
+  const saju=Manse.calc(y,m,d,document.getElementById('hourUnknown').checked?null:hour.selectedIndex);
+  const need=saju.need,avoid=saju.avoid;
+  const wishes=[...state.wishes];
+  // 순위 반영: 먼저 고른 고민에 맞는 명당이 앞에 온다 (같으면 맞는 개수·채울 기운 순). 점수 가중치는 미정.
+  const scored=P.filter(p=>p.el!==avoid).map(p=>{const wm=wishes.filter(w=>p.wish.includes(w));const best=wm.length?wishes.indexOf(wm[0]):99;return{p,wm,best,score:(p.el===need?1:0)+wm.length}})
+    .sort((a,b)=>a.best-b.best||b.score-a.score||(a.p.region==='대전'?-1:1)).slice(0,3);
+  state.result={need,avoid,wishes,top:scored,saju};closeSaju();renderResult();go('result');document.getElementById('reportBtn').hidden=false}
+function renderResult(){const r=state.result,[cn,cc]=COLOR[r.need];
+  const S=r.saju,cols=[['hour','시'],['day','일'],['month','월'],['year','연']];
+  document.getElementById('r-saju').innerHTML=`<div class="tiny" style="margin-bottom:8px">나의 사주 여덟 글자 · 오늘 일진 ${Manse.today().stem+Manse.today().branch}</div>
+   <div class="row" style="gap:8px">${cols.map(([k,l])=>{const p=S.pillars[k];return `<div style="flex:1;min-width:60px;text-align:center"><div class="tiny">${l}주</div>${p?`<div style="font-size:24px">${p.stem}<br>${p.branch}</div><div class="tiny">${p.ko}</div>`:'<div class="muted" style="padding:14px 0">모름</div>'}</div>`}).join('')}</div>
+   <div class="row" style="margin-top:12px;gap:6px">${Object.entries(S.count).map(([e,n])=>`<span class="chip"><span class="el ${e}" style="width:18px;height:18px;font-size:10px">${e}</span> ${n}</span>`).join('')}</div>
+   <div class="tiny" style="margin-top:6px">가장 적은 기운 ${r.need}(채울 기운) · 가장 많은 기운 ${r.avoid}(피할 기운, 추천에서 제외)</div>`;
+  document.getElementById('r-need').textContent=`${r.need}(${ELNAME[r.need]})`;document.getElementById('r-need').style.color={木:'var(--wood)',火:'var(--fire)',土:'var(--earth)',金:'var(--metal)',水:'var(--water)'}[r.need];
+  document.getElementById('r-date').textContent=new Date().toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'long'})+' 기준 · 고민: '+r.wishes.map(w=>state.subs[w]?w+'('+state.subs[w]+')':w).join(', ');
+  document.getElementById('talk-yoon').textContent=`(예시) 네 사주는 ${ELNAME[r.need]} 기운이 조금 모자라. 오늘은 서두르지 않는 게 좋겠어.`;
+  document.getElementById('talk-honga').textContent=`(예시) 그럼 ${ELNAME[r.need]} 기운 가득한 곳으로 가 보자! '${state.subs[r.wishes[0]]||r.wishes[0]}' 고민에 맞는 데도 골라 놨어.`;
+  const tj=Manse.today(),F=(window.FORTUNE&&FORTUNE.data[S.dayMaster+'|'+tj.stem+tj.branch]);
+  document.getElementById('r-caution').innerHTML=F
+    ?`<p style="margin:0 0 8px">${F.summary}</p>${F.cautions.map(t=>`<li>${t}</li>`).join('')}<div class="why" style="margin-top:10px">${F.urgent} 아래 명당 3곳을 골라 뒀어요.</div><p class="tiny">생성 문구 ${FORTUNE.version} · 일간 ${S.dayMaster} × 일진 ${tj.stem+tj.branch} (${F.rel})</p>`
+    :`<li class="muted">일간 ${S.dayMaster} × 오늘 일진 ${tj.stem+tj.branch} 조합의 문구는 아직 생성 전이에요.</li>`;
+  document.getElementById('r-places').innerHTML=r.top.map((t,i)=>{const p=t.p;const why=[p.el===r.need?`채울 기운 ${p.el}`:null,t.wm.length?`고민 '${t.wm.join(', ')}'`:null].filter(Boolean).join(' + ')||'피할 기운과 겹치지 않는 곳';
+    return `<div class="card pcard"><div class="row"><span class="rank grow">추천 ${i+1}</span><span class="el ${p.el}">${p.el}</span></div><h3>${p.name}</h3><span class="tiny">${p.region}</span><div class="why">${why}</div><p class="muted" style="margin:0">${p.story}</p><div class="row" style="margin-top:auto"><button class="btn grow" onclick="openPlace(${p.id},'${why}')">자세히</button><button class="btn gold grow" onclick="enter(${p.id})">입장</button></div></div>`}).join('');
+  document.getElementById('rx-color').style.background=cc;document.getElementById('rx-colorname').textContent=cn;
+  document.getElementById('rx-text').textContent=`(예시) ${cn} 소품 하나 챙기고, 물가를 10분 걸어 보기`;
+  const first=r.top[0].p.name;
+  document.getElementById('r-toon').innerHTML=[['나','고민 가득한 출근길','"요즘 왜 이렇게 꼬이지…"'],['윤','책을 든 지관 도령 등장','"네 기운, 내가 읽어 줄까?"'],['홍아','여우가 꼬리로 지도를 펼침','"'+first+'(으)로 가자!"'],['배경',first,'"여기 공기 좀 달라."'],['나·홍아','기도하는 장면','"부디 이번엔…"'],['셋','빛이 감도는 마무리','"오늘 기운, 충전 완료!"']]
+   .map((c,i)=>`<div class="cut"><div class="tiny" style="color:#8a7f6a">#${i+1}</div><div class="art">${c[1]}</div><div class="line">${c[2]}</div></div>`).join('')}
+
+/* ---- 3D 입장 흐름 ---- */
+let cur=null;
+function enter(id){cur=P[id];closeSheet();const s=document.getElementById('stage');s.classList.add('on');
+  ['stage-play','stage-buff'].forEach(x=>document.getElementById(x).hidden=true);document.getElementById('stage-loading').hidden=false;
+  document.getElementById('load-title').textContent=cur.name+'(으)로 가는 중…';const bar=document.getElementById('bar');bar.style.width='0';
+  setTimeout(()=>bar.style.width='100%',50);
+  setTimeout(()=>{document.getElementById('stage-loading').hidden=true;document.getElementById('stage-play').hidden=false;
+    document.getElementById('npc-line').textContent=`(예시) 여기가 ${cur.name}이야. ${cur.story.slice(0,24)}… 가운데 빛나는 자리에서 기도해 봐!`},1400)}
+function pray(){document.getElementById('stage-play').hidden=true;document.getElementById('stage-buff').hidden=false;
+  const b=`${cur.el} · ${cur.wish[0]} 버프`;document.getElementById('buff-text').textContent=b;document.getElementById('buff-line').textContent='(예시) 명당별로 정해진 버프 문구가 들어가요';
+  document.getElementById('c-el').className='el '+cur.el;document.getElementById('c-el').textContent=cur.el;document.getElementById('c-place').textContent=cur.name;document.getElementById('c-buff').textContent=b;document.getElementById('c-date').textContent=new Date().toLocaleDateString('ko-KR')}
+function exitStage(){document.getElementById('stage').classList.remove('on');document.getElementById('chatp').classList.remove('on')}
+function toggleChat(){document.getElementById('chatp').classList.toggle('on')}
+function send(){const i=document.getElementById('chatIn');if(!i.value.trim())return;const d=document.createElement('div');d.className='msg me';d.textContent=i.value;document.getElementById('msgs').appendChild(d);i.value=''}
+addEventListener('keydown',e=>{if(e.key==='Escape'){closeSheet();closeSaju()}});
+
+renderFilters();renderMap();route();
+if(!location.hash)setTimeout(openSaju,600); // 첫 접속 시 사주 팝업 (닫아도 지도 이용 가능)
+</script>
+</body>
+</html>
