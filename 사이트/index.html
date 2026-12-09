@@ -208,6 +208,8 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 20px;bor
 @keyframes gbp{50%{box-shadow:0 0 18px currentColor}}
 .gb-ok{color:#7fe0a0}.gb-no{color:#b8b0d0;font-weight:600}
 .gb-go{white-space:nowrap;background:#e9c77b;color:#1b1408;border:0;border-radius:99px;padding:5px 10px;font-weight:800;font-size:12px;cursor:pointer}
+.filters:has(.frow){flex-direction:column;align-items:stretch;gap:6px}
+.frow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%}.frow+.frow{margin-top:6px}.fk{font-size:12px;color:#aab;width:34px}
 </style>
 </head>
 <body>
@@ -452,17 +454,19 @@ addEventListener('hashchange',route);
 
 /* ---- 지도·목록 ---- */
 let filter='전체';const state={wishes:new Set(),result:null};
-let showAll=false;
+let showAll=false,wishF='전체';
+function matchF(p){return (filter==='전체'||p.el===filter)&&(wishF==='전체'||p.wish.includes(wishF))}
 function recIds(){return state.result?state.result.top.map(t=>t.p.id):[]}
 function recOnly(){return recIds().length&&!showAll}
-function setShowAll(v){showAll=v;filter='전체';renderFilters();renderMap();if(!v)GameMap.fit(recIds());else GameMap.reset()}
+function setShowAll(v){showAll=v;filter='전체';wishF='전체';renderFilters();renderMap();if(!v)GameMap.fit(recIds());else GameMap.reset()}
 function renderFilters(){const f=document.getElementById('filters');
   if(recOnly()){f.innerHTML=`<span class="recnote">✦ ${state.result.area?state.result.area+'에서 ':''}나에게 추천된 명당 3곳${state.result.top.some(t=>!t.inArea)?' <small>(지역 안에 맞는 곳이 적어 가까운 곳도 넣었어요)</small>':''}</span><button class="allbtn" onclick="setShowAll(true)">전체 명당 보기 (${P.length})</button>`;return}
-  f.innerHTML=['전체','木','火','土','金','水'].map(x=>`<button class="${x===filter?'on':''}" onclick="filter='${x}';renderFilters();renderMap()">${x==='전체'?'전체':x+' '+ELNAME[x]}</button>`).join('')+(recIds().length?`<button class="allbtn" onclick="setShowAll(false)">추천만 보기</button>`:'')}
+  const W=['전체',...new Set(P.flatMap(p=>p.wish))];
+  f.innerHTML=`<div class="frow"><span class="fk">오행</span>`+['전체','木','火','土','金','水'].map(x=>`<button class="${x===filter?'on':''}" onclick="filter='${x}';renderFilters();renderMap()">${x==='전체'?'전체':x+' '+ELNAME[x]}</button>`).join('')+(recIds().length?`<button class="allbtn" onclick="setShowAll(false)">추천만 보기</button>`:'')+`</div><div class="frow"><span class="fk">고민</span>`+W.map(x=>`<button class="${x===wishF?'on':''}" onclick="wishF='${x}';renderFilters();renderMap()">${x}</button>`).join('')+`</div>`}
 function renderMap(){
   const m=document.getElementById('map-canvas');renderBoard();
   GameMap.render(m);
-  const R=recIds(),L=recOnly()?R.map(i=>P[i]):P.filter(p=>filter==='전체'||p.el===filter);
+  const R=recIds(),L=recOnly()?R.map(i=>P[i]):P.filter(matchF);
   document.getElementById('list').innerHTML=L.map(p=>{const k=R.indexOf(p.id);return `<button class="item${k>=0?' rec':''}" onclick="openPlace(${p.id})"><span class="el ${p.el}">${p.el}</span><span><b>${k>=0?`<em class="rk">${k+1}</em>`:''}${p.name}</b><span class="tiny">${p.region} · ${p.wish.join('·')}</span></span></button>`}).join('')}
 
 

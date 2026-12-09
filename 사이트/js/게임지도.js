@@ -133,7 +133,7 @@
     order.forEach(id => {
       const p = P[id], c = M.places[id]; if (!c) return;
       if (rec.length && typeof showAll !== 'undefined' && !showAll && !rec.includes(id)) return;
-      const dim = (typeof filter !== 'undefined' && filter !== '전체' && p.el !== filter);
+      const dim = (typeof matchF === 'function') ? !matchF(p) : false;
       const isRec = rec.includes(id), rank = rec.indexOf(id) + 1;
       const g = el('g', { class: 'gm-pin' + (dim ? ' dim' : '') + (isRec ? ' rec' : ''), 'data-id': id, 'data-x': c.x, 'data-y': c.y }, pinLayer);
       const col = EL_COLOR[p.el];
