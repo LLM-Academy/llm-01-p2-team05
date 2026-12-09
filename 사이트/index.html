@@ -269,6 +269,8 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 20px;bor
 .compass .cel{position:absolute;width:46px;height:46px;margin:-23px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;color:#1d1608;background:#c9a35f;transition:.4s}
 .compass .cel.empty{background:transparent;color:#c9a35f;border:2px dashed #c9a35f;animation:blink 1.1s infinite}
 .compass .needle{position:absolute;left:50%;top:50%;width:6px;height:44%;margin-left:-3px;transform-origin:50% 0;background:linear-gradient(#e64a3a,#ffcf6e);border-radius:3px;transform:rotate(0deg)}
+.scard{background:rgba(239,228,200,.95);color:#1d140b;border-radius:10px;padding:14px 18px;max-width:min(88vw,520px);font-size:15px;line-height:1.6;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.6)}
+.hanji.bars{align-items:flex-end}.hanji.bars div{font-size:15px;display:flex;flex-direction:column;align-items:center;gap:4px}.hanji.bars i{display:block;width:26px;background:#8a6a3a;border-radius:4px 4px 0 0}
 </style>
 </head>
 <body>
@@ -468,6 +470,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 20px;bor
 <script src="js/명당_61곳_데이터.js"></script>
 <script src="js/세부고민_해석문구.js"></script>
 <script src="js/게임지도.js"></script>
+<script src="js/스토리_엔진.js"></script>
 <script>
 /* ---- 명당 데이터: js/명당_61곳_데이터.js (61곳) ---- */
 const P=window.PLACES.map(p=>({...p,story:p.title+' · '+p.say}));
@@ -634,7 +637,7 @@ const PROLOGUE=[
  {nar:'',talk:[['윤','산은 이름을 불러야 길을 열어. 네 이름을 이 등불에 적어.']],input:'name'},
  {nar:'꺼져 있던 등불에 주황빛이 번지며 이름이 또렷하게 떠올랐다.',talk:()=>[['홍아',`${story.name}! 좋다, 이제 산이 너 알아봤어.`],['윤','…불이 붙었네. 따라와.']],lamp:true},
  // 장면 4. 태어난 날 받기 (만세력·패철은 입력 뒤 의식 장면에서)
- {nar:'',talk:[['윤','이제 태어난 날과 시를 말해 줘.']],input:'birth'}
+ {nar:'',talk:[['윤','이제 태어난 날과 시, 그리고 성별을 말해 줘.']],input:'birth'}
 ];
 const STORY_WISH={
  직장:[['홍아','직장 때문에 그렇구나~ 요즘 많이 지쳤겠다…'],['윤','직장 일이 안 풀릴 땐, 머무는 곳을 바꾸는 것도 방법이야.']],
@@ -645,19 +648,19 @@ const STORY_WISH={
  불안:[['홍아','불안 때문에 그렇구나~ 홍아 꼬리 잠깐 만져도 돼.'],['윤','마음이 불안할 땐, 머무는 곳을 바꾸는 것도 방법이야.']],
  건강:[['홍아','건강 때문에 그렇구나~ 홍아가 같이 천천히 걸어 줄게!'],['윤','몸이 무거울 땐, 머무는 곳을 바꾸는 것도 방법이야.']]
 };
-const story={wish:null,sub:null,name:''};
+const story={wish:null,sub:null,name:'',g:'여'};
 function storyInput(kind){
  if(kind==='wish')return `<div class="sin" onclick="event.stopPropagation()"><div class="schips">${WISH.map(w=>`<button class="${story.wish===w?'on':''}" onclick="story.wish='${w}';story.sub=null;showScene(sc,true)">${w}</button>`).join('')}</div>`
   +(story.wish&&CAT[story.wish].length?`<div class="tiny" style="margin:8px 0 4px">조금 더 자세히 말하면? (선택)</div><div class="schips sub">${CAT[story.wish].map(x=>`<button class="${story.sub===x?'on':''}" onclick="story.sub=story.sub==='${x}'?null:'${x}';showScene(sc,true)">${x}</button>`).join('')}</div>`:'')
   +`<button class="enter" style="margin-top:14px" ${story.wish?'':'disabled'} onclick="sc++;showScene(sc)">이 고민이야</button></div>`;
  if(kind==='name')return `<div class="sin" onclick="event.stopPropagation()"><div class="lamp" id="lamp"></div><input id="sName" class="sfield" maxlength="10" placeholder="이름 (별명도 괜찮아요)" value="${story.name}" oninput="story.name=this.value.trim();document.getElementById('sNameGo').disabled=!story.name;lamp.classList.toggle('lit',!!story.name)" onkeydown="if(event.key==='Enter'&&story.name){sc++;showScene(sc)}"><button class="enter" id="sNameGo" style="margin-top:12px" ${story.name?'':'disabled'} onclick="sc++;showScene(sc)">등불에 적기</button></div>`;
- if(kind==='birth')return `<div class="sin" onclick="event.stopPropagation()"><input type="date" id="sBirth" class="sfield" max="2026-12-31"><select id="sHour" class="sfield">${[...document.getElementById('hour').options].map((o,i)=>`<option value="${i}" ${i===6?'selected':''}>${o.text}</option>`).join('')}<option value="-1">태어난 시간을 몰라요</option></select><button class="enter" style="margin-top:12px" onclick="finishStory()">말해 주기</button></div>`;
+ if(kind==='birth')return `<div class="sin" onclick="event.stopPropagation()"><input type="date" id="sBirth" class="sfield" max="2026-12-31"><select id="sHour" class="sfield">${[...document.getElementById('hour').options].map((o,i)=>`<option value="${i}" ${i===6?'selected':''}>${o.text}</option>`).join('')}<option value="-1">태어난 시간을 몰라요</option></select><div class="schips" style="margin-top:10px"><button class="${story.g!=='남'?'on':''}" onclick="story.g='여';showScene(sc,true)">여자</button><button class="${story.g==='남'?'on':''}" onclick="story.g='남';showScene(sc,true)">남자</button></div><button class="enter" style="margin-top:12px" onclick="finishStory()">말해 주기</button></div>`;
  return '';
 }
 function finishStory(){const b=document.getElementById('sBirth').value;if(!b){document.getElementById('sBirth').focus();return}
  const h=+document.getElementById('sHour').value;
  birth.value=b;document.getElementById('hourUnknown').checked=h<0;if(h>=0)hour.selectedIndex=h;
- state.wishes=new Set([story.wish]);state.subs=story.sub?{[story.wish]:story.sub}:{};state.name=story.name;
+ state.wishes=new Set([story.wish]);state.subs=story.sub?{[story.wish]:story.sub}:{};state.name=story.name;state.gender=story.g;
  endPrologue();submitSaju()}
 let sc=-1,talkTimers=[];
 function startPrologue(){document.getElementById('cover').style.display='none';document.getElementById('intro').classList.add('prologue-on');document.getElementById('prolog').classList.add('on');sc=-1;nextScene()}
@@ -694,7 +697,7 @@ function showGuide(){gTimers.forEach(clearTimeout);gTimers=[];
  talk.push(['윤',gi===0?`그럼 첫 번째 명당부터 가 보자. <b style="display:inline;font-size:inherit">${nm}</b>.`:`알았어, 그럼 여긴 어때? <b style="display:inline;font-size:inherit">${nm}</b>.`]);
  talk.push(['홍아',line+' 들어가 볼래?']);
  box.innerHTML=`<div class="gnum">추천 ${gi+1}</div>`+talk.map(t=>`<div class="gt"><i>${FACE[t[0]]}</i><div><b>${t[0]}</b>${t[1]}</div></div>`).join('')
-  +`<div class="gbtns"><button class="go" onclick="closeGuide();enter(${p.id})">들어가 볼래</button><button onclick="gi++;showGuide()">맘에 안 들어</button></div><button class="gskip" onclick="closeGuide();go('result')">전체 리포트 보기</button>`;
+  +`<div class="gbtns"><button class="go" onclick="closeGuide();enter(${p.id})">들어가 볼래</button><button onclick="gi++;showGuide()">맘에 안 들어</button></div><button class="gskip" onclick="sajuStory()">사주 이야기 더 듣기</button> <button class="gskip" onclick="closeGuide();go('result')">전체 리포트 보기</button>`;
  try{document.getElementById('map').scrollIntoView({block:'start'});GameMap.focus(p.id)}catch(e){}
  const els=[...box.querySelectorAll('.gt'),box.querySelector('.gbtns')];
  els.forEach((el,k)=>gTimers.push(setTimeout(()=>el.classList.add('show'),300+k*900)));
@@ -702,40 +705,52 @@ function showGuide(){gTimers.forEach(clearTimeout);gTimers=[];
 </script>
 <div id="ritual" onclick="ritualNext()"><div class="rstage" id="rstage"></div><div class="cap" id="rcap"></div></div>
 <script>
-const ELK={木:'나무',火:'불',土:'흙',金:'쇠',水:'물'},DIRK={木:'동쪽',火:'남쪽',土:'가운데',金:'서쪽',水:'북쪽'};
+const ELK={木:'나무',火:'불',土:'흙',金:'쇠',水:'물'};
 const POS={火:[50,12],木:[88,50],金:[12,50],水:[50,88],土:[50,50]},ANG={火:180,木:270,金:90,水:0,土:0};
-const ANIMAL={子:'쥐',丑:'소',寅:'호랑이',卯:'토끼',辰:'용',巳:'뱀',午:'말',未:'양',申:'원숭이',酉:'닭',戌:'개',亥:'돼지'};
-let rSteps=[],ri=0,rT=[];
-function jo(w,a,b){const c=w.charCodeAt(w.length-1)-0xAC00;return c>=0&&c%28?a:b}
-function startRitual(){const r=state.result,S=r.saju,need=r.need,cnt=S.count[need]||0,N=state.name||'너';
- const pk=S.pillars,keys=['year','month','day','hour'].filter(k=>pk[k]);
- const y=+birth.value.slice(0,4),yA=ANIMAL['子丑寅卯辰巳午未申酉戌亥'[((y-4)%12+12)%12]],sA=ANIMAL[pk.year.branch];
- const han=`<div class="hanji">${keys.map(k=>`<div>${pk[k].stem}<br>${pk[k].branch}<small>${({year:'해',month:'달',day:'날',hour:'시'})[k]}</small></div>`).join('')}</div>`;
- const comp=`<div class="compass" id="comp">${Object.keys(POS).map(e=>`<div class="cel" data-e="${e}" style="left:${POS[e][0]}%;top:${POS[e][1]}%">${e}</div>`).join('')}<div class="needle" id="needle"></div></div>`;
- rSteps=[
-  {stage:'',nar:'윤이 품에서 손때 묻은 책 한 권을 꺼냈다. 표지에는 萬歲曆, 만세력. 책장 넘기는 소리가 산길에 사락사락 번졌다.',talk:[['홍아','만세력은 날짜마다 하늘 글자가 적힌 달력이야~ 몇백 년 치가 다 들어 있어!']]},
-  ...(!pk.hour?[{stage:'',talk:[['윤','태어난 시를 모르니까 해, 달, 날 세 기둥만 세울게. 네 번째 기둥은 비워 둘 거야.']]}]:[]),
-  ...(yA!==sA?[{stage:'',talk:[['홍아',`어? ${y}년생이면 ${yA}띠 아니야? 근데 왜 ${sA}띠라고 적어?`],['윤','사주에서는 한 해가 1월 1일이 아니라 입춘, 2월 4일쯤에 시작해. 너는 입춘 전에 태어나서 사주로는 아직 지난해 사람이야.']]}]:[]),
-  {stage:han,nar:'윤은 붓에 먹을 듬뿍 묻혀 한지 위에 글자를 써 내려갔다. 획이 하나 그어질 때마다 먹 냄새가 번졌다.',talk:[['윤','다 썼다. 이게 네가 태어난 순간의 하늘이야.']],hanji:true},
-  {stage:comp,talk:[['윤','이제 이 한지를 패철 위에 올려 볼게. 바늘이 네 기운 쪽으로 돌 거야.'],['홍아','패철은 땅 기운 보는 나침반이야~ 윤 보물 1호!']],spin:true},
-  {stage:comp,keepStage:true,nar:`한참을 돌던 바늘은 ${ELK[need]}의 칸, ${DIRK[need]}을 가리키며 멈췄다. 그 칸만 색이 바랜 채 희미하게 깜빡였다.`,talk:[['윤','…어?'],['윤',`${ELK[need]} 쪽이 ${cnt===0?'텅 비었네':cnt===1?'거의 비었네':'있긴 한데 힘을 못 쓰네'}. 그래서 새고 있던 거야. 채울 데가 비어 있으니까.`],['홍아',`그럼 ${ELK[need]} 기운 센 데로 가야겠다! 홍아가 길 알아!`],['홍아',`${N}, 같이 가자! 따라올 거지?`]],choice:true}
- ];
- ri=0;document.getElementById('ritual').classList.add('on');showRitual()}
+let rSteps=[],ri=0,rT=[],rEnd=null,storyS=null,storyR=null;
+const fixB=t=>String(t).replace(/명당 얘기 끝나고 사주 이야기 할 때 알려 줄게~/,'조금 있다가 골라 들을 수 있게 해 줄게~').replace(/범이/g,'홍아').replace(/(^|\s)형([,!…])/g,'$1윤$2').replace(/형 보물/g,'윤 보물');
+function storyInp(){const b=birth.value.split('-').map(Number),hu=document.getElementById('hourUnknown').checked;
+ return {name:state.name||'',y:b[0],m:b[1],d:b[2],h:hu?null:hour.selectedIndex,hLabel:hu?'모름':hour.options[hour.selectedIndex].text,wish:[...state.wishes][0]||'직장',sub:(state.subs||{})[[...state.wishes][0]]||'',g:state.gender||'여'}}
+function stageFor(t){const r=storyR,P=r.P,ks=['hour','day','month','year'].filter(k=>P[k]);
+ if(/패철/.test(t))return {html:`<div class="compass" id="comp">${Object.keys(POS).map(e=>`<div class="cel" data-e="${e}" style="left:${POS[e][0]}%;top:${POS[e][1]}%">${e}</div>`).join('')}<div class="needle" id="needle"></div></div>`,spin:true};
+ if(/한지|원국표/.test(t))return {html:`<div class="hanji">${ks.slice().reverse().map(k=>`<div>${P[k].stem}<br>${P[k].branch}<small>${({year:'해',month:'달',day:'날',hour:'시'})[k]}</small></div>`).join('')}</div>`,hanji:true};
+ if(/오행 막대/.test(t)){const mx=Math.max(...Object.values(r.cnt),1);return {html:`<div class="hanji bars">${['木','火','土','金','水'].map(e=>`<div class="show"><i style="height:${8+r.cnt[e]/mx*70}px"></i>${ELK[e]}<small>${r.cnt[e]}</small></div>`).join('')}</div>`}}
+ const body=t.replace(/^\[[^\]]*\]\s*/,'');return {html:`<div class="scard">${body.split(' / ').join('<br>')}</div>`}}
+function buildSteps(lines){const out=[];let cur=null;const flush=()=>{if(cur&&(cur.talk.length||cur.nar))out.push(cur);cur=null};
+ for(let k=0;k<lines.length;k++){const [w,e,t]=lines[k];
+  if(w==='ui'){if(/^\[선택\]/.test(t)){const opts=t.replace(/^\[선택\]\s*/,'').split(' / ');flush();const nx=lines[k+1];
+    const alt=nx&&/^\(두 번째를 고르면\)\s*/.test(nx[2])?nx[2].replace(/^\(두 번째를 고르면\)\s*/,''):null;if(alt)k++;
+    out.push({talk:[],choice:opts,alt});continue}
+   if(/^\[입력\]/.test(t))continue;flush();const st=stageFor(t);out.push({talk:[],...st,stageOnly:true});continue}
+  if(!cur||cur.talk.length>=3)flush(),cur={talk:[]};
+  if(w==='n'){if(cur.talk.length){flush();cur={talk:[]}}cur.nar=(cur.nar?cur.nar+' ':'')+t}
+  else cur.talk.push([w==='y'?'윤':'홍아',w==='b'?fixB(t):t])}
+ flush();
+ // 그림 단계는 다음 대사와 합치기
+ const m=[];for(let i=0;i<out.length;i++){const s=out[i];if(s.stageOnly&&out[i+1]&&!out[i+1].stageOnly&&!out[i+1].choice){const n=out[++i];m.push({...n,html:s.html,hanji:s.hanji,spin:s.spin})}else m.push(s)}
+ return m}
+function playSteps(steps,onEnd){rSteps=steps;ri=0;rEnd=onEnd;document.getElementById('ritual').classList.add('on');showRitual()}
+function startRitual(){storyR=StoryEngine.analyze(storyInp());storyS=StoryEngine.script(storyInp(),storyR);const G=id=>storyS.find(s=>s.id===id);
+ const s3=G('s3').lines,i0=s3.findIndex(l=>l[0]==='n'&&/만세력/.test(l[2]));
+ playSteps(buildSteps([...s3.slice(i0),...G('s6').lines,...G('s7').lines]),()=>startGuide())}
+function sajuStory(){closeGuide();const G=id=>storyS.find(s=>s.id===id);playSteps(buildSteps([...G('s6b').lines,...G('s7b').lines]).concat([moreMenu()]),null)}
+function moreMenu(){return {talk:[['홍아','더 궁금한 거 있어? 골라 봐!']],menu:true}}
 function showRitual(){rT.forEach(clearTimeout);rT=[];const st=rSteps[ri],stage=document.getElementById('rstage'),cap=document.getElementById('rcap');
- if(!st.keepStage)stage.innerHTML=st.stage;
- cap.innerHTML=(st.nar?`<div class="nar">${st.nar}</div>`:'')+st.talk.map(t=>`<div class="talk"><b>${t[0]}</b>${t[1]}</div>`).join('')
-  +(st.choice?`<div class="sin" style="opacity:0" onclick="event.stopPropagation()"><div class="schips"><button class="on" onclick="endRitual()">응, 같이 가자</button>${st.asked?'':'<button onclick="whyLeak()">잠깐, 뭐가 샌다는 건데?</button>'}</div></div>`:'<div class="tapnote">화면을 누르면 넘어가요</div>');
+ if(st.html!==undefined)stage.innerHTML=st.html;else if(!st.choice&&!st.keep)stage.innerHTML='';
+ let btn='<div class="tapnote">화면을 누르면 넘어가요</div>';
+ if(st.choice)btn=`<div class="sin" onclick="event.stopPropagation()"><div class="schips">${st.choice.map((o,k)=>`<button class="${k?'':'on'}" onclick="pickChoice(${k})">${o}</button>`).join('')}</div></div>`;
+ if(st.menu)btn=`<div class="sin" onclick="event.stopPropagation()"><div class="schips sub">${storyS.filter(s=>/^d\d/.test(s.id)).map(s=>`<button onclick="playMore('${s.id}')">${fixB(s.title.replace(/^사주 이야기 \d+\.\s*/,''))}</button>`).join('')}<button class="on" onclick="playMore('s9')">이제 그만 들을래</button></div></div>`;
+ cap.innerHTML=(st.nar?`<div class="nar">${st.nar}</div>`:'')+st.talk.map(t=>`<div class="talk"><b>${t[0]}</b>${t[1]}</div>`).join('')+btn;
  const els=[...cap.querySelectorAll('.talk')];els.forEach((el,k)=>rT.push(setTimeout(()=>el.classList.add('show'),350+k*900)));
- const si=cap.querySelector('.sin');if(si)rT.push(setTimeout(()=>si.style.opacity=1,350+els.length*900));
+ const si=cap.querySelector('.sin');if(si){si.style.opacity=0;rT.push(setTimeout(()=>si.style.opacity=1,350+els.length*900))}
  if(st.hanji)[...stage.querySelectorAll('.hanji div')].forEach((d,k)=>rT.push(setTimeout(()=>d.classList.add('show'),400+k*700)));
- if(st.spin){const nd=document.getElementById('needle');nd.style.transition='transform 3.2s cubic-bezier(.2,.7,.2,1)';setTimeout(()=>nd.style.transform=`rotate(${1440+ANG[state.result.need]}deg)`,60);
-  rT.push(setTimeout(()=>{const c=document.querySelector(`#comp .cel[data-e="${state.result.need}"]`);c&&c.classList.add('empty')},3300))}}
+ if(st.spin){const nd=document.getElementById('needle'),need=storyR.pick.need;nd.style.transition='transform 3.2s cubic-bezier(.2,.7,.2,1)';setTimeout(()=>nd.style.transform=`rotate(${1440+ANG[need]}deg)`,60);
+  rT.push(setTimeout(()=>{const c=document.querySelector(`#comp .cel[data-e="${need}"]`);c&&c.classList.add('empty')},3300))}}
+function pickChoice(k){const st=rSteps[ri];st.choice=null;if(k===1&&st.alt){rSteps.splice(ri+1,0,{talk:[['윤',st.alt]],keep:true})}ri++;showRitual()}
+function playMore(id){const s=storyS.find(x=>x.id===id),steps=buildSteps(s.lines);if(id==='s9'){playSteps(steps,null);return}playSteps(steps.concat([moreMenu()]),null)}
 function ritualNext(){const hid=[...document.querySelectorAll('#rcap .talk:not(.show)')];if(hid.length){rT.forEach(clearTimeout);hid.forEach(e=>e.classList.add('show'));const si=document.querySelector('#rcap .sin');if(si)si.style.opacity=1;return}
- if(rSteps[ri].choice)return;ri++;showRitual()}
-function whyLeak(){const r=state.result,need=r.need,c=r.saju.count[need]||0;
- rSteps.push({stage:'',keepStage:true,talk:[['윤',`기운은 다섯 가지야. 나무, 불, 흙, 쇠, 물. 다섯이 골고루 있어야 편한데, 넌 ${ELK[need]}${jo(ELK[need],'이','가')} ${c===0?'하나도 없어':c===1?'1개뿐이야':'있지만 힘이 모자라'}. 물통 바닥에 구멍 난 거랑 비슷해.`],['홍아','그러니까 구멍 난 데를 채우러 가자는 거야!']],choice:true,asked:true});
- rSteps[ri].choice=false;ri=rSteps.length-1;showRitual()}
-function endRitual(){rT.forEach(clearTimeout);document.getElementById('ritual').classList.remove('on');startGuide()}
+ const st=rSteps[ri];if(st.choice||st.menu)return;if(ri<rSteps.length-1){ri++;showRitual()}else endRitual()}
+function endRitual(){rT.forEach(clearTimeout);document.getElementById('ritual').classList.remove('on');const f=rEnd;rEnd=null;f&&f()}
 </script>
 </body>
 </html>
