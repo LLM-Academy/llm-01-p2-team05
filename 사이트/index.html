@@ -807,7 +807,7 @@ function showGuide(){gTimers.forEach(clearTimeout);gTimers=[];
   // 말풍선 크기가 앞 장면과 같도록 긴 설명은 문장 단위로 나눠서 넘기기
   const parts=[];String(line+' 들어가 볼래?').split(/(?<=[.!?。])\s+/).forEach(x=>{const L=parts.length-1;if(L>=0&&(parts[L]+' '+x).length<=48)parts[L]+=' '+x;else parts.push(x)});
   parts.forEach((t,k)=>talk.push(['홍아',t,k===parts.length-1?'윙크':'웃음']));
-  btns=`<button class="go" onclick="event.stopPropagation();closeGuide();fromGuide=true;openPlace(${p.id})">들어가 볼래</button><button onclick="event.stopPropagation();gi++;showGuide()">맘에 안 들어</button>`;
+  btns=`<button class="go" onclick="event.stopPropagation();closeGuide();openToon(${p.id})">들어가 볼래</button><button onclick="event.stopPropagation();gi++;showGuide()">맘에 안 들어</button>`;
   try{document.getElementById('map').scrollIntoView({block:'start'});GameMap.focus(p.id)}catch(e){}
  }
  cap.innerHTML=`<div class="gnum">추천 ${gi+1}</div>`+vnBeats('',talk)
@@ -871,5 +871,6 @@ function ritualNext(){if(Date.now()<rLock)return;if(vnAdvance(document.getElemen
  const st=rSteps[ri];if(st.choice||st.menu)return;if(ri<rSteps.length-1){ri++;showRitual()}else endRitual()}
 function endRitual(){rT.forEach(clearTimeout);document.getElementById('ritual').classList.remove('on');const f=rEnd;rEnd=null;f&&f()}
 </script>
+<script src="js/명당_만화.js"></script>
 </body>
 </html>
