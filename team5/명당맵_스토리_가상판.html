@@ -749,7 +749,7 @@ function script(inp,R){
       b('윙크',`그리고 ${N}한테는 타고난 스킬도 있어! 범이가 제일 멋진 것만 골라 왔어~`,'신살 중 관심 갈 것 최대 3개'),
       ...salTop.map(o=>{const d=SAL[o.n],pos=o.at[0],f=R.SAL_FREQ[o.n]||30,n=Math.max(1,Math.round(f));return y(`${o.n}(${d[0]}), 한자로 '${d[1]}'${J(d[1],'이라는','라는')} 뜻이야. ${d[2].split('. ')[0].replace(/\.$/,'')}. 너는 이게 ${pos} 기둥에 있고, 그 자리 글자가 ${salTG(pos)}. ${f<15?`보통은 100명 중 ${n}명만 가진 별인데, 너는 있어.`:`100명 중 ${n}명쯤 가진 별이야.`}`,f<15?'보통은~너는':'')}),
       ...(()=>{const hit=wHit;return hit?[b('뿌듯',`어! 형, ${inp.wish} 고민에는 ${o2(hit.n)} 딱이잖아!`),y(`맞아. ${inp.wish} 고민이라면 ${EUN(hit.n)} 네 편이야. ${SAL[hit.n][2].split('. ').slice(-1)[0]}`)]:[]})(),
-      ...(R.sal.length>salTop.length?[b('웃음',`하나 더 숨겨 둔 게 있어! 맨 아래 '더 보기'에 적어 뒀어~`)]:[])
+      ...(R.sal.length>salTop.length?[b('웃음',`하나 더 숨겨 둔 게 있어! 명당 얘기 끝나고 사주 이야기 할 때 알려 줄게~`)]:[])
     ]:[])]);
   sc('s7','장면 8. 기운은 어디서 새고 있을까','많은 것과 모자란 것 하나씩만, 화분 비유로 짧게','포인트만 · 피드백 반영',[
     ui(`[화면: 오행 막대] ${EL.map(e=>`${ELK[e]} ${R.cnt[e]}`).join(' · ')}`,`여덟 글자가 저마다 색을 띠었다. ${EL.map(e=>`${ELK[e]} ${R.cnt[e]}`).join(', ')}.`),
@@ -847,7 +847,27 @@ function script(inp,R){
     y('나는 땅을 읽는 사람, 지관(地官)이야. 조선에서는 음양과라는 시험으로 땅 보는 관리를 뽑기도 했어. 충청에도 지관이 명당을 잡아 준 이야기가 많이 전해져.','윤 배경 · 서훈정 2005'),
     b('뿌듯','그리고 범이는 산신령님 곁을 지키는 호랑이야! 산길은 범이가 제일 잘 알아!','범이 배경 · 산신도'),
     y('다만 기억해. 풍수도 사주도 정답표가 아니라 오래 쌓인 지혜야. 학파마다 해석이 다르고, 결국 걷는 건 너야.','유파 차이 고지')]);
-  S.push(...Dp);
+  /* 순서 재배치: 1~7장면 안에 "너는 어떤 사람 → 어떤 기운을 채워야 → 그래서 여기로 가"를 끝내고, 그다음 사주 이야기를 더 한다 */
+  {const G=id=>S.find(x=>x.id===id),s3=G('s3'),sM=G('sM'),s4=G('s4'),s6=G('s6'),s7=G('s7'),s7b=G('s7b'),s8=G('s8'),s9=G('s9');
+   const intro=y(`${N}, 여기 앉아. 먼저 네가 어떤 사람인지, 어떤 기운을 채워야 하는지, 그래서 어디로 가면 되는지부터 알려 줄게. 사주 이야기는 그다음에 천천히 더 해 줄게.`);
+   const mk=(id,title,goal,hook,lines)=>({id,title,goal,hook,lines});
+   const enter=s9.lines.slice(0,2),close=s9.lines.slice(2);
+   const kA=s6.lines.findIndex(l=>l[3]==='일간 장점·주의'),isCore=(l,i)=>i<kA||/별명이 돼|\[화면: 이름 카드\]|기운을 기다리고 있다는 뜻/.test(l[2]);
+   const s6core=kA<0?s6.lines:s6.lines.filter(isCore).map(l=>/기운을 기다리고 있다는 뜻/.test(l[2])?[l[0],l[1],l[2].replace('그게 뭔지는 조금 이따 알려 줄게.','그 기운이 뭔지 바로 볼게.'),l[3]]:l);
+   const s6deep=kA<0?[]:s6.lines.filter((l,i)=>!isCore(l,i));
+   const N2=[G('s1'),G('s2'),
+     mk('s3','장면 3. 이름과 만세력','이름을 받고, 태어난 날을 하늘 글자로 바꾸는 의식',s3.hook+' · '+sM.hook,[...s3.lines,...sM.lines]),
+     mk('s6','장면 4. 너는 어떤 사람일까','나를 뜻하는 글자와 별명만 짧게',s6.hook,[intro,...s6core]),
+     mk('s7','장면 5. 패철이 가리킨 기운: 무엇을 채워야 할까','패철 반전으로 모자란 기운을 보여 주고, 왜 그 기운인지 짧게',s4.hook+' · '+s7.hook,[...s4.lines,...s7.lines]),
+     mk('s8','장면 6. 그래서 여기로 가',s8.goal,s8.hook,s8.lines),
+     mk('s9a','장면 7. 지금 바로 들어가 보기','추천한 명당에 바로 입장해서 기운을 받는다',s9.hook,enter),
+     mk('s6b','사주 이야기 1. 너를 더 들여다보면','장점·주의·납음·잘하는 것·타고난 스킬',s6.hook,[y('명당은 정했어. 이제 네 사주 이야기를 조금 더 해 줄게.'),...s6deep]),
+     mk('s7b',`사주 이야기 2. ${inp.wish} 고민을 사주로 읽으면`,s7b.goal,s7b.hook,s7b.lines),
+   ];
+   const closing=mk('s9','마무리 · 세계 밖으로','감정 한 줄로 닫고, 다음 날로 잇는다',s9.hook,close);
+   S.length=0;S.push(...N2);
+   Dp.forEach((d,i)=>{d.title=d.title.replace(/^더 보기 (\d+)\./,(m,n)=>`사주 이야기 ${+n+2}.`)});
+   S.push(...Dp,closing);}
   return S;
 }
 
@@ -873,7 +893,7 @@ function draw(){
   const S=window._S||[];let yi=0;
   if(mode==='novel'){
     $('#out').className='novel';
-    $('#out').innerHTML=S.map(s=>`${s.fold&&s.id==='d1'?'<h3 style="margin-top:40px">더 보기</h3><p class="goal">궁금한 사람만 펼쳐 보는 자세한 풀이예요.</p>':''}<${s.fold?'details':'section'} id="${s.id}">${s.fold?`<summary style="cursor:pointer;font-weight:700;margin:10px 0">${s.title}</summary>`:`<h3>${s.title.replace(/^장면 /,'')}<span class="hk">${s.hook}</span></h3><p class="goal">이 장면의 목적: ${s.goal}</p>`}${s.lines.map(([w,e,t,h,nv])=>{
+    $('#out').innerHTML=S.map(s=>`${s.fold&&s.id==='d1'?'<h3 style="margin-top:40px">사주 이야기 더</h3><p class="goal">명당 추천 뒤에 이어지는 자세한 사주 풀이예요. 궁금한 것부터 펼쳐 보세요.</p>':''}<${s.fold?'details':'section'} id="${s.id}">${s.fold?`<summary style="cursor:pointer;font-weight:700;margin:10px 0">${s.title}</summary>`:`<h3>${s.title.replace(/^장면 /,'')}<span class="hk">${s.hook}</span></h3><p class="goal">이 장면의 목적: ${s.goal}</p>`}${s.lines.map(([w,e,t,h,nv])=>{
       if(w==='n')return `<p class="nar">${t}</p>`;
       if(w==='ui')return nv?`<p class="nar">${nv}</p>`:`<p class="nar">${t.replace(/^\[[^\]]*\]\s*/,'').replace(/^화면:\s*/,'')}</p>`;
       if(w==='y')return `<p><q class="yq">${t}</q> ${YA[(yi++)%YA.length]}${h?`<span class="hk">${h}</span>`:''}</p>`;
