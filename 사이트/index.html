@@ -459,7 +459,7 @@ mark{background:linear-gradient(transparent 56%,rgba(190,140,70,.34) 56%,rgba(19
       <div class="gboard" id="gboard"></div>
       <div class="gframe"><span class="gsun">☀</span><div class="gtitle"><small>THE MAP OF</small>충청 소원길</div><span class="gmoon">☾</span></div>
       <div class="gctl"><button onclick="GameMap.zoomIn()" aria-label="확대">＋</button><button onclick="GameMap.zoomOut()" aria-label="축소">－</button><button onclick="GameMap.reset()" aria-label="처음 크기">⟲</button><span id="gm-zl">×1.0</span></div>
-      <div class="glegend"><span class="dot rec"></span>나에게 추천된 명당 <span class="dot dash"></span>위치 대략</div>
+      <div class="glegend"><span class="dot rec"></span>내 소원길 <span class="dot dash"></span>위치 대략</div>
     </div>
     <div class="list" id="list"></div>
   </div>
@@ -643,7 +643,7 @@ function recIds(){return state.result?state.result.top.map(t=>t.p.id):[]}
 function recOnly(){return recIds().length&&!showAll}
 function setShowAll(v){showAll=v;filter='전체';wishF='전체';renderFilters();renderMap();if(!v)GameMap.fit(recIds());else GameMap.reset()}
 function renderFilters(){const f=document.getElementById('filters');
-  if(recOnly()){f.innerHTML=`<span class="recnote">✦ ${state.result.area?state.result.area+'에서 ':''}나에게 추천된 명당 3곳${state.result.top.some(t=>!t.inArea)?' <small>(지역 안에 맞는 곳이 적어 가까운 곳도 넣었어요)</small>':''}</span><button class="allbtn" onclick="setShowAll(true)">전체 명당 보기 (${P.length})</button>`;return}
+  if(recOnly()){f.innerHTML=`<span class="recnote">✦ ${state.result.area?state.result.area+'에서 ':''}내 소원길 3곳${state.result.top.some(t=>!t.inArea)?' <small>(지역 안에 맞는 곳이 적어 가까운 곳도 넣었어요)</small>':''}</span><button class="allbtn" onclick="setShowAll(true)">전체 명당 보기 (${P.length})</button>`;return}
   const W=['전체',...new Set(P.flatMap(p=>p.wish))];
   f.innerHTML=`<div class="frow"><span class="fk">오행</span>`+['전체','木','火','土','金','水'].map(x=>`<button class="${x===filter?'on':''}" onclick="filter='${x}';renderFilters();renderMap()">${x==='전체'?'전체':x+' '+ELNAME[x]}</button>`).join('')+(recIds().length?`<button class="allbtn" onclick="setShowAll(false)">추천만 보기</button>`:'')+`</div><div class="frow"><span class="fk">고민</span>`+W.map(x=>`<button class="${x===wishF?'on':''}" onclick="wishF='${x}';renderFilters();renderMap()">${x}</button>`).join('')+`</div><div class="frow"><span class="fk">검색</span><input class="fsearch" placeholder="명당 이름·지역·이야기 검색" value="${qF}" oninput="qF=this.value.trim();renderMap()"></div>`}
 function renderMap(){
