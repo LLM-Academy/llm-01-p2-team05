@@ -570,7 +570,9 @@ function analyze(inp){
   /* 신살은 47종을 전부 판별하되, 한 사람에게는 핵심 4개만 보여 준다.
      점수 = 신살 자체의 무게(SALO 순서) + 놓인 기둥의 무게(날>달>시>해) + 여러 기둥에 겹치면 가산 + 고른 고민과 맞으면 가산 */
   const salFull=findSal(P,dm),PW={날:8,달:6,시:4,해:3};
-  const salScore=o=>(SALO.length-SALO.indexOf(o.n))*0.6+Math.max(...o.at.map(a=>PW[a]))+(o.at.length-1)*3+((SAL_DOM[o.n]||[]).includes(inp.wish)?6:0);
+  /* 희귀도: 무작위 4000명 중 그 신살을 가진 비율(%). 흔한 신살일수록 점수를 깎아서, 그 사람만의 신살이 앞에 오게 한다 */
+  const SAL_FREQ={"태극귀인": 57.6, "현침살": 49.9, "천을귀인": 45.7, "공망": 41.3, "급각살": 40.7, "지살": 39.9, "도화": 39.1, "장성살": 39.1, "백호살": 38.9, "겁살": 38.6, "반안살": 38.6, "육해살": 38.6, "천살": 38.3, "망신살": 37.9, "화개": 37.7, "재살": 37.3, "월살": 36.2, "역마": 35.4, "문창귀인": 31.5, "학당귀인": 31.1, "문곡귀인": 31.1, "천문성": 31, "홍염살": 31, "암록": 29.6, "건록": 28.3, "금여록": 27.1, "월덕귀인": 26.7, "천덕귀인": 25.9, "천의성": 23.9, "고신살": 23.5, "상문살": 23.5, "원진살": 23.4, "귀문관살": 23.3, "천희성": 23.2, "과숙살": 23.1, "홍란성": 22.8, "조객살": 22.4, "음양차착살": 20.1, "효신살": 20, "비인살": 15.9, "양인살": 14.5, "천라지망": 14.2, "일덕": 8.9, "괴강살": 8.9, "고란살": 7.9, "일귀": 6.8, "삼기귀인": 6.6};
+  const salScore=o=>(SALO.length-SALO.indexOf(o.n))*0.15+(100-(SAL_FREQ[o.n]||30))*0.2+Math.max(...o.at.map(a=>PW[a]))*0.6+(o.at.length-1)*2+((SAL_DOM[o.n]||[]).includes(inp.wish)?5:0);
   const sal=salFull.map(o=>({...o,score:salScore(o)})).sort((x,y)=>y.score-x.score).slice(0,4);
   const today=Manse.today();
   return {P,cnt,dm,dmEl,mb,season,A,B,pick,total,strong,where,top,bad,today,hasHour:!!P.hour,tg,tgc,sal,salFull,Y,rel,DU,SW,thisY,us,nCell,yangN};
@@ -695,7 +697,7 @@ function script(inp,R){
     y(`그래서 네 채울 기운은 ${ELK[need]}, 조심할 기운은 ${IYA(ELK[avoid])}. 색으로는 ${COLOR[need]}, 방향으로는 ${I(DIR[need])} 너하고 맞아.`),
     y(`오늘은 ${R.today.stem}${R.today.branch}일, ${GWA(ELK[R.today.els[0]])} ${ELK[R.today.els[1]]}의 날이야. ${R.today.els.includes(avoid)?`네가 조심할 ${ELK[avoid]} 기운이 센 날이라서, 오늘만큼은 ${ELK[avoid]} 터는 피하는 게 좋아.`:R.today.els.includes(need)?`네게 모자란 ${ELK[need]} 기운이 들어오는 날이라서, 오늘 가면 더 잘 받아.`:'무난한 날이니까 마음 편히 다녀와.'}`,'오늘의 일진 · 팀 PRD')]);
   const gMain=(()=>{const g=TGROUP.reduce((a,x)=>R.tgc[x[0]]>R.tgc[a[0]]?x:a,TGROUP[0]);const a=R.tg.filter(t=>t.g===g[2]).length,b2=R.tg.filter(t=>t.g===g[3]).length;return {g,m:a>=b2?g[2]:g[3]}})();
-  const salAll=SALO.map(n=>R.sal.find(o=>o.n===n)).filter(Boolean),wHit=salAll.find(o=>(SAL_DOM[o.n]||[]).includes(inp.wish));
+  const salAll=[...R.sal],wHit=salAll.find(o=>(SAL_DOM[o.n]||[]).includes(inp.wish));
   const isGood=n=>/귀인|덕|록|성$|일귀/.test(n);
   const salTop=(()=>{const t=wHit?[wHit]:[],pick=f=>{const o=salAll.find(x=>!t.includes(x)&&f(x.n));if(o)t.push(o)};
     pick(isGood);pick(n=>!isGood(n));while(t.length<3&&salAll.some(x=>!t.includes(x)))pick(()=>true);return t.slice(0,3)})();
