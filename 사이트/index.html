@@ -325,6 +325,25 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 20px;bor
  #cap{padding-bottom:calc(212px - 2vh)}#rcap{padding-bottom:calc(7vh + 212px)}
  .vn-bub{height:132px;font-size:15px;padding:30px 18px 18px}
 }
+
+/* 누끼 초상 + GPT로 그린 말풍선·이름칸 */
+.vnb{padding:0 120px}
+.vnb:not(.narb) .vn-bub{background:url(img/vn_bubble.png) center/100% 100% no-repeat;border-radius:0;box-shadow:none;filter:drop-shadow(0 6px 14px rgba(0,0,0,.55));padding:22px 70px 26px 96px}
+.vn-p{width:auto;bottom:-4px}
+.vn-p.L{left:-6px}.vn-p.R{right:-6px}
+.vn-p img{width:auto;height:190px;border-radius:0;border:0;background:none;box-shadow:none;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(0,0,0,.6))}
+.vn-p.hong img{height:150px}
+.vn-p.R img{transform:scaleX(-1)}
+.vn-p i{margin:-34px auto 0;min-width:150px;width:150px;padding:9px 0 10px;background:url(img/vn_plate.png) center/100% 100% no-repeat;border:0;border-radius:0;clip-path:none;color:#f6e3b4;font-size:16px;letter-spacing:.2em;text-shadow:0 1px 2px #3a1208}
+.vn-p.dim{filter:brightness(.42) saturate(.55)}
+@media (max-width:760px){
+ .vnb{padding:92px 0 0}
+ .vnb:not(.narb) .vn-bub{padding:34px 30px 20px}
+ .vn-p{top:0;bottom:auto}.vn-p.L{left:2px}.vn-p.R{right:2px}
+ .vn-p img{width:auto;height:122px}.vn-p.hong img{height:100px;margin-top:22px}
+ .vn-p i{width:104px;min-width:104px;font-size:13px;padding:6px 0 7px;margin-top:-22px}
+ #cap{padding-bottom:calc(250px - 2vh)}#rcap{padding-bottom:calc(7vh + 250px)}
+}
 </style>
 </head>
 <body>
@@ -721,9 +740,10 @@ let sc=-1,talkTimers=[];
 function startPrologue(){document.getElementById('cover').style.display='none';document.getElementById('intro').classList.add('prologue-on');document.getElementById('prolog').classList.add('on');sc=-1;nextScene()}
 
 /* ---- 비주얼노벨식 대화 그리기 ---- */
-const HONG_FACE={놀람:'wow',울먹:'cry',웃음:'smile',윙크:'wink',뿌듯:'proud','침 흘림':'drool'};
-function hongFace(t,e){if(e&&HONG_FACE[e])return HONG_FACE[e];if(/잠깐|어\?|!\s*$/.test(t)&&/잠깐|어\?|우와/.test(t))return 'wow';if(/…|구나~|겠다/.test(t))return 'cry';if(/좋다|가자|출발|~$/.test(t))return 'smile';return 'base'}
-function vnBeats(nar,talks){const port=(who,side,dim,t,e)=>`<div class="vn-p ${side} ${dim?'dim':''}"><img src="img/${who==='윤'?'yun':'hong_'+(dim?'base':hongFace(t,e))}.jpg" alt=""><i>${who}</i></div>`;
+const HONG_FACE={놀람:'wow',울먹:'cry',웃음:'smile',윙크:'wink',뿌듯:'proud','침 흘림':'excited'};
+function hongFace(t,e){if(e&&HONG_FACE[e])return HONG_FACE[e];if(/잠깐|어\?|우와/.test(t))return 'wow';if(/…|구나~|겠다/.test(t))return 'cry';if(/출발|가자|알아!/.test(t))return 'excited';if(/좋다|~$|~!/.test(t))return 'smile';if(/\?\s*$/.test(t))return 'curious';return 'base'}
+function yunFace(t){if(/^…어\?|어\?$/.test(t))return 'wow';if(/비었|새고|모자라|없어|힘을 못/.test(t))return 'worry';if(/따라와|다 썼다|불이 붙었/.test(t))return 'smile';if(/안 돼|가야지|봐야|기억해/.test(t))return 'firm';if(/방법이야|뜻이야|라고 해|라고 불러|거야\.?$/.test(t))return 'think';return 'base'}
+function vnBeats(nar,talks){const port=(who,side,dim,t,e)=>`<div class="vn-p ${side} ${who==='윤'?'yun':'hong'} ${dim?'dim':''}"><img src="img/${who==='윤'?'yun_'+(dim?'base':yunFace(t)):'hong_'+(dim?'base':hongFace(t,e))}.png" alt=""><i>${who}</i></div>`;
  return (nar?`<div class="vnb narb"><div class="vn-bub"><span>${nar}</span></div></div>`:'')+talks.map(([w,t,e])=>{const o=w==='윤'?'홍아':'윤';return `<div class="vnb">${port(w,'L',false,t,e)}<div class="vn-bub"><span>${t}</span></div>${port(o,'R',true,t,e)}</div>`}).join('')}
 function vnShow(cap,idx){const B=[...cap.querySelectorAll('.vnb')];if(!B.length)return;if(idx<0)idx=B.length-1;B.forEach((b,k)=>b.classList.toggle('show',k===idx));cap.dataset.vi=idx;
  const last=idx>=B.length-1,si=cap.querySelector('.sin'),tn=cap.querySelector('.tapnote');if(si){si.style.display=last?'':'none';si.style.opacity=1}}
