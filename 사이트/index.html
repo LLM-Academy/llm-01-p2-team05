@@ -196,10 +196,14 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 20px;bor
 .gctl{top:78px}
 @media (max-width:760px){.gboard{left:8px;right:8px;transform:none;justify-content:space-between;border-radius:16px;gap:2px;padding:4px}.gb-cell{padding:3px 6px;gap:5px;flex-direction:column;border-radius:12px;flex:1}.gb-k{max-width:none;font-size:10px}.gb-v{font-size:16px}.gb-orb{width:14px;height:14px;font-size:8px}.gb-t{font-size:11px;white-space:normal;text-align:center}.gctl{top:96px}}
 
+.recnote small{font-weight:500;color:#cfc6e6;font-size:12px}
 .recnote{color:#ffe39a;font-weight:800;align-self:center;margin-right:6px}
 .filters .allbtn{border-color:#e9c77b;color:#1b1408;background:#e9c77b;font-weight:800}
 .item.rec{border-color:#e9c77b;box-shadow:0 0 12px rgba(233,199,123,.25)}
 .item .rk{font-style:normal;display:inline-flex;width:18px;height:18px;border-radius:50%;background:#e9c77b;color:#2a1c06;font-size:11px;font-weight:900;align-items:center;justify-content:center;margin-right:6px;vertical-align:1px}
+.areachips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}
+.areachips button{padding:8px 14px;border-radius:99px;border:1px solid #3a3f4a;background:#12161c;color:#e6e6e6;font-weight:700;cursor:pointer}
+.areachips button.on{background:#e9c77b;border-color:#e9c77b;color:#1b1408}
 </style>
 </head>
 <body>
@@ -250,7 +254,6 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 20px;bor
       <p class="sub">생년월일시와 고민을 알려주면 충청 명당 19곳 중 나에게 맞는 3곳을 골라 드려요. 대표 명당에는 캐릭터로 직접 들어가 기운을 받을 수 있어요.</p>
       <div class="cta">
         <button class="btn gold" onclick="openSaju()">내 명당 찾기</button>
-        <a class="btn" href="#map">지도 먼저 둘러보기</a>
       </div>
     </div>
     <div class="guides">
@@ -352,6 +355,8 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 20px;bor
         <option>자시 (23~01시)</option><option>축시 (01~03시)</option><option>인시 (03~05시)</option><option>묘시 (05~07시)</option><option>진시 (07~09시)</option><option>사시 (09~11시)</option><option>오시 (11~13시)</option><option>미시 (13~15시)</option><option>신시 (15~17시)</option><option>유시 (17~19시)</option><option>술시 (19~21시)</option><option>해시 (21~23시)</option>
       </select>
       <label class="check"><input type="checkbox" id="hourUnknown" onchange="hour.disabled=this.checked"> 태어난 시간을 몰라요</label>
+      <label class="lab" for="area" style="display:block;margin-top:14px;font-size:13px;color:var(--muted,#aab)">어디서 명당을 찾을까요?</label>
+      <input type="hidden" id="area" value=""><div class="areachips" id="areachips"><button type="button" data-v="" class="on" onclick="pickArea(this)">지역 상관없어요</button><button type="button" data-v="대전" class="" onclick="pickArea(this)">대전</button><button type="button" data-v="세종" class="" onclick="pickArea(this)">세종</button><button type="button" data-v="충남" class="" onclick="pickArea(this)">충남</button><button type="button" data-v="충북" class="" onclick="pickArea(this)">충북</button></div>
       <div class="row" style="margin-top:20px">
         <button class="btn grow" onclick="closeSaju()">나중에 할게요</button>
         <button class="btn gold grow" id="next1" onclick="toStep2()" disabled>다음</button>
@@ -448,7 +453,7 @@ function recIds(){return state.result?state.result.top.map(t=>t.p.id):[]}
 function recOnly(){return recIds().length&&!showAll}
 function setShowAll(v){showAll=v;filter='전체';renderFilters();renderMap();if(!v)GameMap.fit(recIds());else GameMap.reset()}
 function renderFilters(){const f=document.getElementById('filters');
-  if(recOnly()){f.innerHTML=`<span class="recnote">✦ 나에게 추천된 명당 3곳</span><button class="allbtn" onclick="setShowAll(true)">전체 명당 보기 (${P.length})</button>`;return}
+  if(recOnly()){f.innerHTML=`<span class="recnote">✦ ${state.result.area?state.result.area+'에서 ':''}나에게 추천된 명당 3곳${state.result.top.some(t=>!t.inArea)?' <small>(지역 안에 맞는 곳이 적어 가까운 곳도 넣었어요)</small>':''}</span><button class="allbtn" onclick="setShowAll(true)">전체 명당 보기 (${P.length})</button>`;return}
   f.innerHTML=['전체','木','火','土','金','水'].map(x=>`<button class="${x===filter?'on':''}" onclick="filter='${x}';renderFilters();renderMap()">${x==='전체'?'전체':x+' '+ELNAME[x]}</button>`).join('')+(recIds().length?`<button class="allbtn" onclick="setShowAll(false)">추천만 보기</button>`:'')}
 function renderMap(){
   const m=document.getElementById('map-canvas');renderBoard();
@@ -503,15 +508,20 @@ function toStep1(){step1.hidden=false;step2.hidden=true;st2.classList.remove('on
 function toStep2(){step1.hidden=true;step2.hidden=false;st2.classList.add('on')}
 
 /* ---- 추천 (시연용 규칙: 실제 만세력·가중치는 미정) ---- */
+function pickArea(b){document.getElementById('area').value=b.dataset.v;document.querySelectorAll('#areachips button').forEach(x=>x.classList.toggle('on',x===b))}
 function submitSaju(){
   const [y,m,d]=birth.value.split('-').map(Number);
   const saju=Manse.calc(y,m,d,document.getElementById('hourUnknown').checked?null:hour.selectedIndex);
   const need=saju.need,avoid=saju.avoid;
   const wishes=[...state.wishes];
   // 순위 반영: 먼저 고른 고민에 맞는 명당이 앞에 온다 (같으면 맞는 개수·채울 기운 순). 점수 가중치는 미정.
-  const scored=P.filter(p=>p.el!==avoid).map(p=>{const wm=wishes.filter(w=>p.wish.includes(w));const best=wm.length?wishes.indexOf(wm[0]):99;return{p,wm,best,score:(p.el===need?1:0)+wm.length}})
-    .sort((a,b)=>a.best-b.best||b.score-a.score||(a.p.region==='대전'?-1:1)).slice(0,3);
-  state.result={need,avoid,wishes,top:scored,saju};closeSaju();renderResult();showAll=false;renderFilters();renderMap();setTimeout(()=>GameMap.fit(recIds()),50);go('result');document.getElementById('reportBtn').hidden=false}
+  // 지역 우선: 고른 지역 명당을 먼저, 모자라면 그 지역에서 가까운 명당으로 채운다.
+  const area=document.getElementById('area').value,M=window.MAPDATA;
+  const rc=area?M.regions.filter(r=>r.p===area).map(r=>r.c):[];const ax=rc.length?rc.reduce((s,c)=>s+c[0],0)/rc.length:0,ay=rc.length?rc.reduce((s,c)=>s+c[1],0)/rc.length:0;
+  const dist=p=>area?Math.hypot(M.places[p.id].x-ax,M.places[p.id].y-ay):0;
+  const scored=P.filter(p=>p.el!==avoid).map(p=>{const wm=wishes.filter(w=>p.wish.includes(w));const best=wm.length?wishes.indexOf(wm[0]):99;return{p,wm,best,score:(p.el===need?1:0)+wm.length,inArea:!area||p.region===area}})
+    .sort((a,b)=>(b.inArea-a.inArea)||(a.inArea?(a.best-b.best||b.score-a.score):(dist(a.p)-dist(b.p)))||dist(a.p)-dist(b.p)).slice(0,3);
+  state.result={need,avoid,wishes,top:scored,saju,area};closeSaju();renderResult();showAll=false;renderFilters();renderMap();setTimeout(()=>GameMap.fit(recIds()),50);go('result');document.getElementById('reportBtn').hidden=false}
 function renderResult(){const r=state.result,[cn,cc]=COLOR[r.need];
   const S=r.saju,cols=[['hour','시'],['day','일'],['month','월'],['year','연']];
   document.getElementById('r-saju').innerHTML=`<div class="tiny" style="margin-bottom:8px">나의 사주 여덟 글자 · 오늘 일진 ${Manse.today().stem+Manse.today().branch}</div>
