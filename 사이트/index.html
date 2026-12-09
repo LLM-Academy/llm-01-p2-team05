@@ -235,6 +235,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 20px;bor
 /* 표지 제목 글자: 금빛 명조 + 보라 별빛 (예전 제목 그림과 같은 느낌) */
 .cover .logo-word{margin:.5vh auto 3vh;font-family:"Nanum Myeongjo",serif;font-weight:800;font-size:clamp(76px,17vw,168px);line-height:1;letter-spacing:.04em;display:flex;justify-content:center;gap:.06em;color:#dca865;background:linear-gradient(180deg,#f3cf8e 0%,#dca865 55%,#b98443 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 6px 10px rgba(10,5,30,.6))}
 .cover .logo-word span{position:relative}
+.cover .logo-img{margin:-1vh auto 1.5vh;line-height:0}.cover .logo-img img{width:min(600px,84vw);height:auto;filter:drop-shadow(0 6px 14px rgba(10,5,30,.55))}
 .cover .logo-word span::after{content:"✦";position:absolute;left:50%;bottom:.02em;transform:translateX(-50%);font-size:.18em;-webkit-text-fill-color:#b77ad8;color:#b77ad8;filter:drop-shadow(0 0 6px rgba(183,122,216,.8))}
 /* 사주 입력 뒤 캐릭터 추천 대화 */
 /* 추천 대화: 앞 장면(만세력·패철)과 같은 초상화 + 말풍선. 위쪽은 지도가 보이게 비워 둠 */
@@ -378,7 +379,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 20px;bor
  <div class="cover" id="cover">
   <img class="emblem-img" src="img/emblem.png" alt="">
   <div class="kicker">내 사주에 꼭 맞는 기운을 찾을 기회</div>
-  <h1 class="logo-word" aria-label="소원길"><span>소</span><span>원</span><span>길</span></h1>
+  <h1 class="logo-img"><img src="img/title_sowongil.png" alt="소원길"></h1>
   <p class="hook">사주로 찾는 오늘의 명당, 들어가서 기운 받기</p>
   <button class="enter" onclick="startPrologue()">입장하기</button>
  </div>
