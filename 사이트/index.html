@@ -177,7 +177,10 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 20px;bor
 @keyframes pulse{50%{box-shadow:0 0 50px rgba(224,178,114,.75)}}
 .prolog{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 20px 9vh;cursor:pointer}
 .prolog.on{display:flex}
-.scene{position:absolute;inset:0;opacity:0;transition:opacity .8s}.scene.on{opacity:1}
+.scene{position:absolute;inset:0;opacity:0;transition:opacity 1.6s ease-in-out}.scene.on{opacity:1}
+/* 보문산 산길로 넘어갈 때는 더 천천히 */
+#prolog .scene[data-s="2"].on{transition-duration:3.2s}
+#prolog .scene[data-s="1"]:not(.on){transition-duration:2.4s}
 /* 3페이지부터: 깜깜한 밤 숲길 1인칭 배경 */
 #prolog .scene[data-s="2"],#prolog .scene[data-s="3"]{background:#05070d url(img/night_forest_path.jpg) center/cover no-repeat}
 /* 컷 1: 반복 영상 배경 (아래쪽은 내레이션이 잘 보이게 살짝 어둡게) */
