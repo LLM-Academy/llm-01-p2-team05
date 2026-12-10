@@ -94,14 +94,22 @@ function pick(step){
   if(/명당|다녀와|가서 해 볼/.test(t))return 'place';
   if(/별명|어떤 사람|성격|잘하는|잘해/.test(t))return res('dm');
   return null}
+/* 이 사람 그림 묶음: 일간 · 태어난 계절 · 모자란 기운 화분 · 고민 · 가진 신살 · 서재 · 만세력 (실제 그림이 있는 것만) */
+function mine(){const m=me(),r=(typeof storyR!=='undefined'&&storyR)||{};
+  const sal=(r.sal||[]).concat(r.salFull||[]).map(o=>SALK[o.n]&&'sal_'+SALK[o.n]).filter(Boolean);
+  const L=[m.dm&&'dm_'+m.dm,m.season&&'season_'+m.season,m.need&&'pot_'+m.need,m.wish&&'wish_'+m.wish,...sal,'study','manse'];
+  return [...new Set(L)].filter(k=>k&&ok[k]===true)}
 const IMPACT=/모자라|비어|하나도 없|딱 맞|바로 그|핵심|조심|꼭 /;
 
 const _show=window.showRitual;
 window.showRitual=function(){const r=_show.apply(this,arguments);
   try{if(!more)return r;const s=rSteps[ri];if(!s)return r;
-    let k=pick(s);if(!cur)k=k||res(SID0[sid]||'study')||'study';
-    /* 그림이 너무 자주 바뀌면 어지러우니, 바뀐 뒤 두 장면은 그대로 둔다 (나침반·여덟 글자는 바로) */
-    if(cur&&k&&k!==cur&&ri-lastAt<2&&!/compass|manse/.test(k))k=null;
+    /* 그림 고르기: ① 그 줄에 맞는 그림(있는 것만) ② 없으면 이 사람 그림 묶음을 3장면마다 돌려 가며 → 같은 그림만 계속 나오지 않게 */
+    const has=k=>k&&ok[k]===true;let k=pick(s);if(k&&!has(k))k=null;
+    const pool=mine();
+    if(!cur){k=k||[res(SID0[sid]||'study')].find(has)||pool[0]||'study'}
+    else if(k&&k!==cur&&ri-lastAt<2&&!/manse/.test(k))k=null;
+    if(!k&&cur&&ri-lastAt>=3&&pool.length>1){const i=pool.indexOf(cur);k=pool[(i+1)%pool.length]}
     const changed=k?setBg(k,'pull'):false;if(changed)lastAt=ri;
     const t=[s.nar||'',...(s.talk||[]).map(x=>x[1])].join(' ');
     if(!changed&&(IMPACT.test(t)||s.spin))fx('push');
@@ -111,7 +119,7 @@ window.showRitual=function(){const r=_show.apply(this,arguments);
 function startMore(id){more=true;sid=id;cur=null;lastAt=-9;box.querySelectorAll('.ly').forEach(o=>o.remove());R.classList.add('more')}
 const _ss=window.sajuStory;window.sajuStory=function(){startMore('s6b');return _ss.apply(this,arguments)};
 const _pm=window.playMore;window.playMore=function(id){const s=(window.storyS||[]).find(x=>x.id===id);
-  const was=more;startMore(id);if(was&&SID0[id])setBg(res(SID0[id])||'study','pull');
+  const was=more;startMore(id);if(was){const k=res(SID0[id]||'study');const p=mine();setBg(ok[k]===true?k:(p[(p.indexOf(cur)+1)%p.length]||'study'),'pull');lastAt=0}
   return _pm.apply(this,arguments)};
 const _end=window.endRitual;window.endRitual=function(){more=false;R.classList.remove('more');return _end.apply(this,arguments)};
 })();
