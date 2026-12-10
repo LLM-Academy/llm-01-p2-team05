@@ -894,9 +894,11 @@ function submitSaju(){
   const scored=P.filter(p=>p.el!==avoid).map(p=>{const wm=wishes.filter(w=>p.wish.includes(w));const best=wm.length?wishes.indexOf(wm[0]):99;return{p,wm,best,score:(p.el===need?2:0)+wm.length+wishes.filter(w=>RULE[p.el].fit.includes(w)).length*0.5,inArea:!area||p.region===area}})
     // 고민이 맞는 곳이 먼저: ①지역 안+고민 ②가까운 지역+고민 ③지역 안+기운만 ④그 밖
     .map(t=>({...t,tier:t.wm.length?(t.inArea?0:1):(t.inArea?2:3),sr:subRank(t.p)}))
-    .sort((a,b)=>a.sr-b.sr||a.tier-b.tier||a.best-b.best||(a.tier===1||a.tier===3?dist(a.p)-dist(b.p):0)||b.score-a.score||(b.p.cf.startsWith('높음')-a.p.cf.startsWith('높음')));
+    // 부족한 기운(need)이 맞는 곳이 가장 먼저 → 그 안에서 세부 고민 목록 → 고민·지역 순 (세부 고민 목록이 기운을 이기면 '쇠가 부족한데 흙 터 추천'이 됨)
+    .sort((a,b)=>(a.p.el!==need)-(b.p.el!==need)||a.sr-b.sr||a.tier-b.tier||a.best-b.best||(a.tier===1||a.tier===3?dist(a.p)-dist(b.p):0)||b.score-a.score||(b.p.cf.startsWith('높음')-a.p.cf.startsWith('높음')));
   // 지역을 고르지 않았으면 이야기에서 말하는 세 곳을 그대로 앞에 둔다. 골랐으면 그 지역 안의 곳만 앞으로.
-  const lead=eTop.map(id=>scored.find(t=>t.p.id===id)).filter(t=>t&&(!area||t.inArea)&&(!sfs.length||t.sr<2||!scored.some(x=>x.sr<2)));
+  const hasNeed=scored.some(x=>x.p.el===need);
+  const lead=eTop.map(id=>scored.find(t=>t.p.id===id)).filter(t=>t&&(!area||t.inArea)&&(t.p.el===need||!hasNeed)&&(!sfs.length||t.sr<2||!scored.some(x=>x.sr<2&&(x.p.el===need||!hasNeed))));
   const ranked=[...lead,...scored.filter(t=>!lead.includes(t))];state.result={need,avoid,wishes,top:ranked.slice(0,3),ranked,saju,area};closeSaju();renderResult();showAll=false;renderFilters();renderMap();go('home');startRitual();document.getElementById('sajuBtn').textContent='내 사주 보기'}
 function renderResult(){const r=state.result,[cn,cc]=COLOR[r.need];
   const S=r.saju,cols=[['hour','시'],['day','일'],['month','월'],['year','연']];
