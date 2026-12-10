@@ -186,8 +186,10 @@ function worryTalk(p,w,useSub){const sub=useSub&&state.subs&&state.subs[w];
 const worryBar=(w,id)=>`<div class="wbar"><span>고민 바꿔 보기</span>${WORRIES.map(x=>`<button class="${x===w?'on':''}" onclick="toonWorry(${id},'${x}')">${x}</button>`).join('')}</div>`;
 
 /* ---- 한 화 만들기 ---- */
-let curP=null;const epNo=()=>(typeof gi!=='undefined'?gi:0)+1;
-window.openToon=function(id,wo){
+let curP=null,curSrc='guide',plainPlace=false;
+const topIds=()=>((state.result&&state.result.top)||[]).map(t=>t.p.id);
+const epNo=()=>{const k=curP?topIds().indexOf(curP.id):-1;return k>=0?k+1:(typeof gi!=='undefined'?gi:0)+1};
+window.openToon=function(id,wo,src){if(!wo)curSrc=src||'guide';
   const p=P[id];curP=p;const r=state.result,m=me(),el=p.el,need=m.need,R=RULE[el]||{},kind=kindOf(p);
   const w0=r.wishes[0],w=wo||w0,useSub=w===w0,sub=useSub&&state.subs&&state.subs[w],tag=sub||w,hk=worryTalk(p,w,useSub);
   const fills=el===need, short=p.name.replace(/ \(.*\)/,'');
@@ -246,8 +248,11 @@ window.toonPalm=function(){const pl=document.getElementById('toon-palm');if(!pl|
   document.getElementById('toon-palm-msg').innerHTML=p.el===need?`<b style="color:#e0b272">${ELNAME[p.el]} 기운 +1</b> · 비어 있던 칸이 채워졌어요`:`<b style="color:#e0b272">${ELNAME[p.el]} 기운 +1</b> · 오늘 기운을 받았어요`;
   if(navigator.vibrate)try{navigator.vibrate(30)}catch(e){}};
 window.closeToon=function(back){root.classList.remove('on');document.body.style.overflow='';if(back)try{document.getElementById('map').scrollIntoView({block:'start'})}catch(e){}};
-window.skipToon=function(){const p=curP;closeToon();fromGuide=true;openPlace(p.id)};
+window.skipToon=function(){const p=curP;closeToon();fromGuide=curSrc==='guide';plainPlace=true;openPlace(p.id)};
 window.toonInfo=window.skipToon;
-window.toonNext=function(){closeToon();gi++;startGuideAt()};
+window.toonNext=function(){if(curSrc==='list'){const t=topIds(),k=t.indexOf(curP.id);openToon(t[(k+1)%t.length],null,'list');return}closeToon();gi++;startGuideAt()};
+/* 추천 3곳은 지도 목록·핀·결과 카드의 '자세히'에서도 글 대신 만화로 연다. 만화의 '장소 정보 자세히 보기'만 글 시트로 */
+const _openPlace=window.openPlace;
+window.openPlace=function(id,why){if(!plainPlace&&topIds().includes(+id)){openToon(+id,null,'list');return}plainPlace=false;return _openPlace(id,why)};
 window.toonCard=function(){const p=curP;closeToon();try{cur=p;const b=`${p.el} · ${p.wish[0]} 버프`;document.getElementById('c-el').className='el '+p.el;document.getElementById('c-el').textContent=p.el;document.getElementById('c-place').textContent=p.name;document.getElementById('c-buff').textContent=b;document.getElementById('c-date').textContent=new Date().toLocaleDateString('ko-KR')}catch(e){}go('card')};
 })();
