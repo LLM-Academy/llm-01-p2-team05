@@ -240,5 +240,17 @@ window.PLACE_PHOTOS={
 "by": "No machine-readable author provided. Vis",
 "lic": "Public domain",
 "src": "https://commons.wikimedia.org/wiki/File:Saejae_third_gate_backside_(2).jpg"
+},
+"59": {
+"f": "img/places/59.jpg",
+"by": "소원길 팀 자료",
+"lic": "출처 확인 필요",
+"src": "#"
+},
+"60": {
+"f": "img/places/60.jpg",
+"by": "소원길 팀 자료",
+"lic": "출처 확인 필요",
+"src": "#"
 }
 };
