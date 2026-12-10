@@ -437,7 +437,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 20px;bor
   <div class="hero">
     <div>
       <h1>지금 나에게 모자란 기운,<br>어느 명당에서 채울까?</h1>
-      <p class="sub">생년월일시와 고민을 알려주면 충청 명당 61곳 중 나에게 맞는 3곳을 골라 드려요. 대표 명당에는 캐릭터로 직접 들어가 기운을 받을 수 있어요.</p>
+      <p class="sub">생년월일시와 고민을 알려주면 충청의 기운 좋은 곳 61곳 중 나에게 맞는 3곳을 골라 드려요. 대표 명당에는 캐릭터로 직접 들어가 기운을 받을 수 있어요.</p>
     </div>
   </div>
 
@@ -447,9 +447,9 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 20px;bor
     <div class="map gwrap">
       <div id="map-canvas" class="ghost"></div>
       <div class="gboard" id="gboard"></div>
-      <div class="gframe"><span class="gsun">☀</span><div class="gtitle"><small>THE MAP OF</small>충청 명당도</div><span class="gmoon">☾</span></div>
+      <div class="gframe"><span class="gsun">☀</span><div class="gtitle"><small>THE MAP OF</small>충청 소원길</div><span class="gmoon">☾</span></div>
       <div class="gctl"><button onclick="GameMap.zoomIn()" aria-label="확대">＋</button><button onclick="GameMap.zoomOut()" aria-label="축소">－</button><button onclick="GameMap.reset()" aria-label="처음 크기">⟲</button><span id="gm-zl">×1.0</span></div>
-      <div class="glegend"><span class="dot rec"></span>나에게 추천된 명당 <span class="dot dash"></span>위치 대략</div>
+      <div class="glegend"><span class="dot rec"></span>나에게 추천된 장소 <span class="dot dash"></span>위치 대략</div>
     </div>
     <div class="list" id="list"></div>
   </div>
@@ -618,7 +618,7 @@ function recIds(){return state.result?state.result.top.map(t=>t.p.id):[]}
 function recOnly(){return recIds().length&&!showAll}
 function setShowAll(v){showAll=v;filter='전체';wishF='전체';renderFilters();renderMap();if(!v)GameMap.fit(recIds());else GameMap.reset()}
 function renderFilters(){const f=document.getElementById('filters');
-  if(recOnly()){f.innerHTML=`<span class="recnote">✦ ${state.result.area?state.result.area+'에서 ':''}나에게 추천된 명당 3곳${state.result.top.some(t=>!t.inArea)?' <small>(지역 안에 맞는 곳이 적어 가까운 곳도 넣었어요)</small>':''}</span><button class="allbtn" onclick="setShowAll(true)">전체 장소 보기 (${P.length})</button>`;return}
+  if(recOnly()){f.innerHTML=`<span class="recnote">✦ ${state.result.area?state.result.area+'에서 ':''}나에게 추천된 장소 3곳${state.result.top.some(t=>!t.inArea)?' <small>(지역 안에 맞는 곳이 적어 가까운 곳도 넣었어요)</small>':''}</span><button class="allbtn" onclick="setShowAll(true)">전체 장소 보기 (${P.length})</button>`;return}
   const W=['전체',...new Set(P.flatMap(p=>p.wish))];
   f.innerHTML=`<div class="frow"><span class="fk">오행</span>`+['전체','木','火','土','金','水'].map(x=>`<button class="${x===filter?'on':''}" onclick="filter='${x}';renderFilters();renderMap()">${x==='전체'?'전체':x+' '+ELNAME[x]}</button>`).join('')+(recIds().length?`<button class="allbtn" onclick="setShowAll(false)">추천만 보기</button>`:'')+`</div><div class="frow"><span class="fk">고민</span>`+W.map(x=>`<button class="${x===wishF?'on':''}" onclick="wishF='${x}';renderFilters();renderMap()">${x}</button>`).join('')+`</div><div class="frow"><span class="fk">검색</span><input class="fsearch" placeholder="장소 이름·지역·이야기 검색" value="${qF}" oninput="qF=this.value.trim();renderMap()"></div>`}
 function renderMap(){
@@ -652,12 +652,12 @@ function openPlace(id,why){const p=P[id];const myW=state.result?state.result.wis
    <div class="kv"><div class="k">전해지는 이야기</div>${p.say}</div>
    ${hk.map(([w,t])=>`<div class="kv"><div class="k">${(state.subs&&state.subs[w])||w} 고민이라면</div>${t}</div>`).join('')}
    <div class="kv"><div class="k">왜 ${ELNAME[p.el]} 기운?</div>${p.why?p.why+' · ':''}${R.mean}</div>
-   ${p.md?`<div class="kv"><div class="k">명당 이야기</div>${p.md}</div>`:''}
+   ${p.md?`<div class="kv"><div class="k">장소 이야기</div>${p.md}</div>`:''}
    <div class="kv"><div class="k">확인된 사실</div>${p.fs||p.fact}</div>
    ${p.food?`<div class="kv"><div class="k">근처에서 먹기</div>${p.food}</div>`:''}
    <div class="kv"><div class="k">관람 주의</div><span class="muted">${p.care||'보호수·종교시설은 관람 예절을 지켜 주세요.'}</span></div>
    <div class="kv"><div class="k">출처</div><span class="muted">${p.src}</span></div>
-   ${fromGuide?`<div class="row" style="margin-top:14px"><button class="btn gold grow" onclick="closeSheet();gi++;startGuideAt()">다른 추천 명당 볼래</button><button class="btn grow" onclick="closeSheet();go('result')">전체 리포트 보기</button></div>`:''}
+   ${fromGuide?`<div class="row" style="margin-top:14px"><button class="btn gold grow" onclick="closeSheet();gi++;startGuideAt()">다른 추천 장소 볼래</button><button class="btn grow" onclick="closeSheet();go('result')">전체 리포트 보기</button></div>`:''}
    <button class="btn ${fromGuide?'':'gold '}block" style="margin-top:${fromGuide?8:14}px" onclick="enter(${p.id})">3D로 입장해 기운 받기</button>
    ${state.result?'':`<button class="btn block" style="margin-top:8px" onclick="closeSheet();openSaju()">내 사주로 맞는지 확인하기</button>`}`;
   document.getElementById('sheet').classList.add('on');document.getElementById('scrim').classList.add('on');
