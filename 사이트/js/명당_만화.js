@@ -410,7 +410,7 @@ window.openToon=function(id,wo){after.hidden=true;
   if(OF&&BE&&BE.e){
     const where=BE.dj?'대전 안에서라면':'이 근처라면';
     H.push(ln(`<div class="nr">범이가 배를 문질렀다.<br>"기운 받았으면 밥도 먹어야지!"</div>`));
-    H.push(ln(`<div class="boost"><div class="bt">${ELNAME[need]} 기운 부스터 밥상</div><p>${esc(OF.say)}. <b>${esc(OF.taste)}</b>·<b>${esc(OF.color)}</b> 음식이 좋아.</p><p>${where} <b>${esc(BE.e.n)}</b>에서 <b>${esc(BE.e.m)}</b> 어때?${BE.other?`<br><span class="bo">${ELNAME[need]} 기운 음식은 아니어도 이 동네 대표 먹거리야.</span>`:''}</p></div>`));
+    H.push(ln(`<div class="boost"><div class="bt">${ELNAME[need]} 기운 부스터 밥상</div><p>${esc(OF.say)}. <b>${esc(OF.taste)}</b>·<b>${esc(OF.color)}</b> 음식이 좋아.</p><p>${where} <b>${esc(BE.e.n)}</b>에서 <b>${esc(BE.e.m)}</b> 어때?${BE.other?`<br><span class="bo">${ELNAME[need]} 기운 음식은 아니어도 ${BE.e.k?'명당 바로 근처에서 사람들이 자주 찾는 집이야':'이 동네 대표 먹거리야'}.</span>`:''}</p></div>`));
   }
   /* 7. 가서 해 볼 것 */
   const steps=(flow.steps||[]).map(s=>`<li>${esc(s)}</li>`).join('');
