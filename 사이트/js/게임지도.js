@@ -25,7 +25,7 @@
     // 빛바랜 수채 고지도: 옅은 청회색 바다, 시군마다 다른 물감 색, 밝은 경계선, 갈색 잉크 글씨
     defs.innerHTML = `
       <pattern id="gm-sea" patternUnits="userSpaceOnUse" width="420" height="420"><image href="img/map_sea.jpg" width="420" height="420" preserveAspectRatio="none"/></pattern>
-      <pattern id="gm-wash" patternUnits="userSpaceOnUse" width="260" height="260"><image href="img/map_wash.png" width="260" height="260" preserveAspectRatio="none"/></pattern>
+      <pattern id="gm-wash" patternUnits="userSpaceOnUse" width="260" height="260"><image href="img/map_wash.webp" width="260" height="260" preserveAspectRatio="none"/></pattern>
       <radialGradient id="gm-vig" cx="50%" cy="50%" r="70%"><stop offset=".55" stop-color="#efe4c8" stop-opacity="0"/><stop offset="1" stop-color="#e6d6b0" stop-opacity=".85"/></radialGradient>
       <filter id="gm-rough" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="3" seed="7"/><feDisplacementMap in="SourceGraphic" scale="2.5"/></filter>
       <filter id="gm-blur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7"/></filter>

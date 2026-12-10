@@ -14,7 +14,7 @@ html{background:var(--bg)}html,body{margin:0;color:var(--text);font-family:-appl
 button{font:inherit;color:inherit;cursor:pointer}
 a{color:inherit}
 /* header */
-header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:12px 20px;background:rgba(13,18,22,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:12px 20px;background:rgba(13,18,22,.96);border-bottom:1px solid var(--line)}
 .logo{font-weight:800;font-size:20px;color:var(--gold);letter-spacing:.06em;text-decoration:none;margin-right:auto}
 .logo img{display:block;height:40px;width:auto;filter:drop-shadow(0 0 6px rgba(224,178,114,.35))}
 @media (max-width:600px){.logo img{height:36px}}
@@ -110,7 +110,7 @@ label.f{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}
 input[type=date],select{width:100%;background:#0f161b;border:1px solid var(--line);color:var(--text);padding:12px;border-radius:10px;font-size:16px;min-height:46px}
 .check{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px;color:var(--muted)}
 .pqrow{--w:clamp(36px,10.4vw,54px);position:relative;display:flex;justify-content:center;gap:clamp(4px,1.4vw,10px);padding:6px 0 4px;margin:0 auto 6px;width:max-content;max-width:100%}
-.pq{position:relative;width:var(--w);aspect-ratio:118/508;padding:0;border:0;background:none;cursor:pointer;animation:pqIn .42s cubic-bezier(.2,1.4,.4,1) both;filter:drop-shadow(0 6px 8px rgba(0,0,0,.55)) brightness(.9);transition:filter .3s,translate .3s}
+.pq{position:relative;width:var(--w);aspect-ratio:118/508;padding:0;border:0;background:none;cursor:pointer;will-change:transform;animation:pqIn .42s cubic-bezier(.2,1.4,.4,1) both;filter:drop-shadow(0 6px 8px rgba(0,0,0,.55)) brightness(.9);transition:filter .3s,translate .3s}
 .pq:nth-child(1){animation-delay:0.00s}.pq:nth-child(2){animation-delay:0.09s}.pq:nth-child(3){animation-delay:0.18s}.pq:nth-child(4){animation-delay:0.27s}.pq:nth-child(5){animation-delay:0.36s}.pq:nth-child(6){animation-delay:0.45s}.pq:nth-child(7){animation-delay:0.54s}
 .pq img{display:block;width:100%;height:100%}
 .pq b{position:absolute;left:50%;top:60%;transform:translate(-50%,-50%);writing-mode:vertical-rl;text-orientation:upright;font:700 calc(var(--w)*.44)/1 'Shilla','Nanum Myeongjo',serif;letter-spacing:.18em;color:#3b1f08;text-shadow:0 1px 0 rgba(255,232,196,.4);pointer-events:none}
@@ -354,10 +354,11 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 20px;bor
 .lamp .lb{position:absolute;inset:0;animation:lampBob 5s ease-in-out 1.4s infinite}
 .lamp img{position:absolute;left:0;top:0;height:100%;width:auto;max-width:none;filter:drop-shadow(0 8px 18px rgba(0,0,0,.55)) brightness(.82) saturate(.9);transition:filter 1.2s}
 .lamp .lg{position:absolute;left:4%;width:86%;top:61%;height:31%;border-radius:8%;background:radial-gradient(ellipse at 50% 62%,rgba(255,226,160,1),rgba(255,170,80,.6) 60%,rgba(255,140,60,.15) 100%);mix-blend-mode:screen;opacity:.3;transition:opacity 1.4s;animation:lampFlick 2.6s ease-in-out infinite}
-.lamp .lh{position:absolute;left:50%;top:76.5%;width:340%;height:150%;transform:translate(-50%,-50%);background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(255,200,120,.55),rgba(255,160,70,.22) 35%,rgba(255,150,60,0) 70%);mix-blend-mode:screen;opacity:.28;transition:opacity 1.4s,transform 1.4s;animation:lampFlick 3.2s ease-in-out infinite}
+.lamp .lh{position:absolute;left:50%;top:76.5%;width:340%;height:150%;transform:translate(-50%,-50%);background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(255,200,120,.55),rgba(255,160,70,.22) 35%,rgba(255,150,60,0) 70%);opacity:.28;transition:opacity 1.4s,transform 1.4s;animation:lampFlick 3.2s ease-in-out infinite}
 .lamp .sp{position:absolute;left:var(--x);top:78%;width:var(--s);height:var(--s);border-radius:50%;background:#ffe6a8;box-shadow:0 0 6px 2px rgba(255,200,110,.9);opacity:0}
 .lamp.lit .sp{animation:lampSpark var(--d) ease-out var(--dl) infinite}
-@keyframes lampFlick{0%,100%{filter:brightness(1)}30%{filter:brightness(1.18)}55%{filter:brightness(.9)}75%{filter:brightness(1.1)}}
+@keyframes lampFlick{0%,100%{scale:1}30%{scale:1.04}55%{scale:.97}75%{scale:1.02}}
+.lamp .lb{will-change:transform}.lamp .lg,.lamp .lh{will-change:transform,opacity}
 @keyframes lampSpark{0%{opacity:0;transform:translate(0,0)}15%{opacity:1}100%{opacity:0;transform:translate(var(--dx),-140px)}}
 .lamp img{filter:drop-shadow(0 0 14px rgba(255,170,80,.35)) drop-shadow(0 8px 18px rgba(0,0,0,.5)) brightness(.9)}
 .lamp.lit img{filter:drop-shadow(0 0 26px rgba(255,180,90,.85)) drop-shadow(0 0 60px rgba(255,150,60,.5)) brightness(1.1)}
@@ -427,7 +428,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 20px;bor
 .cover .logo-art{width:min(78%,760px,82vh);margin:.5vh auto 3vh;filter:none}
 .cover .hook{color:#e3b77a;font-family:"Gowun Batang","Nanum Myeongjo",serif;font-weight:400;font-size:clamp(14px,1.5vw,22px);margin:0;text-shadow:none}
 .cover .enter{margin-top:5vh;background:rgba(5,10,10,.6);color:#e3b77a;border:1px solid #e3b77a;box-shadow:0 0 24px rgba(227,183,122,.35)}
-.qform{margin-top:3.2vh;width:min(420px,100%);padding:16px 16px 12px;border-radius:18px;background:rgba(5,10,10,.62);border:1px solid rgba(227,183,122,.55);box-shadow:0 0 28px rgba(227,183,122,.18);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.qform{margin-top:3.2vh;width:min(420px,100%);padding:16px 16px 12px;border-radius:18px;background:rgba(5,10,10,.8);border:1px solid rgba(227,183,122,.55);box-shadow:0 0 28px rgba(227,183,122,.18);}
 .qlab{color:#f2d8a8;font-family:"Gowun Batang",serif;font-size:14.5px;margin-bottom:10px}
 .qrow{display:flex;gap:8px;margin-bottom:8px}
 .qrow input,.qrow select{flex:1;min-width:0;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid rgba(227,183,122,.45);background:rgba(255,255,255,.06);color:#f3e7c9;font-size:15px;color-scheme:dark}
@@ -446,7 +447,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 20px;bor
 .enter-s{display:inline-block;margin-top:12px;color:#c9a46c;font-size:13.5px;text-decoration:underline;text-underline-offset:3px}
 .cover .back{margin-top:6px}
 .cover .back{color:#c9a46c}
-#intro .fog{position:absolute;left:0;right:0;bottom:-2vh;pointer-events:none;background:url(img/fog.png) repeat-x 0 100%}
+#intro .fog{position:absolute;left:0;right:0;bottom:-2vh;pointer-events:none;background:url(img/fog.webp) repeat-x 0 100%}
 #intro .fog.f1{height:26vh;background-size:243vh 100%;opacity:.5;animation:fogA 420s linear infinite}
 #intro .fog.f2{height:20vh;background-size:187vh 100%;opacity:.3;transform:scaleX(-1);animation:fogB 300s linear infinite}
 @keyframes fogA{to{background-position-x:-243vh}}
@@ -464,7 +465,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 20px;bor
 @media (prefers-reduced-motion:reduce){#intro .fog,.cover .emblem-img,.fly{animation:none}.fly i{animation:none;opacity:.6}}
 /* 본문 배경: 프롤로그처럼 위에서 번지는 푸른 밤빛 + 은은한 금빛 + 반딧불이 + 아래 안개 (내용 뒤에 깔림) */
 .pageglow{position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 70% 45% at 50% 0%,rgba(224,178,114,.10),transparent 70%),radial-gradient(ellipse at 50% 22%,#1b2440 0%,#0e1424 50%,#070a12 100%)}
-.pageglow .pg-fog{position:absolute;left:0;right:0;bottom:-2vh;height:22vh;background:url(img/fog.png) repeat-x 0 100%;background-size:220vh 100%;opacity:.16;animation:pgFog 360s linear infinite}
+.pageglow .pg-fog{position:absolute;left:0;right:0;bottom:-2vh;height:22vh;background:url(img/fog.webp) repeat-x 0 100%;background-size:220vh 100%;opacity:.16;animation:pgFog 360s linear infinite}
 @keyframes pgFog{to{background-position-x:-220vh}}
 .pageglow .pg-flies{position:absolute;inset:0;opacity:.7}
 @media (prefers-reduced-motion:reduce){.pageglow .pg-fog{animation:none}}
@@ -505,13 +506,13 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 20px;bor
 
 /* 누끼 초상 + GPT로 그린 말풍선·이름칸 */
 .vnb{padding:0 120px}
-.vnb:not(.narb) .vn-bub{background:url(img/vn_bubble_oval.png) center/100% 100% no-repeat;border-radius:0;box-shadow:none;filter:drop-shadow(0 6px 14px rgba(0,0,0,.55));padding:22px 70px 26px 96px}
+.vnb:not(.narb) .vn-bub{background:url(img/vn_bubble_oval.webp) center/100% 100% no-repeat;border-radius:0;box-shadow:none;filter:drop-shadow(0 6px 14px rgba(0,0,0,.55));padding:22px 70px 26px 96px}
 .vn-p{width:auto;bottom:-4px}
 .vn-p.L{left:-6px}.vn-p.R{right:-6px}
 .vn-p img{width:auto;height:190px;border-radius:0;border:0;background:none;box-shadow:none;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(0,0,0,.6))}
 .vn-p.hong img{height:150px}
 .vn-p.R img{transform:scaleX(-1)}
-.vn-p i{margin:-34px auto 0;min-width:150px;width:150px;padding:9px 0 10px;background:url(img/vn_plate.png) center/100% 100% no-repeat;border:0;border-radius:0;clip-path:none;color:#f6e3b4;font-size:16px;letter-spacing:.2em;text-shadow:0 1px 2px #3a1208}
+.vn-p i{margin:-34px auto 0;min-width:150px;width:150px;padding:9px 0 10px;background:url(img/vn_plate.webp) center/100% 100% no-repeat;border:0;border-radius:0;clip-path:none;color:#f6e3b4;font-size:16px;letter-spacing:.2em;text-shadow:0 1px 2px #3a1208}
 .vn-p.dim{filter:brightness(.42) saturate(.55)}
 @media (max-width:760px){
  .vnb{padding:92px 0 0}
@@ -531,7 +532,9 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 20px;bor
 .vnb{padding:0 0 0 132px}.vnb.narb{padding:0}
 /* 예시처럼 말풍선 왼쪽 끝이 캐릭터 뒤로 들어가게 */
 .vnb:not(.narb) .vn-bub{margin-left:-96px;padding-left:calc(15% + 70px)!important;position:relative;z-index:0}.vnb .vn-p{z-index:2}
-.vnb:not(.narb) .vn-bub{background:url(img/vn_bubble_oval.png) center/100% 100% no-repeat;filter:drop-shadow(0 3px 8px rgba(0,0,0,.4));height:150px;display:flex;align-items:center;justify-content:flex-start;text-align:left;padding:16px 11% 16px 15%;color:#3b2c22;font-family:"Gowun Batang",serif;font-weight:700;font-size:clamp(15px,1.5vw,18px);line-height:1.7;border-radius:0;box-shadow:none}
+.vnb:not(.narb) .vn-bub{background:url(img/vn_bubble_oval.webp) center/100% 100% no-repeat;filter:drop-shadow(0 3px 8px rgba(0,0,0,.4));height:150px;display:flex;align-items:center;justify-content:flex-start;text-align:left;padding:16px 11% 16px 15%;color:#3b2c22;font-family:"Gowun Batang",serif;font-weight:700;font-size:clamp(15px,1.5vw,18px);line-height:1.7;border-radius:0;box-shadow:none}
+.vnb:not(.narb) .vn-bub{background:none!important;filter:none!important}
+.vnb:not(.narb) .vn-bub::before{content:'';position:absolute;inset:0;z-index:-1;background:url(img/vn_bubble_oval.webp) center/100% 100% no-repeat;filter:drop-shadow(0 3px 8px rgba(0,0,0,.4));will-change:transform;pointer-events:none}
 .vnb:not(.narb) .vn-bub>span::after{content:" ❖";color:#c9973a;font-size:.85em}
 .vn-p.L{left:0;bottom:-20px;width:184px}
 .vn-p img,.vn-p.yun img{height:190px;width:auto;filter:drop-shadow(0 3px 8px rgba(0,0,0,.5))}
@@ -581,9 +584,9 @@ mark{background:linear-gradient(transparent 56%,rgba(190,140,70,.34) 56%,rgba(19
  <div class="hills"></div>
  <div class="coverbg" id="coverbg"></div><div class="fog f1"></div><div class="fog f2"></div><canvas class="flies" id="starsky" aria-hidden="true"></canvas><div class="blackout" aria-hidden="true"></div>
  <div class="cover" id="cover">
-  <img class="emblem-img" src="img/emblem.png" alt="">
+  <img class="emblem-img" src="img/emblem.webp" alt="">
   <div class="kicker">내 사주에 꼭 맞는 기운을 찾을 기회</div>
-  <h1 class="logo-img"><img src="img/title_sowongil.png" alt="소원길"></h1>
+  <h1 class="logo-img"><img src="img/title_sowongil.webp" alt="소원길"></h1>
   <p class="hook">사주로 찾는 오늘의 내 장소, 들어가서 기운 받기</p>
   <button class="enter" onclick="startPrologue()">입장하기</button>
   <form class="qform" onsubmit="event.preventDefault();quickStart()" onclick="event.stopPropagation()">
@@ -598,14 +601,14 @@ mark{background:linear-gradient(transparent 56%,rgba(190,140,70,.34) 56%,rgba(19
  </div>
  <div class="prolog" id="prolog" onclick="nextScene()">
   <div class="scene" data-s="0">
-   <video class="sv" src="img/prologue_cut1.mp4" poster="img/prologue_cut1.jpg" muted loop playsinline preload="auto"></video>
+   <video class="sv" src="img/prologue_cut1.mp4" poster="img/prologue_cut1.jpg" muted loop playsinline preload="none"></video>
   </div>
   <div class="scene" data-s="1">
-   <video class="sv" src="img/prologue_cut2.mp4" poster="img/prologue_cut2.jpg" muted loop playsinline preload="auto"></video>
+   <video class="sv" src="img/prologue_cut2.mp4" poster="img/prologue_cut2.jpg" muted loop playsinline preload="none"></video>
   </div>
-  <div class="scene" data-s="2"><video class="sv" src="img/night_forest_loop.mp4" poster="img/night_forest_loop.jpg" muted loop playsinline preload="auto"></video><img class="duo" src="img/yun_beomi_duo.webp" alt="윤과 새끼 호랑이 범이"></div>
+  <div class="scene" data-s="2"><video class="sv" src="img/night_forest_loop.mp4" poster="img/night_forest_loop.jpg" muted loop playsinline preload="none"></video><img class="duo" src="img/yun_beomi_duo.webp" alt="윤과 새끼 호랑이 범이"></div>
   <div class="scene" data-s="3">
-   <video class="sv" src="img/night_forest_loop.mp4" poster="img/night_forest_loop.jpg" muted loop playsinline preload="auto"></video>
+   <video class="sv" src="img/night_forest_loop.mp4" poster="img/night_forest_loop.jpg" muted loop playsinline preload="none"></video>
    <div class="orb o-earth" style="left:42%;top:30%;width:18px;height:18px"></div><div class="orb o-wood" style="left:58%;top:36%;width:14px;height:14px;animation-delay:.6s"></div>
   </div>
   <div class="cap" id="cap"></div>
@@ -615,7 +618,7 @@ mark{background:linear-gradient(transparent 56%,rgba(190,140,70,.34) 56%,rgba(19
 
 
 <header>
-  <a class="logo" href="#" onclick="event.preventDefault();showCover()" title="표지로"><img src="img/logo_header.png" alt="소원길"></a>
+  <a class="logo" href="#" onclick="event.preventDefault();showCover()" title="표지로"><img src="img/logo_header.webp" alt="소원길"></a>
   <button class="hbtn gold" id="sajuBtn" onclick="state.result?mySaju():openSaju()">내 사주 입력</button>
 </header>
 
@@ -832,7 +835,7 @@ function openPlace(id,why){const p=P[id];const myW=state.result?state.result.wis
    <p class="ps-title">“${p.title}”</p>
    ${why?`<div class="ps-why">추천 이유 · ${why}</div>`:''}
    <section class="ps-card"><h3>전해지는 이야기</h3><p>${p.say}</p>${mid?`<small>※ 지역에서 전해지는 이야기예요. 자세한 내용은 출처마다 조금씩 달라요.</small>`:''}</section>
-   ${talkW.map(([w,t])=>`<div class="ps-talk"><div class="pt"><img src="img/hong_smile.png" alt=""><i>범이</i></div><div class="pb"><b>${(state.subs&&state.subs[w])||w} 고민이라면</b>${t}</div></div>`).join('')}
+   ${talkW.map(([w,t])=>`<div class="ps-talk"><div class="pt"><img src="img/hong_smile.webp" alt=""><i>범이</i></div><div class="pb"><b>${(state.subs&&state.subs[w])||w} 고민이라면</b>${t}</div></div>`).join('')}
    ${others.length?`<details class="ps-more"><summary>다른 고민이라면</summary>${others.map(([w,t])=>`<div><b>${(state.subs&&state.subs[w])||w}</b>${t}</div>`).join('')}</details>`:''}
    <div class="ps-info">
     <div><h4>왜 ${ELNAME[p.el]} 기운?</h4><p>${p.why?p.why+' · ':''}${R.mean}</p></div>
@@ -1016,7 +1019,12 @@ let sc=-1,talkTimers=[];
 (function(){const box=document.getElementById('pgflies');if(!box)return;let sd=31;const R=()=>(sd=(sd*16807)%2147483647)/2147483647,v=(a,b)=>a+R()*(b-a),m=()=>v(-60,60).toFixed(0)+'px';let h='';
  for(let k=0,n=innerWidth<600?10:18;k<n;k++)h+=`<span class="fly" style="--x:${v(2,98).toFixed(1)}%;--y:${v(4,96).toFixed(1)}%;--s:${v(2,3.6).toFixed(1)}px;--d:${v(16,30).toFixed(1)}s;--dl:-${v(0,20).toFixed(1)}s;--g:${v(3.5,7).toFixed(1)}s;--gl:-${v(0,6).toFixed(1)}s;--ax:${m()};--ay:${m()};--bx:${m()};--by:${m()};--cx:${m()};--cy:${m()};--ex:${m()};--ey:${m()}"><i></i></span>`;
  box.innerHTML=h})();
-function startPrologue(){const cv=document.getElementById('cover'),it=document.getElementById('intro');if(it.dataset.going)return;it.dataset.going='1';
+// ── 미리 받기: 첫 화면이 뜬 뒤 쉬는 틈에 대화 그림·소원패·등불·글꼴을 받아 두고, 영상은 프롤로그를 시작할 때 받기
+const WARM_IMG=[...['base','firm','grin','smile','think','worry','wow'].map(f=>'img/yun_'+f+'.webp'),...['base','cry','curious','drool','excited','proud','smile','wink','wow'].map(f=>'img/hong_'+f+'.webp'),'img/vn_bubble_oval.webp','img/vn_plate.webp','img/plaque.webp','img/lantern.webp','img/yun_beomi_duo.webp'];
+function warmAssets(){if(warmAssets.done)return;warmAssets.done=1;WARM_IMG.forEach(u=>{const i=new Image();i.decoding='async';i.src=u;i.decode&&i.decode().catch(()=>{})});document.fonts&&document.fonts.load("700 20px Shilla","가").catch(()=>{})}
+function warmVideos(){warmAssets();document.querySelectorAll('#prolog video.sv').forEach((v,i)=>{if(v.preload!=='auto'){v.preload='auto';if(i<2)v.load()}})}
+addEventListener('load',()=>{(window.requestIdleCallback||(f=>setTimeout(f,1200)))(warmAssets,{timeout:2500})});
+function startPrologue(){const cv=document.getElementById('cover'),it=document.getElementById('intro');if(it.dataset.going)return;it.dataset.going='1';warmVideos();
  cv.style.opacity='0';it.classList.add('prologue-on');
  setTimeout(()=>{cv.style.display='none';cv.style.opacity='';delete it.dataset.going;const p=document.getElementById('prolog');p.classList.add('on');void p.offsetWidth;
   // 언제나 첫 장면부터: 이전에 보던 대사·효과 상태를 모두 지우고 시작
@@ -1030,7 +1038,7 @@ const HONG_FACE={놀람:'wow',울먹:'cry',웃음:'smile',윙크:'wink',뿌듯:'
 function hongFace(t,e){if(e&&HONG_FACE[e])return HONG_FACE[e];if(/잠깐|어\?|우와/.test(t))return 'wow';if(/…|구나~|겠다/.test(t))return 'cry';if(/출발|가자|알아!/.test(t))return 'excited';if(/좋다|~$|~!/.test(t))return 'smile';if(/\?\s*$/.test(t))return 'curious';return 'base'}
 function yunFace(t){if(/^…어\?|어\?$/.test(t))return 'wow';if(/비었|새고|모자라|없어|힘을 못/.test(t))return 'worry';if(/따라와|다 썼다|불이 붙었/.test(t))return 'smile';if(/안 돼|가야지|봐야|기억해/.test(t))return 'firm';if(/방법이야|뜻이야|라고 해|라고 불러|거야\.?$/.test(t))return 'think';return 'base'}
 function splitLong(t,max=58){t=String(t);if(t.replace(/<[^>]+>/g,'').length<=max)return [t];const out=[];t.split(/(?<=[.!?。…])\s+/).forEach(x=>{const L=out.length-1;if(L>=0&&(out[L]+' '+x).replace(/<[^>]+>/g,'').length<=max)out[L]+=' '+x;else out.push(x)});return out}
-function vnBeats(nar,talks){talks=talks.flatMap(([w,t,e])=>splitLong(t).map(x=>[w,x,e]));const port=(who,side,dim,t,e)=>`<div class="vn-p ${side} ${who==='윤'?'yun':'hong'} ${dim?'dim':''}"><img src="img/${who==='윤'?'yun_'+(dim?'base':yunFace(t)):'hong_'+(dim?'base':hongFace(t,e))}.png" alt=""><i>${who}</i></div>`;
+function vnBeats(nar,talks){talks=talks.flatMap(([w,t,e])=>splitLong(t).map(x=>[w,x,e]));const port=(who,side,dim,t,e)=>`<div class="vn-p ${side} ${who==='윤'?'yun':'hong'} ${dim?'dim':''}"><img src="img/${who==='윤'?'yun_'+(dim?'base':yunFace(t)):'hong_'+(dim?'base':hongFace(t,e))}.webp" alt=""><i>${who}</i></div>`;
  return (nar?[].concat(nar).map(x=>`<div class="vnb narb"><div class="vn-bub"><span>${x}</span></div></div>`).join(''):'')+talks.map(([w,t,e])=>{const o=w==='윤'?'범이':'윤';return `<div class="vnb">${port(w,'L',false,t,e)}<div class="vn-bub"><span>${t}</span></div></div>`}).join('')}
 function vnShow(cap,idx){const B=[...cap.querySelectorAll('.vnb')];if(!B.length)return;if(idx<0)idx=B.length-1;B.forEach((b,k)=>b.classList.toggle('show',k===idx));cap.dataset.vi=idx;
  const du=document.querySelector('#prolog .duo');if(du&&cap.id==='cap')du.classList.toggle('in',sc===2&&idx>=2&&idx<=3);

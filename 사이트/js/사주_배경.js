@@ -1,6 +1,6 @@
 /* 사주 이야기 배경 그림: '사주 이야기 더 듣기'(그리고 그 메뉴의 이야기들)에서 대화 뒤에 그림을 깔고,
    주제가 바뀌면 빨려 들어가듯 넘어가고(pull), 중요한 말에서는 한 번 확 다가가고(push), 평소엔 천천히 확대·이동(켄 번스).
-   그림은 img/bg/<이름>.jpg 를 먼저 찾고, 없으면 지금 있는 컷 그림으로 대신한다. → 새 그림은 그 이름으로 넣기만 하면 바뀐다.
+   그림은 img/bg/<이름>.webp 를 먼저 찾고, 없으면 지금 있는 컷 그림으로 대신한다. → 새 그림은 그 이름으로 넣기만 하면 바뀐다.
    필요한 전역: storyR, rSteps, ri, showRitual, sajuStory, playMore, endRitual, ELK */
 (function(){
 /* 배경 그림 목록: 이름 → 없을 때 대신 쓸 그림. 목록과 프롬프트는 team5/그림체_가이드/사주이야기_배경그림_목록.md */
@@ -16,8 +16,11 @@ const WK={직장:'job',학업:'study',금전:'money',애정:'love',관계:'peopl
 const SALK={천을귀인:'cheoneul',문창귀인:'munchang',학당귀인:'hakdang',천주귀인:'cheonju',암록:'amrok',금여록:'geumyeo',천의성:'cheonui',천문성:'cheonmun',
   역마:'yeokma',도화:'dohwa',화개:'hwagae',홍염살:'hongyeom',백호살:'baekho',양인살:'yangin',괴강살:'goegang',현침살:'hyeonchim',효신살:'hyosin',탕화살:'tanghwa',귀문관살:'gwimun',장성살:'jangseong'};
 Object.values(SALK).forEach(k=>BG['sal_'+k]='cover_bg.jpg');                      // 신살 20장
-const ok={};const src=k=>ok[k]===true?`img/bg/${k}.jpg`:`img/${BG[k]}`;
-Object.keys(BG).forEach(k=>{const i=new Image();i.onload=()=>ok[k]=true;i.onerror=()=>ok[k]=false;i.src=`img/bg/${k}.jpg`});
+/* 있는 그림 목록(img/bg/*.webp). 예전엔 페이지 열자마자 56장(15MB)을 다 받아 보며 있는지 확인해서 화면이 끊겼다.
+   → 목록으로 확인하고, 그림은 이야기를 시작할 때 내 사주에 쓰일 것만 미리 받는다. 새 그림을 넣으면 이 목록에 이름 추가. */
+const HAS_BG='avoid,bibo,dm_byeong,dm_eul,dm_gap,dm_gi,dm_gye,dm_gyeong,dm_im,dm_jeong,dm_mu,dm_sin,jigwan,manse,place,pot_earth,pot_fire,pot_metal,pot_water,pot_wood,pray,road,sal_amrok,sal_baekho,sal_cheoneul,sal_cheonju,sal_cheonmun,sal_cheonui,sal_dohwa,sal_geumyeo,sal_goegang,sal_gwimun,sal_hakdang,sal_hongyeom,sal_hwagae,sal_hyeonchim,sal_hyosin,sal_jangseong,sal_munchang,sal_tanghwa,sal_yangin,sal_yeokma,sansin,season_autumn,season_spring,season_summer,season_winter,star,study,wish_calm,wish_health,wish_job,wish_love,wish_money,wish_people,wish_study'.split(',');
+const ok={};HAS_BG.forEach(k=>ok[k]=true);const src=k=>ok[k]===true?`img/bg/${k}.webp`:`img/${BG[k]}`;
+const warmBg=ks=>ks.forEach(k=>{if(ok[k]===true&&!warmBg[k]){warmBg[k]=1;const i=new Image();i.decoding='async';i.src=src(k)}});
 
 const css=`
 #rbg{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;display:none}
@@ -116,7 +119,7 @@ window.showRitual=function(){const r=_show.apply(this,arguments);
     R.classList.toggle('mgon',!!document.querySelector('#rstage .mg,#rstage .hanji,#rstage .compass,#rstage .scard'));
     if((s.talk||[]).some(x=>/놀람|깜짝/.test(x[2]||'')))fx('shake');
   }catch(e){}return r};
-function startMore(id){more=true;sid=id;cur=null;lastAt=-9;box.querySelectorAll('.ly').forEach(o=>o.remove());R.classList.add('more')}
+function startMore(id){try{warmBg(mine())}catch(e){}more=true;sid=id;cur=null;lastAt=-9;box.querySelectorAll('.ly').forEach(o=>o.remove());R.classList.add('more')}
 const _ss=window.sajuStory;window.sajuStory=function(){startMore('s6b');return _ss.apply(this,arguments)};
 const _pm=window.playMore;window.playMore=function(id){const s=(window.storyS||[]).find(x=>x.id===id);
   const was=more;startMore(id);if(was){const k=res(SID0[id]||'study');const p=mine();setBg(ok[k]===true?k:(p[(p.indexOf(cur)+1)%p.length]||'study'),'pull');lastAt=0}
