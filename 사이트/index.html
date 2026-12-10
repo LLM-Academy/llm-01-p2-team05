@@ -976,9 +976,9 @@ function showGuide(){gTimers.forEach(clearTimeout);gTimers=[];
  let talk,btns;
  if(!p){talk=[['윤','더 보여 줄 명당이 없네. 리포트에서 다시 골라 보자.']];btns=`<button class="go" onclick="closeGuide();go('result')">내 리포트 보기</button>`}
  else{
-  const nm=p.name.startsWith(p.region)?p.name:p.region+' '+p.name;const w=r.wishes[0],sub=state.subs&&state.subs[w],tag=sub||w,line=(sub&&window.HKTALK&&HKTALK[p.id]&&HKTALK[p.id][sub])||hkFor(p,w)||p.say;
+  const nm=p.name.startsWith(p.region)?p.name:p.region+' '+p.name;const w=r.wishes[0],sub=w&&state.subs&&state.subs[w],tag=(sub&&sub!=='기타'?sub:w)||'',line=(sub&&window.HKTALK&&HKTALK[p.id]&&HKTALK[p.id][sub])||hkFor(p,w)||p.say;
   talk=[];
-  if(gi===0)talk.push(['범이',`${ELK[r.need]} 기운 채우러 출발! ${tag} 고민에 딱 맞는 곳부터 보여 줄게.`,'웃음']);
+  if(gi===0)talk.push(['범이',`${ELK[r.need]} 기운 채우러 출발! ${tag?tag+' 고민에':'너한테'} 딱 맞는 곳부터 보여 줄게.`,'웃음']);
   talk.push(['윤',gi===0?`그럼 첫 번째 명당부터 가 보자. <b ${B}>${nm}</b>.`:`알았어, 그럼 여긴 어때? <b ${B}>${nm}</b>.`]);
   // 말풍선 크기가 앞 장면과 같도록 긴 설명은 문장 단위로 나눠서 넘기기
   const parts=[];String(line+' 들어가 볼래?').split(/(?<=[.!?。])\s+/).forEach(x=>{const L=parts.length-1;if(L>=0&&(parts[L]+' '+x).length<=48)parts[L]+=' '+x;else parts.push(x)});
