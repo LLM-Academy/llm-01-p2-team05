@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@800&display=swap&text=%E7%94%B2%E4%B9%99%E4%B8%99%E4%B8%81%E6%88%8A%E5%B7%B1%E5%BA%9A%E8%BE%9B%E5%A3%AC%E7%99%B8%E5%AD%90%E4%B8%91%E5%AF%85%E5%8D%AF%E8%BE%B0%E5%B7%B3%E5%8D%88%E6%9C%AA%E7%94%B3%E9%85%89%E6%88%8C%E4%BA%A5" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@700;800&family=Gowun+Batang&display=swap" rel="stylesheet">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -279,6 +280,16 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 20px;bor
 .hanji{background:#efe4c8;color:#1d140b;border-radius:6px;padding:18px 22px;display:flex;gap:18px;box-shadow:0 8px 30px rgba(0,0,0,.6);font-family:'Nanum Myeongjo',serif}
 .hanji div{text-align:center;font-size:30px;line-height:1.25;opacity:0;transition:opacity .6s}
 .hanji div.show{opacity:1}.hanji small{display:block;font-size:11px;color:#6b5a40;margin-top:4px}
+/* 해·달·날·시 여덟 글자: 둥글고 굵은 한자 + 흰 테두리 + 오행 색 빛번짐 */
+.hanji:not(.bars){background:none;box-shadow:none;padding:14px 6px 6px;gap:clamp(10px,4vw,22px);position:relative}
+.hanji:not(.bars) div{font-size:clamp(44px,12.5vw,60px);line-height:1.12;transform:translateY(8px) scale(.85);transition:opacity .6s,transform .6s cubic-bezier(.3,1.6,.6,1)}
+.hanji:not(.bars) div.show{transform:none}
+.hanji:not(.bars) small{font-family:"Gowun Batang",serif;font-size:13px;color:#e8dcc0;letter-spacing:.2em;margin-top:8px}
+.hj{display:block;font-family:'M PLUS Rounded 1c','Nanum Myeongjo',sans-serif;font-weight:800;font-style:normal;color:var(--c,#e8667a);-webkit-text-stroke:.16em #fff;paint-order:stroke fill;filter:drop-shadow(0 0 5px rgba(255,255,255,.6)) drop-shadow(0 0 12px var(--c,#e8667a))}
+.e-木{--c:#5cb86a}.e-火{--c:#e8667a}.e-土{--c:#e0a94a}.e-金{--c:#9aa6b2}.e-水{--c:#4f8fd6}
+.hanji:not(.bars)::before,.hanji:not(.bars)::after{content:"";position:absolute;border-radius:50%;background:#e8667a;border:3px solid #fff;box-shadow:0 0 10px rgba(255,255,255,.7);pointer-events:none}
+.hanji:not(.bars)::before{width:14px;height:14px;left:-10px;top:4px}
+.hanji:not(.bars)::after{width:10px;height:10px;right:-8px;bottom:26px;background:#4f8fd6}
 /* 나침반: 황동 테두리 + 상아색 판 + 눈금 + 별 모양 방위표 + 빨강·검정 바늘 (사진 참고) */
 .compass{position:relative;width:min(66vw,300px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f0d58e,#b8893e 45%,#7a5622 75%,#c9a35f 100%);padding:5.5%;box-shadow:0 14px 40px rgba(0,0,0,.65),inset 0 2px 3px rgba(255,240,200,.7),inset 0 -3px 6px rgba(60,35,10,.6)}
 .compass::before{content:"";position:absolute;inset:3.2%;border-radius:50%;border:2px solid rgba(90,60,20,.55);box-shadow:inset 0 0 0 2px rgba(255,230,170,.35)}
@@ -927,7 +938,7 @@ function compassHTML(){
  return `<div class="compass" id="comp"><div class="loop"></div><div class="face">${face}${cels}</div><div class="needle" id="needle">${needle}</div><div class="cap"></div></div>`}
 function stageFor(t){const r=storyR,P=r.P,ks=['hour','day','month','year'].filter(k=>P[k]);
  if(/나침반/.test(t))return {html:compassHTML(),spin:true};
- if(/한지|원국표/.test(t))return {html:`<div class="hanji">${ks.slice().reverse().map(k=>`<div>${P[k].stem}<br>${P[k].branch}<small>${({year:'해',month:'달',day:'날',hour:'시'})[k]}</small></div>`).join('')}</div>`,hanji:true};
+ if(/한지|원국표/.test(t))return {html:`<div class="hanji">${ks.slice().reverse().map(k=>`<div><b class="hj e-${P[k].els[0]}">${P[k].stem}</b><b class="hj e-${P[k].els[1]}">${P[k].branch}</b><small>${({year:'해',month:'달',day:'날',hour:'시'})[k]}</small></div>`).join('')}</div>`,hanji:true};
  if(/오행 막대/.test(t))return {html:ohengChart(r.cnt,r.need||(r.pick&&r.pick.need))};
  const body=t.replace(/^\[[^\]]*\]\s*/,'');return {html:`<div class="scard">${body.split(' / ').join('<br>')}</div>`}}
 function buildSteps(lines){const out=[];let cur=null;const flush=()=>{if(cur&&(cur.talk.length||cur.nar))out.push(cur);cur=null};
