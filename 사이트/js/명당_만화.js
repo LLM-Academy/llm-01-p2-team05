@@ -324,4 +324,11 @@ window.closeToon=function(back){root.classList.remove('on');showAfter();document
 window.skipToon=function(){const p=curP;closeToon();fromGuide=true;openPlace(p.id)};
 window.toonInfo=window.skipToon;
 window.toonNext=function(){closeToon();gi++;startGuideAt()};
+/* 만화: 마우스 스크롤 말고도 방향키 ↓·↑ (PageDown·PageUp·스페이스)로 한 화면씩 내려 보고 올려 보기 */
+addEventListener('keydown',e=>{if(!root.classList.contains('on')||e.metaKey||e.ctrlKey||e.altKey)return;
+ const t=e.target||{},tag=t.tagName||'';if(/INPUT|SELECT|TEXTAREA/.test(tag)||t.isContentEditable)return;
+ const d={ArrowDown:1,PageDown:1,' ':1,ArrowUp:-1,PageUp:-1}[e.key];if(!d)return;
+ if(e.key===' '&&/BUTTON|A/.test(tag))return;
+ e.preventDefault();e.stopImmediatePropagation();
+ root.scrollBy({top:d*Math.round(root.clientHeight*.7),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})},true);
 })();
