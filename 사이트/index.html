@@ -833,7 +833,7 @@ function openPlace(id,why){const p=P[id];const myW=state.result?state.result.wis
   // 내 고민 이야기는 범이 말풍선으로, 나머지 고민은 접어 두기
   const mine=hk.filter(([w])=>myW.includes(w)),talkW=mine.length?mine:hk.slice(0,1),others=hk.filter(x=>!talkW.includes(x));
   const foods=String(p.food||'').split(/,\s*|·\s*/).map(x=>x.trim()).filter(Boolean);
-  const hero=ph?`<img src="${es(ph.f)}" alt="${es(p.name)} 사진"><a class="cr" href="${es(ph.src)}" target="_blank" rel="noopener">사진 ${es(ph.by)} · ${es(ph.lic)}</a>`
+  const hero=ph?`<img src="${es(ph.f)}" alt="${es(p.name)} 사진">${ph.src&&ph.src!=='#'?`<a class="cr" href="${es(ph.src)}" target="_blank" rel="noopener">사진 ${es(ph.by)} · ${es(ph.lic)}</a>`:`<span class="cr">사진 ${es(ph.by)} · ${es(ph.lic)}</span>`}`
    :`<div class="art e-${p.el}"><svg viewBox="0 0 400 200" preserveAspectRatio="none" aria-hidden="true"><path d="M0 150 L70 95 L130 130 L210 70 L290 125 L340 100 L400 135 L400 200 L0 200Z" fill="rgba(0,0,0,.22)"/><path d="M0 176 L90 136 L170 165 L260 128 L330 160 L400 146 L400 200 L0 200Z" fill="rgba(0,0,0,.32)"/></svg><span>${p.el}</span></div>`;
   document.getElementById('sheet-body').innerHTML=`
    <figure class="ps-hero">${hero}</figure>
@@ -1138,7 +1138,7 @@ function showGuide(){gTimers.forEach(clearTimeout);gTimers=[];
  // 장소 사진이 있으면 대화창 위에 (없으면 지도만)
  const gp=document.getElementById('gphoto'),ph=p&&(window.PLACE_PHOTOS||{})[p.id];
  if(ph){const e=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  gp.innerHTML=`<img src="${e(ph.f)}" alt="${e(p.name)} 사진"><figcaption><b>${e(p.name)}</b><a href="${e(ph.src)}" target="_blank" rel="noopener">사진 ${e(ph.by)} · ${e(ph.lic)}</a></figcaption>`;gp.hidden=false}
+  gp.innerHTML=`<img src="${e(ph.f)}" alt="${e(p.name)} 사진"><figcaption><b>${e(p.name)}</b>${ph.src&&ph.src!=='#'?`<a href="${e(ph.src)}" target="_blank" rel="noopener">사진 ${e(ph.by)} · ${e(ph.lic)}</a>`:`<a>사진 ${e(ph.by)} · ${e(ph.lic)}</a>`}</figcaption>`;gp.hidden=false}
  else{gp.hidden=true;gp.innerHTML=''}
  cap.innerHTML=`<div class="gnum">추천 ${gi+1}</div>`+vnBeats('',talk)
   +`<div class="sin" onclick="event.stopPropagation()"><div class="gbtns">${btns}</div><div class="glinks"><button class="gskip" onclick="event.stopPropagation();mySaju()">내 사주 보기</button><button class="gskip" onclick="closeGuide();go('result')">전체 리포트 보기</button></div></div>`;
