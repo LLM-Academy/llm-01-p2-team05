@@ -53,6 +53,10 @@ const css=`
 .bb .nm+span{display:block}
 .bb b{color:#9b3a1e}
 .sc.txt{padding:14px 0 6px}.sc.txt .bb::before{display:none}
+/* 말풍선: 타원형, 테두리는 은은한 빛이 퍼지듯 (투명도 약 70%) */
+.bb{border-radius:50%/50%;padding:16px 30px 17px;margin-left:14px;margin-right:14px;box-shadow:0 0 0 1.5px rgba(255,236,196,.7),0 0 14px 4px rgba(255,214,150,.7),0 0 36px 12px rgba(255,196,110,.3)}
+.bb.wide{padding:18px 34px 19px}.bb.xl{padding:22px 40px 23px;border-radius:46%/50%}
+.bb::before{left:24%;top:-6px;box-shadow:-1px -1px 0 .5px rgba(255,236,196,.7)}.bb[style*="right:"]::before{left:auto;right:24%}
 .wsel{text-align:center;padding:6px 0 10px}
 .wsel p{margin:0 0 10px;font-family:"Gowun Batang",serif;color:#e9dfc8;font-size:15px}
 .wsel div{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
@@ -363,7 +367,7 @@ window.openToon=function(id,wo){after.hidden=true;
   if(epNo()===1){
     H.push(sc(`${photo(state.gender==='남'?'me_m':'me')}${bb('나',MONO[tag]||MONO[w]||'요즘 왜 이렇게<br>마음이 무겁지…','right:6%;top:18%;--w:168px')}`));
     H.push(ln(`<div class="nr">한숨이 길어지던 저녁,<br>누군가 말을 걸어왔다.</div>`));
-    H.push(sc(`${photo('yun')}${bb('윤','네 기운,<br>내가 읽어 줄까?','right:6%;top:14%;--w:140px')}`,'--gx:30%;--gy:55%'));
+    H.push(sc(`${photo('yun')}${bb('윤','네 기운,<br>내가 읽어 줄까?','left:6%;top:14%;--w:140px')}`,'--gx:30%;--gy:55%'));
     H.push(ln(`<div class="nr">지관 도령 윤이 책을 펼쳤다.</div>`));
   }
   /* 0-1. 윤의 진단: 여덟 글자 → 비어 있는 기운 → 그래서 고민이 이랬을 거야 */

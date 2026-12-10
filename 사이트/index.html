@@ -290,17 +290,18 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 20px;bor
 .recnote{color:#ffe39a;font-weight:800;align-self:center;margin-right:6px}
 .filters .allbtn{border-color:#e9c77b;color:#1b1408;background:#e9c77b;font-weight:800}
 .item.rec{border-color:#e9c77b;box-shadow:0 0 12px rgba(233,199,123,.25)}
-.recpq{--w:clamp(64px,19vw,84px);display:flex;justify-content:center;gap:clamp(14px,6vw,34px);padding:10px 0 6px}
-.rpq{position:relative;width:var(--w);padding:0;border:0;background:none;cursor:pointer;color:inherit;animation:pqIn .42s cubic-bezier(.2,1.4,.4,1) both}
-.rpq .pi{position:relative;display:block;width:100%;aspect-ratio:118/508;transform-origin:50% 3%;filter:drop-shadow(0 6px 8px rgba(0,0,0,.55)) drop-shadow(0 0 12px rgba(255,190,100,.35))}
-.rpq:hover .pi,.rpq:focus-visible .pi{animation:pqWig 1.1s ease-in-out}
-.rpq img{display:block;width:100%;height:100%}
-.rpq .rk{position:absolute;left:50%;top:23%;transform:translateX(-50%);font-style:normal;display:flex;width:calc(var(--w)*.34);height:calc(var(--w)*.34);border-radius:50%;background:#e9c77b;color:#2a1c06;font-size:calc(var(--w)*.2);font-weight:900;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.35)}
-.rpq b{position:absolute;left:50%;top:33%;transform:translateX(-50%);writing-mode:vertical-rl;text-orientation:upright;font:700 calc(var(--w)*var(--fs,.36))/1 'Shilla','Nanum Myeongjo',serif;letter-spacing:.1em;color:#3b1f08;text-shadow:0 1px 0 rgba(255,232,196,.4);white-space:nowrap}
-.rpq .el{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);width:calc(var(--w)*.34);height:calc(var(--w)*.34);font-size:calc(var(--w)*.19)}
-.rpq .cap{display:block;margin-top:8px;font-size:12px;line-height:1.45;color:var(--muted);text-align:center}
-.rpq:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:4px}
-@media (prefers-reduced-motion:reduce){.rpq{animation:none}.rpq:hover .pi{animation:none}}
+.recpq{display:flex;flex-direction:column;align-items:center;gap:12px;padding:10px 0 6px;width:100%}
+.rpq{position:relative;display:block;width:min(100%,380px);aspect-ratio:1016/236;padding:0;border:0;background:url(img/plaque_h.webp) center/100% 100% no-repeat;cursor:pointer;color:#3b1f08;text-align:left;transform-origin:4% 50%;animation:pqIn .42s cubic-bezier(.2,1.4,.4,1) both;filter:drop-shadow(0 6px 8px rgba(0,0,0,.55)) drop-shadow(0 0 12px rgba(255,190,100,.3))}
+.rpq:hover,.rpq:focus-visible{animation:rpqWig 1.1s ease-in-out}
+@keyframes rpqWig{0%,100%{rotate:0deg}25%{rotate:-2deg}55%{rotate:1.4deg}80%{rotate:-.6deg}}
+.rpq .in{position:absolute;left:27%;right:4%;top:12%;bottom:12%;display:flex;align-items:center;gap:10px}
+.rpq .rk{flex:none;font-style:normal;display:flex;width:26px;height:26px;border-radius:50%;background:#e9c77b;color:#2a1c06;font-size:14px;font-weight:900;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.rpq .tx{flex:1;min-width:0;text-align:left}
+.rpq b{display:block;font:700 clamp(15px,4.6vw,19px)/1.2 'Shilla','Nanum Myeongjo',serif;letter-spacing:.04em;color:#3b1f08;text-shadow:0 1px 0 rgba(255,232,196,.4);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rpq .cap{display:block;margin-top:3px;font-size:12px;color:#6b4a26;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rpq .el{flex:none;width:28px;height:28px;font-size:14px}
+.rpq:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:6px}
+@media (prefers-reduced-motion:reduce){.rpq{animation:none}.rpq:hover{animation:none}}
 .item .rk{font-style:normal;display:inline-flex;width:18px;height:18px;border-radius:50%;background:#e9c77b;color:#2a1c06;font-size:11px;font-weight:900;align-items:center;justify-content:center;margin-right:6px;vertical-align:1px}
 .areachips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}
 .areachips button{padding:8px 14px;border-radius:99px;border:1px solid #3a3f4a;background:#12161c;color:#e6e6e6;font-weight:700;cursor:pointer}
@@ -830,9 +831,7 @@ function renderMap(){
   const R=recIds(),L=recOnly()?R.map(i=>P[i]):P.filter(matchF);
   // 추천 3곳만 볼 때는 프롤로그 고민패처럼 나무 패 세 개로
   if(recOnly()){const nm=p=>{const s=p.name.replace(/ \(.*\)/,''),t=s.split(' ');return t.length>1?t.slice(1).join(' '):s};
-    document.getElementById('list').innerHTML=`<div class="recpq">${L.map((p,k)=>{const n=nm(p),len=n.replace(/ /g,'').length;return `<button type="button" class="rpq" style="animation-delay:${k*.12}s" onclick="openPlace(${p.id})" aria-label="${k+1}위 ${p.name}"><span class="pi"><img src="img/plaque.webp" alt=""><em class="rk">${k+1}</em><b style="--fs:${Math.min(.36,2.1/(len*1.1)).toFixed(3)}">${n.replace(/ /g,'')}</b><span class="el ${p.el}">${p.el}</span></span><span class="cap">${p.name.replace(/ \(.*\)/,'').includes(' ')?p.name.split(' ')[0]:p.region}<br>${p.wish.join('·')}</span></button>`}).join('')}</div>`;
-    // 긴 이름은 패 안에 들어가도록 글자 크기를 줄임
-    requestAnimationFrame(()=>document.querySelectorAll('#list .rpq').forEach(b=>{const t=b.querySelector('b'),e=b.querySelector('.el');let fs=parseFloat(getComputedStyle(t).fontSize),n=0;while(n++<20&&t.getBoundingClientRect().bottom>e.getBoundingClientRect().top-4){fs*=.93;t.style.fontSize=fs+'px'}}));return}
+    document.getElementById('list').innerHTML=`<div class="recpq">${L.map((p,k)=>`<button type="button" class="rpq" style="animation-delay:${k*.12}s" onclick="openPlace(${p.id})" aria-label="${k+1}위 ${p.name}"><span class="in"><em class="rk">${k+1}</em><span class="tx"><b>${nm(p)}</b><span class="cap">${p.name.replace(/ \(.*\)/,'').includes(' ')?p.name.split(' ')[0]:p.region} · ${p.wish.join('·')}</span></span><span class="el ${p.el}">${p.el}</span></span></button>`).join('')}</div>`;return}
   document.getElementById('list').innerHTML=L.map(p=>{const k=R.indexOf(p.id);return `<button class="item${k>=0?' rec':''}" onclick="openPlace(${p.id})"><span class="el ${p.el}">${p.el}</span><span><b>${k>=0?`<em class="rk">${k+1}</em>`:''}${p.name}</b><span class="tiny">${p.region} · ${p.wish.join('·')}</span></span></button>`}).join('')}
 
 
