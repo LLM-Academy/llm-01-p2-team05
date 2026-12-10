@@ -1043,9 +1043,9 @@ function vnBeats(nar,talks){talks=talks.flatMap(([w,t,e])=>splitLong(t).map(x=>[
 function vnShow(cap,idx){const B=[...cap.querySelectorAll('.vnb')];if(!B.length)return;if(idx<0)idx=B.length-1;B.forEach((b,k)=>b.classList.toggle('show',k===idx));cap.dataset.vi=idx;
  const du=document.querySelector('#prolog .duo');if(du&&cap.id==='cap')du.classList.toggle('in',sc===2&&idx>=2&&idx<=3);
  const last=idx>=B.length-1,si=cap.querySelector('.sin'),tn=cap.querySelector('.tapnote');if(si){const was=si.style.display!=='none'&&si.dataset.shown;si.style.display=last?'':'none';si.style.opacity=1;
-  if(last&&!was){si.dataset.shown=1;si.classList.add('arming');clearTimeout(si._arm);si._arm=setTimeout(()=>si.classList.remove('arming'),700)}else if(!last)si.dataset.shown=''}}
+  if(last&&!was){si.dataset.shown=1;const ak=cap.id+':'+sc+':'+B.length+':'+B[B.length-1].textContent.slice(0,60);if(vnShow.armed!==ak){vnShow.armed=ak;si.classList.add('arming')} /* 같은 장면을 다시 그릴 땐(소원패 고르기 등) 잠깐 흐려지는 잠금을 다시 걸지 않음 */clearTimeout(si._arm);si._arm=setTimeout(()=>si.classList.remove('arming'),700)}else if(!last)si.dataset.shown=''}}
 function vnAdvance(cap){const n=cap.querySelectorAll('.vnb').length,i=+cap.dataset.vi||0;if(i<n-1){vnShow(cap,i+1);return true}return false}
-function showScene(i,keep){
+function showScene(i,keep){if(!keep)vnShow.armed=null;
  talkTimers.forEach(clearTimeout);talkTimers=[];
  // 보문산 산길로 갈 때만: 앞 장면이 완전히 어두워진 뒤 숲길이 나타나게
  const toNight=lastSc===1&&i===2;document.querySelector('#prolog .scene[data-s="2"]').style.transitionDelay=toNight?'1.05s':'0s';lastSc=i;document.getElementById('intro').classList.toggle('to-black',i>=2);
