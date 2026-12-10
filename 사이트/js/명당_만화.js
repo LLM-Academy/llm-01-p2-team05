@@ -77,10 +77,26 @@ const css=`
 /* 기운 막대가 위의 한자를 가리지 않게 (칸 높이를 막대에 맞춤) */
 .bars5{height:auto;min-height:90px;margin-top:46px}
 .bars5{display:flex;justify-content:center;gap:10px;margin-top:46px;align-items:flex-end;min-height:90px}
-.bars5 div{width:42px;text-align:center;font-size:12px;color:#e9dfc8}
-.bars5 span{display:block;margin:0 auto 4px;width:22px;border-radius:6px 6px 0 0;transition:height 1.2s ease}
-.bars5 .empty span{height:6px!important;background:transparent!important;outline:2px dashed #e0b272;animation:t_blink 1s infinite alternate}
-.bars5 .filled span{animation:none;outline:0}
+.bars5{gap:2px!important}
+.bars5 div{width:64px;text-align:center;font-size:12px;color:#e9dfc8;display:flex;flex-direction:column;align-items:center}
+/* 기운 그림: 개수(--k: 0~1)만큼 커짐 */
+.bars5 .ill{display:block;height:calc(28px + var(--k,0)*50px);width:calc(28px + var(--k,0)*46px);transition:height 1.2s cubic-bezier(.3,1.4,.5,1);margin-bottom:6px}
+.bars5 .ill svg{width:100%;height:100%;display:block;overflow:visible}
+.bars5 [data-e="木"] .ill{filter:drop-shadow(0 4px 6px rgba(60,140,70,.35))}
+.bars5 [data-e="火"] .ill{filter:drop-shadow(0 0 8px rgba(255,150,40,.75)) drop-shadow(0 0 18px rgba(255,90,20,.4));animation:t_flame 1.6s ease-in-out infinite alternate;transform-origin:50% 100%}
+.bars5 [data-e="土"] .ill{filter:drop-shadow(0 4px 4px rgba(0,0,0,.45))}
+.bars5 [data-e="金"] .ill{filter:drop-shadow(0 0 6px rgba(255,214,90,.55)) drop-shadow(0 4px 4px rgba(0,0,0,.4))}
+.bars5 [data-e="水"] .ill{filter:drop-shadow(0 0 8px rgba(110,180,255,.5))}
+.bars5 b{font-family:"Gowun Batang",serif;font-size:14px;color:#efe4c8;font-weight:700}
+.bars5 small{font-size:12.5px;color:#c9a46a;margin-top:1px}
+/* 0개: 그림자만 남은 점선 빈자리 */
+.bars5 .empty .ill{height:40px;width:40px;border:2px dashed #e0b272;border-radius:50%;padding:6px;filter:grayscale(1) brightness(1.8);opacity:.5;animation:t_blink 1s infinite alternate}
+.bars5 .empty b{color:#f2c98a}
+/* 기운을 받아 채워지면 그림이 톡 나타남 */
+.bars5 .filled .ill{border-color:transparent;padding:0;opacity:1;animation:t_pop .9s cubic-bezier(.3,1.6,.5,1)}
+.bars5 .filled.empty .ill{filter:none}
+@keyframes t_flame{from{transform:scaleY(.94) skewX(-2deg)}to{transform:scaleY(1.04) skewX(2deg)}}
+@keyframes t_pop{0%{transform:scale(.3);opacity:0}100%{transform:none;opacity:1}}
 @keyframes t_blink{to{opacity:.35}}
 .palm{position:absolute;z-index:4;left:50%;bottom:9%;transform:translateX(-50%);width:120px;height:120px;border-radius:50%;border:2px dashed #f2c98a;background:radial-gradient(circle,rgba(242,201,138,.35),rgba(0,0,0,.15) 70%);display:flex;align-items:center;justify-content:center;cursor:pointer;animation:t_pulse 1.6s infinite}
 .palm svg{width:58px;height:58px}
@@ -116,6 +132,56 @@ const eul=w=>w+(bat(w)?'을':'를'),eun=w=>w+(bat(w)?'은':'는'),i_=w=>w+(bat(w
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sentences=t=>String(t).split(/(?<=[.!?])\s+/).filter(Boolean);
 
+/* 오행 그림 (만화 그림체: 밤 배경 + 등불빛, 붓 질감). 코드로 그린 SVG라 외부 저작권 없음 */
+const ELSVG=(()=>{
+ let sd=11;const R=()=>(sd=(sd*16807)%2147483647)/2147483647,v=(a,b)=>a+R()*(b-a);
+ const tex=(id,f,o)=>`<filter id="${id}" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="${f}" numOctaves="3" seed="${Math.round(v(1,90))}" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 ${o} 0" result="a"/><feComposite in="a" in2="SourceGraphic" operator="in" result="t"/><feBlend in="SourceGraphic" in2="t" mode="multiply"/></filter>`;
+ const rough=(id,f,sc)=>`<filter id="${id}" x="-15%" y="-15%" width="130%" height="130%"><feTurbulence type="fractalNoise" baseFrequency="${f}" numOctaves="2" seed="${Math.round(v(1,90))}"/><feDisplacementMap in="SourceGraphic" scale="${sc}" xChannelSelector="R" yChannelSelector="G"/></filter>`;
+ /* 나무: 잎 덩어리를 여러 겹으로 쌓고, 오른쪽 위에 등불빛, 아래는 그늘 */
+ let leaves='';const C=[[30,20,13],[17,27,10],[43,26,11],[22,13,8.5],[39,12,9],[30,32,9.5],[10,33,6],[50,33,6]];
+ const shade=(l)=>`hsl(${v(95,120).toFixed(0)},${v(38,55).toFixed(0)}%,${l.toFixed(0)}%)`;
+ C.forEach(([x,y,r])=>{for(let k=0;k<9;k++){const a=v(0,6.28),d=v(0,r*.75),cx=x+Math.cos(a)*d,cy=y+Math.sin(a)*d,rr=v(r*.35,r*.6),l=22+(1-(cy-4)/40)*18+(cx-30)/60*10;leaves+=`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${rr.toFixed(1)}" fill="${shade(l)}"/>`}});
+ let hi='';for(let k=0;k<26;k++){const x=v(20,52),y=v(6,26);if((x-34)**2/400+(y-14)**2/150>1)continue;hi+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${v(1,2.6).toFixed(1)}" fill="hsl(${v(70,95).toFixed(0)},70%,${v(58,72).toFixed(0)}%)" opacity="${v(.5,.95).toFixed(2)}"/>`}
+ const wood=`<svg viewBox="0 0 60 64" preserveAspectRatio="xMidYMax meet"><defs>${rough('wR',.3,2.6)}${tex('wT',.7,.18)}<linearGradient id="wB" x1="0" x2="1"><stop offset="0" stop-color="#2a1a0f"/><stop offset=".55" stop-color="#6b4a2e"/><stop offset=".8" stop-color="#9a7048"/><stop offset="1" stop-color="#3a2414"/></linearGradient><radialGradient id="wL" cx=".72" cy=".2" r=".6"><stop offset="0" stop-color="#ffd98a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient></defs>
+<ellipse cx="30" cy="62.3" rx="21" ry="2.6" fill="#0a0f08" opacity=".6"/><path d="M14 62 q4 -4 3 -1 q3 -5 2 0 q4 -4 3 1 M40 62 q3 -5 2 0 q4 -4 3 1 q3 -4 2 0" stroke="#4d7a3a" stroke-width="1" fill="none" opacity=".8"/>
+<g filter="url(#wT)"><path d="M26.5 62.5 C27.5 55 28 49 26 43 C24 38 20 35 16 33 L18 32 C22 34 26 37 28 41 C29 36 29 31 28 27 L31 27 C31.5 32 31.5 37 31 42 C33 38 37 35 42 33 L43 34.5 C38 37 34 41 33 46 C32.5 52 33 57 34 62.5 Z" fill="url(#wB)"/></g>
+<g filter="url(#wR)"><g filter="url(#wT)">${leaves}</g></g><g filter="url(#wR)">${hi}</g><ellipse cx="38" cy="15" rx="13" ry="10" fill="url(#wL)" style="mix-blend-mode:screen"/></svg>`;
+ /* 불: 겹겹의 불혀를 흔들리는 노이즈로 일렁이게 + 불티 */
+ let sparks='';for(let k=0;k<7;k++){const x=v(10,50),y=v(2,30);sparks+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${v(.5,1.3).toFixed(1)}" fill="#ffd27a"><animate attributeName="cy" values="${y.toFixed(1)};${(y-8).toFixed(1)}" dur="${v(1.4,2.6).toFixed(1)}s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0" dur="${v(1.4,2.6).toFixed(1)}s" repeatCount="indefinite"/></circle>`}
+ const fire=`<svg viewBox="0 0 60 64" preserveAspectRatio="xMidYMax meet"><defs><filter id="fR" x="-30%" y="-30%" width="160%" height="160%"><feTurbulence type="fractalNoise" baseFrequency=".09 .045" numOctaves="2" seed="4"><animate attributeName="baseFrequency" values=".09 .045;.1 .06;.09 .045" dur="2.2s" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" scale="9" xChannelSelector="R" yChannelSelector="G"/><feGaussianBlur stdDeviation=".5"/></filter>
+<radialGradient id="fA" cx=".5" cy=".85" r=".8"><stop offset="0" stop-color="#ffb347"/><stop offset=".45" stop-color="#f0641e"/><stop offset=".85" stop-color="#9a1f0c"/><stop offset="1" stop-color="#4a0d08" stop-opacity="0"/></radialGradient>
+<radialGradient id="fB" cx=".5" cy=".85" r=".7"><stop offset="0" stop-color="#fff3c4"/><stop offset=".4" stop-color="#ffd257"/><stop offset="1" stop-color="#ff9a2e" stop-opacity="0"/></radialGradient>
+<radialGradient id="fG" cx=".5" cy=".7" r=".5"><stop offset="0" stop-color="#ff9a3c" stop-opacity=".55"/><stop offset="1" stop-color="#ff5a1e" stop-opacity="0"/></radialGradient></defs>
+<ellipse cx="30" cy="44" rx="30" ry="22" fill="url(#fG)"/>
+<g filter="url(#fR)"><path d="M30 3 C33 13 45 19 45 33 C50 29 50 22 49 18 C56 28 57 40 51 50 C46 58 39 62 30 62 C21 62 12 57 8 48 C4 38 8 28 13 22 C13 30 16 33 19 34 C16 22 25 14 30 3Z" fill="url(#fA)"/>
+<path d="M30 20 C34 29 42 34 41 45 C40 54 35 59 30 59 C24 59 19 54 19 47 C19 40 24 37 26 32 C26 39 29 41 32 41 C30 34 29 27 30 20Z" fill="url(#fB)"/>
+<path d="M30 38 C32 43 36 46 35 52 C34 56 32 58 30 58 C27.5 58 25 56 25 52.5 C25 48 28 45 30 38Z" fill="#fffbe6" opacity=".9"/></g>${sparks}</svg>`;
+ /* 흙: 빛 받은 울퉁불퉁한 흙더미 (노이즈 조명) + 흙덩이 + 지푸라기 */
+ let clods='';for(let k=0;k<16;k++){const x=v(3,57),y=v(57,62.5);clods+=`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${v(.8,2.2).toFixed(1)}" ry="${v(.6,1.4).toFixed(1)}" fill="hsl(25,${v(30,45).toFixed(0)}%,${v(12,26).toFixed(0)}%)"/>`}
+ let straw='';for(let k=0;k<6;k++){const x=v(14,46),y=v(32,54),a=v(-.8,.8);straw+=`<path d="M${x.toFixed(1)} ${y.toFixed(1)} l${(Math.cos(a)*3.5).toFixed(1)} ${(Math.sin(a)*3.5-1).toFixed(1)}" stroke="#c9a15a" stroke-width=".45" opacity=".8"/>`}
+ const earth=`<svg viewBox="0 0 60 64" preserveAspectRatio="xMidYMax meet"><defs><filter id="eL" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="3" seed="7" result="n"/><feDiffuseLighting in="n" surfaceScale="2.2" lighting-color="#ffe2b0" result="l"><feDistantLight azimuth="235" elevation="48"/></feDiffuseLighting><feComposite in="l" in2="SourceGraphic" operator="in" result="lt"/><feBlend in="SourceGraphic" in2="lt" mode="multiply"/></filter>${rough('eR',.25,3)}
+<radialGradient id="eG" cx=".4" cy=".3" r=".85"><stop offset="0" stop-color="#b08260"/><stop offset=".45" stop-color="#6e4a30"/><stop offset=".85" stop-color="#3a2416"/><stop offset="1" stop-color="#1e120a"/></radialGradient><radialGradient id="eW" cx=".68" cy=".25" r=".5"><stop offset="0" stop-color="#ffcf86" stop-opacity=".35"/><stop offset="1" stop-color="#ffcf86" stop-opacity="0"/></radialGradient></defs>
+<ellipse cx="30" cy="62" rx="29" ry="3" fill="#0b0704" opacity=".7"/>
+<g filter="url(#eR)"><path d="M1.5 61.5 C5 53 11 45 17 38 C21 32 25 26.5 30 25.5 C34 25 38 28.5 42 34 C48 42 54 52 58.5 61.5 Z" fill="url(#eG)" filter="url(#eL)"/></g>
+<path d="M1.5 61.5 C5 53 11 45 17 38 C21 32 25 26.5 30 25.5 C34 25 38 28.5 42 34 C48 42 54 52 58.5 61.5 Z" fill="url(#eW)"/>${clods}${straw}</svg>`;
+ /* 쇠: 입체 금괴 (윗면·앞면·옆면, 각인, 반사광) */
+ const bar=(x,y,w,s)=>{const d=w*.18,h=w*.36,t=w*.22;return `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 0 L${w} 0 L${w-d} ${-h} L${d} ${-h}Z" fill="url(#gF)"/><path d="M${d} ${-h} L${w-d} ${-h} L${w-d+t*.6} ${-h-t*.55} L${d+t*.6} ${-h-t*.55}Z" fill="url(#gT)"/><path d="M${w} 0 L${w+t*.6} ${-t*.55} L${w-d+t*.6} ${-h-t*.55} L${w-d} ${-h}Z" fill="url(#gS)"/><path d="M${d+1} ${-h+1} L${w-d-1} ${-h+1}" stroke="#fff8d0" stroke-width=".7" opacity=".9"/><text x="${w/2}" y="${-h*.32}" font-size="${h*.42}" text-anchor="middle" fill="#9a6a10" opacity=".55" font-family="serif" font-weight="700">金</text></g>`};
+ const metal=`<svg viewBox="0 0 60 64" preserveAspectRatio="xMidYMax meet"><defs>${tex('gX',1.4,.18)}<linearGradient id="gF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe58a"/><stop offset=".35" stop-color="#f1bd38"/><stop offset=".7" stop-color="#c98d16"/><stop offset="1" stop-color="#7a4f06"/></linearGradient><linearGradient id="gT" x1="0" x2="1"><stop offset="0" stop-color="#d9a52a"/><stop offset=".45" stop-color="#fff6c8"/><stop offset="1" stop-color="#e0ad35"/></linearGradient><linearGradient id="gS" x1="0" x2="1"><stop offset="0" stop-color="#a06c0c"/><stop offset="1" stop-color="#5e3d04"/></linearGradient><radialGradient id="gG" cx=".5" cy=".6" r=".5"><stop offset="0" stop-color="#ffd25a" stop-opacity=".35"/><stop offset="1" stop-color="#ffd25a" stop-opacity="0"/></radialGradient></defs>
+<ellipse cx="30" cy="48" rx="30" ry="18" fill="url(#gG)"/><ellipse cx="30" cy="62.5" rx="28" ry="2.4" fill="#0b0804" opacity=".65"/>
+<g filter="url(#gX)">${bar(1,62,26,1)}${bar(28,62,26,1)}${bar(14,50.5,26,1)}<g transform="rotate(-14 30 36)">${bar(18,40,24,1)}</g></g>
+<g fill="#fffbe6"><path d="M50 8 l1.1 3.2 3.2 1.1 -3.2 1.1 -1.1 3.2 -1.1 -3.2 -3.2 -1.1 3.2 -1.1z"><animate attributeName="opacity" values="1;.2;1" dur="2.4s" repeatCount="indefinite"/></path><path d="M9 34 l.7 2 2 .7 -2 .7 -.7 2 -.7 -2 -2 -.7 2 -.7z" opacity=".8"/></g></svg>`;
+ /* 물: 굴절이 비치는 물방울 + 왕관 모양 물튀김 + 퍼지는 물결 */
+ const water=`<svg viewBox="0 0 60 64" preserveAspectRatio="xMidYMax meet"><defs><radialGradient id="aD" cx=".42" cy=".62" r=".75"><stop offset="0" stop-color="#eaf7ff"/><stop offset=".35" stop-color="#8fcaf2"/><stop offset=".75" stop-color="#3378bd"/><stop offset="1" stop-color="#1b4a86"/></radialGradient><linearGradient id="aC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cbe9ff"/><stop offset="1" stop-color="#3e86cc"/></linearGradient><radialGradient id="aP" cx=".5" cy=".5" r=".5"><stop offset=".55" stop-color="#5aa6e8" stop-opacity="0"/><stop offset=".8" stop-color="#9ed2ff" stop-opacity=".7"/><stop offset="1" stop-color="#5aa6e8" stop-opacity="0"/></radialGradient>${rough('aR',.6,1.2)}</defs>
+<ellipse cx="30" cy="57.5" rx="29" ry="6" fill="url(#aP)"><animate attributeName="rx" values="22;30;22" dur="3s" repeatCount="indefinite"/></ellipse>
+<ellipse cx="30" cy="57.5" rx="18" ry="3.6" fill="none" stroke="#b9e1ff" stroke-width=".9" opacity=".8"/>
+<g filter="url(#aR)"><path d="M17 58 C17 53 19 51 20 48 C21 51 21 53 22.5 55 C24 51 25 49 26 46.5 C27 50 27.5 52 30 54 C32.5 52 33 50 34 46.5 C35 49 36 51 37.5 55 C39 53 39 51 40 48 C41 51 43 53 43 58 Z" fill="url(#aC)" opacity=".9"/></g>
+<path d="M30 4 C35.5 15 44 24 44 34.5 C44 42.5 37.8 48 30 48 C22.2 48 16 42.5 16 34.5 C16 24 24.5 15 30 4Z" fill="url(#aD)"/>
+<path d="M30 4 C35.5 15 44 24 44 34.5 C44 42.5 37.8 48 30 48" fill="none" stroke="#0f3466" stroke-width=".7" opacity=".5"/>
+<path d="M21.5 30 C20.5 35 21.5 40 25.5 43" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".9"/><ellipse cx="35" cy="22" rx="1.6" ry="2.6" fill="#fff" opacity=".75" transform="rotate(25 35 22)"/>
+<path d="M24 41 Q30 44 37 40" stroke="#d8f0ff" stroke-width=".8" fill="none" opacity=".6"/>
+<circle cx="20" cy="45" r="1.4" fill="url(#aD)"/><circle cx="43.5" cy="44" r="1.7" fill="url(#aD)"/><circle cx="48" cy="38" r="1" fill="url(#aD)"/><circle cx="13" cy="40" r="1.1" fill="url(#aD)"/></svg>`;
+ return {木:wood,火:fire,土:earth,金:metal,水:water};
+})();
 /* ---- 사주에서 쓸 값 ---- */
 const SEL={'甲':'木','乙':'木','丙':'火','丁':'火','戊':'土','己':'土','庚':'金','辛':'金','壬':'水','癸':'水','寅':'木','卯':'木','巳':'火','午':'火','辰':'土','戌':'土','丑':'土','未':'土','申':'金','酉':'金','亥':'水','子':'水'};
 (function(){if(document.querySelector('link[href*="Zen+Antique+Soft"]'))return;const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Zen+Antique+Soft&display=swap&text=%E7%94%B2%E4%B9%99%E4%B8%99%E4%B8%81%E6%88%8A%E5%B7%B1%E5%BA%9A%E8%BE%9B%E5%A3%AC%E7%99%B8%E5%AD%90%E4%B8%91%E5%AF%85%E5%8D%AF%E8%BE%B0%E5%B7%B3%E5%8D%88%E6%9C%AA%E7%94%B3%E9%85%89%E6%88%8C%E4%BA%A5';document.head.appendChild(l)})();
@@ -256,7 +322,7 @@ window.openToon=function(id,wo){after.hidden=true;
   const say=sentences(p.say);
   const pil=['hour','day','month','year'].filter(k=>m.P[k]).map(k=>`<div>${({year:'해',month:'달',day:'날',hour:'시'})[k]}<i class="el-${SEL[m.P[k].stem]} ${k==='day'?'dm':''}" data-t="${m.P[k].stem}">${m.P[k].stem}</i><i class="el-${SEL[m.P[k].branch]}" data-t="${m.P[k].branch}">${m.P[k].branch}</i></div>`).join('');
   const mx=Math.max(1,...Object.values(m.cnt||{}));
-  const bars=['木','火','土','金','水'].map(e=>`<div class="${e===need?'empty':''}" data-e="${e}"><span style="height:${8+((m.cnt||{})[e]||0)/mx*60}px;background:${ELC[e]}"></span>${ELNAME[e]} <small>${(m.cnt||{})[e]||0}</small></div>`).join('');
+  const bars=['木','火','土','金','水'].map(e=>{const n=(m.cnt||{})[e]||0;return `<div class="${n===0||e===need?'empty':''}" data-e="${e}" data-n="${n}" data-mx="${mx}"><span class="ill" style="--k:${(n/mx).toFixed(2)}">${ELSVG[e]}</span><b>${ELNAME[e]}</b><small>${n}</small></div>`}).join('');
   const yeok=m.sal.includes('역마');
   const H=[];
   H.push(ln(`<small>소원길 · ${epNo()}화</small><div class="br lt">${esc(p.title)}</div>`,'in'));
@@ -317,7 +383,7 @@ window.openToon=function(id,wo){after.hidden=true;
 window.toonWorry=function(id,w){openToon(id,w)};
 window.toonPalm=function(){const pl=document.getElementById('toon-palm');if(!pl||pl.classList.contains('done'))return;pl.classList.add('done');
   const p=curP,need=state.result.need;try{logVisit(p)}catch(e){}
-  const b=document.querySelector(`#toon-bars [data-e="${p.el}"]`);if(b){b.classList.add('filled');const s=b.querySelector('span');s.style.height='40px';s.style.background=ELC[p.el]}
+  const b=document.querySelector(`#toon-bars [data-e="${p.el}"]`);if(b){const n=+b.dataset.n+1,mx=Math.max(+b.dataset.mx,n);b.dataset.n=n;b.classList.add('filled');b.querySelector('.ill').style.setProperty('--k',(n/mx).toFixed(2));b.querySelector('small').textContent=n}
   document.getElementById('toon-palm-msg').innerHTML=p.el===need?`<b style="color:#f2c98a">${ELNAME[p.el]} 기운 +1</b> · 비어 있던 칸이 채워졌어요`:`<b style="color:#f2c98a">${ELNAME[p.el]} 기운 +1</b> · 오늘 기운을 받았어요`;
   if(navigator.vibrate)try{navigator.vibrate(30)}catch(e){}};
 window.closeToon=function(back){root.classList.remove('on');showAfter();document.body.style.overflow='';if(back)try{document.getElementById('map').scrollIntoView({block:'start'})}catch(e){}};
