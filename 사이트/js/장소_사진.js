@@ -1,5 +1,5 @@
-/* 추천 대화 위에 띄우는 장소 사진 40곳 (위키미디어 공용, 자유 라이선스 원본). 사진마다 작성자·라이선스·원본 링크를 함께 표시해야 해요.
-   f: 파일, by: 작성자, lic: 라이선스, src: 원본 페이지. 사진 없는 8곳은 지도만 보여요.    15·17·30·31·32·37·38·40은 팀이 모은 사진(by·src는 원본 출처 확인 후 채우기). */
+/* 추천 대화 위에 띄우는 장소 사진 (위키미디어 공용·한국관광공사 공공누리 제1유형·팀 제공). 사진마다 작성자·라이선스·원본 링크를 함께 표시해야 해요.
+   f: 파일, by: 작성자, lic: 라이선스, src: 원본 페이지. 61곳 모두 사진이 있어요.    15·17·30·31·32·37·38·40은 팀이 모은 사진(by·src는 원본 출처 확인 후 채우기). */
 window.PLACE_PHOTOS={
 "0": {
 "f": "img/places/0.jpg",
@@ -115,11 +115,23 @@ window.PLACE_PHOTOS={
 "lic": "CC BY-SA 4.0",
 "src": "https://commons.wikimedia.org/wiki/File:%EA%B8%88%EC%82%B0_%EB%B3%B4%EC%84%9D%EC%82%AC_%EC%9D%80%ED%96%89%EB%82%98%EB%AC%B4.jpg"
 },
+"19": {
+"f": "img/places/19.jpg",
+"by": "Eggmoon",
+"lic": "CC BY-SA 3.0",
+"src": "https://commons.wikimedia.org/wiki/File:%EC%B2%9C%EC%95%88_%EA%B4%91%EB%8D%95%EC%82%AC_%EC%82%BC%EC%B8%B5%EC%84%9D%ED%83%91_01.JPG"
+},
 "20": {
 "f": "img/places/20.jpg",
 "by": "Korea Heritage Service",
 "lic": "KOGL Type 1",
 "src": "https://commons.wikimedia.org/wiki/File:%EC%98%88%EC%82%B0_%EC%9A%A9%EA%B6%81%EB%A6%AC_%EB%B0%B1%EC%86%A1_%EC%B8%A1%EB%A9%B4_(%EC%B4%AC%EC%98%81%EB%85%84%EB%8F%84_2015%EB%85%84).jpg"
+},
+"21": {
+"f": "img/places/21.jpg",
+"by": "한국관광공사 포토코리아-노희완",
+"lic": "KOGL Type 1",
+"src": "https://tong.visitkorea.or.kr/cms/resource_photo/28/3360028_image2_1.jpg"
 },
 "22": {
 "f": "img/places/22.jpg",
@@ -139,6 +151,12 @@ window.PLACE_PHOTOS={
 "lic": "CC BY-SA 4.0",
 "src": "https://commons.wikimedia.org/wiki/File:%EA%B6%81%EB%82%A8%EC%A7%80.jpg"
 },
+"25": {
+"f": "img/places/25.jpg",
+"by": "Academy of Korean Studies, Namhae Yoo",
+"lic": "KOGL Type 1",
+"src": "https://commons.wikimedia.org/wiki/File:Encykorea-%EB%8B%B9%EC%A7%84_%EB%A9%B4%EC%B2%9C%EC%9D%8D%EC%84%B1_%EC%84%B1%EB%B2%BD.jpg"
+},
 "26": {
 "f": "img/places/26.jpg",
 "by": "Kwkhh",
@@ -150,6 +168,12 @@ window.PLACE_PHOTOS={
 "by": "Jjw",
 "lic": "CC BY 4.0",
 "src": "https://commons.wikimedia.org/wiki/File:Sudeoksa_Daeungjeon_20231224_01.jpg"
+},
+"28": {
+"f": "img/places/28.jpg",
+"by": "문화재청",
+"lic": "KOGL Type 1",
+"src": "https://commons.wikimedia.org/wiki/File:%EA%B3%B5%EC%A3%BC_%EA%B0%91%EC%82%AC_%EB%8C%80%EC%A0%81%EC%A0%84.jpg"
 },
 "29": {
 "f": "img/places/29.jpg",
@@ -223,6 +247,12 @@ window.PLACE_PHOTOS={
 "lic": "출처 확인 중",
 "src": "#"
 },
+"41": {
+"f": "img/places/41.jpg",
+"by": "Korea Heritage Service",
+"lic": "KOGL Type 1",
+"src": "https://commons.wikimedia.org/wiki/File:%EC%98%81%EB%8F%99%EC%98%81%EA%B5%AD%EC%82%AC%EC%9D%98%EC%9D%80%ED%96%89%EB%82%98%EB%AC%B4.jpg"
+},
 "42": {
 "f": "img/places/42.jpg",
 "by": "WBjw",
@@ -259,6 +289,12 @@ window.PLACE_PHOTOS={
 "lic": "Public domain",
 "src": "https://commons.wikimedia.org/wiki/File:Cheongjuflagpole1.jpg"
 },
+"48": {
+"f": "img/places/48.jpg",
+"by": "한국관광공사 포토코리아-김지호",
+"lic": "KOGL Type 1",
+"src": "https://tong.visitkorea.or.kr/cms/resource_photo/27/4139227_image2_1.jpg"
+},
 "49": {
 "f": "img/places/49.jpg",
 "by": "문화재청",
@@ -289,11 +325,23 @@ window.PLACE_PHOTOS={
 "lic": "CC BY-SA 3.0",
 "src": "https://commons.wikimedia.org/wiki/File:%EC%9B%94%EB%A5%98%EB%B4%89_%EC%82%AC%EC%A7%841.jpg"
 },
+"54": {
+"f": "img/places/54.jpg",
+"by": "한국관광공사 포토코리아-이범수",
+"lic": "KOGL Type 1",
+"src": "https://tong.visitkorea.or.kr/cms/resource_photo/38/3505938_image2_1.JPG"
+},
 "55": {
 "f": "img/places/55.jpg",
 "by": "User: (WT-shared) Jpatokal at wts wikivo",
 "lic": "CC BY-SA 4.0",
 "src": "https://commons.wikimedia.org/wiki/File:Suanbo_Hills.JPG"
+},
+"56": {
+"f": "img/places/56.jpg",
+"by": "한국관광공사 포토코리아-우윤진",
+"lic": "KOGL Type 1",
+"src": "https://tong.visitkorea.or.kr/cms/resource_photo/55/4133355_image2_1.jpg"
 },
 "57": {
 "f": "img/places/57.jpg",
