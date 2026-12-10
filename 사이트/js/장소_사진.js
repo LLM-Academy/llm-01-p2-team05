@@ -1,0 +1,244 @@
+/* 추천 대화 위에 띄우는 장소 사진 40곳 (위키미디어 공용, 자유 라이선스 원본). 사진마다 작성자·라이선스·원본 링크를 함께 표시해야 해요.
+   f: 파일, by: 작성자, lic: 라이선스, src: 원본 페이지. 사진 없는 21곳은 지도만 보여요. */
+window.PLACE_PHOTOS={
+"0": {
+"f": "img/places/0.jpg",
+"by": "Pmlydon",
+"lic": "CC BY-SA 4.0",
+"src": "https://commons.wikimedia.org/wiki/File:Two_people_viewing_sunset_from_Bomunsan_(mountain)_Fortress_in_Daejeon,_Korea.jpg"
+},
+"1": {
+"f": "img/places/1.jpg",
+"by": "대전광역시 동구",
+"lic": "KOGL Type 1",
+"src": "https://commons.wikimedia.org/wiki/File:2020%EB%85%84%EB%8F%84_%EA%B2%BD%EC%9E%90%EB%85%84_%EC%8B%9D%EC%9E%A5%EC%82%B0_%ED%95%B4%EB%A7%9E%EC%9D%B4.jpg"
+},
+"2": {
+"f": "img/places/2.jpg",
+"by": "Yoo Chung",
+"lic": "CC BY-SA 3.0",
+"src": "https://commons.wikimedia.org/wiki/File:Gyejoksan_Fortress.jpg"
+},
+"3": {
+"f": "img/places/3.jpg",
+"by": "Pmlydon",
+"lic": "CC BY-SA 4.0",
+"src": "https://commons.wikimedia.org/wiki/File:Yuseong_Foot_Spa_at_Night.jpg"
+},
+"4": {
+"f": "img/places/4.jpg",
+"by": "Korea Heritage Service",
+"lic": "KOGL Type 1",
+"src": "https://commons.wikimedia.org/wiki/File:%EB%8C%80%EC%A0%84_%EA%B4%B4%EA%B3%A1%EB%8F%99_%EB%8A%90%ED%8B%B0%EB%82%98%EB%AC%B4.jpg"
+},
+"6": {
+"f": "img/places/6.jpg",
+"by": "Exj",
+"lic": "CC BY-SA 4.0",
+"src": "https://commons.wikimedia.org/wiki/File:Uam_Historical_Park_01.jpg"
+},
+"7": {
+"f": "img/places/7.jpg",
+"by": "Lawinc82",
+"lic": "CC BY-SA 3.0",
+"src": "https://commons.wikimedia.org/wiki/File:Dongchundang_01.JPG"
+},
+"8": {
+"f": "img/places/8.jpg",
+"by": "Paul Evans - User: (WT-shared) Snave at ",
+"lic": "Public domain",
+"src": "https://commons.wikimedia.org/wiki/File:Daejeon_Gubongsan.JPG"
+},
+"9": {
+"f": "img/places/9.jpg",
+"by": "사랑",
+"lic": "Public domain",
+"src": "https://commons.wikimedia.org/wiki/File:Geumbyeongsan_1.jpg"
+},
+"11": {
+"f": "img/places/11.jpg",
+"by": "Sarang",
+"lic": "Public domain",
+"src": "https://commons.wikimedia.org/wiki/File:Gazebo_in_Ppuri_Park.jpg"
+},
+"13": {
+"f": "img/places/13.jpg",
+"by": "Nosu",
+"lic": "CC BY-SA 3.0",
+"src": "https://commons.wikimedia.org/wiki/File:%EC%A0%84%EC%9D%98_%EB%B9%84%EC%95%94%EC%82%AC_%EA%B7%B9%EB%9D%BD%EB%B3%B4%EC%A0%84.jpg"
+},
+"14": {
+"f": "img/places/14.jpg",
+"by": "Korea Heritage Service",
+"lic": "KOGL Type 1",
+"src": "https://commons.wikimedia.org/wiki/File:%EC%97%B0%EA%B8%B0_%EB%B4%89%EC%82%B0%EB%8F%99_%ED%96%A5%EB%82%98%EB%AC%B4.jpg"
+},
+"16": {
+"f": "img/places/16.jpg",
+"by": "문화재청",
+"lic": "KOGL Type 1",
+"src": "https://commons.wikimedia.org/wiki/File:%EC%9A%B4%EC%A3%BC%EC%82%B0%EC%84%B1_01.jpg"
+},
+"18": {
+"f": "img/places/18.jpg",
+"by": "Korea Heritage Service",
+"lic": "CC BY-SA 4.0",
+"src": "https://commons.wikimedia.org/wiki/File:%EA%B8%88%EC%82%B0_%EB%B3%B4%EC%84%9D%EC%82%AC_%EC%9D%80%ED%96%89%EB%82%98%EB%AC%B4.jpg"
+},
+"20": {
+"f": "img/places/20.jpg",
+"by": "Korea Heritage Service",
+"lic": "KOGL Type 1",
+"src": "https://commons.wikimedia.org/wiki/File:%EC%98%88%EC%82%B0_%EC%9A%A9%EA%B6%81%EB%A6%AC_%EB%B0%B1%EC%86%A1_%EC%B8%A1%EB%A9%B4_(%EC%B4%AC%EC%98%81%EB%85%84%EB%8F%84_2015%EB%85%84).jpg"
+},
+"22": {
+"f": "img/places/22.jpg",
+"by": "Kwkhh",
+"lic": "CC BY-SA 4.0",
+"src": "https://commons.wikimedia.org/wiki/File:%EC%9A%A9%ED%98%84%EB%A6%AC_%EB%A7%88%EC%95%A0%EC%97%AC%EB%9E%98%EC%82%BC%EC%A1%B4%EC%83%81.jpg"
+},
+"23": {
+"f": "img/places/23.jpg",
+"by": "Lawinc82",
+"lic": "CC BY-SA 4.0",
+"src": "https://commons.wikimedia.org/wiki/File:Tomb_of_Prince_Namyeongun_01.jpg"
+},
+"24": {
+"f": "img/places/24.jpg",
+"by": "우승민",
+"lic": "CC BY-SA 4.0",
+"src": "https://commons.wikimedia.org/wiki/File:%EA%B6%81%EB%82%A8%EC%A7%80.jpg"
+},
+"26": {
+"f": "img/places/26.jpg",
+"by": "Kwkhh",
+"lic": "CC BY-SA 4.0",
+"src": "https://commons.wikimedia.org/wiki/File:%EA%B4%80%EC%B4%89%EC%82%AC_%EC%84%9D%EC%A1%B0%EB%AF%B8%EB%A5%B5%EB%B3%B4%EC%82%B4%EC%9E%85%EC%83%81.jpg"
+},
+"27": {
+"f": "img/places/27.jpg",
+"by": "Jjw",
+"lic": "CC BY 4.0",
+"src": "https://commons.wikimedia.org/wiki/File:Sudeoksa_Daeungjeon_20231224_01.jpg"
+},
+"29": {
+"f": "img/places/29.jpg",
+"by": "Seosan City Government",
+"lic": "CC BY-SA 4.0",
+"src": "https://commons.wikimedia.org/wiki/File:%EC%A0%9C3%EA%B2%BD_%EA%B0%84%EC%9B%94%EC%95%94.jpg"
+},
+"33": {
+"f": "img/places/33.jpg",
+"by": "Sadopaul",
+"lic": "CC BY-SA 4.0",
+"src": "https://commons.wikimedia.org/wiki/File:Oseosan_recrational_forest_in_2026_(2).jpg"
+},
+"34": {
+"f": "img/places/34.jpg",
+"by": "문화재청",
+"lic": "KOGL Type 1",
+"src": "https://commons.wikimedia.org/wiki/File:%EB%85%BC%EC%82%B0_%EB%AA%85%EC%9E%AC_%EA%B3%A0%ED%83%9D.jpg"
+},
+"35": {
+"f": "img/places/35.jpg",
+"by": "한국학중앙연구원·김광섭",
+"lic": "KOGL Type 1",
+"src": "https://commons.wikimedia.org/wiki/File:%EC%95%84%EC%82%B0_%EB%A7%B9%EC%94%A8_%ED%96%89%EB%8B%A8.jpg"
+},
+"36": {
+"f": "img/places/36.jpg",
+"by": "문화재청",
+"lic": "KOGL Type 1",
+"src": "https://commons.wikimedia.org/wiki/File:%EC%98%81%EA%B4%B4%EB%8C%80_(%E9%9D%88%E6%A7%90%E8%87%BA).jpg"
+},
+"39": {
+"f": "img/places/39.jpg",
+"by": "Aspere",
+"lic": "CC0",
+"src": "https://commons.wikimedia.org/wiki/File:%EA%B0%95%EA%B2%BD_%ED%92%8D%EA%B2%BD_260828_10.jpg"
+},
+"42": {
+"f": "img/places/42.jpg",
+"by": "WBjw",
+"lic": "CC BY-SA 3.0",
+"src": "https://commons.wikimedia.org/wiki/File:%EC%A0%95%EC%9D%B4%ED%92%88%EC%86%A1.jpg"
+},
+"43": {
+"f": "img/places/43.jpg",
+"by": "Steve46814",
+"lic": "CC BY-SA 3.0",
+"src": "https://commons.wikimedia.org/wiki/File:Korea-Danyang-Dodamsambong_3132-07.JPG"
+},
+"44": {
+"f": "img/places/44.jpg",
+"by": "Epcw9999",
+"lic": "CC BY-SA 4.0",
+"src": "https://commons.wikimedia.org/wiki/File:%ED%83%84%EA%B8%88%EB%8C%80%EA%B3%B5%EC%9B%90.png"
+},
+"45": {
+"f": "img/places/45.jpg",
+"by": "류금열",
+"lic": "CC0",
+"src": "https://commons.wikimedia.org/wiki/File:%EC%A0%9C%EC%B2%9C_%EC%9D%98%EB%A6%BC%EC%A7%80_%EB%8F%99%ED%95%9C%EA%B8%B0_%EC%9A%B0%EB%A5%B5%EC%83%98%EC%9D%98_%EC%A0%84%EA%B2%BD.jpg"
+},
+"46": {
+"f": "img/places/46.jpg",
+"by": "Black207",
+"lic": "CC BY-SA 4.0",
+"src": "https://commons.wikimedia.org/wiki/File:%EC%A7%84%EC%B2%9C_%EB%86%8D%EB%8B%A4%EB%A6%AC.jpg"
+},
+"47": {
+"f": "img/places/47.jpg",
+"by": "Hutch1225",
+"lic": "Public domain",
+"src": "https://commons.wikimedia.org/wiki/File:Cheongjuflagpole1.jpg"
+},
+"49": {
+"f": "img/places/49.jpg",
+"by": "문화재청",
+"lic": "KOGL Type 1",
+"src": "https://commons.wikimedia.org/wiki/File:%EB%8B%A8%EC%96%91_%EC%98%A8%EB%8B%AC%EC%82%B0%EC%84%B1.jpg"
+},
+"50": {
+"f": "img/places/50.jpg",
+"by": "Seongbin Im from Seoul, Korea, Republic ",
+"lic": "CC BY-SA 2.0",
+"src": "https://commons.wikimedia.org/wiki/File:Geology_of_South_Korea_-_Sainam,_Cliff(%EC%82%AC%EC%9D%B8%EC%95%94)_(36046814445).jpg"
+},
+"51": {
+"f": "img/places/51.jpg",
+"by": "WBjw",
+"lic": "CC BY-SA 3.0",
+"src": "https://commons.wikimedia.org/wiki/File:%ED%99%94%EC%96%91%EA%B5%AC%EA%B3%A1_%EC%95%94%EC%84%9C%EC%9E%AC.jpg"
+},
+"52": {
+"f": "img/places/52.jpg",
+"by": "Gcd822",
+"lic": "CC BY-SA 4.0",
+"src": "https://commons.wikimedia.org/wiki/File:%EC%B6%A9%EC%A3%BC_%ED%83%91%ED%8F%89%EB%A6%AC_%EC%B9%A0%EC%B8%B5%EC%84%9D%ED%83%912.jpg"
+},
+"53": {
+"f": "img/places/53.jpg",
+"by": "Shinfull",
+"lic": "CC BY-SA 3.0",
+"src": "https://commons.wikimedia.org/wiki/File:%EC%9B%94%EB%A5%98%EB%B4%89_%EC%82%AC%EC%A7%841.jpg"
+},
+"55": {
+"f": "img/places/55.jpg",
+"by": "User: (WT-shared) Jpatokal at wts wikivo",
+"lic": "CC BY-SA 4.0",
+"src": "https://commons.wikimedia.org/wiki/File:Suanbo_Hills.JPG"
+},
+"57": {
+"f": "img/places/57.jpg",
+"by": "Asadal Lee",
+"lic": "CC BY-SA 2.0 kr",
+"src": "https://commons.wikimedia.org/wiki/File:%EB%AC%B4%EC%B0%BD%ED%8F%AC%EC%9D%98_%EC%84%9D%EC%96%91.JPG"
+},
+"58": {
+"f": "img/places/58.jpg",
+"by": "No machine-readable author provided. Vis",
+"lic": "Public domain",
+"src": "https://commons.wikimedia.org/wiki/File:Saejae_third_gate_backside_(2).jpg"
+}
+};

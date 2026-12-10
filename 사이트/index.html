@@ -244,6 +244,14 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 20px;bor
 /* 추천 대화: 앞 장면(만세력·나침반)과 같은 초상화 + 말풍선. 위쪽은 지도가 보이게 비워 둠 */
 #guide{position:fixed;inset:0;z-index:150;display:none;flex-direction:column;justify-content:flex-end;align-items:center;padding:0 18px;background:linear-gradient(180deg,rgba(5,7,13,0) 22%,rgba(5,7,13,.88) 46%,rgba(5,7,13,.97) 100%);cursor:pointer}
 #guide.on{display:flex}
+/* 추천 대화 위 장소 사진 (사진 있는 40곳만) */
+#gphoto{position:relative;width:min(560px,100%);margin:0 0 10px;border-radius:16px;overflow:hidden;border:1.5px solid rgba(224,178,114,.7);box-shadow:0 10px 30px rgba(0,0,0,.55);background:#0b1020;cursor:default;animation:gp_in .6s ease}
+#gphoto[hidden]{display:none}
+#gphoto img{display:block;width:100%;height:min(30vh,240px);object-fit:cover}
+#gphoto figcaption{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:flex-end;gap:8px;padding:22px 12px 8px;background:linear-gradient(transparent,rgba(5,7,13,.85))}
+#gphoto b{font-family:"Gowun Batang",serif;color:#f3e3bf;font-size:16px;text-shadow:0 1px 4px #000}
+#gphoto a{flex:none;max-width:55%;font-size:10.5px;color:#d9cfb8;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@keyframes gp_in{from{opacity:0;transform:translateY(-8px)}}
 #guide .gnum{display:inline-block;font-size:13px;color:#1b1408;background:var(--gold);border-radius:99px;padding:3px 12px;font-weight:700;margin-bottom:8px}
 #guide .gbtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 #guide .gbtns button{flex:1;min-width:130px;max-width:240px;min-height:46px;padding:10px 16px;border-radius:99px;font-weight:700;font-size:15px;cursor:pointer;border:1px solid var(--gold);background:rgba(10,14,24,.85);color:var(--gold)}
@@ -866,7 +874,7 @@ function showCover(){
  if(localStorage.getItem('mdm_seenPrologue'))setReturning();
  scrollTo(0,0)}
 </script>
-<div id="guide" onclick="guideNext()"><div class="cap" id="gcap"></div></div>
+<div id="guide" onclick="guideNext()"><figure id="gphoto" hidden onclick="event.stopPropagation()"></figure><div class="cap" id="gcap"></div></div>
 <script>
 const FACE={'윤':'🏮','범이':'🐯'};let gi=0,gTimers=[];var fromGuide=false;
 function startGuideAt(){document.getElementById('guide').classList.add('on');showGuide()}
@@ -888,6 +896,11 @@ function showGuide(){gTimers.forEach(clearTimeout);gTimers=[];
   btns=`<button class="go" onclick="event.stopPropagation();closeGuide();openToon(${p.id})">들어가 볼래</button><button onclick="event.stopPropagation();gi++;showGuide()">맘에 안 들어</button>`;
   try{document.getElementById('map').scrollIntoView({block:'start'});GameMap.focus(p.id)}catch(e){}
  }
+ // 장소 사진이 있으면 대화창 위에 (없으면 지도만)
+ const gp=document.getElementById('gphoto'),ph=p&&(window.PLACE_PHOTOS||{})[p.id];
+ if(ph){const e=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  gp.innerHTML=`<img src="${e(ph.f)}" alt="${e(p.name)} 사진"><figcaption><b>${e(p.name)}</b><a href="${e(ph.src)}" target="_blank" rel="noopener">사진 ${e(ph.by)} · ${e(ph.lic)}</a></figcaption>`;gp.hidden=false}
+ else{gp.hidden=true;gp.innerHTML=''}
  cap.innerHTML=`<div class="gnum">추천 ${gi+1}</div>`+vnBeats('',talk)
   +`<div class="sin" onclick="event.stopPropagation()"><div class="gbtns">${btns}</div><div class="glinks"><button class="gskip" onclick="event.stopPropagation();mySaju()">내 사주 보기</button><button class="gskip" onclick="closeGuide();go('result')">전체 리포트 보기</button></div></div>`;
  vnShow(cap,0)}
@@ -959,6 +972,7 @@ function ritualNext(){if(Date.now()<rLock)return;if(vnAdvance(document.getElemen
  const st=rSteps[ri];if(st.choice||st.menu)return;if(ri<rSteps.length-1){ri++;showRitual()}else endRitual()}
 function endRitual(){rT.forEach(clearTimeout);document.getElementById('ritual').classList.remove('on');const f=rEnd;rEnd=null;f&&f()}
 </script>
+<script src="js/장소_사진.js"></script>
 <script src="js/명당_만화.js"></script>
 </body>
 </html>
