@@ -17,10 +17,13 @@ const css=`
 /* 장면: 그림이 위아래로 녹아 배경과 이어진다 */
 .sc{position:relative}
 .sc .pic{position:relative;width:100%;overflow:hidden;-webkit-mask-image:linear-gradient(transparent 0,#000 16%,#000 82%,transparent 100%);mask-image:linear-gradient(transparent 0,#000 16%,#000 82%,transparent 100%)}
-.sc .pic img.ph{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;transform:scale(1.08);transition:transform 9s ease-out}
+.sc .pic img.ph{display:block;width:100%;height:auto;transform:scale(1.08);transition:transform 9s ease-out}
 .sc.in .pic img.ph{transform:scale(1)}
-.sc .pic.sq img.ph{aspect-ratio:1/1}
+.sc .pic.sq img.ph{}
 .sc .pic svg{display:block;width:100%;aspect-ratio:4/5}
+.sc .pic.pan img.ph{}
+
+.sc .pic.inkimg img.ph{filter:sepia(.85) saturate(.6) contrast(.95) brightness(1.08);mix-blend-mode:multiply}
 .sc .pic.ink svg{filter:sepia(.9) saturate(.55) contrast(.9) brightness(1.15);mix-blend-mode:multiply;opacity:.85}
 .sc .pic.port{display:flex;justify-content:center;align-items:flex-end;height:min(520px,118vw);-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
 .sc .pic.port img{height:92%;width:auto;max-width:96%;object-fit:contain;filter:drop-shadow(0 10px 30px rgba(0,0,0,.35));transform:translateY(20px);opacity:0;transition:transform 1s ease,opacity 1s ease}
@@ -29,20 +32,20 @@ const css=`
 .sc .glow{position:absolute;inset:0;background:radial-gradient(circle at var(--gx,50%) var(--gy,60%),var(--elc) 0%,transparent 55%);mix-blend-mode:screen;opacity:0;transition:opacity 2s ease .4s;pointer-events:none}
 .sc.in .glow{opacity:.45}
 /* 동그란 말풍선 (반투명, 한 명씩) */
-.bb{position:absolute;word-break:keep-all;z-index:3;width:var(--w,148px);min-height:var(--w,148px);padding:20px 16px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);color:#2b3440;font-family:"Gowun Batang",serif;font-size:14.5px;line-height:1.5;box-shadow:0 0 0 1px rgba(255,255,255,.5),0 6px 18px rgba(0,0,0,.18);opacity:0;transform:scale(.8);transition:opacity .6s ease,transform .6s cubic-bezier(.3,1.4,.6,1)}
-.sc{display:flex;flex-direction:column}
-.sc>.bb{order:-1;position:relative;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;margin:14px 6% -34px;align-self:flex-end}
-.sc>.bb.L{align-self:flex-start}
-.sc>.bb+.bb{margin-top:0}
+.sc{display:flex;flex-direction:column;padding-bottom:10px}
+.bb{position:relative;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;align-self:flex-start;word-break:keep-all;z-index:3;max-width:min(84%,340px);margin:4px 18px 10px;padding:12px 16px 13px;border-radius:18px;background:#f8f0de;color:#2a2219;font-family:"Gowun Batang",serif;font-size:15px;line-height:1.65;text-align:left;box-shadow:0 6px 18px rgba(0,0,0,.35);opacity:0;transform:translateY(10px);transition:opacity .6s ease,transform .6s ease}
+.bb::before{content:"";position:absolute;top:-7px;left:26px;width:14px;height:14px;background:#f8f0de;transform:rotate(45deg);border-radius:3px 0 0 0}
+.bb[style*="right:"]{align-self:flex-end}.bb[style*="right:"]::before{left:auto;right:26px}
+.sc .pic+.bb{margin-top:-6px}
+.bb .nm{display:block;font-size:11.5px;letter-spacing:.14em;color:#9b6a2a;font-weight:700;margin-bottom:3px;font-family:"Gowun Batang",serif}
+.bb .nm+span{display:block}
+.bb b{color:#9b3a1e}
+.sc.txt{padding:14px 0 6px}.sc.txt .bb::before{display:none}
 .wsel{text-align:center;padding:6px 0 10px}
 .wsel p{margin:0 0 10px;font-family:"Gowun Batang",serif;color:#e9dfc8;font-size:15px}
 .wsel div{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
 .wsel button{min-height:38px!important;padding:4px 14px;font-size:14px!important;font-weight:400!important}
 .wsel button.on{background:#e0b272;color:#1b1408}
-.bb.wide{border-radius:46%/50%;--w:210px}
-.bb.xl{border-radius:30px;--w:260px;min-height:0;padding:16px 18px}
-.bb .nm{font-size:11px;letter-spacing:.18em;color:#7b6a52;margin-bottom:3px}
-.bb b{color:#9b3a1e}
 .in .bb,.bb.in{opacity:1;transform:none}
 .in .bb.d2{transition-delay:.8s}.in .bb.d3{transition-delay:1.6s}
 /* 글줄: 그림 사이를 잇는 큰 손글씨·내레이션 */
@@ -71,10 +74,6 @@ const css=`
 .pil i.dm{background:radial-gradient(circle,rgba(242,201,138,.45),rgba(242,201,138,0) 68%)!important;border-radius:50%}
 /* 기운 막대가 위의 한자를 가리지 않게 (칸 높이를 막대에 맞춤) */
 .bars5{height:auto;min-height:90px;margin-top:46px}
-/* 3줄 넘는 말풍선을 나눈 경우 */
-.sc>.bb.more{margin-bottom:8px}.sc>.bb.cont{margin-top:0}
-/* 말풍선 높이를 글자에 맞춤 (동그라미 안 빈 공간 줄이기) */
-.sc>.bb{min-height:0;padding:18px 20px}.sc>.bb.xl{padding:14px 20px}
 .bars5{display:flex;justify-content:center;gap:10px;margin-top:46px;align-items:flex-end;min-height:90px}
 .bars5 div{width:42px;text-align:center;font-size:12px;color:#e9dfc8}
 .bars5 span{display:block;margin:0 auto 4px;width:22px;border-radius:6px 6px 0 0;transition:height 1.2s ease}
@@ -189,6 +188,14 @@ function scene(kind,el,opt){opt=opt||{};const [s0,s1,s2]=SKY[el]||SKY.水,id='g'
 const CUT={me:['cut1_morning.jpg','30%'],me_m:['cut1_morning_m.jpg','30%'],map:['cut3_map.jpg','40%'],place:['cut4_place.jpg','74%'],yun:['cut2_yun.jpg','22%'],pray:['cut5_pray.jpg','24%'],end:['cut6_end.jpg','50%']};
 const photo=(k,cls)=>`<div class="pic ${cls||''}"><img class="ph" src="img/${CUT[k][0]}" style="object-position:${CUT[k][1]} 50%" alt="" loading="lazy"></div>`;
 const port=(who,face,flip)=>{const f=who==='윤'?'yun':'hong';return `<div class="pic port ${flip?'flip':''}"><img src="img/${f}_${face}.png" alt="${who}" onerror="this.src='img/${f}_base.png'"></div>`};
+/* 그림 컷: 먼저 만든 웹툰 컷(img/toon/…)을 찾고, 없으면 지금 있는 컷으로 대신 */
+const PLACE_ILLU=new Set([0,1,2,3,4,6,7,8,9,11,13,14,16,18,20,22,23,24,26,27,29,33,34,35,36,39,42,43,44,45,46,47,49,50,51,52,53,55,57,58,59,60,5,10,12]);
+const PLACE_B=new Set([5,10,12]);
+const pic=(src,fb,pos,cls)=>`<div class="pic ${cls||''}"><img class="ph" src="${src}" style="object-position:${pos||'50% 50%'}" alt="" loading="lazy" onerror="this.onerror=null;this.src='${fb}'"></div>`;
+const toonPic=src=>`<div class="pic"><img class="ph" src="${src}" alt="" loading="lazy" onerror="const s=this.closest('.sc');this.closest('.pic').remove();if(s)s.classList.add('txt')"></div>`;
+const placePic=(p,cls)=>PLACE_ILLU.has(p.id)?pic(`img/place/${p.id}.jpg`,'img/cut4_place.jpg','50% 50%',cls):'';
+const WKEY={직장:'job',학업:'study',금전:'money',애정:'love',관계:'people',불안:'calm',건강:'health'};
+const EKEY={木:'wood',火:'fire',土:'earth',金:'metal',水:'water'};
 const plain=t=>String(t).replace(/<[^>]+>/g,'');
 /* 한 말풍선 = 한 캐릭터. 글이 길면 둥근 사각, 짧으면 동그라미 */
 const bb=(who,t,pos,d)=>{const n=plain(t).length,k=n>58?'xl':n>26?'wide':'';return `<div class="bb ${k} ${/left/.test(pos)?'L':''} ${d||''}" style="${pos}"><span class="nm">${who}</span><span>${t}</span></div>`};
@@ -262,25 +269,27 @@ window.openToon=function(id,wo){after.hidden=true;
   H.push(sc(`${photo('map')}${bb('범이',`${esc(call())}! 찾았다,<br><b>${esc(short)}</b>!`,'right:6%;top:16%;--w:150px')}`));
   H.push(ln(`<div class="nr">${esc(you())}는 범이를 따라<br>${esc(pl)}에 들어섰다.</div>`));
   /* 2. 도착 */
-  H.push(sc(`${photo('place')}<div class="sfx" style="left:8%;top:22%">${fills?'우웅…':'스윽…'}</div>${bb('범이',fills?'발밑이 따뜻해!<br>느껴져?':'공기가 달라.<br>조용하지?','left:7%;bottom:20%;--w:136px','d2')}`,'--gx:72%;--gy:45%'));
+  H.push(sc(`${placePic(p,'pan')||photo('place')}<div class="sfx" style="left:8%;top:22%">${fills?'우웅…':'스윽…'}</div>${bb('범이',fills?'발밑이 따뜻해!<br>느껴져?':'공기가 달라.<br>조용하지?','left:7%;bottom:20%;--w:136px','d2')}`,'--gx:72%;--gy:45%'));
   H.push(ln(`<div class="nr">발밑이 ${fills?'따뜻하게 울렸다.':'조용히 가라앉았다.'}<br>이곳에는 오래된 이야기가 있다.</div>`));
   /* 3. 옛이야기 (밝은 종이색으로 넘어감) */
   const old=[ln(`<small style="color:#8a6a3a">이곳에 얽힌 이야기</small><div class="br">옛날 옛적,<br>${esc(short)}에서는</div>`),
-    sc(`<div class="pic ink">${scene(kind,el,{gx:200,gy:170,moonx:250})}</div>${say[0]?`<div class="ln ov b in"><div class="nr dk">${esc(say[0])}</div></div>`:''}`)];
+    sc(`${PLACE_B.has(p.id)?pic(`img/place/${p.id}b.jpg`,`img/place/${p.id}.jpg`,'50% 50%','inkimg'):placePic(p,'inkimg')||`<div class="pic ink">${scene(kind,el,{gx:200,gy:170,moonx:250})}</div>`}`)];
+  if(say[0])old.push(ln(`<div class="nr dk">${esc(say[0])}</div>`));
   say.slice(1).forEach(s=>old.push(ln(`<div class="nr dk">${esc(s)}</div>`)));
   if(!say.length)old.push(ln(`<div class="nr dk">${esc(p.title)}</div>`));
   H.push(`<div class="old">${old.join('')}</div>`);
   /* 4. 그래서 너한테 맞는 이유 */
   H.push(ln(`<div class="br lt">그래서,<br>너한테 맞는 거야</div>`));
   H.push(ln(`<small>${esc(subj())} 태어난 해·달·날·시를 적은 여덟 글자</small><div class="pil">${pil}</div><div class="bars5" id="toon-bars">${bars}</div><div class="nr" style="margin-top:12px;font-size:14px">점선 칸이 비어 있는 <b style="color:#f2c98a">${ELNAME[need]}</b> 기운</div>`));
-  H.push(sc(`${port('윤','firm')}${bb('윤',`${m.nature?`너는 <b>${esc(m.nature)}</b> 같은 사람이야. `:''}그런데 <b>${ELNAME[need]}</b> 기운이 ${empty}. 그래서 요즘 힘이 쉽게 빠졌을 거야.`,'left:5%;top:6%')}`));
+  H.push(sc(`${toonPic(`img/toon/yun_orb_${EKEY[need]}.jpg`)}${bb('윤',`${m.nature?`너는 <b>${esc(m.nature)}</b> 같은 사람이야. `:''}그런데 <b>${ELNAME[need]}</b> 기운이 ${empty}. 그래서 요즘 힘이 쉽게 빠졌을 거야.`,'left:5%;top:5%')}`,'--gx:50%;--gy:55%'));
   const link=fills?`이 땅은 <b>${ELNAME[el]}</b> 기운이 모인 자리야. ${esc(p.why||R.place||'')}. 너한테 없던 바로 그 기운이지.`
     :`이 땅은 <b>${ELNAME[el]}</b> 기운 터야. 비어 있는 ${ELNAME[need]}은 아니지만, 네가 조심할 ${ELNAME[m.avoid]||''} 기운도 아니고 <b>${esc(tag)}</b> 고민에 잘 맞아서 골랐어.`;
-  H.push(sc(`${port('윤','smile',1)}${bb('윤',link,'right:5%;top:6%')}`,'--gx:50%;--gy:70%'));
+  H.push(sc(`${toonPic(`img/toon/yun_point.jpg`)}${bb('윤',link,'right:5%;top:5%')}`,'--gx:50%;--gy:60%'));
   /* 5. 고민 */
   const hs=sentences(hk);
   if(hs.length||yeok){const a=hs.slice(0,Math.ceil(hs.length/2)).join(' '),b=hs.slice(Math.ceil(hs.length/2)).join(' ');
-    H.push(sc(`${port('범이','proud')}${hs.length?bb('범이',`<b>${esc(tag)}</b> 고민${mine?'이라고 했지?':'이라면?'} ${esc(a)}`,'left:5%;top:4%'):''}${b?bb('범이',esc(b),'right:5%;top:40%','d2'):''}${yeok?bb('범이',`그리고 넌 <b>역마</b>가 있어서 멀리 나서는 길이 잘 맞아!`,'left:6%;bottom:8%','d3'):''}`))}
+    H.push(sc(`${toonPic(`img/toon/beomi_${WKEY[w]||'study'}.jpg`)}${hs.length?bb('범이',`<b>${esc(tag)}</b> 고민${mine?'이라고 했지?':'이라면?'} ${esc(a)}`,'left:5%;top:4%'):''}${b?bb('범이',esc(b),'right:5%;top:30%','d2'):''}`));
+    if(yeok)H.push(ln(`<div class="nr">범이가 꼬리를 흔들었다. "그리고 넌 <b style="color:#f2c98a">역마</b>가 있어서 멀리 나서는 길이 잘 맞아!"</div>`))}
   /* 6. 기운 받기 */
   H.push(ln(`<div class="nr">${fills?`땅에 손바닥을 대 봐.<br>${ELNAME[el]} 기운이 올라올 거야.`:'땅에 손바닥을 대고<br>숨을 천천히 골라 보자.'}</div>`));
   H.push(sc(`${photo('pray')}${bb('나','부디 이번엔…','right:6%;top:10%;--w:120px')}<div class="palm" id="toon-palm" onclick="toonPalm()"><svg viewBox="0 0 64 64" fill="none" stroke="#f2c98a" stroke-width="2.5" stroke-linecap="round"><path d="M20 36V16a3 3 0 0 1 6 0v14M26 14V10a3 3 0 0 1 6 0v18M32 12a3 3 0 0 1 6 0v18M38 16a3 3 0 0 1 6 0v22c0 10-6 18-15 18s-14-6-17-12l-4-8a3 3 0 0 1 5-3l5 7"/></svg><div class="orbs">${Array.from({length:10},(_,i)=>`<i style="left:${30+i*7}%;top:60%;--dx:${(i-5)*9}px;animation-delay:${i*.08}s"></i>`).join('')}</div></div>`,'--gx:40%;--gy:70%'));

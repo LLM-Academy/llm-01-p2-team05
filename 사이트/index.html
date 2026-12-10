@@ -307,9 +307,9 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 20px;bor
 #guide{position:fixed;inset:0;z-index:150;display:none;flex-direction:column;justify-content:flex-end;align-items:center;padding:0 18px;background:linear-gradient(180deg,rgba(5,7,13,0) 22%,rgba(5,7,13,.88) 46%,rgba(5,7,13,.97) 100%);cursor:pointer}
 #guide.on{display:flex}
 /* 추천 대화 위 장소 사진 (사진 있는 40곳만) */
-#gphoto{position:relative;width:min(560px,100%);margin:0 0 10px;border-radius:16px;overflow:hidden;border:1.5px solid rgba(224,178,114,.7);box-shadow:0 10px 30px rgba(0,0,0,.55);background:#0b1020;cursor:default;animation:gp_in .6s ease}
+#gphoto{position:relative;width:fit-content;max-width:min(560px,100%);margin-left:auto!important;margin-right:auto!important;margin:0 0 10px;border-radius:16px;overflow:hidden;border:1.5px solid rgba(224,178,114,.7);box-shadow:0 10px 30px rgba(0,0,0,.55);background:#0b1020;cursor:default;animation:gp_in .6s ease}
 #gphoto[hidden]{display:none}
-#gphoto img{display:block;width:100%;height:min(30vh,240px);object-fit:cover}
+#gphoto img{display:block;width:auto;max-width:100%;height:auto;max-height:min(42vh,380px)}
 #gphoto figcaption{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:flex-end;gap:8px;padding:22px 12px 8px;background:linear-gradient(transparent,rgba(5,7,13,.85))}
 #gphoto b{font-family:"Gowun Batang",serif;color:#f3e3bf;font-size:16px;text-shadow:0 1px 4px #000}
 #gphoto a{flex:none;max-width:55%;font-size:10.5px;color:#d9cfb8;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -397,6 +397,9 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 20px;bor
 .qnote{margin:8px 0 0;font-size:11.5px;color:#9d927c}
 .qform.shake{animation:qshake .35s}
 @keyframes qshake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.cover .logo-img img{max-height:30vh;width:auto;max-width:min(600px,84vw)}
+.cover .emblem-img{max-height:12vh;width:auto}
+#cover{overflow-y:auto}
 .enter-s{display:inline-block;margin-top:12px;color:#c9a46c;font-size:13.5px;text-decoration:underline;text-underline-offset:3px}
 .cover .back{margin-top:6px}
 .cover .back{color:#c9a46c}
@@ -990,9 +993,11 @@ function nextScene(){
  if(vnAdvance(document.getElementById('cap')))return; // 대사를 한 줄씩 넘기기
  if(PROLOGUE[sc]&&PROLOGUE[sc].input)return; if(sc>=PROLOGUE.length-1)return; sc++; showScene(sc)}
 function endPrologue(toSaju){localStorage.setItem('mdm_seenPrologue','1');document.getElementById('intro').classList.add('off');setTimeout(()=>document.getElementById('intro').style.display='none',600);if(toSaju)openSaju()}
-// 입장하기는 누구든 언제나 프롤로그 처음부터. 다시 온 사람에게만 아래에 건너뛰기 링크를 보여 줌
-function setReturning(){const en=document.querySelector('#cover .enter'),done=!!(typeof state!=='undefined'&&state.result);en.setAttribute('onclick','startPrologue()');const old=document.querySelector('#cover .back');if(old)old.remove();
- en.insertAdjacentHTML('afterend',done?'<p class="back">다시 오셨네요! <a href="#" style="color:var(--gold)" onclick="event.preventDefault();endPrologue()">프롤로그 건너뛰고 바로 지도 보기</a></p>':'<p class="back">다시 오셨네요! <a href="#" style="color:var(--gold)" onclick="event.preventDefault();endPrologue(true)">프롤로그 건너뛰고 바로 사주 넣기</a></p>')}
+// 이미 프롤로그를 본 사람: 표지 아래 작은 링크를 상황에 맞게 (사주를 넣었으면 바로 지도로, 아니면 이야기부터)
+function setReturning(){const en=document.querySelector('#cover .enter-s'),done=!!(typeof state!=='undefined'&&state.result);if(!en)return;
+ en.textContent=done?'이미 해 봤어요, 지도로 갈래요 →':'먼저 이야기부터 볼래요 →';en.setAttribute('onclick',done?'event.preventDefault();endPrologue()':'event.preventDefault();startPrologue()');
+ const old=document.querySelector('#cover .back');if(old)old.remove();
+ if(done)en.insertAdjacentHTML('afterend','<p class="back">다시 오셨네요! <a href="#" style="color:var(--gold)" onclick="event.preventDefault();startPrologue()">프롤로그 다시 보기</a></p>')}
 if(localStorage.getItem('mdm_seenPrologue'))setReturning();
 // 상단 '소원길'을 누르면 표지로 돌아가기 (열려 있던 대화·만화·입력창은 닫음)
 function showCover(){
@@ -1152,5 +1157,7 @@ addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const t=
 </script>
 <script src="js/장소_사진.js"></script>
 <script src="js/명당_만화.js"></script>
+<script src="js/사주_모션.js"></script>
+<script src="js/사주_배경.js"></script>
 </body>
 </html>
