@@ -1,5 +1,5 @@
 /* 추천 대화 위에 띄우는 장소 사진 40곳 (위키미디어 공용, 자유 라이선스 원본). 사진마다 작성자·라이선스·원본 링크를 함께 표시해야 해요.
-   f: 파일, by: 작성자, lic: 라이선스, src: 원본 페이지. 사진 없는 21곳은 지도만 보여요. */
+   f: 파일, by: 작성자, lic: 라이선스, src: 원본 페이지. 사진 없는 8곳은 지도만 보여요.    15·17·30·31·32·37·38·40은 팀이 모은 사진(by·src는 원본 출처 확인 후 채우기). */
 window.PLACE_PHOTOS={
 "0": {
 "f": "img/places/0.jpg",
@@ -31,6 +31,12 @@ window.PLACE_PHOTOS={
 "lic": "KOGL Type 1",
 "src": "https://commons.wikimedia.org/wiki/File:%EB%8C%80%EC%A0%84_%EA%B4%B4%EA%B3%A1%EB%8F%99_%EB%8A%90%ED%8B%B0%EB%82%98%EB%AC%B4.jpg"
 },
+"5": {
+"f": "img/places/5.jpg",
+"by": "소원길 팀 자료",
+"lic": "출처 확인 필요",
+"src": "#"
+},
 "6": {
 "f": "img/places/6.jpg",
 "by": "Exj",
@@ -55,11 +61,23 @@ window.PLACE_PHOTOS={
 "lic": "Public domain",
 "src": "https://commons.wikimedia.org/wiki/File:Geumbyeongsan_1.jpg"
 },
+"10": {
+"f": "img/places/10.jpg",
+"by": "소원길 팀 자료",
+"lic": "출처 확인 필요",
+"src": "#"
+},
 "11": {
 "f": "img/places/11.jpg",
 "by": "Sarang",
 "lic": "Public domain",
 "src": "https://commons.wikimedia.org/wiki/File:Gazebo_in_Ppuri_Park.jpg"
+},
+"12": {
+"f": "img/places/12.jpg",
+"by": "소원길 팀 자료",
+"lic": "출처 확인 필요",
+"src": "#"
 },
 "13": {
 "f": "img/places/13.jpg",
@@ -73,11 +91,23 @@ window.PLACE_PHOTOS={
 "lic": "KOGL Type 1",
 "src": "https://commons.wikimedia.org/wiki/File:%EC%97%B0%EA%B8%B0_%EB%B4%89%EC%82%B0%EB%8F%99_%ED%96%A5%EB%82%98%EB%AC%B4.jpg"
 },
+"15": {
+"f": "img/places/15.jpg",
+"by": "세종포스트",
+"lic": "팀 제공",
+"src": "#"
+},
 "16": {
 "f": "img/places/16.jpg",
 "by": "문화재청",
 "lic": "KOGL Type 1",
 "src": "https://commons.wikimedia.org/wiki/File:%EC%9A%B4%EC%A3%BC%EC%82%B0%EC%84%B1_01.jpg"
+},
+"17": {
+"f": "img/places/17.jpg",
+"by": "팀 제공",
+"lic": "출처 확인 중",
+"src": "#"
 },
 "18": {
 "f": "img/places/18.jpg",
@@ -127,6 +157,24 @@ window.PLACE_PHOTOS={
 "lic": "CC BY-SA 4.0",
 "src": "https://commons.wikimedia.org/wiki/File:%EC%A0%9C3%EA%B2%BD_%EA%B0%84%EC%9B%94%EC%95%94.jpg"
 },
+"30": {
+"f": "img/places/30.jpg",
+"by": "팀 제공",
+"lic": "출처 확인 중",
+"src": "#"
+},
+"31": {
+"f": "img/places/31.jpg",
+"by": "충청남도",
+"lic": "팀 제공",
+"src": "#"
+},
+"32": {
+"f": "img/places/32.jpg",
+"by": "충청남도",
+"lic": "팀 제공",
+"src": "#"
+},
 "33": {
 "f": "img/places/33.jpg",
 "by": "Sadopaul",
@@ -151,11 +199,29 @@ window.PLACE_PHOTOS={
 "lic": "KOGL Type 1",
 "src": "https://commons.wikimedia.org/wiki/File:%EC%98%81%EA%B4%B4%EB%8C%80_(%E9%9D%88%E6%A7%90%E8%87%BA).jpg"
 },
+"37": {
+"f": "img/places/37.jpg",
+"by": "팀 제공",
+"lic": "출처 확인 중",
+"src": "#"
+},
+"38": {
+"f": "img/places/38.jpg",
+"by": "팀 제공",
+"lic": "출처 확인 중",
+"src": "#"
+},
 "39": {
 "f": "img/places/39.jpg",
 "by": "Aspere",
 "lic": "CC0",
 "src": "https://commons.wikimedia.org/wiki/File:%EA%B0%95%EA%B2%BD_%ED%92%8D%EA%B2%BD_260828_10.jpg"
+},
+"40": {
+"f": "img/places/40.jpg",
+"by": "팀 제공",
+"lic": "출처 확인 중",
+"src": "#"
 },
 "42": {
 "f": "img/places/42.jpg",
@@ -249,24 +315,6 @@ window.PLACE_PHOTOS={
 },
 "60": {
 "f": "img/places/60.jpg",
-"by": "소원길 팀 자료",
-"lic": "출처 확인 필요",
-"src": "#"
-},
-"5": {
-"f": "img/places/5.jpg",
-"by": "소원길 팀 자료",
-"lic": "출처 확인 필요",
-"src": "#"
-},
-"10": {
-"f": "img/places/10.jpg",
-"by": "소원길 팀 자료",
-"lic": "출처 확인 필요",
-"src": "#"
-},
-"12": {
-"f": "img/places/12.jpg",
 "by": "소원길 팀 자료",
 "lic": "출처 확인 필요",
 "src": "#"
