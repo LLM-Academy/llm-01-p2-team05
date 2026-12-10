@@ -188,7 +188,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 20px;bor
 #intro.to-black .blackout{opacity:1}
 /* 3페이지부터: 깜깜한 밤 숲길 1인칭 배경 */
 #prolog .scene[data-s="2"],#prolog .scene[data-s="3"]{background:#05070d url(img/night_forest_path.jpg) center/cover no-repeat}
-#prolog .scene .duo{position:absolute;left:50%;bottom:0;height:90%;width:auto;max-width:none;transform:translateX(-50%);pointer-events:none;user-select:none;opacity:0;transition:opacity .8s ease-in-out}#prolog .scene .duo.in{opacity:1}
+#prolog .scene .duo{position:absolute;left:50%;bottom:0;height:90%;width:auto;max-width:none;transform:translateX(-50%);pointer-events:none;user-select:none;opacity:0;transition:opacity 1.4s ease-in-out}#prolog .scene .duo.in{opacity:1}
 @media(max-width:700px){#prolog .scene .duo{height:auto;width:150%;bottom:110px}}
 /* 컷 1: 반복 영상 배경 (아래쪽은 내레이션이 잘 보이게 살짝 어둡게) */
 .scene .sv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%}
@@ -940,6 +940,8 @@ function showScene(i,keep){
 function fadeCap(delay,dur){const c=document.getElementById('cap');c.style.transition='none';c.style.opacity='0';void c.offsetWidth;c.style.transition=`opacity ${dur}s ease-in-out ${delay}s`;c.style.opacity='1';clearTimeout(fadeCap.t);fadeCap.t=setTimeout(()=>{c.style.transition='';c.style.opacity=''},(delay+dur)*1000+100)}
 function nextScene(){
  if(showScene.busy)return;
+ const cp=document.getElementById('cap'),du=document.querySelector('#prolog .duo');
+ if(sc===2&&du&&+cp.dataset.vi===1){du.classList.add('in');showScene.busy=true;clearTimeout(showScene.t);showScene.t=setTimeout(()=>{showScene.busy=false;vnShow(cp,2)},1500);return} // 윤·범이가 먼저 서서히 나타난 뒤 대사 바뀜
  if(vnAdvance(document.getElementById('cap')))return; // 대사를 한 줄씩 넘기기
  if(PROLOGUE[sc]&&PROLOGUE[sc].input)return; if(sc>=PROLOGUE.length-1)return; sc++; showScene(sc)}
 function endPrologue(toSaju){localStorage.setItem('mdm_seenPrologue','1');document.getElementById('intro').classList.add('off');setTimeout(()=>document.getElementById('intro').style.display='none',600);if(toSaju)openSaju()}
@@ -1060,7 +1062,7 @@ function endRitual(){rT.forEach(clearTimeout);document.getElementById('ritual').
 <script>
 /* 이전 대사로 돌아가기 + 키보드로 넘기기 (프롤로그 · 사주 이야기 · 추천 대화) */
 function vnBack(cap){const i=+cap.dataset.vi||0;if(i>0){vnShow(cap,i-1);return true}return false}
-function prevScene(){if(vnBack(document.getElementById('cap')))return;if(sc>0){sc--;showScene(sc,true)}}
+function prevScene(){if(showScene.busy&&sc===2){clearTimeout(showScene.t);showScene.busy=false;const d=document.querySelector('#prolog .duo');if(d)d.classList.remove('in');return}if(vnBack(document.getElementById('cap')))return;if(sc>0){sc--;showScene(sc,true)}}
 function ritualPrev(){if(Date.now()<rLock)return;const cap=document.getElementById('rcap');if(vnBack(cap))return;if(ri<=0)return;ri--;showRitual();
  const st=rSteps[ri];if(st.html===undefined&&st.keep){for(let j=ri;j>=0;j--)if(rSteps[j].html!==undefined){document.getElementById('rstage').innerHTML=rSteps[j].html;break}}
  vnShow(cap,-1)}
