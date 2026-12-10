@@ -269,7 +269,7 @@ const CUT={me:['cut1_morning.jpg','30%'],me_m:['cut1_morning_m.jpg','30%'],map:[
 const photo=(k,cls)=>{if(typeof state!=='undefined'&&state.gender==='남'&&CUT[k+'_m'])k+='_m';return `<div class="pic ${cls||''}"><img class="ph" src="img/${CUT[k][0]}" style="object-position:${CUT[k][1]} 50%" alt="" loading="lazy"></div>`};
 const port=(who,face,flip)=>{const f=who==='윤'?'yun':'hong';return `<div class="pic port ${flip?'flip':''}"><img src="img/${f}_${face}.webp" alt="${who}" onerror="this.src='img/${f}_base.webp'"></div>`};
 /* 그림 컷: 먼저 만든 웹툰 컷(img/toon/…)을 찾고, 없으면 지금 있는 컷으로 대신 */
-const PLACE_ILLU=new Set([0,1,2,3,4,6,7,8,9,11,13,14,16,18,20,22,23,24,26,27,29,33,34,35,36,39,41,42,43,44,45,46,47,49,50,51,52,53,55,57,58,59,60,5,10,12]);
+const PLACE_ILLU=new Set([0,1,2,3,4,6,7,8,9,11,13,14,16,18,20,22,23,24,26,27,29,33,34,35,36,39,41,42,48,43,44,45,46,47,49,50,51,52,53,55,57,58,59,60,5,10,12]);
 const PLACE_B=new Set([5,10,12]);
 const pic=(src,fb,pos,cls)=>`<div class="pic ${cls||''}"><img class="ph" src="${src}" style="object-position:${pos||'50% 50%'}" alt="" loading="lazy" onerror="this.onerror=null;this.src='${fb}'"></div>`;
 const toonPic=src=>`<div class="pic"><img class="ph" src="${src}" alt="" loading="lazy" onerror="const s=this.closest('.sc');this.closest('.pic').remove();if(s)s.classList.add('txt')"></div>`;
@@ -377,7 +377,7 @@ window.openToon=function(id,wo){after.hidden=true;
   H.push(sc(`${placePic(p,'pan')||photo('place')}<div class="sfx" style="left:8%;top:22%">${(ARRIVE[el]||[])[0]||'스윽…'}</div>${bb('범이',(ARRIVE[el]||[])[1]||'공기가 달라.<br>조용하지?','left:7%;bottom:20%;--w:136px','d2')}`,'--gx:72%;--gy:45%'));
   H.push(ln(`<div class="nr">${(ARRIVE[el]||[])[2]||'공기가 조용히 가라앉았다.'}<br>이곳에는 오래된 이야기가 있다.</div>`));
   /* 3. 옛이야기 (밤 배경 그대로 등불빛 + 두루마리 카드) */
-  const old=[ln(`<small>옛이야기</small><div class="br">${esc(short)}에<br>얽힌 이야기</div>`),
+  const old=[ln(`<div class="br">${esc(short)}에<br>얽힌 이야기</div>`),
     sc(`${PLACE_B.has(p.id)?pic(`img/place/${p.id}b.jpg`,`img/place/${p.id}.jpg`,'50% 50%','inkimg'):placePic(p,'inkimg')||`<div class="pic ink">${scene(kind,el,{gx:200,gy:170,moonx:250})}</div>`}`)];
   if(say[0])old.push(ln(`<div class="nr dk">${esc(say[0])}</div>`));
   say.slice(1).forEach(s=>old.push(ln(`<div class="nr dk">${esc(s)}</div>`)));
