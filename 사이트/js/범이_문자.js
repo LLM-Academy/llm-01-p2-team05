@@ -35,7 +35,8 @@ const css=`
 .bmsg .inp .fd{flex:1;border:1px solid #d1d1d6;border-radius:18px;padding:5px 12px;font-size:clamp(11px,1.8vh,14px);color:#c7c7cc;display:flex;justify-content:space-between;align-items:center}
 .bmsg .inp .fd s{text-decoration:none;color:#8e8e93}
 .bmsg .home{position:absolute;bottom:1.6%;left:50%;transform:translateX(-50%);width:36%;height:5px;border-radius:3px;background:#111}
-#ritual .rstage:has(.bmsg){top:7vh}`;
+#ritual .rstage:has(.bmsg){top:7vh;transform:none!important}
+#ritual:has(.bmsg) .cap{visibility:hidden}`;
 const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
 
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
