@@ -203,6 +203,10 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 20px;bor
 .cap .nar b{color:var(--gold)}
 .talk{background:rgba(10,14,24,.82);border:1px solid rgba(224,178,114,.5);border-radius:14px;padding:10px 14px;margin:8px 0;text-align:left;font-size:15px;opacity:0;transform:translateY(8px);transition:.4s}
 .talk.show{opacity:1;transform:none}
+/* 전체 리포트: 보이지 않는 (예시) 대화 두 줄이 빈 공간만 차지하던 것을 없앰 */
+#v-result .talk{display:none}
+/* 전체 리포트: 네모 칸이 배경과 구분되도록 조금 밝은 바탕 + 금색 테두리 */
+#v-result .card,#v-result .grid3>*{background:#1f2a33;border:1px solid rgba(224,178,114,.45);box-shadow:0 6px 18px rgba(0,0,0,.35)}
 .talk b{color:var(--gold);margin-right:6px}
 .skip{position:absolute;right:18px;top:18px;background:rgba(0,0,0,.55);border:1px solid rgba(224,178,114,.6);color:#f3ecd9;border-radius:99px;padding:9px 18px;font-size:15px;cursor:pointer;z-index:5}
 .dots{display:flex;gap:6px;justify-content:center;margin-top:12px}.dots i{width:6px;height:6px;border-radius:50%;background:#4a5560}.dots i.on{background:var(--gold)}
@@ -322,6 +326,8 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 20px;bor
 .schips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .schips button{padding:8px 16px;border-radius:99px;border:1px solid rgba(224,178,114,.6);background:rgba(10,14,24,.7);color:#f3ecd9;cursor:pointer;font-size:15px}
 .schips.sub button{font-size:13px;padding:6px 12px}
+.etcin{display:block;width:100%;max-width:320px;margin:8px auto 0;padding:10px 12px;border-radius:10px;border:1px solid rgba(224,178,114,.55);background:rgba(10,14,24,.7);color:#f3ecd9;font-size:16px;box-sizing:border-box}
+.subnote{margin:10px 0 0;color:#c9b48a}
 .schips button.on{background:var(--gold);color:#1b1408;font-weight:700}
 .sfield{display:block;width:100%;max-width:320px;margin:8px auto 0;padding:12px;border-radius:12px;border:1px solid rgba(224,178,114,.6);background:rgba(10,14,24,.85);color:#f3ecd9;font-size:16px;text-align:center}
 .enter:disabled{opacity:.4;animation:none;cursor:default}
@@ -693,7 +699,7 @@ function hkFor(p,w){const sub=state.subs&&state.subs[w];return (sub&&window.HKSU
 const KEEP={"보문산":[0,0],"식장산":0,"계족산 황톳길":0,"유성온천":0,"만인산 태조대왕태실":0,"우암사적공원":0,"동춘당":0,"구봉산 신선바위":0,"영동 영국사 은행나무":0,"금산 보석사 은행나무":0,"보은 정이품송":0,"천안 광덕사 호두나무":0,"태안 꽃지 할미할아비바위":0};
 (function(){const old=window.MAPDATA.places||[],oldNames=["보문산","식장산","계족산 황톳길","유성온천","괴곡동 느티나무","만인산 태조대왕태실","우암사적공원","동춘당","구봉산 신선바위","금병산","영동 영국사 은행나무","금산 보석사 은행나무","보은 정이품송","천안 광덕사 호두나무","예산 용궁리 백송","태안 꽃지 할미할아비바위","서산 용현리 마애여래삼존상","공주 유구·마곡 (십승지)","예산 남연군묘"];
  window.MAPDATA.places=P.map(p=>{const k=oldNames.indexOf(p.name);if(k>=0&&p.name in KEEP&&old[k])return{x:old[k].x,y:old[k].y,acc:'정확'};return{x:p.x,y:p.y,acc:'정확'}})})();
-const CAT={직장:["취업","이직"],학업:[],금전:["사업","투자","빚"],애정:["연애","재회","결혼"],관계:["가족","친구","동료"],불안:["번아웃","외로움"],건강:[]};
+const CAT={직장:["취업","이직"],학업:[],금전:["사업","투자","빚","기타"],애정:["연애","재회","결혼","이별"],관계:["가족","친구","동료"],불안:["번아웃","외로움","현재","미래"],건강:[]};
 const WISH=Object.keys(CAT);
 const COLOR={木:["초록색","#6fbf73"],火:["붉은색","#e2725b"],土:["노란색","#d9b45a"],金:["흰색","#e8edf0"],水:["검정·남색","#1f3550"]};
 const ELNAME={木:"나무",火:"불",土:"흙",金:"쇠",水:"물"};
@@ -775,10 +781,14 @@ birth.oninput=()=>document.getElementById('next1').disabled=!birth.value;
 state.subs={};
 function renderWishes(){const order=[...state.wishes];document.getElementById('wishes').innerHTML=WISH.map(w=>{const r=order.indexOf(w);return `<button class="${r>=0?'on':''}" onclick="toggleWish('${w}')" style="position:relative">${r>=0?`<span class="rk">${r+1}</span>`:''}${w}</button>`}).join('');
   const subs=order.filter(w=>CAT[w].length);
-  document.getElementById('subs').innerHTML=subs.map(w=>`<div class="tiny" style="margin:12px 0 6px">${w} · 어떤 쪽이에요? (선택)</div><div class="row" style="gap:6px">${CAT[w].map(x=>`<button class="hbtn${state.subs[w]===x?' gold':''}" onclick="pickSub('${w}','${x}')">${x}</button>`).join('')}</div>`).join('');
+  document.getElementById('subs').innerHTML=(subs.length?'<div class="tiny subnote">딱 맞는 게 없으면 안 골라도 괜찮아요.</div>':'')+subs.map(w=>`<div class="tiny" style="margin:12px 0 6px">${w} · 어떤 쪽이에요? (선택)</div><div class="row" style="gap:6px">${CAT[w].map(x=>`<button class="hbtn${(state.subs[w]===x||(x==='기타'&&isEtcSub(w,state.subs[w])))?' gold':''}" onclick="pickSub('${w}','${x}')">${x}</button>`).join('')}</div>${isEtcSub(w,state.subs[w])?etcBox(w,state.subs[w],`state.subs['${w}']=cleanEtc(this.value)||'기타'`):''}`).join('');
   document.getElementById('next2').disabled=!state.wishes.size}
 function toggleWish(w){if(state.wishes.has(w)){state.wishes.delete(w);delete state.subs[w]}else if(state.wishes.size<3)state.wishes.add(w);else{const n=document.getElementById('wishNote');n.style.color='var(--gold)';setTimeout(()=>n.style.color='',900);return}renderWishes()}
-function pickSub(w,x){state.subs[w]=state.subs[w]===x?undefined:x;renderWishes()}
+function pickSub(w,x){const cur=state.subs[w],isEtc=cur&&!CAT[w].includes(cur);state.subs[w]=(cur===x||(x==='기타'&&isEtc))?undefined:x;renderWishes();if(state.subs[w]==='기타'){const e=document.getElementById('etc-'+w);e&&e.focus()}}
+// 기타 고민 직접 적기: 12자, 꺾쇠·따옴표 등은 빼고 저장 (빈칸이면 그냥 '기타')
+const cleanEtc=v=>String(v||'').replace(/[<>"'`&\\]/g,'').trim().slice(0,12);
+const isEtcSub=(w,s)=>!!s&&(s==='기타'||!CAT[w].includes(s));
+const etcBox=(w,val,on)=>`<input id="etc-${w}" class="etcin" maxlength="12" placeholder="어떤 고민인지 짧게 적어 주세요" value="${val&&val!=='기타'?val:''}" oninput="${on}">`;
 renderWishes();
 function openSaju(){closeSheet();toStep1();document.getElementById('saju').classList.add('on')}
 function closeSaju(){document.getElementById('saju').classList.remove('on')}
@@ -878,7 +888,7 @@ const STORY_WISH={
 const story={wish:null,sub:null,name:'',g:'여'};
 function storyInput(kind){
  if(kind==='wish')return `<div class="sin" onclick="event.stopPropagation()"><div class="schips">${WISH.map(w=>`<button class="${story.wish===w?'on':''}" onclick="story.wish='${w}';story.sub=null;showScene(sc,true)">${w}</button>`).join('')}</div>`
-  +(story.wish&&CAT[story.wish].length?`<div class="tiny" style="margin:8px 0 4px">조금 더 자세히 말하면? (선택)</div><div class="schips sub">${CAT[story.wish].map(x=>`<button class="${story.sub===x?'on':''}" onclick="story.sub=story.sub==='${x}'?null:'${x}';showScene(sc,true)">${x}</button>`).join('')}</div>`:'')
+  +(story.wish&&CAT[story.wish].length?`<div class="tiny" style="margin:8px 0 4px">조금 더 자세히 말하면? (선택 · 딱 맞는 게 없으면 안 골라도 괜찮아요)</div><div class="schips sub">${CAT[story.wish].map(x=>`<button class="${(story.sub===x||(x==='기타'&&isEtcSub(story.wish,story.sub)))?'on':''}" onclick="story.sub=(story.sub==='${x}'||('${x}'==='기타'&&isEtcSub(story.wish,story.sub)))?null:'${x}';showScene(sc,true);if(story.sub==='기타')setTimeout(()=>{const e=document.getElementById('etc-'+story.wish);e&&e.focus()},50)">${x}</button>`).join('')}</div>${isEtcSub(story.wish,story.sub)?etcBox(story.wish,story.sub,`story.sub=cleanEtc(this.value)||'기타'`):''}`:'')
   +`<button class="enter" style="margin-top:14px" ${story.wish?'':'disabled'} onclick="sc++;showScene(sc)">이 고민이야</button></div>`;
  if(kind==='name')return `<div class="sin" onclick="event.stopPropagation()"><div class="lamp${story.name?' lit':''}" id="lamp">${lampName(story.name)}</div><input id="sName" class="sfield" maxlength="10" placeholder="이름 (별명도 괜찮아요)" value="${story.name}" oninput="story.name=this.value.trim();document.getElementById('sNameGo').disabled=!story.name;lamp.classList.toggle('lit',!!story.name);lamp.innerHTML=lampName(story.name)" onkeydown="if(event.key==='Enter'&&story.name){sc++;showScene(sc)}"><button class="enter" id="sNameGo" style="margin-top:12px" ${story.name?'':'disabled'} onclick="sc++;showScene(sc)">등불에 적기</button></div>`;
  if(kind==='birth')return `<div class="sin" onclick="event.stopPropagation()"><input type="date" id="sBirth" class="sfield" max="2026-12-31" value="${story.b||''}" oninput="story.b=this.value"><select id="sHour" class="sfield" onchange="story.h=this.value">${[...document.getElementById('hour').options].map((o,i)=>`<option value="${i}" ${String(i)===String(story.h??6)?'selected':''}>${o.text}</option>`).join('')}<option value="-1" ${String(story.h)==='-1'?'selected':''}>태어난 시간을 몰라요</option></select><div class="schips" style="margin-top:10px"><button class="${story.g!=='남'?'on':''}" onclick="story.g='여';pickG(this)">여자</button><button class="${story.g==='남'?'on':''}" onclick="story.g='남';pickG(this)">남자</button></div><button class="enter" style="margin-top:12px" onclick="finishStory()">말해 주기</button></div>`;
@@ -976,9 +986,9 @@ function showGuide(){gTimers.forEach(clearTimeout);gTimers=[];
  let talk,btns;
  if(!p){talk=[['윤','더 보여 줄 명당이 없네. 리포트에서 다시 골라 보자.']];btns=`<button class="go" onclick="closeGuide();go('result')">내 리포트 보기</button>`}
  else{
-  const nm=p.name.startsWith(p.region)?p.name:p.region+' '+p.name;const w=r.wishes[0],sub=state.subs&&state.subs[w],tag=sub||w,line=(sub&&window.HKTALK&&HKTALK[p.id]&&HKTALK[p.id][sub])||hkFor(p,w)||p.say;
+  const nm=p.name.startsWith(p.region)?p.name:p.region+' '+p.name;const w=r.wishes[0],sub=w&&state.subs&&state.subs[w],tag=(sub&&sub!=='기타'?sub:w)||'',line=(sub&&window.HKTALK&&HKTALK[p.id]&&HKTALK[p.id][sub])||hkFor(p,w)||p.say;
   talk=[];
-  if(gi===0)talk.push(['범이',`${ELK[r.need]} 기운 채우러 출발! ${tag} 고민에 딱 맞는 곳부터 보여 줄게.`,'웃음']);
+  if(gi===0)talk.push(['범이',`${ELK[r.need]} 기운 채우러 출발! ${tag?tag+' 고민에':'너한테'} 딱 맞는 곳부터 보여 줄게.`,'웃음']);
   talk.push(['윤',gi===0?`그럼 첫 번째 명당부터 가 보자. <b ${B}>${nm}</b>.`:`알았어, 그럼 여긴 어때? <b ${B}>${nm}</b>.`]);
   // 말풍선 크기가 앞 장면과 같도록 긴 설명은 문장 단위로 나눠서 넘기기
   const parts=[];String(line+' 들어가 볼래?').split(/(?<=[.!?。])\s+/).forEach(x=>{const L=parts.length-1;if(L>=0&&(parts[L]+' '+x).length<=48)parts[L]+=' '+x;else parts.push(x)});
@@ -1052,14 +1062,30 @@ function showRitual(){rT.forEach(clearTimeout);rT=[];const st=rSteps[ri],stage=d
  let btn='<div class="tapnote">화면을 누르면 넘어가요</div>';
  if(st.choice)btn=`<div class="sin" onclick="event.stopPropagation()"><div class="schips">${st.choice.map((o,k)=>`<button class="${k?'':'on'}" onclick="pickChoice(${k})">${o}</button>`).join('')}</div></div>`;
  if(st.menu)btn=`<div class="sin" onclick="event.stopPropagation()"><div class="schips sub">${storyS.filter(s=>/^(sMs|s7|s8r|d\d)$/.test(s.id)).map(s=>`<button onclick="playMore('${s.id}')">${fixB(s.title.replace(/^사주 이야기 \d+\.\s*/,''))}</button>`).join('')}<button onclick="endRitual();go('result')">전체 리포트 보기</button><button class="on" onclick="playMore('s9')">이제 그만 들을래</button></div></div>`;
- cap.innerHTML=vnBeats(st.nar,st.talk)+btn;vnShow(cap,0);
+ cap.innerHTML=vnBeats(st.nar,st.talk)+btn;vnShow(cap,0);requestAnimationFrame(fitStage);
  if(st.hanji)[...stage.querySelectorAll('.hanji div')].forEach((d,k)=>rT.push(setTimeout(()=>d.classList.add('show'),400+k*700)));
- if(st.spin){rLock=Date.now()+3400;const nd=document.getElementById('needle'),need=storyR.pick.need;nd.style.transition='transform 3.2s cubic-bezier(.2,.7,.2,1)';setTimeout(()=>nd.style.transform=`rotate(${1440+ANG[need]}deg)`,60);
+ // 이전(←)으로 돌아왔을 때는 바늘을 다시 돌리지 않고 멈춘 모습으로 바로 보여 줌 (키가 막히지 않게)
+ if(st.spin&&rBack){rLock=0;const nd=document.getElementById('needle'),need=storyR.pick.need;nd.style.transition='none';nd.style.transform=`rotate(${1440+ANG[need]}deg)`;const c=document.querySelector(`#comp .cel[data-e="${need}"]`);c&&c.classList.add('empty');if(need==='土')document.getElementById('comp').classList.add('sway')}
+ else if(st.spin){rLock=Date.now()+3400;const nd=document.getElementById('needle'),need=storyR.pick.need;nd.style.transition='transform 3.2s cubic-bezier(.2,.7,.2,1)';setTimeout(()=>nd.style.transform=`rotate(${1440+ANG[need]}deg)`,60);
   rT.push(setTimeout(()=>{const c=document.querySelector(`#comp .cel[data-e="${need}"]`);c&&c.classList.add('empty');if(need==='土')document.getElementById('comp').classList.add('sway')},3300))}}
 function pickChoice(k){const st=rSteps[ri];st.choice=null;if(k===1&&st.alt){rSteps.splice(ri+1,0,{talk:[['윤',st.alt]],keep:true})}ri++;showRitual()}
 function playMore(id){const s=storyS.find(x=>x.id===id),steps=buildSteps(s.lines);if(id==='s9'){playSteps(steps,null);return}playSteps(steps.concat([moreMenu()]),null)}
 function ritualNext(){if(Date.now()<rLock)return;if(vnAdvance(document.getElementById('rcap')))return;
  const st=rSteps[ri];if(st.choice||st.menu)return;if(ri<rSteps.length-1){ri++;showRitual()}else endRitual()}
+// 사주 이야기: 위의 그림(원·네모 칸)이 아래 대사 창에 가려 잘리지 않게, 남는 높이에 맞춰 그림을 줄여 보여 줌
+function fitStage(){const R=document.getElementById('ritual'),s=document.getElementById('rstage'),c=document.getElementById('rcap');
+ if(!R||!s||!c||!R.classList.contains('on'))return;
+ // 설명 칩 줄은 윤·범이 얼굴 그림을 피해 가운데로 모아 줄바꿈 (맨 끝 칩이 그림에 가리지 않게)
+ s.style.transform='';const G=s.querySelectorAll('.mg-g');G.forEach(x=>x.style.maxWidth='');
+ const pi=c.querySelector('.vnb.show .vn-p img');
+ if(pi&&G.length){const pr=pi.getBoundingClientRect(),sr=s.getBoundingClientRect(),cx=sr.left+sr.width/2,half=pr.left<cx?cx-pr.right-8:pr.left-cx-8;
+  if(half>80)G.forEach(x=>{x.style.maxWidth=Math.round(2*half)+'px';x.style.marginLeft='auto';x.style.marginRight='auto'})}
+ const b=c.querySelector('.vnb.show .vn-bub')||c.querySelector('.sin')||c,base=R.getBoundingClientRect().top;
+ const avail=b.getBoundingClientRect().top-base-s.offsetTop-10,h=s.scrollHeight;
+ const k=h>avail&&avail>60?Math.max(.4,avail/h):1;
+ s.style.transformOrigin='50% 0';s.style.transform=k<1?`scale(${k.toFixed(3)})`:''}
+if(window.ResizeObserver){const ro=new ResizeObserver(()=>fitStage());addEventListener('load',()=>{['rstage','rcap'].forEach(id=>{const el=document.getElementById(id);el&&ro.observe(el)})})}
+addEventListener('resize',fitStage);
 function endRitual(){rT.forEach(clearTimeout);document.getElementById('ritual').classList.remove('on');const f=rEnd;rEnd=null;f&&f()}
 </script>
 <button class="navback" id="navback" onclick="event.stopPropagation();navPrev()">‹ 이전</button>
@@ -1068,7 +1094,8 @@ function endRitual(){rT.forEach(clearTimeout);document.getElementById('ritual').
 /* 이전 대사로 돌아가기 + 키보드로 넘기기 (프롤로그 · 사주 이야기 · 추천 대화) */
 function vnBack(cap){const i=+cap.dataset.vi||0;if(i>0){vnShow(cap,i-1);return true}return false}
 function prevScene(){if(showScene.busy&&sc===2){clearTimeout(showScene.t);showScene.busy=false;const c=document.getElementById('cap'),d=document.querySelector('#prolog .duo');if(d)d.classList.toggle('in',+c.dataset.vi===3);return}if(vnBack(document.getElementById('cap')))return;if(sc>0){sc--;showScene(sc,true)}}
-function ritualPrev(){if(Date.now()<rLock)return;const cap=document.getElementById('rcap');if(vnBack(cap))return;if(ri<=0)return;ri--;showRitual();
+let rBack=false;
+function ritualPrev(){const cap=document.getElementById('rcap');if(vnBack(cap))return;if(ri<=0)return;ri--;rLock=0;rBack=true;try{showRitual()}finally{rBack=false}
  const st=rSteps[ri];if(st.html===undefined&&st.keep){for(let j=ri;j>=0;j--)if(rSteps[j].html!==undefined){document.getElementById('rstage').innerHTML=rSteps[j].html;break}}
  vnShow(cap,-1)}
 function guidePrev(){const cap=document.getElementById('gcap');if(vnBack(cap))return;if(gi>0){gi--;showGuide();vnShow(cap,-1)}}
