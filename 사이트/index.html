@@ -15,6 +15,8 @@ a{color:inherit}
 /* header */
 header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:12px 20px;background:rgba(13,18,22,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .logo{font-weight:800;font-size:20px;color:var(--gold);letter-spacing:.06em;text-decoration:none;margin-right:auto}
+.logo img{display:block;height:40px;width:auto;filter:drop-shadow(0 0 6px rgba(224,178,114,.35))}
+@media (max-width:600px){.logo img{height:36px}}
 .hbtn{background:none;border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:14px}
 .hbtn.gold{background:var(--gold);color:#1b1408;border-color:var(--gold);font-weight:700}
 main{max-width:1100px;margin:0 auto;padding:20px 20px 120px}
@@ -444,7 +446,7 @@ mark{background:linear-gradient(transparent 56%,rgba(190,140,70,.34) 56%,rgba(19
 
 
 <header>
-  <a class="logo" href="#" onclick="event.preventDefault();showCover()" title="표지로">소원길</a>
+  <a class="logo" href="#" onclick="event.preventDefault();showCover()" title="표지로"><img src="img/logo_header.png" alt="소원길"></a>
   <button class="hbtn gold" id="sajuBtn" onclick="state.result?mySaju():openSaju()">내 사주 입력</button>
 </header>
 
