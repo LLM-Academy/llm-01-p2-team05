@@ -109,7 +109,21 @@ h1{font-size:clamp(22px,4vw,30px);margin:0 0 6px;line-height:1.3}h2{font-size:18
 label.f{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}
 input[type=date],select{width:100%;background:#0f161b;border:1px solid var(--line);color:var(--text);padding:12px;border-radius:10px;font-size:16px;min-height:46px}
 .check{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px;color:var(--muted)}
-.wishes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.pqrow{--w:clamp(36px,10.4vw,54px);position:relative;display:flex;justify-content:center;gap:clamp(4px,1.4vw,10px);padding:22px 0 4px;margin:0 auto 6px;width:max-content;max-width:100%}
+.pqrow .bar{position:absolute;z-index:2;left:-16px;right:-16px;top:calc(22px + var(--w)*.2);height:9px;border-radius:5px;background:linear-gradient(#3d220c,#a8743a 25%,#d7a564 40%,#8a5a26 65%,#3d220c);box-shadow:0 3px 5px rgba(0,0,0,.55);pointer-events:none}
+.pqrow .bar:before,.pqrow .bar:after{content:'';position:absolute;bottom:3px;width:3px;height:calc(22px + var(--w)*.2 + 6px);background:repeating-linear-gradient(170deg,#8a2c22 0 3px,#d9a548 3px 5px);border-radius:2px}
+.pqrow .bar:before{left:10px;transform:rotate(8deg);transform-origin:bottom}.pqrow .bar:after{right:10px;transform:rotate(-8deg);transform-origin:bottom}
+.pq{position:relative;width:var(--w);aspect-ratio:118/508;padding:0;border:0;background:none;cursor:pointer;transform-origin:50% calc(var(--w)*.21);animation:pqSw 4.2s ease-in-out infinite;filter:drop-shadow(0 6px 8px rgba(0,0,0,.55)) brightness(.9);transition:filter .3s,translate .3s}
+.pq:nth-child(odd){animation-delay:-1.4s}.pq:nth-child(3n){animation-delay:-2.6s;animation-duration:4.8s}
+.pq img{display:block;width:100%;height:100%}
+.pq b{position:absolute;left:50%;top:60%;transform:translate(-50%,-50%);writing-mode:vertical-rl;text-orientation:upright;font:700 calc(var(--w)*.44)/1 'Shilla','Nanum Myeongjo',serif;letter-spacing:.18em;color:#3b1f08;text-shadow:0 1px 0 rgba(255,232,196,.4);pointer-events:none}
+.pq:hover{filter:drop-shadow(0 6px 8px rgba(0,0,0,.55)) brightness(1.02)}
+.pqrow.has .pq:not(.on){filter:drop-shadow(0 6px 8px rgba(0,0,0,.55)) brightness(.62) saturate(.8)}
+.pq.on{translate:0 8px;filter:drop-shadow(0 0 10px rgba(255,196,100,.95)) drop-shadow(0 0 24px rgba(255,160,60,.55)) brightness(1.1)!important}
+.pq:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:4px}
+@keyframes pqSw{0%,100%{rotate:-1.8deg}50%{rotate:1.8deg}}
+@media (prefers-reduced-motion:reduce){.pq{animation:none}}
+.wishes{display:block}
 .wishes button{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 4px;font-size:14px}
 .wishes .rk{position:absolute;top:-7px;left:-7px;width:20px;height:20px;border-radius:50%;background:var(--gold);color:#1b1408;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center}
 .wishes button.on{border-color:var(--gold);color:var(--gold);background:#2a2416}
@@ -154,7 +168,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 20px;bor
 @media(max-width:820px){
   .hero,.mapwrap{grid-template-columns:1fr}.grid3{grid-template-columns:1fr}
   .map{min-height:340px}.list{max-height:none}
-  .wishes{grid-template-columns:repeat(4,1fr)}.toon{grid-template-columns:repeat(2,1fr)}
+  .toon{grid-template-columns:repeat(2,1fr)}
   .sheet{top:auto;height:86vh;width:100%;border-left:none;border-top:1px solid var(--line);border-radius:18px 18px 0 0;transform:translateY(100%)}
   .sheet.on{transform:none}
   header{padding:10px 14px}.hbtn{padding:6px 11px;font-size:13px}
@@ -690,7 +704,7 @@ mark{background:linear-gradient(transparent 56%,rgba(190,140,70,.34) 56%,rgba(19
     </div>
     <div id="step2" hidden>
       <h1 style="font-size:22px">요즘 가장 마음 쓰이는 건?</h1>
-      <p class="muted" id="wishNote">최대 3개까지 고를 수 있어요. <b>먼저 누른 순서대로 1순위</b>가 되고, 순위가 높은 고민에 맞는 장소를 먼저 추천해요.</p>
+      <p class="muted" id="wishNote">가장 마음 쓰이는 소원패 <b>하나</b>를 골라 주세요. 그 고민에 맞는 장소를 먼저 추천해요.</p>
       <div class="wishes" id="wishes"></div>
       <div id="subs"></div>
       <div class="row" style="margin-top:20px">
@@ -838,11 +852,14 @@ function closeSheet(){fromGuide=false;document.getElementById('sheet').classList
 const birth=document.getElementById('birth'),hour=document.getElementById('hour');
 birth.oninput=()=>document.getElementById('next1').disabled=!birth.value;
 state.subs={};
-function renderWishes(){const order=[...state.wishes];document.getElementById('wishes').innerHTML=WISH.map(w=>{const r=order.indexOf(w);return `<button class="${r>=0?'on':''}" onclick="toggleWish('${w}')" style="position:relative">${r>=0?`<span class="rk">${r+1}</span>`:''}${w}</button>`}).join('');
+// 고민 7개: 나무 막대에 매단 소원패 (하나만 고름)
+function plaquesHTML(cur,fn){return `<div class="pqrow${cur?' has':''}" role="radiogroup" aria-label="고민 고르기"><i class="bar"></i>${WISH.map(w=>`<button type="button" class="pq${cur===w?' on':''}" role="radio" aria-checked="${cur===w}" aria-label="${w}" onclick="${fn}('${w}')"><img src="img/plaque.webp" alt=""><b>${w}</b></button>`).join('')}</div>`}
+function renderWishes(){const order=[...state.wishes];document.getElementById('wishes').innerHTML=plaquesHTML(order[0],'toggleWish');
   const subs=order.filter(w=>CAT[w].length);
   document.getElementById('subs').innerHTML=(subs.length?'<div class="tiny subnote">딱 맞는 게 없으면 안 골라도 괜찮아요.</div>':'')+subs.map(w=>`<div class="tiny" style="margin:12px 0 6px">${w} · 어떤 쪽이에요? (선택)</div><div class="row" style="gap:6px">${CAT[w].map(x=>`<button class="hbtn${(state.subs[w]===x||(x==='기타'&&isEtcSub(w,state.subs[w])))?' gold':''}" onclick="pickSub('${w}','${x}')">${x}</button>`).join('')}</div>${isEtcSub(w,state.subs[w])?etcBox(w,state.subs[w],`state.subs['${w}']=cleanEtc(this.value)||'기타'`):''}`).join('');
   document.getElementById('next2').disabled=!state.wishes.size}
-function toggleWish(w){if(state.wishes.has(w)){state.wishes.delete(w);delete state.subs[w]}else if(state.wishes.size<3)state.wishes.add(w);else{const n=document.getElementById('wishNote');n.style.color='var(--gold)';setTimeout(()=>n.style.color='',900);return}renderWishes()}
+function storyWish(w){story.wish=story.wish===w?null:w;story.sub=null;showScene(sc,true)}
+function toggleWish(w){if(state.wishes.has(w)){state.wishes.clear();state.subs={}}else{state.wishes=new Set([w]);state.subs={}}renderWishes()}
 function pickSub(w,x){const cur=state.subs[w],isEtc=cur&&!CAT[w].includes(cur);state.subs[w]=(cur===x||(x==='기타'&&isEtc))?undefined:x;renderWishes();if(state.subs[w]==='기타'){const e=document.getElementById('etc-'+w);e&&e.focus()}}
 // 기타 고민 직접 적기: 12자, 꺾쇠·따옴표 등은 빼고 저장 (빈칸이면 그냥 '기타')
 const cleanEtc=v=>String(v||'').replace(/[<>"'`&\\]/g,'').trim().slice(0,12);
@@ -945,7 +962,7 @@ const STORY_WISH={
 };
 const story={wish:null,sub:null,name:'',g:'여'};
 function storyInput(kind){
- if(kind==='wish')return `<div class="sin" onclick="event.stopPropagation()"><div class="schips">${WISH.map(w=>`<button class="${story.wish===w?'on':''}" onclick="story.wish='${w}';story.sub=null;showScene(sc,true)">${w}</button>`).join('')}</div>`
+ if(kind==='wish')return `<div class="sin" onclick="event.stopPropagation()">${plaquesHTML(story.wish,'storyWish')}`
   +(story.wish&&CAT[story.wish].length?`<div class="tiny" style="margin:8px 0 4px">조금 더 자세히 말하면? (선택 · 딱 맞는 게 없으면 안 골라도 괜찮아요)</div><div class="schips sub">${CAT[story.wish].map(x=>`<button class="${(story.sub===x||(x==='기타'&&isEtcSub(story.wish,story.sub)))?'on':''}" onclick="story.sub=(story.sub==='${x}'||('${x}'==='기타'&&isEtcSub(story.wish,story.sub)))?null:'${x}';showScene(sc,true);if(story.sub==='기타')setTimeout(()=>{const e=document.getElementById('etc-'+story.wish);e&&e.focus()},50)">${x}</button>`).join('')}</div>${isEtcSub(story.wish,story.sub)?etcBox(story.wish,story.sub,`story.sub=cleanEtc(this.value)||'기타'`):''}`:'')
   +`<button class="enter" style="margin-top:14px" ${story.wish?'':'disabled'} onclick="sc++;showScene(sc)">이 고민이야</button></div>`;
  if(kind==='name')return `<div class="sin" onclick="event.stopPropagation()"><div class="lamp" id="lamp">${lampHTML(story.name)}</div><input id="sName" class="sfield" maxlength="10" placeholder="이름 (별명도 괜찮아요)" value="${story.name}" oninput="story.name=this.value.trim();document.getElementById('sNameGo').disabled=!story.name;lamp.querySelector('.nm').outerHTML=lampName(story.name)" onkeydown="if(event.key==='Enter'&&story.name){sc++;showScene(sc)}"><button class="enter" id="sNameGo" style="margin-top:12px" ${story.name?'':'disabled'} onclick="sc++;showScene(sc)">등불에 적기</button></div>`;
