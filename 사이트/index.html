@@ -412,7 +412,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 20px;bor
 
 
 <header>
-  <a class="logo" href="#home">소원길</a>
+  <a class="logo" href="#" onclick="event.preventDefault();showCover()" title="표지로">소원길</a>
   <button class="hbtn gold" id="sajuBtn" onclick="state.result?go('result'):openSaju()">내 사주 입력</button>
 </header>
 
@@ -806,7 +806,17 @@ function nextScene(){
  if(PROLOGUE[sc]&&PROLOGUE[sc].input)return; if(sc>=PROLOGUE.length-1)return; sc++; showScene(sc)}
 function endPrologue(toSaju){localStorage.setItem('mdm_seenPrologue','1');document.getElementById('intro').classList.add('off');setTimeout(()=>document.getElementById('intro').style.display='none',600);if(toSaju)openSaju()}
 // 이미 프롤로그를 본 사람: 표지의 입장하기가 바로 홈으로
-if(localStorage.getItem('mdm_seenPrologue')){document.querySelector('#cover .enter').setAttribute('onclick','endPrologue()');document.querySelector('#cover .enter').insertAdjacentHTML('afterend','<p class="back">다시 오셨네요! <a href="#" style="color:var(--gold)" onclick="event.preventDefault();startPrologue()">프롤로그 다시 보기</a></p>')}
+function setReturning(){const en=document.querySelector('#cover .enter');en.setAttribute('onclick','endPrologue()');if(!document.querySelector('#cover .back'))en.insertAdjacentHTML('afterend','<p class="back">다시 오셨네요! <a href="#" style="color:var(--gold)" onclick="event.preventDefault();startPrologue()">프롤로그 다시 보기</a></p>')}
+if(localStorage.getItem('mdm_seenPrologue'))setReturning();
+// 상단 '소원길'을 누르면 표지로 돌아가기 (열려 있던 대화·만화·입력창은 닫음)
+function showCover(){
+ try{closeGuide()}catch(e){}try{if(typeof closeToon==='function')closeToon()}catch(e){}try{closeSaju()}catch(e){}
+ try{rT.forEach(clearTimeout)}catch(e){}const ri=document.getElementById('ritual');if(ri)ri.classList.remove('on');
+ talkTimers.forEach(clearTimeout);talkTimers=[];
+ const it=document.getElementById('intro');it.style.display='';it.classList.remove('prologue-on');void it.offsetWidth;it.classList.remove('off');
+ document.getElementById('prolog').classList.remove('on');document.getElementById('cover').style.display='';
+ if(localStorage.getItem('mdm_seenPrologue'))setReturning();
+ scrollTo(0,0)}
 </script>
 <div id="guide" onclick="guideNext()"><div class="cap" id="gcap"></div></div>
 <script>
