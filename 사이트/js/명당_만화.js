@@ -13,7 +13,19 @@ const css=`
 #toon .tbar button{min-height:38px;padding:6px 14px;border-radius:99px;border:1px solid rgba(224,178,114,.5);background:rgba(10,14,24,.7);color:#e8d9b8;font-size:13.5px;cursor:pointer}
 #toon .tbar .ep{font-family:"Gowun Batang",serif;color:#e0b272;font-size:13.5px;text-align:center;flex:1}
 #toon .strip{position:relative;width:min(448px,100%);margin:-58px auto 0;overflow:hidden;background:#0d1324}
-.old{position:relative;background:linear-gradient(#0d1324,#e8d6b0 12%,#e8d6b0 88%,#0d1324)}
+.old{position:relative;background:radial-gradient(ellipse 95% 38% at 50% 22%,rgba(224,178,114,.20),rgba(224,178,114,0) 72%),radial-gradient(ellipse 90% 40% at 50% 80%,rgba(224,178,114,.10),rgba(224,178,114,0) 70%),#0d1324}
+.old .ln small{color:#c9a46a}
+.old .ln .br{color:#f2c98a;text-shadow:0 0 18px rgba(242,201,138,.35)}
+.old .sc .pic.inkimg img.ph{filter:sepia(.55) saturate(.85) contrast(1.05) brightness(.9);mix-blend-mode:normal}
+.old .sc .pic.ink svg{filter:sepia(.5) brightness(.85);mix-blend-mode:normal;opacity:1}
+.old .sc .pic{-webkit-mask-image:radial-gradient(ellipse 72% 70% at 50% 50%,#000 55%,transparent 100%);mask-image:radial-gradient(ellipse 72% 70% at 50% 50%,#000 55%,transparent 100%)}
+/* 두루마리 카드: 이야기 문장을 한곳에 모아 끊기지 않게 */
+.old .scroll{position:relative;margin:4px 20px 34px;padding:26px 8px 18px;border-radius:6px;background:linear-gradient(rgba(242,201,138,.09),rgba(242,201,138,.03));border-top:1px solid rgba(224,178,114,.45);border-bottom:1px solid rgba(224,178,114,.45)}
+.old .scroll::before{content:"✦";position:absolute;top:-11px;left:50%;transform:translateX(-50%);padding:0 10px;background:#0d1324;color:#e0b272;font-size:14px;line-height:20px}
+.old .scroll .ln{padding:6px 18px}
+.old .scroll .ln .nr.dk{color:#f1e6cc;font-weight:400;font-size:16.5px;line-height:1.9;text-shadow:none}
+.old .scroll .ln:first-child .nr.dk{color:#f6dfae;font-size:18px}
+.old .scroll .ln:nth-child(2){transition-delay:.25s}.old .scroll .ln:nth-child(3){transition-delay:.5s}.old .scroll .ln:nth-child(4){transition-delay:.75s}
 /* 장면: 그림이 위아래로 녹아 배경과 이어진다 */
 .sc{position:relative}
 .sc .pic{position:relative;width:100%;overflow:hidden;-webkit-mask-image:linear-gradient(transparent 0,#000 16%,#000 82%,transparent 100%);mask-image:linear-gradient(transparent 0,#000 16%,#000 82%,transparent 100%)}
@@ -339,13 +351,15 @@ window.openToon=function(id,wo){after.hidden=true;
   /* 2. 도착 */
   H.push(sc(`${placePic(p,'pan')||photo('place')}<div class="sfx" style="left:8%;top:22%">${fills?'우웅…':'스윽…'}</div>${bb('범이',fills?'발밑이 따뜻해!<br>느껴져?':'공기가 달라.<br>조용하지?','left:7%;bottom:20%;--w:136px','d2')}`,'--gx:72%;--gy:45%'));
   H.push(ln(`<div class="nr">발밑이 ${fills?'따뜻하게 울렸다.':'조용히 가라앉았다.'}<br>이곳에는 오래된 이야기가 있다.</div>`));
-  /* 3. 옛이야기 (밝은 종이색으로 넘어감) */
-  const old=[ln(`<small style="color:#8a6a3a">이곳에 얽힌 이야기</small><div class="br">옛날 옛적,<br>${esc(short)}에서는</div>`),
+  /* 3. 옛이야기 (밤 배경 그대로 등불빛 + 두루마리 카드) */
+  const old=[ln(`<small>이곳에 얽힌 이야기</small><div class="br">옛날 옛적,<br>${esc(short)}에서는</div>`),
     sc(`${PLACE_B.has(p.id)?pic(`img/place/${p.id}b.jpg`,`img/place/${p.id}.jpg`,'50% 50%','inkimg'):placePic(p,'inkimg')||`<div class="pic ink">${scene(kind,el,{gx:200,gy:170,moonx:250})}</div>`}`)];
   if(say[0])old.push(ln(`<div class="nr dk">${esc(say[0])}</div>`));
   say.slice(1).forEach(s=>old.push(ln(`<div class="nr dk">${esc(s)}</div>`)));
   if(!say.length)old.push(ln(`<div class="nr dk">${esc(p.title)}</div>`));
-  H.push(`<div class="old">${old.join('')}</div>`);
+  // 이야기 문장들은 두루마리 카드 하나에 모음 (제목·그림은 그대로)
+  const isLine=h=>/class="nr dk"/.test(h)&&!/<small/.test(h),head=old.filter(h=>!isLine(h)),lines=old.filter(isLine);
+  H.push(`<div class="old">${head.join('')}${lines.length?`<div class="scroll">${lines.join('')}</div>`:''}</div>`);
   /* 4. 그래서 너한테 맞는 이유 */
   H.push(ln(`<div class="br lt">그래서,<br>너한테 맞는 거야</div>`));
   H.push(ln(`<small>${esc(subj())} 태어난 해·달·날·시를 적은 여덟 글자</small><div class="pil">${pil}</div><div class="bars5" id="toon-bars">${bars}</div><div class="nr" style="margin-top:12px;font-size:14px">점선 칸이 비어 있는 <b style="color:#f2c98a">${ELNAME[need]}</b> 기운</div>`));
