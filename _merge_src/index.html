@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@800&display=swap&text=%E7%94%B2%E4%B9%99%E4%B8%99%E4%B8%81%E6%88%8A%E5%B7%B1%E5%BA%9A%E8%BE%9B%E5%A3%AC%E7%99%B8%E5%AD%90%E4%B8%91%E5%AF%85%E5%8D%AF%E8%BE%B0%E5%B7%B3%E5%8D%88%E6%9C%AA%E7%94%B3%E9%85%89%E6%88%8C%E4%BA%A5" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@700;800&family=Gowun+Batang&display=swap" rel="stylesheet">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>소원길 — 내 사주에 맞는 명당 찾기</title>
+<style>
+:root{--bg:#0d1216;--panel:#161e24;--panel2:#1d272e;--line:#2a3640;--text:#ece6d6;--muted:#9aa3a8;--gold:#e0b272;
+--wood:#6fbf73;--fire:#e2725b;--earth:#d9b45a;--metal:#cfd6dc;--water:#5aa6e0;--r:14px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;line-height:1.6}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit}
+/* header */
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:12px 20px;background:rgba(13,18,22,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.logo{font-weight:800;font-size:20px;color:var(--gold);letter-spacing:.06em;text-decoration:none;margin-right:auto}
+.logo img{display:block;height:40px;width:auto;filter:drop-shadow(0 0 6px rgba(224,178,114,.35))}
+@media (max-width:600px){.logo img{height:36px}}
+.hbtn{background:none;border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:14px}
+.hbtn.gold{background:var(--gold);color:#1b1408;border-color:var(--gold);font-weight:700}
+main{max-width:1100px;margin:0 auto;padding:20px 20px 120px}
+.view{display:none;animation:fade .25s}.view.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+h1{font-size:clamp(22px,4vw,30px);margin:0 0 6px;line-height:1.3}h2{font-size:18px;margin:28px 0 12px}
+.sub{color:var(--muted);margin:0 0 18px}.muted{color:var(--muted);font-size:14px}.tiny{color:var(--muted);font-size:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:11px 16px;font-size:15px;min-height:44px;text-decoration:none}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#1b1408;font-weight:700}.btn.block{width:100%}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.el{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font-size:13px;font-weight:700;color:#111}
+.el.木{background:var(--wood)}.el.火{background:var(--fire)}.el.土{background:var(--earth)}.el.金{background:var(--metal)}.el.水{background:var(--water)}
+.chip{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:999px;padding:2px 9px;margin:2px 4px 2px 0;color:var(--muted)}
+.banner{border:1px dashed var(--gold);color:var(--gold);border-radius:10px;padding:8px 12px;font-size:13px;margin-bottom:16px}
+/* home */
+.hero{display:grid;grid-template-columns:1fr;gap:20px;align-items:center;margin:10px 0 26px}
+.hero .cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.guides{display:flex;gap:12px}
+.guide{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px;text-align:center}
+.face{width:64px;height:64px;border-radius:50%;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;font-size:28px;background:var(--panel2);border:1px solid var(--gold)}
+.filters{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px}
+.filters button{flex:none;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:14px}
+.filters button.on{border-color:var(--gold);color:var(--gold)}
+.mapwrap{display:grid;grid-template-columns:2fr 1fr;gap:16px}
+.map{position:relative;min-height:440px;border-radius:var(--r);border:1px solid var(--line);background:radial-gradient(ellipse at 40% 55%,#1c2a33,#10171c 70%);overflow:hidden}
+.map .lbl{position:absolute;color:#3c4a54;font-size:22px;font-weight:800;letter-spacing:.3em}
+.pin{position:absolute;transform:translate(-50%,-50%);border:none;background:none;padding:0}
+.pin .el{box-shadow:0 0 0 4px rgba(0,0,0,.35);transition:transform .15s}.pin:hover .el,.pin.on .el{transform:scale(1.3)}
+.pin.dim{opacity:.2}
+.list{display:flex;flex-direction:column;gap:8px;max-height:440px;overflow:auto}
+.item{display:flex;gap:10px;align-items:center;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%}
+.item.on{border-color:var(--gold)}.item b{display:block;font-size:15px}
+/* sheet */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:40;display:none}.scrim.on{display:block}
+.sheet{position:fixed;z-index:41;right:0;top:0;bottom:0;width:min(440px,100%);background:var(--panel);border-left:1px solid var(--line);transform:translateX(100%);transition:transform .25s;overflow:auto;padding:20px 20px 40px}
+.sheet.on{transform:none}
+.sheet .close{position:absolute;right:14px;top:12px;background:none;border:none;font-size:26px;color:var(--muted)}
+.ph{background:var(--panel2);border:1px dashed var(--line);border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:13px;min-height:160px;margin:10px 0}
+.kv{border-top:1px solid var(--line);padding:12px 0}.kv .k{font-size:12px;color:var(--gold);margin-bottom:2px}
+/* ===== 장소 상세: 밤하늘 + 금테 사진 + 오행 도장 + 양피지 이야기 + 범이 말풍선 ===== */
+#sheet{background:radial-gradient(120% 50% at 50% 0,#1a2440 0,#0e1424 55%,#0b0f1a 100%);border-color:rgba(224,178,114,.35)}
+#sheet .close{z-index:3;width:38px;height:38px;border-radius:50%;background:rgba(8,11,20,.65);color:#f3e3bf;font-size:22px;line-height:1;display:flex;align-items:center;justify-content:center;right:12px;top:12px;cursor:pointer}
+.ps-hero{margin:-20px -20px 0;position:relative;height:clamp(190px,30vh,250px);overflow:hidden;border-bottom:1.5px solid rgba(224,178,114,.6)}
+.ps-hero img{width:100%;height:100%;object-fit:cover;display:block}
+.ps-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,15,26,0) 40%,rgba(11,15,26,.9));pointer-events:none}
+.ps-hero .cr{position:absolute;right:10px;bottom:8px;z-index:2;font-size:10.5px;color:#d9cfb8;text-decoration:none;max-width:58%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ps-hero .art{position:absolute;inset:0;background:linear-gradient(160deg,var(--c1),var(--c2))}
+.ps-hero .art svg{position:absolute;left:0;right:0;bottom:0;width:100%;height:62%}
+.ps-hero .art span{position:absolute;right:9%;top:12%;font:800 100px 'M PLUS Rounded 1c',serif;color:rgba(255,255,255,.13)}
+.art.e-木{--c1:#2f5a3a;--c2:#0f1d18}.art.e-火{--c1:#6a2b33;--c2:#1a0f14}.art.e-土{--c1:#6a5226;--c2:#1a150c}.art.e-金{--c1:#4a5058;--c2:#14171b}.art.e-水{--c1:#22406a;--c2:#0c1424}
+.ps-head{display:flex;gap:10px;align-items:center;margin:-34px 0 4px;position:relative;z-index:2}
+.ps-seal{flex:none;width:68px;height:68px;display:flex;align-items:center;justify-content:center;font:800 40px 'M PLUS Rounded 1c','Nanum Myeongjo',sans-serif;color:var(--c);-webkit-text-stroke:.16em #fff;paint-order:stroke fill;filter:drop-shadow(0 0 5px rgba(255,255,255,.6)) drop-shadow(0 0 12px var(--c));background:radial-gradient(circle,rgba(11,15,26,.92) 52%,rgba(11,15,26,0) 70%);border-radius:50%}
+.ps-seal.e-木{--c:#5cb86a}.ps-seal.e-火{--c:#e8667a}.ps-seal.e-土{--c:#e0a94a}.ps-seal.e-金{--c:#9aa6b2}.ps-seal.e-水{--c:#4f8fd6}
+.ps-reg{font-size:12.5px;color:#c9b48a;letter-spacing:.06em;margin-top:34px}
+.ps-name{font-family:'Nanum Myeongjo',serif;font-weight:800;font-size:clamp(22px,6vw,26px);color:#f3e3bf;margin:2px 0 0;line-height:1.25}
+.ps-chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 2px}
+.ps-chips span{font-size:12.5px;padding:3px 11px;border-radius:99px;border:1px solid rgba(224,178,114,.35);color:#c9bfa6}
+.ps-chips span.on{background:var(--gold);color:#1b1408;border-color:var(--gold);font-weight:700}
+.ps-title{font-family:'Gowun Batang',serif;font-size:19px;color:var(--gold);margin:16px 0 12px;text-align:center;text-wrap:balance}
+.ps-why{font-size:13px;color:#e8dcc0;background:rgba(224,178,114,.1);border:1px solid rgba(224,178,114,.3);border-radius:10px;padding:8px 12px;margin-bottom:12px}
+.ps-card{background:radial-gradient(ellipse at 50% 35%,#fbf1d6,#ecdcb4);color:#3a2a14;border:1px solid #c9a35f;border-radius:14px;padding:16px 18px;box-shadow:0 6px 20px rgba(0,0,0,.45)}
+.ps-card h3{font-family:'Gowun Batang',serif;font-size:12.5px;color:#8a6a3a;letter-spacing:.25em;margin:0 0 8px;text-align:center;font-weight:400}
+.ps-card p{margin:0;font-family:'Gowun Batang',serif;font-size:15.5px;line-height:1.8}
+.ps-card small{display:block;margin-top:8px;color:#7b6a52;font-size:11.5px;line-height:1.5}
+.ps-talk{display:flex;gap:10px;align-items:flex-start;margin:18px 0 14px}
+.ps-talk .pt{flex:none;width:62px;text-align:center}
+.ps-talk .pt img{width:58px;height:58px;border-radius:50%;object-fit:cover;border:2px solid #c9a35f;background:#f6ecd2;display:block;margin:0 auto}
+.ps-talk .pt i{display:block;font-style:normal;font-size:11.5px;color:#f0d9a8;margin-top:3px}
+.ps-talk .pb{position:relative;flex:1;background:#f6ecd2;color:#3a2a14;border-radius:16px;padding:12px 14px;font-size:14.5px;line-height:1.65;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.ps-talk .pb::before{content:"";position:absolute;left:-7px;top:20px;border:8px solid transparent;border-right-color:#f6ecd2;border-left:0}
+.ps-talk .pb b{display:block;font-size:12px;color:#9b3a1e;margin-bottom:3px}
+.ps-more{margin:0 0 12px;border:1px solid rgba(224,178,114,.25);border-radius:12px;padding:0 14px}
+.ps-more summary{cursor:pointer;padding:11px 0;color:#e0b272;font-size:14px;min-height:44px;box-sizing:border-box}
+.ps-more div{font-size:14px;line-height:1.65;color:#d9d1bd;padding:0 0 12px}
+.ps-more div b{display:block;color:#c9a46c;font-size:12px}
+.ps-info>div{border-top:1px solid rgba(224,178,114,.18);padding:12px 0}
+.ps-info h4{margin:0 0 3px;font-size:12.5px;color:var(--gold);font-weight:700}
+.ps-info p{margin:0;font-size:14.5px;line-height:1.7;color:#e3dccb}
+.ps-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}.ps-tags span{font-size:13.5px;padding:4px 12px;border-radius:99px;background:rgba(224,178,114,.12);color:#f0d9a8;border:1px solid rgba(224,178,114,.3)}
+.ps-note{font-size:11.5px;color:#8f978f;line-height:1.6;margin:4px 0}
+#sheet .btn:not(.gold){background:rgba(10,14,24,.6);border-color:rgba(224,178,114,.5);color:#e0b272;border-radius:99px}#sheet .btn.gold{border-radius:99px}
+@media (max-width:760px){.ps-hero{border-radius:18px 18px 0 0}}
+/* modal */
+.modal{position:fixed;z-index:50;inset:0;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.7)}
+.modal.on{display:flex}
+.dialog{background:var(--panel);border:1px solid var(--gold);border-radius:18px;padding:22px;width:min(480px,100%);max-height:92vh;overflow:auto}
+.steps{display:flex;gap:6px;margin-bottom:14px}.steps i{flex:1;height:4px;border-radius:4px;background:var(--line)}.steps i.on{background:var(--gold)}
+label.f{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}
+input[type=date],select{width:100%;background:#0f161b;border:1px solid var(--line);color:var(--text);padding:12px;border-radius:10px;font-size:16px;min-height:46px}
+.check{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px;color:var(--muted)}
+.wishes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.wishes button{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 4px;font-size:14px}
+.wishes .rk{position:absolute;top:-7px;left:-7px;width:20px;height:20px;border-radius:50%;background:var(--gold);color:#1b1408;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.wishes button.on{border-color:var(--gold);color:var(--gold);background:#2a2416}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.grow{flex:1}
+/* result */
+.talk{display:flex;gap:12px;align-items:flex-start;margin:10px 0}
+.talk .face{width:48px;height:48px;font-size:22px;margin:0;flex:none}
+.bubble{background:var(--panel2);border:1px solid var(--line);border-radius:4px 14px 14px 14px;padding:10px 14px}
+.bubble b{color:var(--gold);font-size:13px;display:block}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.pcard{display:flex;flex-direction:column;gap:6px}
+.pcard .rank{font-size:12px;color:var(--gold)}
+.pcard h3{margin:0;font-size:17px}
+.why{background:#11181d;border-radius:10px;padding:8px 10px;font-size:13px}
+.rx{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center}
+.swatch{width:84px;height:84px;border-radius:18px;border:2px solid var(--line)}
+.toon{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.cut{background:#f3ede0;color:#222;border-radius:8px;aspect-ratio:1/1.1;padding:8px;display:flex;flex-direction:column;font-size:12px}
+.cut .art{flex:1;border-radius:6px;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#8a7f6a;text-align:center;background:#e8e0cf}
+.cut .art img{width:100%;height:100%;object-fit:cover;display:block}
+.cut .line{margin-top:6px;font-weight:600}
+.caution li{margin:4px 0}
+/* 3D */
+.stage{position:fixed;inset:0;z-index:30;background:radial-gradient(circle at 50% 65%,#24404d,#081014 75%);display:none}
+.stage.on{display:block}
+.stage .center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--muted);text-align:center;padding:20px}
+.hud{position:absolute;display:flex;gap:8px;align-items:center}
+.hud.tl{top:max(14px,env(safe-area-inset-top));left:14px}.hud.tr{top:max(14px,env(safe-area-inset-top));right:14px}
+.hud.bottom{left:0;right:0;bottom:max(18px,env(safe-area-inset-bottom));justify-content:center}
+.hud .btn{background:rgba(22,30,36,.85)}
+.npc{position:absolute;left:50%;bottom:110px;transform:translateX(-50%);width:min(520px,90%)}
+.chatp{position:absolute;right:14px;top:70px;bottom:90px;width:min(340px,calc(100% - 28px));background:rgba(22,30,36,.95);border:1px solid var(--line);border-radius:14px;padding:12px;display:none;flex-direction:column}
+.chatp.on{display:flex}
+.msgs{flex:1;overflow:auto}.msg{background:var(--panel2);border-radius:10px;padding:7px 10px;margin:6px 0;font-size:14px;max-width:85%}.msg.me{margin-left:auto;background:#3a3220}
+.chatp input{flex:1;background:#0f161b;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px;font-size:15px}
+.progress{width:min(320px,80%);height:8px;background:#1d272e;border-radius:99px;overflow:hidden;margin:14px 0}.progress i{display:block;height:100%;width:0;background:var(--gold);transition:width 1.2s}
+.buff{font-size:clamp(26px,6vw,40px);color:var(--gold);font-weight:800;text-shadow:0 0 24px rgba(224,178,114,.6)}
+/* share card */
+.share{max-width:360px;margin:0 auto;background:linear-gradient(160deg,#1d2a33,#0f161b);border:1px solid var(--gold);border-radius:20px;padding:18px;text-align:center}
+footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 20px;border-top:1px solid var(--line)}
+.hero>*,.mapwrap>*,.grid3>*{min-width:0}html,body{overflow-x:hidden}
+@media(max-width:820px){
+  .hero,.mapwrap{grid-template-columns:1fr}.grid3{grid-template-columns:1fr}
+  .map{min-height:340px}.list{max-height:none}
+  .wishes{grid-template-columns:repeat(4,1fr)}.toon{grid-template-columns:repeat(2,1fr)}
+  .sheet{top:auto;height:86vh;width:100%;border-left:none;border-top:1px solid var(--line);border-radius:18px 18px 0 0;transform:translateY(100%)}
+  .sheet.on{transform:none}
+  header{padding:10px 14px}.hbtn{padding:6px 11px;font-size:13px}
+}
+
+/* ===== 표지 + 프롤로그 ===== */
+#intro{position:fixed;inset:0;z-index:200;background:radial-gradient(ellipse at 50% 30%,#1b2440 0%,#0b0f1c 55%,#05070d 100%);display:flex;align-items:center;justify-content:center;overflow:hidden;transition:opacity .6s}
+#intro.off{opacity:0;pointer-events:none}
+.stars{position:absolute;inset:0;background-image:radial-gradient(1.5px 1.5px at 20% 30%,#fff,transparent),radial-gradient(1px 1px at 70% 20%,#fff,transparent),radial-gradient(1.2px 1.2px at 40% 70%,#fff,transparent),radial-gradient(1px 1px at 85% 60%,#fff,transparent),radial-gradient(1.5px 1.5px at 10% 80%,#fff,transparent),radial-gradient(1px 1px at 55% 45%,#fff,transparent),radial-gradient(1px 1px at 30% 10%,#fff,transparent),radial-gradient(1.3px 1.3px at 90% 85%,#fff,transparent);opacity:.7;animation:tw 4s ease-in-out infinite alternate}
+@keyframes tw{to{opacity:.35}}
+.moon{display:none;position:absolute;top:6%;left:50%;width:min(36vw,220px);aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle at 40% 38%,#fff6dc,#f0d79c 45%,#c9a35f 80%);box-shadow:0 0 80px 20px rgba(240,215,156,.35)}
+.hills{display:none;position:absolute;left:0;right:0;bottom:0;height:34%;background:linear-gradient(#0c1424,#05070d);clip-path:polygon(0 45%,12% 30%,25% 48%,38% 22%,52% 44%,66% 18%,80% 40%,92% 28%,100% 38%,100% 100%,0 100%)}
+.cover{position:relative;text-align:center;padding:24px;margin-top:26vh}
+.cover h1{font-size:clamp(44px,11vw,84px);margin:0;color:var(--gold);letter-spacing:.12em;text-shadow:0 0 30px rgba(224,178,114,.5)}
+.cover p{color:#cfd4dc;margin:6px 0 26px}
+.cover .duo{display:flex;gap:28px;justify-content:center;margin-bottom:22px;font-size:13px;color:var(--muted)}
+.cover .duo span{display:flex;flex-direction:column;align-items:center;gap:4px}
+.cover .duo i{font-style:normal;width:54px;height:54px;border-radius:50%;border:1px solid var(--gold);display:flex;align-items:center;justify-content:center;font-size:24px;background:rgba(0,0,0,.35)}
+.enter{font-size:18px;padding:14px 44px;border-radius:99px;background:var(--gold);color:#1b1408;border:0;font-weight:800;cursor:pointer;box-shadow:0 0 30px rgba(224,178,114,.45);animation:pulse 2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 50px rgba(224,178,114,.75)}}
+.prolog{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 20px 9vh;cursor:pointer}
+.prolog.on{display:flex}
+.scene{position:absolute;inset:0;opacity:0;transition:opacity .8s}.scene.on{opacity:1}
+/* 컷 1: 반복 영상 배경 (아래쪽은 내레이션이 잘 보이게 살짝 어둡게) */
+.scene .sv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%}
+.scene[data-s="0"]::after,.scene[data-s="1"]::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(5,8,16,.15),rgba(5,8,16,0) 40%,rgba(5,8,16,.55))}
+.orb{position:absolute;border-radius:50%;filter:blur(1px);animation:float 3s ease-in-out infinite alternate}
+@keyframes float{to{transform:translateY(-12px)}}
+.o-wood{background:#5fc27a;box-shadow:0 0 24px #5fc27a}.o-fire{background:#ef6a5a;box-shadow:0 0 24px #ef6a5a}.o-earth{background:#e8c35a;box-shadow:0 0 24px #e8c35a}.o-metal{background:#f2f2f2;box-shadow:0 0 24px #fff}.o-water{background:#5aa0ef;box-shadow:0 0 24px #5aa0ef}
+.me{position:absolute;left:50%;top:40%;width:26px;height:26px;margin-left:-13px;border-radius:50%;background:#cfe7ff;box-shadow:0 0 30px #9fd0ff;animation:blink 1.4s infinite}
+@keyframes blink{50%{opacity:.25}}
+.cap{position:relative;max-width:560px;width:100%;text-align:center}
+.cap .nar{font-size:clamp(17px,4.4vw,21px);line-height:1.6;margin-bottom:14px;color:#f3ecd9}
+.cap .nar b{color:var(--gold)}
+.talk{background:rgba(10,14,24,.82);border:1px solid rgba(224,178,114,.5);border-radius:14px;padding:10px 14px;margin:8px 0;text-align:left;font-size:15px;opacity:0;transform:translateY(8px);transition:.4s}
+.talk.show{opacity:1;transform:none}
+.talk b{color:var(--gold);margin-right:6px}
+.skip{position:absolute;right:18px;top:18px;background:rgba(0,0,0,.55);border:1px solid rgba(224,178,114,.6);color:#f3ecd9;border-radius:99px;padding:9px 18px;font-size:15px;cursor:pointer;z-index:5}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:12px}.dots i{width:6px;height:6px;border-radius:50%;background:#4a5560}.dots i.on{background:var(--gold)}
+.tapnote{font-size:12px;color:var(--muted);margin-top:8px}
+
+/* 표지 그림 (배경 E + 장식 로고) */
+.coverbg{position:absolute;inset:0;background:url(img/cover_bg.jpg) 22% center/cover no-repeat;transition:opacity .8s}
+.coverbg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 70%,rgba(8,8,24,.75))}
+#intro.prologue-on .coverbg{opacity:.18}
+.cover{position:absolute;margin:0;right:3%;top:3%;bottom:6%;width:46%;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0}
+.cover .logo-art{width:min(100%,560px);margin-bottom:-6px;filter:drop-shadow(0 6px 10px rgba(10,5,30,.6))}
+.cover .sub{color:#ffe7a8;font-size:clamp(12px,1.4vw,17px);letter-spacing:.5em;font-weight:700;text-shadow:0 0 10px rgba(0,0,0,.8)}
+.cover .hook{color:#fff;font-size:clamp(18px,2vw,26px);line-height:1.45;font-weight:700;margin:10px 0 0;text-shadow:0 2px 10px #000}
+.cover .enter{margin-top:auto;background:rgba(20,16,40,.72);color:#ffe7a8;border:1px solid #ffe7a8;box-shadow:0 0 24px rgba(255,210,120,.45)}
+.cover .back{margin:10px 0 0;font-size:15px;color:#cfd4dc}
+@media (max-width:760px){
+ .coverbg{background-position:18% center}
+ .cover{left:0;right:0;width:auto;top:2%;bottom:5%;padding:0 16px}
+ .cover .logo-art{width:min(86vw,420px)}
+ .cover .hook{font-size:19px}
+}
+
+/* 게임풍 지도 */
+.gwrap{min-height:520px;border:1px solid #6b5a8a;background:#0b0d26;box-shadow:inset 0 0 60px rgba(0,0,0,.6),0 0 0 1px rgba(233,199,123,.25)}
+#map-canvas{position:absolute;inset:0}
+.gmap{width:100%;height:100%;display:block;touch-action:none;cursor:grab;user-select:none}
+.gmap.grab{cursor:grabbing}
+.gm-reg{transition:fill .2s}.gm-reg:hover{fill:#9cc985}
+.gm-prov{fill:#fff4d2;font-weight:900;text-anchor:middle;letter-spacing:.2em;paint-order:stroke;stroke:#1b2a2a;stroke-width:5px;opacity:.85}
+.gm-prov.dj{fill:#ffe39a}
+.gm-dist{fill:#eaf4e4;font-weight:700;text-anchor:middle;paint-order:stroke;stroke:#1b2a2a;stroke-width:3px;opacity:0;transition:opacity .2s}
+.zoomed .gm-dist{opacity:.9}.zoomed .gm-prov{opacity:.35}
+.gm-pin{cursor:pointer;transition:opacity .2s}.gm-pin.dim{opacity:.18}
+.gm-pin:hover path{fill:#fff}
+.gm-pt{text-anchor:middle;font-weight:900;fill:#1a1a1a;pointer-events:none}
+.gm-rank{text-anchor:middle;font-size:12px;font-weight:900;fill:#2a1c06}
+.gctl{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:6px;align-items:center;z-index:2}
+.gctl button{width:38px;height:38px;border-radius:12px;border:1px solid #e9c77b;background:rgba(20,16,50,.85);color:#ffe7a8;font-size:20px;cursor:pointer}
+.gctl span{font-size:11px;color:#cfd4dc}
+.glegend{position:absolute;left:12px;bottom:10px;font-size:12px;color:#e6e0f0;background:rgba(10,10,30,.7);padding:5px 10px;border-radius:99px;display:flex;align-items:center;gap:6px}
+.glegend .dot{width:10px;height:10px;border-radius:50%;display:inline-block}.glegend .dot.rec{background:#e9c77b;box-shadow:0 0 8px #e9c77b}.glegend .dot.dash{border:1.5px dashed #e9c77b;margin-left:8px}
+@media (max-width:760px){.gwrap{min-height:0;height:330px}}
+
+/* 진행판 */
+.gboard{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:2;display:flex;gap:4px;padding:6px;border-radius:99px;background:rgba(14,12,40,.88);border:1.5px solid #e9c77b;box-shadow:0 0 18px rgba(233,199,123,.35),inset 0 0 12px rgba(0,0,0,.6)}
+.gb-cell{display:flex;align-items:center;gap:8px;padding:4px 14px;border-radius:99px;background:rgba(255,255,255,.04)}
+.gb-k{font-size:11px;color:#cfc6e6;line-height:1.2;white-space:nowrap}
+.gb-v{font-size:22px;font-weight:900;color:#ffe39a;font-variant-numeric:tabular-nums}.gb-v small{font-size:12px;color:#b8b0d0;font-weight:600}
+.gb-orbs{display:flex;gap:3px}
+.gb-orb{width:20px;height:20px;border-radius:50%;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;color:#111;opacity:.22;filter:grayscale(1)}
+.gb-orb.on{opacity:1;filter:none;box-shadow:0 0 10px currentColor}
+.gb-orb.木{background:var(--wood);color:#1d3a1e}.gb-orb.火{background:var(--fire);color:#3a140c}.gb-orb.土{background:var(--earth);color:#3a2a08}.gb-orb.金{background:var(--metal);color:#2a2f33}.gb-orb.水{background:var(--water);color:#0c2440}
+.gb-t{font-size:13px;font-weight:800;color:#ffe7a8;white-space:nowrap}
+.gctl{top:12px}
+@media (max-width:760px){.gboard{left:8px;right:8px;transform:none;justify-content:space-between;border-radius:16px;gap:2px;padding:4px}.gb-cell{padding:3px 6px;gap:5px;flex-direction:column;border-radius:12px;flex:1}.gb-k{max-width:none;font-size:10px}.gb-v{font-size:16px}.gb-orb{width:14px;height:14px;font-size:8px}.gb-t{font-size:11px;white-space:normal;text-align:center}.gctl{top:70px}}
+
+.recnote small{font-weight:500;color:#cfc6e6;font-size:12px}
+.recnote{color:#ffe39a;font-weight:800;align-self:center;margin-right:6px}
+.filters .allbtn{border-color:#e9c77b;color:#1b1408;background:#e9c77b;font-weight:800}
+.item.rec{border-color:#e9c77b;box-shadow:0 0 12px rgba(233,199,123,.25)}
+.item .rk{font-style:normal;display:inline-flex;width:18px;height:18px;border-radius:50%;background:#e9c77b;color:#2a1c06;font-size:11px;font-weight:900;align-items:center;justify-content:center;margin-right:6px;vertical-align:1px}
+.areachips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}
+.areachips button{padding:8px 14px;border-radius:99px;border:1px solid #3a3f4a;background:#12161c;color:#e6e6e6;font-weight:700;cursor:pointer}
+.areachips button.on{background:#e9c77b;border-color:#e9c77b;color:#1b1408}
+.gb-orb.big{width:26px;height:26px;font-size:13px;animation:gbp 1.8s ease-in-out infinite}
+@keyframes gbp{50%{box-shadow:0 0 18px currentColor}}
+.gb-ok{color:#7fe0a0}.gb-no{color:#b8b0d0;font-weight:600}
+.gb-go{white-space:nowrap;background:#e9c77b;color:#1b1408;border:0;border-radius:99px;padding:5px 10px;font-weight:800;font-size:12px;cursor:pointer}
+.filters:has(.frow){flex-direction:column;align-items:stretch;gap:6px}
+.frow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%}.frow+.frow{margin-top:6px}.fk{font-size:12px;color:#aab;width:34px}
+
+/* 옛 지도 스타일 */
+.gwrap{background:#0c1526;border:0;border-radius:6px;box-shadow:0 0 0 2px #2a2a2e,0 0 0 4px #9aa3ad,0 0 0 6px #2a2a2e,0 10px 30px rgba(0,0,0,.6)}
+.gwrap::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 70px 18px rgba(5,8,16,.85);border-radius:6px;z-index:1}
+.gframe{position:absolute;left:0;right:0;top:0;height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;z-index:2;pointer-events:none;background:linear-gradient(#1a1d24,#2b2f37 60%,transparent);border-bottom:2px solid #9aa3ad}
+.gsun,.gmoon{font-size:26px;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid #9aa3ad;background:#14171d}
+.gsun{color:#e9c45a;text-shadow:0 0 10px #e9c45a}.gmoon{color:#dfe6ee;text-shadow:0 0 10px #c9d6e6}
+.gtitle{position:absolute;left:50%;top:6px;transform:translateX(-50%);padding:6px 26px 8px;border-radius:40px;border:2px solid #9aa3ad;background:radial-gradient(#f2f0ea,#cfd3d8);color:#2b3440;font-family:"Nanum Myeongjo","Noto Serif KR",serif;font-weight:900;font-size:20px;letter-spacing:.3em;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,.5)}
+.gtitle small{display:block;font-size:9px;letter-spacing:.35em;color:#6b7480;font-weight:700}
+.gm-prov{fill:#5a3f1e;stroke:#f1e2bf;stroke-width:4px;font-family:"Nanum Myeongjo","Noto Serif KR",serif;letter-spacing:.5em;opacity:.8}
+.gm-prov.dj{fill:#8a5512}
+.gm-dist{fill:#4a3620;stroke:#f1e2bf;font-family:"Nanum Myeongjo","Noto Serif KR",serif}
+.gm-reg:hover{fill:#fff3cf;fill-opacity:.6}
+.gm-pin path{fill:#fbf1d6;stroke:#8a6a2a}
+.gctl{top:66px}.gctl button{border-color:#9aa3ad;background:rgba(20,23,29,.9);color:#e6e9ee}
+.gboard{top:auto;bottom:12px;left:auto;right:12px;transform:none;border-color:#9aa3ad}
+@media (max-width:760px){.gtitle{font-size:15px;padding:4px 16px 6px}.gsun,.gmoon{width:30px;height:30px;font-size:18px}.gboard{left:auto;right:8px;bottom:8px}.gctl{top:62px}}
+.fsearch{flex:1;max-width:340px;padding:8px 12px;border-radius:99px;border:1px solid #3a3f4a;background:#12161c;color:#eee}
+.chip.on{border-color:#e9c77b;color:#ffe39a}
+
+/* 표지 제목 글자: 금빛 명조 + 보라 별빛 (예전 제목 그림과 같은 느낌) */
+.cover .logo-word{margin:.5vh auto 3vh;font-family:"Nanum Myeongjo",serif;font-weight:800;font-size:clamp(76px,17vw,168px);line-height:1;letter-spacing:.04em;display:flex;justify-content:center;gap:.06em;color:#dca865;background:linear-gradient(180deg,#f3cf8e 0%,#dca865 55%,#b98443 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 6px 10px rgba(10,5,30,.6))}
+.cover .logo-word span{position:relative}
+.cover .logo-img{margin:-1vh auto 1.5vh;line-height:0}.cover .logo-img img{width:min(600px,84vw);height:auto;filter:drop-shadow(0 6px 14px rgba(10,5,30,.55))}
+.cover .logo-word span::after{content:"✦";position:absolute;left:50%;bottom:.02em;transform:translateX(-50%);font-size:.18em;-webkit-text-fill-color:#b77ad8;color:#b77ad8;filter:drop-shadow(0 0 6px rgba(183,122,216,.8))}
+/* 사주 입력 뒤 캐릭터 추천 대화 */
+/* 추천 대화: 앞 장면(만세력·나침반)과 같은 초상화 + 말풍선. 위쪽은 지도가 보이게 비워 둠 */
+#guide{position:fixed;inset:0;z-index:150;display:none;flex-direction:column;justify-content:flex-end;align-items:center;padding:0 18px;background:linear-gradient(180deg,rgba(5,7,13,0) 22%,rgba(5,7,13,.88) 46%,rgba(5,7,13,.97) 100%);cursor:pointer}
+#guide.on{display:flex}
+/* 추천 대화 위 장소 사진 (사진 있는 40곳만) */
+#gphoto{position:relative;width:min(560px,100%);margin:0 0 10px;border-radius:16px;overflow:hidden;border:1.5px solid rgba(224,178,114,.7);box-shadow:0 10px 30px rgba(0,0,0,.55);background:#0b1020;cursor:default;animation:gp_in .6s ease}
+#gphoto[hidden]{display:none}
+#gphoto img{display:block;width:100%;height:min(30vh,240px);object-fit:cover}
+#gphoto figcaption{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:flex-end;gap:8px;padding:22px 12px 8px;background:linear-gradient(transparent,rgba(5,7,13,.85))}
+#gphoto b{font-family:"Gowun Batang",serif;color:#f3e3bf;font-size:16px;text-shadow:0 1px 4px #000}
+#gphoto a{flex:none;max-width:55%;font-size:10.5px;color:#d9cfb8;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@keyframes gp_in{from{opacity:0;transform:translateY(-8px)}}
+#guide .gnum{display:inline-block;font-size:13px;color:#1b1408;background:var(--gold);border-radius:99px;padding:3px 12px;font-weight:700;margin-bottom:8px}
+#guide .gbtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#guide .gbtns button{flex:1;min-width:130px;max-width:240px;min-height:46px;padding:10px 16px;border-radius:99px;font-weight:700;font-size:15px;cursor:pointer;border:1px solid var(--gold);background:rgba(10,14,24,.85);color:var(--gold)}
+#guide .gbtns button.go{background:var(--gold);color:#1b1408}
+#guide .glinks{display:flex;gap:14px;justify-content:center;margin-top:6px}
+#guide .gskip{background:none;border:0;color:#e8dfc8;font-size:16px;cursor:pointer;text-decoration:underline;min-height:40px;padding:4px 8px}
+
+/* 스토리 입력 */
+.sin{transition:opacity .4s;margin-top:10px}
+.schips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.schips button{padding:8px 16px;border-radius:99px;border:1px solid rgba(224,178,114,.6);background:rgba(10,14,24,.7);color:#f3ecd9;cursor:pointer;font-size:15px}
+.schips.sub button{font-size:13px;padding:6px 12px}
+.schips button.on{background:var(--gold);color:#1b1408;font-weight:700}
+.sfield{display:block;width:100%;max-width:320px;margin:8px auto 0;padding:12px;border-radius:12px;border:1px solid rgba(224,178,114,.6);background:rgba(10,14,24,.85);color:#f3ecd9;font-size:16px;text-align:center}
+.enter:disabled{opacity:.4;animation:none;cursor:default}
+.lamp{width:54px;min-height:70px;padding:6px 0;box-sizing:border-box;margin:0 auto 6px;border-radius:40% 40% 30% 30%;border:2px solid #7a5a2e;background:#2a2116;display:flex;align-items:center;justify-content:center;transition:.6s}
+.lamp.lit{background:radial-gradient(circle,#ffd98a,#e0863a 70%);box-shadow:0 0 40px 10px rgba(255,170,80,.55)}
+@font-face{font-family:'Shilla';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2206-02@1.0/Shilla_CultureB-Bold.woff2') format('woff2');font-weight:700;font-display:swap}
+.lamp span{font-family:'Shilla','Nanum Myeongjo',serif;font-size:17px;line-height:1.05;color:#3a1d00;font-weight:700;writing-mode:vertical-rl;white-space:nowrap}
+#sName{font-family:'Shilla','Nanum Myeongjo',serif;font-weight:700;font-size:19px}
+/* 만세력·나침반 의식 */
+#ritual{position:fixed;inset:0;z-index:180;display:none;align-items:center;justify-content:flex-end;flex-direction:column;padding:0 18px 7vh;background:radial-gradient(ellipse at 50% 30%,#1b2440 0%,#0b0f1c 60%,#05070d 100%);cursor:pointer}
+#ritual.on{display:flex}
+#ritual .rstage{position:absolute;top:8vh;left:0;right:0;display:flex;justify-content:center}
+.hanji{background:#efe4c8;color:#1d140b;border-radius:6px;padding:18px 22px;display:flex;gap:18px;box-shadow:0 8px 30px rgba(0,0,0,.6);font-family:'Nanum Myeongjo',serif}
+.hanji div{text-align:center;font-size:30px;line-height:1.25;opacity:0;transition:opacity .6s}
+.hanji div.show{opacity:1}.hanji small{display:block;font-size:11px;color:#6b5a40;margin-top:4px}
+/* 해·달·날·시 여덟 글자: 둥글고 굵은 한자 + 흰 테두리 + 오행 색 빛번짐 */
+.hanji:not(.bars){background:none;box-shadow:none;padding:14px 6px 6px;gap:clamp(10px,4vw,22px);position:relative}
+.hanji:not(.bars) div{font-size:clamp(44px,12.5vw,60px);line-height:1.12;transform:translateY(8px) scale(.85);transition:opacity .6s,transform .6s cubic-bezier(.3,1.6,.6,1)}
+.hanji:not(.bars) div.show{transform:none}
+.hanji:not(.bars) small{font-family:"Gowun Batang",serif;font-size:13px;color:#e8dcc0;letter-spacing:.2em;margin-top:8px}
+.hj{display:block;font-family:'M PLUS Rounded 1c','Nanum Myeongjo',sans-serif;font-weight:800;font-style:normal;color:var(--c,#e8667a);-webkit-text-stroke:.16em #fff;paint-order:stroke fill;filter:drop-shadow(0 0 5px rgba(255,255,255,.6)) drop-shadow(0 0 12px var(--c,#e8667a))}
+.e-木{--c:#5cb86a}.e-火{--c:#e8667a}.e-土{--c:#e0a94a}.e-金{--c:#9aa6b2}.e-水{--c:#4f8fd6}
+.hanji:not(.bars)::before,.hanji:not(.bars)::after{content:"";position:absolute;border-radius:50%;background:#e8667a;border:3px solid #fff;box-shadow:0 0 10px rgba(255,255,255,.7);pointer-events:none}
+.hanji:not(.bars)::before{width:14px;height:14px;left:-10px;top:4px}
+.hanji:not(.bars)::after{width:10px;height:10px;right:-8px;bottom:26px;background:#4f8fd6}
+/* 나침반: 황동 테두리 + 상아색 판 + 눈금 + 별 모양 방위표 + 빨강·검정 바늘 (사진 참고) */
+.compass{position:relative;width:min(66vw,300px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f0d58e,#b8893e 45%,#7a5622 75%,#c9a35f 100%);padding:5.5%;box-shadow:0 14px 40px rgba(0,0,0,.65),inset 0 2px 3px rgba(255,240,200,.7),inset 0 -3px 6px rgba(60,35,10,.6)}
+.compass::before{content:"";position:absolute;inset:3.2%;border-radius:50%;border:2px solid rgba(90,60,20,.55);box-shadow:inset 0 0 0 2px rgba(255,230,170,.35)}
+.compass .loop{position:absolute;right:2%;top:-9%;width:20%;aspect-ratio:1;border-radius:50%;border:5px solid #b8893e;box-shadow:inset 0 0 0 2px #7a5622,0 3px 6px rgba(0,0,0,.4);z-index:-1}
+.compass .loop::after{content:"";position:absolute;left:12%;bottom:-38%;width:42%;height:42%;border-radius:40%;background:radial-gradient(circle at 35% 30%,#f0d58e,#9a7030);transform:rotate(45deg)}
+.compass .face{position:relative;width:100%;height:100%;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 45% 40%,#f7efdc,#eadcbc 70%,#d9c59a 100%);box-shadow:inset 0 3px 10px rgba(60,40,15,.45)}
+.compass .face svg{position:absolute;inset:0;width:100%;height:100%}
+.compass .cel{position:absolute;width:19%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:"Nanum Myeongjo",serif;font-weight:800;font-size:clamp(17px,5.4vw,24px);line-height:1;color:#1f1a14;transition:.4s;z-index:2}
+.compass .cel small{font-family:"Gowun Batang",serif;font-weight:700;font-size:10px;color:#6b5636;margin-top:2px}
+.compass .cel[data-e="火"]{color:#b4302a}
+.compass .cel[data-e="土"]{width:34%;justify-content:flex-end;padding-bottom:2%;border:1.5px solid rgba(110,80,35,.45);z-index:1}
+.compass .cel.empty{color:#b07a2a;border:2px dashed #b07a2a;background:rgba(224,178,114,.18);animation:blink 1.1s infinite}
+.compass .needle{position:absolute;inset:5.5%;transform-origin:50% 50%;transform:rotate(0deg);z-index:3;pointer-events:none}
+.compass .needle svg{width:100%;height:100%;filter:drop-shadow(1px 3px 2px rgba(0,0,0,.35))}
+.compass.sway .needle svg{animation:csway 1.3s ease-in-out infinite}
+@keyframes csway{0%,100%{transform:rotate(-22deg)}50%{transform:rotate(22deg)}}
+.compass .cap{position:absolute;left:50%;top:50%;width:11%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff1c2,#c9973f 50%,#6e4a1a);box-shadow:0 2px 4px rgba(0,0,0,.5);z-index:4}
+.scard{background:rgba(239,228,200,.95);color:#1d140b;border-radius:10px;padding:14px 18px;max-width:min(88vw,520px);font-size:15px;line-height:1.6;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.6)}
+.hanji.bars{align-items:flex-end}.hanji.bars div{font-size:15px;display:flex;flex-direction:column;align-items:center;gap:4px}.hanji.bars i{display:block;width:26px;background:#8a6a3a;border-radius:4px 4px 0 0}
+
+/* 표지: 기획안 발표 표지와 같은 모습 (밤하늘·문양·금빛 제목·안개) */
+.coverbg{background:#050a0a url(img/night_bg.jpg) center/cover no-repeat}
+.coverbg::after{display:none}
+#intro.prologue-on .coverbg{opacity:.45}
+.cover{left:0;right:0;top:0;bottom:0;width:auto;justify-content:center;padding:3vh 6%;gap:0}
+.cover .emblem-img{width:min(15vw,19vh,180px);min-width:96px;margin-bottom:2.2vh;animation:pulse2 5s ease-in-out infinite}
+@keyframes pulse2{50%{filter:brightness(1.25) drop-shadow(0 0 10px rgba(224,178,114,.5))}}
+.cover .kicker{color:#e3b77a;font-family:"Gowun Batang","Nanum Myeongjo",serif;font-size:clamp(14px,1.7vw,24px);letter-spacing:.12em;margin-bottom:1.2vh}
+.cover .logo-art{width:min(78%,760px,82vh);margin:.5vh auto 3vh;filter:none}
+.cover .hook{color:#e3b77a;font-family:"Gowun Batang","Nanum Myeongjo",serif;font-weight:400;font-size:clamp(14px,1.5vw,22px);margin:0;text-shadow:none}
+.cover .enter{margin-top:5vh;background:rgba(5,10,10,.6);color:#e3b77a;border:1px solid #e3b77a;box-shadow:0 0 24px rgba(227,183,122,.35)}
+.qform{margin-top:3.2vh;width:min(420px,100%);padding:16px 16px 12px;border-radius:18px;background:rgba(5,10,10,.62);border:1px solid rgba(227,183,122,.55);box-shadow:0 0 28px rgba(227,183,122,.18);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.qlab{color:#f2d8a8;font-family:"Gowun Batang",serif;font-size:14.5px;margin-bottom:10px}
+.qrow{display:flex;gap:8px;margin-bottom:8px}
+.qrow input,.qrow select{flex:1;min-width:0;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid rgba(227,183,122,.45);background:rgba(255,255,255,.06);color:#f3e7c9;font-size:15px;color-scheme:dark}
+.qrow input::placeholder{color:#a8987a}
+.qrow input:focus,.qrow select:focus{outline:2px solid #e3b77a;outline-offset:1px}
+.qg{display:flex;border:1px solid rgba(227,183,122,.45);border-radius:10px;overflow:hidden}
+.qg button{width:44px;border:0;background:transparent;color:#c9a46c;font-size:14px;cursor:pointer}
+.qg button.on{background:#e3b77a;color:#1b1408;font-weight:700}
+.qgo{width:100%;min-height:48px;margin-top:4px;border:0;border-radius:99px;background:linear-gradient(#f0c98a,#d9a35e);color:#1b1408;font-size:16.5px;font-weight:800;cursor:pointer;box-shadow:0 0 22px rgba(227,183,122,.4)}
+.qnote{margin:8px 0 0;font-size:11.5px;color:#9d927c}
+.qform.shake{animation:qshake .35s}
+@keyframes qshake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.cover .logo-img img{max-height:30vh;width:auto;max-width:min(600px,84vw)}
+.cover .emblem-img{max-height:12vh;width:auto}
+#cover{overflow-y:auto}
+.enter-s{display:inline-block;margin-top:12px;color:#c9a46c;font-size:13.5px;text-decoration:underline;text-underline-offset:3px}
+.cover .back{margin-top:6px}
+.cover .back{color:#c9a46c}
+#intro .fog{position:absolute;left:0;right:0;bottom:-2vh;pointer-events:none;background:url(img/fog.png) repeat-x 0 100%}
+#intro .fog.f1{height:26vh;background-size:243vh 100%;opacity:.5;animation:fogA 420s linear infinite}
+#intro .fog.f2{height:20vh;background-size:187vh 100%;opacity:.3;transform:scaleX(-1);animation:fogB 300s linear infinite}
+@keyframes fogA{to{background-position-x:-243vh}}
+@keyframes fogB{to{background-position-x:-187vh}}
+@media (max-width:760px){.cover{padding:3vh 16px}.cover .logo-art{width:min(88vw,420px)}.cover .hook{font-size:15px}}
+/* 표지 반딧불이: 로고가 놓이는 가운데는 비우고 가장자리에서 떠다닌다 */
+#intro .flies{position:absolute;inset:0;pointer-events:none;transition:opacity .8s}
+#intro.prologue-on .flies{opacity:.35}
+.fly{position:absolute;left:var(--x);top:var(--y);animation:flyMove var(--d) ease-in-out var(--dl) infinite alternate}
+.fly i{display:block;width:var(--s);height:var(--s);border-radius:50%;background:#f4ffb0;box-shadow:0 0 6px 2px rgba(214,255,120,.85),0 0 16px 6px rgba(170,230,90,.35);opacity:0;animation:flyGlow var(--g) ease-in-out var(--gl) infinite}
+@keyframes flyMove{0%{transform:translate(0,0)}25%{transform:translate(var(--ax),var(--ay))}50%{transform:translate(var(--bx),var(--by))}75%{transform:translate(var(--cx),var(--cy))}100%{transform:translate(var(--ex),var(--ey))}}
+@keyframes flyGlow{0%,100%{opacity:0}18%{opacity:.95}45%{opacity:.55}62%{opacity:1}84%{opacity:.1}}
+@media (prefers-reduced-motion:reduce){#intro .fog,.cover .emblem-img,.fly{animation:none}.fly i{animation:none;opacity:.6}}
+
+/* 비주얼노벨식 대화창: 말하는 쪽 초상(왼쪽·밝게), 듣는 쪽(오른쪽·어둡게), 가운데 양피지 말풍선 */
+.cap{max-width:860px;z-index:3}
+.vnb{display:none;position:relative;padding:0 96px;min-height:150px;align-items:flex-end}
+.vnb.show{display:flex;animation:vnin .35s ease}
+@keyframes vnin{from{opacity:0;transform:translateY(8px)}}
+.vn-bub{flex:1;background:radial-gradient(ellipse at 50% 40%,#fbf1d6,#ecdcb4);color:#3a2a14;border-radius:46% 46% 44% 44%/38% 38% 46% 46%;padding:26px 44px 30px;font-size:clamp(15px,2vw,19px);line-height:1.6;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.55),inset 0 0 0 2px rgba(160,120,60,.35);font-family:"Gowun Batang","Nanum Myeongjo",serif;min-height:96px;display:flex;align-items:center;justify-content:center}
+.vn-bub>span::after{content:" ✦";color:#b07a2a;font-size:.8em;animation:tw 1s infinite alternate}
+.vn-bub b{color:#8a4a12;display:inline;margin:0}
+.vn-p{position:absolute;bottom:-6px;width:128px;text-align:center;transition:.3s;z-index:1}
+.vn-p.L{left:-10px}.vn-p.R{right:-10px}
+.vn-p img{width:112px;height:112px;border-radius:50%;object-fit:cover;border:3px solid #c9a35f;background:#f6ecd2;box-shadow:0 4px 14px rgba(0,0,0,.6);display:block;margin:0 auto}
+.vn-p i{display:block;font-style:normal;margin:-12px auto 0;position:relative;width:max-content;min-width:84px;padding:3px 14px;background:#1c1410;color:#f0d9a8;border:1px solid #c9a35f;border-radius:4px;font-size:14px;font-family:"Gowun Batang",serif;clip-path:polygon(8px 0,calc(100% - 8px) 0,100% 50%,calc(100% - 8px) 100%,8px 100%,0 50%)}
+.vn-p.dim{filter:brightness(.45) saturate(.6)}
+.vnb.narb{padding:0 40px}.vnb.narb .vn-bub{background:rgba(10,14,24,.82);color:#f3ecd9;border-radius:14px;box-shadow:inset 0 0 0 1px rgba(224,178,114,.5);font-style:italic}
+.vnb.narb .vn-bub b{color:var(--gold)}
+@media (max-width:760px){
+ .vnb{padding:64px 0 0;min-height:0}.vnb.narb{padding:0}
+ .vn-p{bottom:auto;top:0;width:84px}.vn-p.L{left:6px}.vn-p.R{right:6px}
+ .vn-p img{width:72px;height:72px}.vn-p i{font-size:12px;min-width:60px;margin-top:-10px}
+ .vn-bub{border-radius:28px;padding:30px 20px 22px}
+}
+
+/* 말풍선은 항상 화면 아래 같은 자리에 고정. 입력 칸은 그 위에 나옴 */
+#cap{position:static;padding-bottom:calc(150px - 2vh)}#rcap{position:static;padding-bottom:calc(7vh + 150px)}#gcap{position:static;padding-bottom:calc(7vh + 150px)}
+.vnb.show{position:absolute;left:0;right:0;margin:0 auto;bottom:7vh;width:min(860px,94vw);z-index:3}
+.vn-bub{height:118px;min-height:0;overflow:hidden}
+#cap .dots{position:absolute;left:0;right:0;bottom:2.4vh;margin:0}
+#cap .tapnote,#rcap .tapnote{display:none}
+#ritual{padding-bottom:0}
+@media (max-width:760px){
+ #cap{padding-bottom:calc(212px - 2vh)}#rcap{padding-bottom:calc(7vh + 212px)}#gcap{padding-bottom:calc(7vh + 212px)}
+ .vn-bub{height:132px;font-size:15px;padding:30px 18px 18px}
+}
+
+/* 누끼 초상 + GPT로 그린 말풍선·이름칸 */
+.vnb{padding:0 120px}
+.vnb:not(.narb) .vn-bub{background:url(img/vn_bubble.svg) center/100% 100% no-repeat;border-radius:0;box-shadow:none;filter:drop-shadow(0 6px 14px rgba(0,0,0,.55));padding:22px 70px 26px 96px}
+.vn-p{width:auto;bottom:-4px}
+.vn-p.L{left:-6px}.vn-p.R{right:-6px}
+.vn-p img{width:auto;height:190px;border-radius:0;border:0;background:none;box-shadow:none;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(0,0,0,.6))}
+.vn-p.hong img{height:150px}
+.vn-p.R img{transform:scaleX(-1)}
+.vn-p i{margin:-34px auto 0;min-width:150px;width:150px;padding:9px 0 10px;background:url(img/vn_plate.png) center/100% 100% no-repeat;border:0;border-radius:0;clip-path:none;color:#f6e3b4;font-size:16px;letter-spacing:.2em;text-shadow:0 1px 2px #3a1208}
+.vn-p.dim{filter:brightness(.42) saturate(.55)}
+@media (max-width:760px){
+ .vnb{padding:92px 0 0}
+ .vnb:not(.narb) .vn-bub{padding:34px 30px 20px}
+ .vn-p{top:0;bottom:auto}.vn-p.L{left:2px}.vn-p.R{right:2px}
+ .vn-p img{width:auto;height:122px}.vn-p.hong img{height:100px;margin-top:22px}
+ .vn-p i{width:104px;min-width:104px;font-size:13px;padding:6px 0 7px;margin-top:-22px}
+ #cap{padding-bottom:calc(250px - 2vh)}#rcap{padding-bottom:calc(7vh + 250px)}#gcap{padding-bottom:calc(7vh + 250px)}
+}
+/* 말하는 사람만 왼쪽에 */
+.vnb{padding:0 0 0 120px}
+.vnb.narb{padding:0}
+.vn-p.yun img{height:200px}
+@media (max-width:760px){.vnb{padding:92px 0 0}.vn-p.yun img{height:128px}}
+/* 시안과 같은 말풍선·이름칸 */
+.vnb.show{width:min(800px,94vw)}
+.vnb{padding:0 0 0 132px}.vnb.narb{padding:0}
+.vnb:not(.narb) .vn-bub{background:url(img/vn_bubble.svg) center/100% 100% no-repeat;filter:drop-shadow(0 3px 8px rgba(0,0,0,.4));height:150px;display:flex;align-items:flex-start;justify-content:flex-start;text-align:left;padding:30px 120px 30px 78px;color:#3b2c22;font-family:"Gowun Batang",serif;font-weight:700;font-size:clamp(15px,1.5vw,18px);line-height:1.7;border-radius:0;box-shadow:none}
+.vnb:not(.narb) .vn-bub>span::after{content:" ❖";color:#c9973a;font-size:.85em}
+.vn-p.L{left:0;bottom:-20px;width:184px}
+.vn-p img,.vn-p.yun img{height:190px;width:auto;filter:drop-shadow(0 3px 8px rgba(0,0,0,.5))}
+.vn-p.hong img{height:150px}
+.vn-p i{width:184px;min-width:184px;margin:-26px auto 0;padding:11px 0 12px;font-size:16px;letter-spacing:.25em;color:#f3e2b6;text-shadow:0 1px 2px #1a0e08}
+#cap{padding-bottom:calc(204px - 2vh)}#rcap{padding-bottom:calc(7vh + 204px)}#gcap{padding-bottom:calc(7vh + 204px)}
+@media (max-width:760px){
+ .vnb{padding:100px 0 0}
+ .vnb:not(.narb) .vn-bub{height:140px;padding:50px 56px 14px 28px;font-size:15px}
+ .vn-p.L{left:4px;top:0;bottom:auto;width:128px}
+ .vn-p img,.vn-p.yun img{height:128px}.vn-p.hong img{height:104px;margin-top:24px}
+ .vn-p i{width:128px;min-width:128px;font-size:13px;padding:8px 0 9px;margin-top:-18px}
+ #cap{padding-bottom:calc(266px - 2vh)}#rcap{padding-bottom:calc(7vh + 266px)}#gcap{padding-bottom:calc(7vh + 266px)}
+}
+
+/* 오행 그래프: 기운마다 제 모양(나무·불꽃·흙더미·금덩이·물방울)을 개수만큼 쌓는다 */
+.oc{display:flex;justify-content:center;gap:6px;padding:16px 14px 12px;background:linear-gradient(#f3e8cf,#ead9b4);border-radius:14px;border:1px solid #c9ab76;box-shadow:inset 0 0 0 4px rgba(255,250,235,.55),0 10px 26px rgba(0,0,0,.35)}
+.oc .col{width:52px;display:flex;flex-direction:column;align-items:center}
+.oc .stk{display:flex;flex-direction:column-reverse;align-items:center;justify-content:flex-start;min-height:var(--h,96px);padding-bottom:4px;border-bottom:2px solid rgba(120,90,50,.35);width:100%}
+.oc .tk{width:34px;height:34px;margin-top:-3px;opacity:0;transform:translateY(8px) scale(.6);animation:oc_in .45s cubic-bezier(.3,1.6,.5,1) forwards;filter:drop-shadow(0 2px 1px rgba(70,45,20,.25))}
+.oc .tk svg{width:100%;height:100%;display:block}
+.oc .ghost{width:30px;height:30px;border:2px dashed #b07a2a;border-radius:50%;opacity:.8;display:grid;place-items:center;animation:oc_blink 1s infinite alternate}
+.oc .ghost svg{width:20px;height:20px;opacity:.28}
+.oc .nm{margin-top:7px;font-family:"Gowun Batang",serif;font-weight:700;font-size:15px;color:#3a2a18}
+.oc .n{font-size:12.5px;color:#7a6346}
+.oc .col.need .nm{color:#9a4a1e}
+.oc .col.need .n::after{content:"비었어";display:block;font-size:11.5px;color:#9a4a1e;font-weight:700}
+.oc .tk.pop{animation:oc_pop .8s cubic-bezier(.3,1.6,.5,1) forwards}
+@keyframes oc_in{to{opacity:1;transform:none}}
+@keyframes oc_pop{0%{opacity:0;transform:translateY(-30px) scale(1.6)}60%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes oc_blink{from{opacity:.35}to{opacity:.9}}
+@media (prefers-reduced-motion:reduce){.oc .tk,.oc .ghost{animation:none;opacity:1;transform:none}}
+/* 대사 속 강조: 형광 노랑 대신 한지에 스민 황토색 밑줄 */
+mark{background:linear-gradient(transparent 56%,rgba(190,140,70,.34) 56%,rgba(190,140,70,.34) 92%,transparent 92%);color:inherit;padding:0 1px;border-radius:2px}
+.navback{position:fixed;left:14px;top:14px;z-index:260;display:none;min-height:40px;padding:8px 16px;border-radius:99px;border:1px solid rgba(224,178,114,.6);background:rgba(0,0,0,.6);color:#f3ecd9;font-size:15px;cursor:pointer}
+.navback.on{display:block}
+.keyhint{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:260;display:none;font-size:12px;color:rgba(243,236,217,.55);pointer-events:none;white-space:nowrap}
+.keyhint.on{display:block}
+@media (hover:none){.keyhint{display:none!important}}
+</style>
+</head>
+<body>
+<div id="intro">
+ <div class="stars"></div>
+ <div class="moon" id="moon"></div>
+ <div class="hills"></div>
+ <div class="coverbg" id="coverbg"></div><div class="fog f1"></div><div class="fog f2"></div><div class="flies" id="flies" aria-hidden="true"></div>
+ <div class="cover" id="cover">
+  <img class="emblem-img" src="img/emblem.png" alt="">
+  <div class="kicker">내 사주에 꼭 맞는 기운을 찾을 기회</div>
+  <h1 class="logo-img"><img src="img/title_sowongil.png" alt="소원길"></h1>
+  <p class="hook">사주로 찾는 오늘의 명당, 들어가서 기운 받기</p>
+  <form class="qform" onsubmit="event.preventDefault();quickStart()" onclick="event.stopPropagation()">
+   <div class="qlab">이름과 생일만 넣으면 내 명당을 바로 찾아 줘요</div>
+   <div class="qrow"><input id="qName" maxlength="10" placeholder="이름 (별명도 OK)" autocomplete="off">
+    <div class="qg"><button type="button" class="on" data-g="여" onclick="qG(this)">여</button><button type="button" data-g="남" onclick="qG(this)">남</button></div></div>
+   <div class="qrow"><input id="qBirth" type="date" max="2026-12-31" required aria-label="생년월일"><select id="qHour" aria-label="태어난 시간"></select></div>
+   <button class="qgo" type="submit">내 명당 확인하기</button>
+   <p class="qnote">계산에만 쓰고 저장하지 않아요</p>
+  </form>
+  <a href="#" class="enter-s" onclick="event.preventDefault();startPrologue()">먼저 이야기부터 볼래요 →</a>
+ </div>
+ <div class="prolog" id="prolog" onclick="nextScene()">
+  <div class="scene" data-s="0">
+   <video class="sv" src="img/prologue_cut1.mp4" poster="img/prologue_cut1.jpg" muted loop playsinline preload="auto"></video>
+  </div>
+  <div class="scene" data-s="1">
+   <video class="sv" src="img/prologue_cut2.mp4" poster="img/prologue_cut2.jpg" muted loop playsinline preload="auto"></video>
+  </div>
+  <div class="scene" data-s="2"><div class="me"></div></div>
+  <div class="scene" data-s="3">
+   <div class="orb o-earth" style="left:42%;top:30%;width:18px;height:18px"></div><div class="orb o-wood" style="left:58%;top:36%;width:14px;height:14px;animation-delay:.6s"></div>
+  </div>
+  <div class="cap" id="cap"></div>
+  <button class="skip" onclick="event.stopPropagation();endPrologue(!state.result)">건너뛰고 바로 사주 넣기 ›</button>
+ </div>
+</div>
+
+
+<header>
+  <a class="logo" href="#" onclick="event.preventDefault();showCover()" title="표지로"><img src="img/logo_header.png" alt="소원길"></a>
+  <button class="hbtn gold" id="sajuBtn" onclick="state.result?mySaju():openSaju()">내 사주 입력</button>
+</header>
+
+<main>
+<!-- ============ 홈 ============ -->
+<section class="view" id="v-home">
+  <div class="hero">
+    <div>
+      <h1>지금 나에게 모자란 기운,<br>어느 명당에서 채울까?</h1>
+      <p class="sub">생년월일시와 고민을 알려주면 충청 명당 61곳 중 나에게 맞는 3곳을 골라 드려요. 대표 명당에는 캐릭터로 직접 들어가 기운을 받을 수 있어요.</p>
+    </div>
+  </div>
+
+  <div id="map"></div>
+  <div class="filters" id="filters"></div>
+  <div class="mapwrap">
+    <div class="map gwrap">
+      <div id="map-canvas" class="ghost"></div>
+      <div class="gboard" id="gboard"></div>
+      <div class="gframe"><span class="gsun">☀</span><div class="gtitle"><small>THE MAP OF</small>충청 소원길</div><span class="gmoon">☾</span></div>
+      <div class="gctl"><button onclick="GameMap.zoomIn()" aria-label="확대">＋</button><button onclick="GameMap.zoomOut()" aria-label="축소">－</button><button onclick="GameMap.reset()" aria-label="처음 크기">⟲</button><span id="gm-zl">×1.0</span></div>
+      <div class="glegend"><span class="dot rec"></span>내 소원길 <span class="dot dash"></span>위치 대략</div>
+    </div>
+    <div class="list" id="list"></div>
+  </div>
+  <p class="tiny">휠·두 손가락으로 확대하고 끌어서 움직일 수 있어요. 키보드 방향키로 움직이고 +/− 키로 확대할 수도 있어요. 경계: 통계청 2013 시군구 경계(공개 데이터). 점선 테두리 핀은 동네·구 단위의 대략 위치예요.</p>
+</section>
+
+<!-- ============ 결과 ============ -->
+<section class="view" id="v-result">
+  <div class="banner">사주·오행은 만세력으로 계산했어요. 대사·운세 문구는 아직 예시예요.</div>
+  <h1>오늘 <span id="r-name">당신</span>에게 필요한 건 <span id="r-need" style="color:var(--water)">水</span> 기운</h1>
+  <p class="sub" id="r-date"></p>
+  <div class="card" id="r-saju" style="margin-bottom:14px"></div>
+
+  <div class="talk"><div class="face">🧑‍🎓</div><div class="bubble"><b>윤</b><span id="talk-yoon"></span></div></div>
+  <div class="talk"><div class="face">🐯</div><div class="bubble"><b>범이</b><span id="talk-beomi"></span></div></div>
+
+  <h2>오늘 조심할 것</h2>
+  <div class="card"><ul class="caution" id="r-caution"></ul><p class="tiny">재미와 참고를 위한 풀이예요. 결과를 단정하지 않아요.</p></div>
+
+  <h2>나에게 맞는 명당 3곳</h2>
+  <div class="card" id="r-course-wrap" hidden style="margin-bottom:14px"><div class="tiny" style="margin-bottom:6px">가서 해 볼 것</div><div id="r-course"></div></div>
+  <div class="grid3" id="r-places"></div>
+
+  <h2>오늘의 처방</h2>
+  <div class="card rx">
+    <div class="swatch" id="rx-color"></div>
+    <div><div class="tiny">추천 색</div><b id="rx-colorname" style="font-size:18px"></b><p id="rx-text" style="margin:6px 0 0"></p></div>
+  </div>
+
+
+  <div class="row" style="margin-top:24px">
+    <button class="btn" onclick="openSaju()">다시 입력하기</button>
+    <a class="btn" href="#home">지도 보기</a>
+  </div>
+</section>
+
+</main>
+
+<footer>소원길의 풀이와 추천은 재미와 참고를 위한 것이며 효과를 약속하지 않아요. 보호수·종교시설은 관람 예절을 지켜 주세요.</footer>
+
+<!-- ============ 명당 상세 시트 ============ -->
+<div class="scrim" id="scrim" onclick="closeSheet()"></div>
+<aside class="sheet" id="sheet" aria-modal="true">
+  <button class="close" onclick="closeSheet()" aria-label="닫기">×</button>
+  <div id="sheet-body"></div>
+</aside>
+
+<!-- ============ 사주 입력 ============ -->
+<div class="modal" id="saju">
+  <div class="dialog">
+    <div class="steps"><i id="st1" class="on"></i><i id="st2"></i></div>
+    <div id="step1">
+      <h1 style="font-size:22px">생년월일시를 알려주세요</h1>
+      <p class="muted">부족한 기운을 계산하는 데만 쓰고, 저장하지 않아요.</p>
+      <label class="f">생년월일</label>
+      <input type="date" id="birth" max="2026-12-31">
+      <label class="f">태어난 시간</label>
+      <select id="hour">
+        <option>자시 (23~01시)</option><option>축시 (01~03시)</option><option>인시 (03~05시)</option><option>묘시 (05~07시)</option><option>진시 (07~09시)</option><option>사시 (09~11시)</option><option>오시 (11~13시)</option><option>미시 (13~15시)</option><option>신시 (15~17시)</option><option>유시 (17~19시)</option><option>술시 (19~21시)</option><option>해시 (21~23시)</option>
+      </select>
+      <label class="check"><input type="checkbox" id="hourUnknown" onchange="hour.disabled=this.checked"> 태어난 시간을 몰라요</label>
+      <input type="hidden" id="area" value="">
+      <div class="row" style="margin-top:20px">
+        <button class="btn grow" onclick="closeSaju()">나중에 할게요</button>
+        <button class="btn gold grow" id="next1" onclick="toStep2()" disabled>다음</button>
+      </div>
+    </div>
+    <div id="step2" hidden>
+      <h1 style="font-size:22px">요즘 가장 마음 쓰이는 건?</h1>
+      <p class="muted" id="wishNote">최대 3개까지 고를 수 있어요. <b>먼저 누른 순서대로 1순위</b>가 되고, 순위가 높은 고민에 맞는 명당을 먼저 추천해요.</p>
+      <div class="wishes" id="wishes"></div>
+      <div id="subs"></div>
+      <div class="row" style="margin-top:20px">
+        <button class="btn grow" onclick="toStep1()">이전</button>
+        <button class="btn gold grow" id="next2" onclick="submitSaju()" disabled>명당 찾기</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 3D 입장 ============ -->
+<div class="stage" id="stage">
+  <div class="center" id="stage-loading">
+    <div class="face" style="width:72px;height:72px">🐯</div>
+    <b id="load-title">명당으로 가는 중…</b>
+    <div class="progress"><i id="bar"></i></div>
+    <span class="tiny">방향키·WASD 또는 화면 터치로 움직여요</span>
+  </div>
+  <div id="stage-play" hidden>
+    <div class="center"><span>3D 명당 공간 (Three.js로 별도 제작)</span><span class="tiny">내 캐릭터 · 다른 방문자 캐릭터가 여기에 보여요</span></div>
+    <div class="hud tl"><button class="btn" onclick="exitStage()">← 나가기</button></div>
+    <div class="hud tr"><span class="chip" style="background:rgba(22,30,36,.85)">접속 중 ○명</span><button class="btn" onclick="toggleChat()">💬 채팅</button></div>
+    <div class="npc talk"><div class="face">🐯</div><div class="bubble"><b>범이</b><span id="npc-line"></span></div></div>
+    <div class="hud bottom"><button class="btn gold" onclick="pray()">🙏 기도하고 기운 받기</button></div>
+    <div class="chatp" id="chatp">
+      <div class="row"><b class="grow">명당 채팅</b><button class="btn" style="min-height:32px;padding:4px 10px" onclick="toggleChat()">닫기</button></div>
+      <div class="tiny">대화 내용은 저장되지 않아요</div>
+      <div class="msgs" id="msgs"><div class="msg">반가워요! 다들 어떤 소원 빌러 오셨어요?</div></div>
+      <div class="row" style="flex-wrap:nowrap"><input id="chatIn" placeholder="메시지 입력" onkeydown="if(event.key==='Enter')send()"><button class="btn gold" onclick="send()">전송</button></div>
+    </div>
+  </div>
+  <div class="center" id="stage-buff" hidden>
+    <div class="tiny">기도 완료</div>
+    <div class="buff" id="buff-text"></div>
+    <p class="muted" id="buff-line"></p>
+    <button class="btn gold" onclick="exitStage();go('home')">지도로 돌아가기</button>
+  </div>
+</div>
+
+<script src="js/만세력_계산.js"></script>
+<script src="js/오늘의운세_문구.js"></script>
+<script src="js/게임지도_데이터.js"></script>
+<script src="js/명당_61곳_데이터.js"></script>
+<script src="js/세부고민_해석문구.js"></script>
+<script src="js/게임지도.js"></script>
+<script src="js/스토리_엔진.js"></script>
+<script>
+/* ---- 명당 데이터: js/명당_61곳_데이터.js (61곳) ---- */
+const P=window.PLACES.map(p=>({...p,story:p.title+' · '+p.say}));
+// 고민 해석 문구: 세부 고민(예: 취업)을 골랐으면 그 문구, 아니면 큰 고민 문구
+const OCI={木:'<svg viewBox="0 0 24 24"><rect x="10.6" y="16.5" width="2.8" height="5.5" rx="1" fill="#7a5532"/><path d="M12 1.5 6 9.5h3.2L4.5 17h15L14.8 9.5H18z" fill="#6f9a57"/><path d="M12 1.5 9 5.5h6z" fill="#8fb874"/></svg>',
+ 火:'<svg viewBox="0 0 24 24"><path d="M12 1.8c.8 3.6 6.2 6.3 6.2 12.2a6.2 6.2 0 0 1-12.4 0c0-3 1.9-5 3-6.1 0 1.9 1 3.1 2.1 3.2-1-3.1-.2-6.4 1.1-9.3z" fill="#cf5b3c"/><path d="M12.2 11.6c1.6 1.5 3 3.1 3 5.2a3.2 3.2 0 0 1-6.4 0c0-1.6 1.1-2.7 2-3.2 0 1 .5 1.6 1.1 1.6-.3-1.2-.2-2.4.3-3.6z" fill="#f2b445"/></svg>',
+ 土:'<svg viewBox="0 0 24 24"><path d="M1.5 20.5C3.5 13.5 7.5 9 12 9s8.5 4.5 10.5 11.5z" fill="#b4834a"/><path d="M5 20.5c1.6-4 4-6.3 7-6.3s5.4 2.3 7 6.3z" fill="#d4a764"/><circle cx="9" cy="17.5" r=".9" fill="#8c6136"/><circle cx="14.5" cy="16" r=".7" fill="#8c6136"/><path d="M1 21h22" stroke="#7a5532" stroke-width="1.4" stroke-linecap="round"/></svg>',
+ 金:'<svg viewBox="0 0 24 24"><path d="M2.5 10.5c2.2 1.2 4.3 1.2 5.6.2.9 3.4 6.9 3.4 7.8 0 1.3 1 3.4 1 5.6-.2l-2 7.4c-.8 2.3-14.2 2.3-15 0z" fill="#c49a3e"/><ellipse cx="12" cy="10.2" rx="4.2" ry="2.9" fill="#e7c76c"/><path d="M5 16.5c3 1.2 11 1.2 14 0" stroke="#f3dc95" stroke-width="1.1" fill="none" stroke-linecap="round"/></svg>',
+ 水:'<svg viewBox="0 0 24 24"><path d="M12 1.8c3.2 5 7.2 8.8 7.2 13.2a7.2 7.2 0 0 1-14.4 0C4.8 10.6 8.8 6.8 12 1.8z" fill="#4f84b0"/><path d="M8.6 14.2a3.6 3.6 0 0 0 3.4 4.3" stroke="#cfe6f6" stroke-width="1.7" fill="none" stroke-linecap="round"/></svg>'};
+const OCN={木:'나무',火:'불',土:'흙',金:'쇠',水:'물'};
+function ohengChart(cnt,need,id){cnt=cnt||{};const mx=Math.max(3,...Object.values(cnt));let d=0;
+ return `<div class="oc"${id?` id="${id}"`:''}>${['木','火','土','金','水'].map(e=>{const n=cnt[e]||0;
+  const tks=n?Array.from({length:n},()=>`<i class="tk" style="animation-delay:${(d++)*.09}s">${OCI[e]}</i>`).join(''):`<i class="ghost">${OCI[e]}</i>`;
+  return `<div class="col${e===need?' need':''}" data-e="${e}"><div class="stk" style="--h:${mx*32+10}px">${tks}</div><div class="nm">${OCN[e]}</div><div class="n">${n}</div></div>`}).join('')}</div>`}
+function ohengAdd(id,e){const c=document.querySelector(`#${id} .col[data-e="${e}"]`);if(!c)return;const s=c.querySelector('.stk'),g=s.querySelector('.ghost');if(g)g.remove();
+ s.insertAdjacentHTML('beforeend',`<i class="tk pop">${OCI[e]}</i>`);c.classList.remove('need');const n=c.querySelector('.n');n.textContent=(+n.textContent||0)+1}
+function hkFor(p,w){const sub=state.subs&&state.subs[w];return (sub&&window.HKSUB[p.id]&&HKSUB[p.id][sub])||(p.hk&&p.hk[w])||''}
+// 지도 좌표: 이전에 정밀 지오코딩한 13곳은 그 값 유지
+const KEEP={"보문산":[0,0],"식장산":0,"계족산 황톳길":0,"유성온천":0,"만인산 태조대왕태실":0,"우암사적공원":0,"동춘당":0,"구봉산 신선바위":0,"영동 영국사 은행나무":0,"금산 보석사 은행나무":0,"보은 정이품송":0,"천안 광덕사 호두나무":0,"태안 꽃지 할미할아비바위":0};
+(function(){const old=window.MAPDATA.places||[],oldNames=["보문산","식장산","계족산 황톳길","유성온천","괴곡동 느티나무","만인산 태조대왕태실","우암사적공원","동춘당","구봉산 신선바위","금병산","영동 영국사 은행나무","금산 보석사 은행나무","보은 정이품송","천안 광덕사 호두나무","예산 용궁리 백송","태안 꽃지 할미할아비바위","서산 용현리 마애여래삼존상","공주 유구·마곡 (십승지)","예산 남연군묘"];
+ window.MAPDATA.places=P.map(p=>{const k=oldNames.indexOf(p.name);if(k>=0&&p.name in KEEP&&old[k])return{x:old[k].x,y:old[k].y,acc:'정확'};return{x:p.x,y:p.y,acc:'정확'}})})();
+const CAT={직장:["취업","이직"],학업:[],금전:["사업","투자","빚"],애정:["연애","재회","결혼"],관계:["가족","친구","동료"],불안:["번아웃","외로움"],건강:[]};
+const WISH=Object.keys(CAT);
+const COLOR={木:["초록색","#6fbf73"],火:["붉은색","#e2725b"],土:["노란색","#d9b45a"],金:["흰색","#e8edf0"],水:["검정·남색","#1f3550"]};
+const ELNAME={木:"나무",火:"불",土:"흙",金:"쇠",水:"물"};
+
+/* ---- 라우팅 ---- */
+function go(v){location.hash=v}
+function route(){const h=(location.hash||'#home').slice(1);const v=['home','map','result'].includes(h)?(h==='map'?'home':h):'home';
+  if(v==='result'&&!state.result){location.hash='home';return}
+  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
+  if(h==='map')document.getElementById('map').scrollIntoView({behavior:'smooth'});else scrollTo(0,0)}
+addEventListener('hashchange',route);
+
+/* ---- 지도·목록 ---- */
+let filter='전체';const state={wishes:new Set(),result:null};
+let showAll=false,wishF='전체',qF='';
+function matchF(p){return (filter==='전체'||p.el===filter)&&(wishF==='전체'||p.wish.includes(wishF))&&(!qF||(p.name+p.title+p.say+p.region).includes(qF))}
+function recIds(){return state.result?state.result.top.map(t=>t.p.id):[]}
+function recOnly(){return recIds().length&&!showAll}
+function setShowAll(v){showAll=v;filter='전체';wishF='전체';renderFilters();renderMap();if(!v)GameMap.fit(recIds());else GameMap.reset()}
+function renderFilters(){const f=document.getElementById('filters');
+  if(recOnly()){f.innerHTML=`<span class="recnote">✦ ${state.result.area?state.result.area+'에서 ':''}내 소원길 3곳${state.result.top.some(t=>!t.inArea)?' <small>(지역 안에 맞는 곳이 적어 가까운 곳도 넣었어요)</small>':''}</span><button class="allbtn" onclick="setShowAll(true)">전체 명당 보기 (${P.length})</button>`;return}
+  const W=['전체',...new Set(P.flatMap(p=>p.wish))];
+  f.innerHTML=`<div class="frow"><span class="fk">오행</span>`+['전체','木','火','土','金','水'].map(x=>`<button class="${x===filter?'on':''}" onclick="filter='${x}';renderFilters();renderMap()">${x==='전체'?'전체':x+' '+ELNAME[x]}</button>`).join('')+(recIds().length?`<button class="allbtn" onclick="setShowAll(false)">추천만 보기</button>`:'')+`</div><div class="frow"><span class="fk">고민</span>`+W.map(x=>`<button class="${x===wishF?'on':''}" onclick="wishF='${x}';renderFilters();renderMap()">${x}</button>`).join('')+`</div><div class="frow"><span class="fk">검색</span><input class="fsearch" placeholder="명당 이름·지역·이야기 검색" value="${qF}" oninput="qF=this.value.trim();renderMap()"></div>`}
+function renderMap(){
+  const m=document.getElementById('map-canvas');renderBoard();
+  GameMap.render(m);
+  const R=recIds(),L=recOnly()?R.map(i=>P[i]):P.filter(matchF);
+  document.getElementById('list').innerHTML=L.map(p=>{const k=R.indexOf(p.id);return `<button class="item${k>=0?' rec':''}" onclick="openPlace(${p.id})"><span class="el ${p.el}">${p.el}</span><span><b>${k>=0?`<em class="rk">${k+1}</em>`:''}${p.name}</b><span class="tiny">${p.region} · ${p.wish.join('·')}</span></span></button>`}).join('')}
+
+
+/* ---- 진행판: 채운 기운 · 방문한 명당 · 오늘의 버프 (이 기기에만 저장) ---- */
+function todayStr(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function getLog(){try{return JSON.parse(localStorage.getItem('mdm_log')||'[]')}catch(e){return[]}}
+function logVisit(p){const L=getLog();L.push({id:p.id,el:p.el,buff:`${p.el} · ${p.wish[0]} 버프`,date:todayStr()});localStorage.setItem('mdm_log',JSON.stringify(L));renderMap()}
+function renderBoard(){const L=getLog(),els=new Set(L.map(v=>v.el)),visited=new Set(L.map(v=>v.id)),today=L.filter(v=>v.date===todayStr()).pop();
+  document.getElementById('gboard').innerHTML=`
+   <div class="gb-cell"><div class="gb-k">채워야 할 기운</div>${state.result?`<span class="gb-orb big ${state.result.need} on">${state.result.need}</span><div class="gb-t">${ELNAME[state.result.need]} 기운 ${els.has(state.result.need)?'<b class="gb-ok">채움 ✓</b>':'<span class="gb-no">아직</span>'}</div>`:`<button class="gb-go" onclick="openSaju()">사주 넣고 알아보기</button>`}</div>
+`;
+  window.VISITED=visited}
+
+/* ---- 명당 상세 ---- */
+function openPlace(id,why){const p=P[id];const myW=state.result?state.result.wishes:[];const R=RULE[p.el];
+  const hk=Object.keys(p.hk||{}).map(w=>[w,hkFor(p,w)]).sort((a,b)=>(myW.includes(b[0])-myW.includes(a[0])));
+  const mid=(p.cf||'').startsWith('중간'),ph=(window.PLACE_PHOTOS||{})[p.id];
+  const es=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  // 내 고민 이야기는 범이 말풍선으로, 나머지 고민은 접어 두기
+  const mine=hk.filter(([w])=>myW.includes(w)),talkW=mine.length?mine:hk.slice(0,1),others=hk.filter(x=>!talkW.includes(x));
+  const foods=String(p.food||'').split(/,\s*|·\s*/).map(x=>x.trim()).filter(Boolean);
+  const hero=ph?`<img src="${es(ph.f)}" alt="${es(p.name)} 사진"><a class="cr" href="${es(ph.src)}" target="_blank" rel="noopener">사진 ${es(ph.by)} · ${es(ph.lic)}</a>`
+   :`<div class="art e-${p.el}"><svg viewBox="0 0 400 200" preserveAspectRatio="none" aria-hidden="true"><path d="M0 150 L70 95 L130 130 L210 70 L290 125 L340 100 L400 135 L400 200 L0 200Z" fill="rgba(0,0,0,.22)"/><path d="M0 176 L90 136 L170 165 L260 128 L330 160 L400 146 L400 200 L0 200Z" fill="rgba(0,0,0,.32)"/></svg><span>${p.el}</span></div>`;
+  document.getElementById('sheet-body').innerHTML=`
+   <figure class="ps-hero">${hero}</figure>
+   <div class="ps-head"><b class="ps-seal e-${p.el}" aria-label="${ELNAME[p.el]} 기운">${p.el}</b><div><div class="ps-reg">${p.region} · ${ELNAME[p.el]} 기운</div><h1 class="ps-name">${p.name}</h1></div></div>
+   <div class="ps-chips">${p.wish.map(w=>`<span class="${myW.includes(w)?'on':''}">${w}</span>`).join('')}</div>
+   <p class="ps-title">“${p.title}”</p>
+   ${why?`<div class="ps-why">추천 이유 · ${why}</div>`:''}
+   <section class="ps-card"><h3>전해지는 이야기</h3><p>${p.say}</p>${mid?`<small>※ 지역에서 전해지는 이야기예요. 자세한 내용은 출처마다 조금씩 달라요.</small>`:''}</section>
+   ${talkW.map(([w,t])=>`<div class="ps-talk"><div class="pt"><img src="img/hong_smile.png" alt=""><i>범이</i></div><div class="pb"><b>${(state.subs&&state.subs[w])||w} 고민이라면</b>${t}</div></div>`).join('')}
+   ${others.length?`<details class="ps-more"><summary>다른 고민이라면</summary>${others.map(([w,t])=>`<div><b>${(state.subs&&state.subs[w])||w}</b>${t}</div>`).join('')}</details>`:''}
+   <div class="ps-info">
+    <div><h4>왜 ${ELNAME[p.el]} 기운?</h4><p>${p.why?p.why+' · ':''}${R.mean}</p></div>
+    ${p.md?`<div><h4>명당 이야기</h4><p>${p.md}</p></div>`:''}
+    <div><h4>확인된 사실</h4><p>${p.fs||p.fact}</p></div>
+    ${foods.length?`<div><h4>근처에서 먹기</h4><div class="ps-tags">${foods.map(f=>`<span>${f}</span>`).join('')}</div></div>`:''}
+   </div>
+   <p class="ps-note">관람 주의 · ${p.care||'보호수·종교시설은 관람 예절을 지켜 주세요.'}<br>출처 · ${p.src}</p>
+   ${fromGuide?`<div class="row" style="margin-top:14px"><button class="btn gold grow" onclick="closeSheet();gi++;startGuideAt()">다른 소원길 볼래</button><button class="btn grow" onclick="closeSheet();go('result')">전체 리포트 보기</button></div>`:''}
+   ${state.result?`<button class="btn block" style="margin-top:${fromGuide?8:14}px" onclick="closeSheet();openToon(${p.id})">명당 만화 보기</button>`:''}
+   <button class="btn ${fromGuide?'':'gold '}block" style="margin-top:8px" onclick="enter(${p.id})">3D로 입장해 기운 받기</button>
+   ${state.result?'':`<button class="btn block" style="margin-top:8px" onclick="closeSheet();openSaju()">내 사주로 맞는지 확인하기</button>`}`;
+  document.getElementById('sheet').classList.add('on');document.getElementById('scrim').classList.add('on');
+  document.querySelectorAll('.pin').forEach((b,i)=>b.classList.toggle('on',i===id))}
+(function(){if(document.getElementById('ps-font'))return;const l=document.createElement('link');l.id='ps-font';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@800&display=swap&text=%E7%94%B2%E4%B9%99%E4%B8%99%E4%B8%81%E6%88%8A%E5%B7%B1%E5%BA%9A%E8%BE%9B%E5%A3%AC%E7%99%B8%E5%AD%90%E4%B8%91%E5%AF%85%E5%8D%AF%E8%BE%B0%E5%B7%B3%E5%8D%88%E6%9C%AA%E7%94%B3%E9%85%89%E6%88%8C%E4%BA%A5%E6%9C%A8%E7%81%AB%E5%9C%9F%E9%87%91%E6%B0%B4';document.head.appendChild(l)})();
+function closeSheet(){fromGuide=false;document.getElementById('sheet').classList.remove('on');document.getElementById('scrim').classList.remove('on')}
+
+/* ---- 사주 입력 ---- */
+const birth=document.getElementById('birth'),hour=document.getElementById('hour');
+birth.oninput=()=>document.getElementById('next1').disabled=!birth.value;
+state.subs={};
+function renderWishes(){const order=[...state.wishes];document.getElementById('wishes').innerHTML=WISH.map(w=>{const r=order.indexOf(w);return `<button class="${r>=0?'on':''}" onclick="toggleWish('${w}')" style="position:relative">${r>=0?`<span class="rk">${r+1}</span>`:''}${w}</button>`}).join('');
+  const subs=order.filter(w=>CAT[w].length);
+  document.getElementById('subs').innerHTML=subs.map(w=>`<div class="tiny" style="margin:12px 0 6px">${w} · 어떤 쪽이에요? (선택)</div><div class="row" style="gap:6px">${CAT[w].map(x=>`<button class="hbtn${state.subs[w]===x?' gold':''}" onclick="pickSub('${w}','${x}')">${x}</button>`).join('')}</div>`).join('');
+  document.getElementById('next2').disabled=!state.wishes.size}
+function toggleWish(w){if(state.wishes.has(w)){state.wishes.delete(w);delete state.subs[w]}else if(state.wishes.size<3)state.wishes.add(w);else{const n=document.getElementById('wishNote');n.style.color='var(--gold)';setTimeout(()=>n.style.color='',900);return}renderWishes()}
+function pickSub(w,x){state.subs[w]=state.subs[w]===x?undefined:x;renderWishes()}
+renderWishes();
+function openSaju(){closeSheet();toStep1();document.getElementById('saju').classList.add('on')}
+function closeSaju(){document.getElementById('saju').classList.remove('on')}
+function toStep1(){step1.hidden=false;step2.hidden=true;st2.classList.remove('on')}
+function toStep2(){step1.hidden=true;step2.hidden=false;st2.classList.add('on')}
+
+/* ---- 추천 (시연용 규칙: 실제 만세력·가중치는 미정) ---- */
+function pickArea(b){document.getElementById('area').value=b.dataset.v;document.querySelectorAll('#areachips button').forEach(x=>x.classList.toggle('on',x===b))}
+function submitSaju(){
+  const [y,m,d]=birth.value.split('-').map(Number);
+  const saju=Manse.calc(y,m,d,document.getElementById('hourUnknown').checked?null:hour.selectedIndex);
+  const wishes=[...state.wishes];
+  // 채울 기운·피할 기운은 나침반 장면(스토리 엔진)과 같은 계산을 쓴다. 엔진을 못 쓰면 글자 개수 기준으로.
+  let need=saju.need,avoid=saju.avoid,eTop=[];
+  try{const R=StoryEngine.analyze(storyInp());need=R.pick.need;avoid=R.pick.avoid;eTop=R.top.map(t=>t.p.id)}catch(e){}
+  // 순위 반영: 먼저 고른 고민에 맞는 명당이 앞에 온다 (같으면 맞는 개수·채울 기운 순). 점수 가중치는 미정.
+  // 지역 우선: 고른 지역 명당을 먼저, 모자라면 그 지역에서 가까운 명당으로 채운다.
+  const area=document.getElementById('area').value,M=window.MAPDATA;
+  const rc=area?M.regions.filter(r=>r.p===area).map(r=>r.c):[];const ax=rc.length?rc.reduce((s,c)=>s+c[0],0)/rc.length:0,ay=rc.length?rc.reduce((s,c)=>s+c[1],0)/rc.length:0;
+  const dist=p=>area?Math.hypot(M.places[p.id].x-ax,M.places[p.id].y-ay):0;
+  // 세부 고민(재회·가족·친구·동료)은 그 운을 높여 주는 명당(SUBFIT.main)을 먼저, 보조(plus)는 그다음
+  const SF=window.SUBFIT||{},sfs=wishes.map(w=>state.subs&&state.subs[w]).filter(x=>x&&SF[x]);
+  const subRank=p=>{if(!sfs.length)return 2;const f=SF[sfs[0]];return f.main.includes(p.id)?0:f.plus.includes(p.id)?1:2};
+  const scored=P.filter(p=>p.el!==avoid).map(p=>{const wm=wishes.filter(w=>p.wish.includes(w));const best=wm.length?wishes.indexOf(wm[0]):99;return{p,wm,best,score:(p.el===need?2:0)+wm.length+wishes.filter(w=>RULE[p.el].fit.includes(w)).length*0.5,inArea:!area||p.region===area}})
+    // 고민이 맞는 곳이 먼저: ①지역 안+고민 ②가까운 지역+고민 ③지역 안+기운만 ④그 밖
+    .map(t=>({...t,tier:t.wm.length?(t.inArea?0:1):(t.inArea?2:3),sr:subRank(t.p)}))
+    .sort((a,b)=>a.sr-b.sr||a.tier-b.tier||a.best-b.best||(a.tier===1||a.tier===3?dist(a.p)-dist(b.p):0)||b.score-a.score||(b.p.cf.startsWith('높음')-a.p.cf.startsWith('높음')));
+  // 지역을 고르지 않았으면 이야기에서 말하는 세 곳을 그대로 앞에 둔다. 골랐으면 그 지역 안의 곳만 앞으로.
+  const lead=eTop.map(id=>scored.find(t=>t.p.id===id)).filter(t=>t&&(!area||t.inArea)&&(!sfs.length||t.sr<2||!scored.some(x=>x.sr<2)));
+  const ranked=[...lead,...scored.filter(t=>!lead.includes(t))];state.result={need,avoid,wishes,top:ranked.slice(0,3),ranked,saju,area};closeSaju();renderResult();showAll=false;renderFilters();renderMap();go('home');startRitual();document.getElementById('sajuBtn').textContent='내 사주 보기'}
+function renderResult(){const r=state.result,[cn,cc]=COLOR[r.need];
+  const S=r.saju,cols=[['hour','시'],['day','일'],['month','월'],['year','연']];
+  document.getElementById('r-saju').innerHTML=`<div class="tiny" style="margin-bottom:8px">나의 사주 여덟 글자 · 오늘 일진 ${Manse.today().stem+Manse.today().branch}</div>
+   <div class="row" style="gap:8px">${cols.map(([k,l])=>{const p=S.pillars[k];return `<div style="flex:1;min-width:60px;text-align:center"><div class="tiny">${l}주</div>${p?`<div style="font-size:24px">${p.stem}<br>${p.branch}</div><div class="tiny">${p.ko}</div>`:'<div class="muted" style="padding:14px 0">모름</div>'}</div>`}).join('')}</div>
+   <div class="row" style="margin-top:12px;gap:6px">${Object.entries(S.count).map(([e,n])=>`<span class="chip"><span class="el ${e}" style="width:18px;height:18px;font-size:10px">${e}</span> ${n}</span>`).join('')}</div>
+   <div class="tiny" style="margin-top:6px">채울 기운 ${r.need} · 피할 기운 ${r.avoid}(추천에서 제외)</div>`;
+  document.getElementById('r-need').textContent=`${r.need}(${ELNAME[r.need]})`;document.getElementById('r-need').style.color={木:'var(--wood)',火:'var(--fire)',土:'var(--earth)',金:'var(--metal)',水:'var(--water)'}[r.need];
+  document.getElementById('r-date').textContent=new Date().toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'long'})+' 기준 · 고민: '+r.wishes.map(w=>state.subs[w]?w+'('+state.subs[w]+')':w).join(', ');
+  document.getElementById('talk-yoon').textContent=`(예시) 네 사주는 ${ELNAME[r.need]} 기운이 조금 모자라. 오늘은 서두르지 않는 게 좋겠어.`;
+  document.getElementById('talk-beomi').textContent=`(예시) 그럼 ${ELNAME[r.need]} 기운 가득한 곳으로 가 보자! '${state.subs[r.wishes[0]]||r.wishes[0]}' 고민에 맞는 데도 골라 놨어.`;
+  const tj=Manse.today(),F=(window.FORTUNE&&FORTUNE.data[S.dayMaster+'|'+tj.stem+tj.branch]);
+  document.getElementById('r-caution').innerHTML=F
+    ?`<p style="margin:0 0 8px">${F.summary}</p>${F.cautions.map(t=>`<li>${t}</li>`).join('')}<div class="why" style="margin-top:10px">${F.urgent} 아래 명당 3곳을 골라 뒀어요.</div><p class="tiny">생성 문구 ${FORTUNE.version} · 일간 ${S.dayMaster} × 일진 ${tj.stem+tj.branch} (${F.rel})</p>`
+    :`<li class="muted">일간 ${S.dayMaster} × 오늘 일진 ${tj.stem+tj.branch} 조합의 문구는 아직 생성 전이에요.</li>`;
+  const FL=FLOW[r.wishes[0]];document.getElementById('r-course').innerHTML=FL?`<p style="margin:0 0 10px">${FL.intro}</p><ol style="margin:0;padding-left:20px">${FL.steps.map(t=>`<li>${t}</li>`).join('')}</ol>`:'';document.getElementById('r-course-wrap').hidden=!FL;
+  document.getElementById('r-places').innerHTML=r.top.map((t,i)=>{const p=t.p;const why=[p.el===r.need?`채울 기운 ${p.el}`:null,t.wm.length?`고민 '${t.wm.map(w=>state.subs[w]?w+'·'+state.subs[w]:w).join(', ')}'`:null].filter(Boolean).join(' + ')||'피할 기운과 겹치지 않는 곳';
+    return `<div class="card pcard"><div class="row"><span class="rank grow">추천 ${i+1}</span><span class="el ${p.el}">${p.el}</span></div><h3>${p.name}</h3><span class="tiny">${p.region}</span><div class="why">${why}</div><p style="margin:0 0 4px;color:var(--gold);font-weight:800">"${p.title}"</p><p class="muted" style="margin:0">${hkFor(p,r.wishes[0])||p.say}</p><div class="row" style="margin-top:auto"><button class="btn grow" onclick="openPlace(${p.id},'${why}')">자세히</button><button class="btn gold grow" onclick="enter(${p.id})">입장</button></div></div>`}).join('');
+  document.getElementById('rx-color').style.background=cc;document.getElementById('rx-colorname').textContent=cn;
+  document.getElementById('rx-text').textContent=`(예시) ${cn} 소품 하나 챙기고, 물가를 10분 걸어 보기`;
+  const first=r.top[0].p.name;
+}
+
+/* ---- 3D 입장 흐름 ---- */
+let cur=null;
+function enter(id){cur=P[id];closeSheet();const s=document.getElementById('stage');s.classList.add('on');
+  ['stage-play','stage-buff'].forEach(x=>document.getElementById(x).hidden=true);document.getElementById('stage-loading').hidden=false;
+  document.getElementById('load-title').textContent=cur.name+'(으)로 가는 중…';const bar=document.getElementById('bar');bar.style.width='0';
+  setTimeout(()=>bar.style.width='100%',50);
+  setTimeout(()=>{document.getElementById('stage-loading').hidden=true;document.getElementById('stage-play').hidden=false;
+    document.getElementById('npc-line').textContent=`(예시) 여기가 ${cur.name}이야. ${cur.story.slice(0,24)}… 가운데 빛나는 자리에서 기도해 봐!`},1400)}
+function pray(){logVisit(cur);document.getElementById('stage-play').hidden=true;document.getElementById('stage-buff').hidden=false;
+  const b=`${cur.el} · ${cur.wish[0]} 버프`;document.getElementById('buff-text').textContent=b;document.getElementById('buff-line').textContent='(예시) 명당별로 정해진 버프 문구가 들어가요';}
+function exitStage(){document.getElementById('stage').classList.remove('on');document.getElementById('chatp').classList.remove('on');try{closeToon()}catch(e){}document.body.style.overflow='';if((location.hash||'#home')==='#home')route();else go('home');scrollTo(0,0)}
+function toggleChat(){document.getElementById('chatp').classList.toggle('on')}
+function send(){const i=document.getElementById('chatIn');if(!i.value.trim())return;const d=document.createElement('div');d.className='msg me';d.textContent=i.value;document.getElementById('msgs').appendChild(d);i.value=''}
+addEventListener('keydown',e=>{if(e.key==='Escape'){closeSheet();closeSaju()}});
+
+renderFilters();renderMap();route();
+</script>
+
+<script>
+/* ===== 표지 + 프롤로그 ===== */
+const PROLOGUE=[
+ {nar:'이 땅에는 <b>다섯 가지 기운</b>이 모이는 자리가 있다.',talk:[]},
+ {nar:'사람도 저마다 다른 기운을 가지고 있고,<br><b>모자란 기운은 그 기운이 모인 자리에서 채운다.</b>',talk:[]},
+ // 장면 1. 오프닝: 기운이 샌다
+ {nar:['당신은 늦은 저녁 보문산 산길을 걷고 있다. 바람이 나뭇잎을 훑고 지나간다.','풀숲에서 소리가 들린다. 무언가가 당신에게 다가오고 있다.','사극 차림을 한 남자와.....새끼 호랑이?'],talk:[['범이','잠깐잠깐! 거기 너!<br>지금 힘이 하나도 없어 보여. 기운이 줄줄 새고 있어!'],['윤','…맞네. 요즘 마음에 걸리는 일 있지?']],input:'wish'},
+ // 장면 2. 고른 것에 바로 반응
+ {nar:'',talk:()=>[...(STORY_WISH[story.wish]||[]),['윤','어떤 곳이 너한테 맞는지는 네 사주를 봐야 알 수 있어.']]},
+ // 장면 3. 이름 = 등불 의식
+ {nar:'',talk:[['윤','이 등불에 네 이름을 적으면 길을 비춰 줄 거야.']],input:'name'},
+ {nar:'꺼져 있던 등불에 주황빛이 번지며 이름이 또렷하게 떠올랐다.',talk:()=>[['범이',`${story.name}! 좋다, 이제 길이 환해졌어.`],['윤','…불이 붙었네. 따라와.']],lamp:true},
+ // 장면 4. 태어난 날 받기 (만세력·나침반은 입력 뒤 의식 장면에서)
+ {nar:'',talk:[['윤','이제 태어난 날과 시, 그리고 성별을 말해 줘.']],input:'birth'}
+];
+const STORY_WISH={
+ 직장:[['범이','직장 때문에 그렇구나~ 요즘 많이 지쳤겠다…'],['윤','직장 일이 안 풀릴 땐, 기운 좋은 곳에 잠깐 다녀오는 것도 방법이야.']],
+ 학업:[['범이','학업 때문에 그렇구나~ 그래서 어깨가 이렇게 굳어 있었네!'],['윤','공부가 잘 안 붙을 땐, 기운 좋은 곳에 잠깐 다녀오는 것도 방법이야.']],
+ 금전:[['범이','금전 때문에 그렇구나~ 돈 걱정은 진짜 무겁지…'],['윤','돈이 잘 안 모일 땐, 기운 좋은 곳에 잠깐 다녀오는 것도 방법이야.']],
+ 애정:[['범이','애정 때문에 그렇구나~ 마음 쓰이는 사람이 있나 봐!'],['윤','마음이 자꾸 엇갈릴 땐, 기운 좋은 곳에 잠깐 다녀오는 것도 방법이야.']],
+ 관계:[['범이','관계 때문에 그렇구나~ 사람 때문에 마음고생 많았겠다…'],['윤','사람 사이가 엉킬 땐, 기운 좋은 곳에 잠깐 다녀오는 것도 방법이야.']],
+ 불안:[['범이','불안 때문에 그렇구나~ 범이 꼬리 잠깐 만져도 돼.'],['윤','마음이 불안할 땐, 기운 좋은 곳에 잠깐 다녀오는 것도 방법이야.']],
+ 건강:[['범이','건강 때문에 그렇구나~ 범이가 같이 천천히 걸어 줄게!'],['윤','몸이 무거울 땐, 기운 좋은 곳에 잠깐 다녀오는 것도 방법이야.']]
+};
+const story={wish:null,sub:null,name:'',g:'여'};
+function storyInput(kind){
+ if(kind==='wish')return `<div class="sin" onclick="event.stopPropagation()"><div class="schips">${WISH.map(w=>`<button class="${story.wish===w?'on':''}" onclick="story.wish='${w}';story.sub=null;showScene(sc,true)">${w}</button>`).join('')}</div>`
+  +(story.wish&&CAT[story.wish].length?`<div class="tiny" style="margin:8px 0 4px">조금 더 자세히 말하면? (선택)</div><div class="schips sub">${CAT[story.wish].map(x=>`<button class="${story.sub===x?'on':''}" onclick="story.sub=story.sub==='${x}'?null:'${x}';showScene(sc,true)">${x}</button>`).join('')}</div>`:'')
+  +`<button class="enter" style="margin-top:14px" ${story.wish?'':'disabled'} onclick="sc++;showScene(sc)">이 고민이야</button></div>`;
+ if(kind==='name')return `<div class="sin" onclick="event.stopPropagation()"><div class="lamp${story.name?' lit':''}" id="lamp">${lampName(story.name)}</div><input id="sName" class="sfield" maxlength="10" placeholder="이름 (별명도 괜찮아요)" value="${story.name}" oninput="story.name=this.value.trim();document.getElementById('sNameGo').disabled=!story.name;lamp.classList.toggle('lit',!!story.name);lamp.innerHTML=lampName(story.name)" onkeydown="if(event.key==='Enter'&&story.name){sc++;showScene(sc)}"><button class="enter" id="sNameGo" style="margin-top:12px" ${story.name?'':'disabled'} onclick="sc++;showScene(sc)">등불에 적기</button></div>`;
+ if(kind==='birth')return `<div class="sin" onclick="event.stopPropagation()"><input type="date" id="sBirth" class="sfield" max="2026-12-31"><select id="sHour" class="sfield">${[...document.getElementById('hour').options].map((o,i)=>`<option value="${i}" ${i===6?'selected':''}>${o.text}</option>`).join('')}<option value="-1">태어난 시간을 몰라요</option></select><div class="schips" style="margin-top:10px"><button class="${story.g!=='남'?'on':''}" onclick="story.g='여';pickG(this)">여자</button><button class="${story.g==='남'?'on':''}" onclick="story.g='남';pickG(this)">남자</button></div><button class="enter" style="margin-top:12px" onclick="finishStory()">말해 주기</button></div>`;
+ return '';
+}
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// 등불 이름: 세로 한 줄에 들어가게 길이에 따라 글씨 크기 조절 (등불 안쪽 약 58px)
+function lampName(n){n=String(n||'');if(!n)return '';const L=[...n].length,fs=Math.max(9,Math.min(19,Math.floor(56/(L*1.05))));return `<span style="font-size:${fs}px">${esc(n)}</span>`}
+function pickG(b){b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))}
+function finishStory(){const b=document.getElementById('sBirth').value;if(!b){document.getElementById('sBirth').focus();return}
+ const h=+document.getElementById('sHour').value;
+ birth.value=b;document.getElementById('hourUnknown').checked=h<0;if(h>=0)hour.selectedIndex=h;
+ state.wishes=new Set([story.wish]);state.subs=story.sub?{[story.wish]:story.sub}:{};state.name=story.name;state.gender=story.g;
+ endPrologue();submitSaju()}
+/* 표지에서 바로: 이름·생일 → 고민 고르기 → 결과 */
+(function(){const q=document.getElementById('qHour');if(q)q.innerHTML=[...document.getElementById('hour').options].map((o,i)=>`<option value="${i}" ${i===6?'selected':''}>${o.text}</option>`).join('')+'<option value="-1">시간 몰라요</option>'})();
+function qG(b){document.querySelectorAll('.qg button').forEach(x=>x.classList.toggle('on',x===b))}
+function quickStart(){const b=document.getElementById('qBirth').value,f=document.querySelector('.qform');
+ if(!b){f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake');document.getElementById('qBirth').focus();return}
+ const h=+document.getElementById('qHour').value,nm=document.getElementById('qName').value.trim();
+ story.name=nm;story.g=(document.querySelector('.qg button.on')||{}).dataset?.g||'여';
+ state.name=nm;state.gender=story.g;
+ birth.value=b;document.getElementById('hourUnknown').checked=h<0;hour.disabled=h<0;if(h>=0)hour.selectedIndex=h;
+ document.getElementById('next1').disabled=false;
+ endPrologue();openSaju();toStep2()}
+let sc=-1,talkTimers=[];
+(function(){const box=document.getElementById('flies');if(!box)return;let sd=7;const R=()=>(sd=(sd*16807)%2147483647)/2147483647,v=(a,b)=>a+R()*(b-a);
+ const n=innerWidth<600?14:24;let h='',k=0,guard=0;
+ while(k<n&&guard++<400){const x=v(3,97),y=v(8,92);if(x>24&&x<76&&y>24&&y<70)continue; // 로고·문구·버튼 자리는 비움
+  const m=()=>v(-70,70).toFixed(0)+'px';
+  h+=`<span class="fly" style="--x:${x.toFixed(1)}%;--y:${y.toFixed(1)}%;--s:${v(2.5,4.5).toFixed(1)}px;--d:${v(14,26).toFixed(1)}s;--dl:-${v(0,20).toFixed(1)}s;--g:${v(3.2,6.5).toFixed(1)}s;--gl:-${v(0,6).toFixed(1)}s;--ax:${m()};--ay:${m()};--bx:${m()};--by:${m()};--cx:${m()};--cy:${m()};--ex:${m()};--ey:${m()}"><i></i></span>`;k++}
+ box.innerHTML=h})();
+function startPrologue(){document.getElementById('cover').style.display='none';document.getElementById('intro').classList.add('prologue-on');document.getElementById('prolog').classList.add('on');sc=-1;nextScene()}
+
+/* ---- 비주얼노벨식 대화 그리기 ---- */
+const HONG_FACE={놀람:'wow',울먹:'cry',웃음:'smile',윙크:'wink',뿌듯:'proud','침 흘림':'drool'};
+function hongFace(t,e){if(e&&HONG_FACE[e])return HONG_FACE[e];if(/잠깐|어\?|우와/.test(t))return 'wow';if(/…|구나~|겠다/.test(t))return 'cry';if(/출발|가자|알아!/.test(t))return 'excited';if(/좋다|~$|~!/.test(t))return 'smile';if(/\?\s*$/.test(t))return 'curious';return 'base'}
+function yunFace(t){if(/^…어\?|어\?$/.test(t))return 'wow';if(/비었|새고|모자라|없어|힘을 못/.test(t))return 'worry';if(/따라와|다 썼다|불이 붙었/.test(t))return 'smile';if(/안 돼|가야지|봐야|기억해/.test(t))return 'firm';if(/방법이야|뜻이야|라고 해|라고 불러|거야\.?$/.test(t))return 'think';return 'base'}
+function splitLong(t,max=58){t=String(t);if(t.replace(/<[^>]+>/g,'').length<=max)return [t];const out=[];t.split(/(?<=[.!?。…])\s+/).forEach(x=>{const L=out.length-1;if(L>=0&&(out[L]+' '+x).replace(/<[^>]+>/g,'').length<=max)out[L]+=' '+x;else out.push(x)});return out}
+function vnBeats(nar,talks){talks=talks.flatMap(([w,t,e])=>splitLong(t).map(x=>[w,x,e]));const port=(who,side,dim,t,e)=>`<div class="vn-p ${side} ${who==='윤'?'yun':'hong'} ${dim?'dim':''}"><img src="img/${who==='윤'?'yun_'+(dim?'base':yunFace(t)):'hong_'+(dim?'base':hongFace(t,e))}.png" alt=""><i>${who}</i></div>`;
+ return (nar?[].concat(nar).map(x=>`<div class="vnb narb"><div class="vn-bub"><span>${x}</span></div></div>`).join(''):'')+talks.map(([w,t,e])=>{const o=w==='윤'?'범이':'윤';return `<div class="vnb">${port(w,'L',false,t,e)}<div class="vn-bub"><span>${t}</span></div></div>`}).join('')}
+function vnShow(cap,idx){const B=[...cap.querySelectorAll('.vnb')];if(!B.length)return;if(idx<0)idx=B.length-1;B.forEach((b,k)=>b.classList.toggle('show',k===idx));cap.dataset.vi=idx;
+ const last=idx>=B.length-1,si=cap.querySelector('.sin'),tn=cap.querySelector('.tapnote');if(si){si.style.display=last?'':'none';si.style.opacity=1}}
+function vnAdvance(cap){const n=cap.querySelectorAll('.vnb').length,i=+cap.dataset.vi||0;if(i<n-1){vnShow(cap,i+1);return true}return false}
+function showScene(i,keep){
+ talkTimers.forEach(clearTimeout);talkTimers=[];
+ document.querySelectorAll('#prolog .scene').forEach(e=>e.classList.toggle('on',+e.dataset.s===Math.min(i,3)));
+ document.querySelectorAll('#prolog .scene video').forEach(v=>{if(v.closest('.scene').classList.contains('on')){const p=v.play();p&&p.catch(()=>{})}else v.pause()});
+ const P=PROLOGUE[i],cap=document.getElementById('cap');
+ const TK=typeof P.talk==='function'?P.talk():P.talk;
+ cap.innerHTML=(P.lamp?'<div class="lamp lit">'+lampName(story.name)+'</div>':'')+vnBeats(P.nar,TK)
+  +(P.input?storyInput(P.input):`<div class="tapnote">화면을 누르면 넘어가요</div>`)
+  +`<div class="dots">${PROLOGUE.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div>`;
+ vnShow(cap,keep?-1:0);
+}
+function nextScene(){
+ if(vnAdvance(document.getElementById('cap')))return; // 대사를 한 줄씩 넘기기
+ if(PROLOGUE[sc]&&PROLOGUE[sc].input)return; if(sc>=PROLOGUE.length-1)return; sc++; showScene(sc)}
+function endPrologue(toSaju){localStorage.setItem('mdm_seenPrologue','1');document.getElementById('intro').classList.add('off');setTimeout(()=>document.getElementById('intro').style.display='none',600);if(toSaju)openSaju()}
+// 이미 프롤로그를 본 사람: 표지 아래 작은 링크를 상황에 맞게 (사주를 넣었으면 바로 지도로, 아니면 이야기부터)
+function setReturning(){const en=document.querySelector('#cover .enter-s'),done=!!(typeof state!=='undefined'&&state.result);if(!en)return;
+ en.textContent=done?'이미 해 봤어요, 지도로 갈래요 →':'먼저 이야기부터 볼래요 →';en.setAttribute('onclick',done?'event.preventDefault();endPrologue()':'event.preventDefault();startPrologue()');
+ const old=document.querySelector('#cover .back');if(old)old.remove();
+ if(done)en.insertAdjacentHTML('afterend','<p class="back">다시 오셨네요! <a href="#" style="color:var(--gold)" onclick="event.preventDefault();startPrologue()">프롤로그 다시 보기</a></p>')}
+if(localStorage.getItem('mdm_seenPrologue'))setReturning();
+// 상단 '소원길'을 누르면 표지로 돌아가기 (열려 있던 대화·만화·입력창은 닫음)
+function showCover(){
+ try{closeGuide()}catch(e){}try{if(typeof closeToon==='function')closeToon()}catch(e){}try{closeSaju()}catch(e){}
+ try{rT.forEach(clearTimeout)}catch(e){}const ri=document.getElementById('ritual');if(ri)ri.classList.remove('on');
+ talkTimers.forEach(clearTimeout);talkTimers=[];
+ const it=document.getElementById('intro');it.style.display='';it.classList.remove('prologue-on');void it.offsetWidth;it.classList.remove('off');
+ document.getElementById('prolog').classList.remove('on');document.getElementById('cover').style.display='';
+ if(localStorage.getItem('mdm_seenPrologue'))setReturning();
+ scrollTo(0,0)}
+</script>
+<div id="guide" onclick="guideNext()"><figure id="gphoto" hidden onclick="event.stopPropagation()"></figure><div class="cap" id="gcap"></div></div>
+<script>
+const FACE={'윤':'🏮','범이':'🐯'};let gi=0,gTimers=[];var fromGuide=false;
+function startGuideAt(){document.getElementById('guide').classList.add('on');showGuide()}
+function startGuide(){gi=0;document.getElementById('guide').classList.add('on');showGuide()}
+function closeGuide(){gTimers.forEach(clearTimeout);document.getElementById('guide').classList.remove('on')}
+function showGuide(){gTimers.forEach(clearTimeout);gTimers=[];
+ const r=state.result,list=r.ranked,p=list[gi]&&list[gi].p,cap=document.getElementById('gcap');
+ const B='style="display:inline;font-size:inherit"';
+ let talk,btns;
+ if(!p){talk=[['윤','더 보여 줄 명당이 없네. 리포트에서 다시 골라 보자.']];btns=`<button class="go" onclick="closeGuide();go('result')">내 리포트 보기</button>`}
+ else{
+  const nm=p.name.startsWith(p.region)?p.name:p.region+' '+p.name;const w=r.wishes[0],sub=state.subs&&state.subs[w],tag=sub||w,line=(sub&&window.HKTALK&&HKTALK[p.id]&&HKTALK[p.id][sub])||hkFor(p,w)||p.say;
+  talk=[];
+  if(gi===0)talk.push(['범이',`${ELK[r.need]} 기운 채우러 출발! ${tag} 고민에 딱 맞는 곳부터 보여 줄게.`,'웃음']);
+  talk.push(['윤',gi===0?`그럼 첫 번째 명당부터 가 보자. <b ${B}>${nm}</b>.`:`알았어, 그럼 여긴 어때? <b ${B}>${nm}</b>.`]);
+  // 말풍선 크기가 앞 장면과 같도록 긴 설명은 문장 단위로 나눠서 넘기기
+  const parts=[];String(line+' 들어가 볼래?').split(/(?<=[.!?。])\s+/).forEach(x=>{const L=parts.length-1;if(L>=0&&(parts[L]+' '+x).length<=48)parts[L]+=' '+x;else parts.push(x)});
+  parts.forEach((t,k)=>talk.push(['범이',t,k===parts.length-1?'윙크':'웃음']));
+  btns=`<button class="go" onclick="event.stopPropagation();closeGuide();openToon(${p.id})">들어가 볼래</button><button onclick="event.stopPropagation();gi++;showGuide()">맘에 안 들어</button>`;
+  try{document.getElementById('map').scrollIntoView({block:'start'});GameMap.focus(p.id)}catch(e){}
+ }
+ // 장소 사진이 있으면 대화창 위에 (없으면 지도만)
+ const gp=document.getElementById('gphoto'),ph=p&&(window.PLACE_PHOTOS||{})[p.id];
+ if(ph){const e=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  gp.innerHTML=`<img src="${e(ph.f)}" alt="${e(p.name)} 사진"><figcaption><b>${e(p.name)}</b><a href="${e(ph.src)}" target="_blank" rel="noopener">사진 ${e(ph.by)} · ${e(ph.lic)}</a></figcaption>`;gp.hidden=false}
+ else{gp.hidden=true;gp.innerHTML=''}
+ cap.innerHTML=`<div class="gnum">추천 ${gi+1}</div>`+vnBeats('',talk)
+  +`<div class="sin" onclick="event.stopPropagation()"><div class="gbtns">${btns}</div><div class="glinks"><button class="gskip" onclick="event.stopPropagation();mySaju()">내 사주 보기</button><button class="gskip" onclick="closeGuide();go('result')">전체 리포트 보기</button></div></div>`;
+ vnShow(cap,0)}
+function guideNext(){vnAdvance(document.getElementById('gcap'))}
+</script>
+<div id="ritual" onclick="ritualNext()"><div class="rstage" id="rstage"></div><div class="cap" id="rcap"></div></div>
+<script>
+const ELK={木:'나무',火:'불',土:'흙',金:'쇠',水:'물'};
+const POS={火:[50,19],木:[81,50],金:[19,50],水:[50,81],土:[50,50]},ANG={火:180,木:270,金:90,水:0,土:0};
+let rSteps=[],ri=0,rT=[],rEnd=null,storyS=null,storyR=null,rLock=0;
+const fixB=t=>String(t).replace(/명당 얘기 끝나고 사주 이야기 할 때 알려 줄게~/,'조금 있다가 골라 들을 수 있게 해 줄게~').replace(/(^|\s)형([,!…])/g,'$1윤$2').replace(/형 보물/g,'윤 보물');
+function storyInp(){const b=birth.value.split('-').map(Number),hu=document.getElementById('hourUnknown').checked;
+ return {name:state.name||'',y:b[0],m:b[1],d:b[2],h:hu?null:hour.selectedIndex,hLabel:hu?'모름':hour.options[hour.selectedIndex].text,wish:[...state.wishes][0]||'직장',sub:(state.subs||{})[[...state.wishes][0]]||'',g:state.gender||'여'}}
+function compassHTML(){
+ const P=(r,d)=>{const a=d*Math.PI/180;return [(50+r*Math.sin(a)).toFixed(2),(50-r*Math.cos(a)).toFixed(2)]};
+ let tk='';for(let d=0;d<360;d+=2){const L=d%30===0?5:d%10===0?3.4:1.8,[x1,y1]=P(47,d),[x2,y2]=P(47-L,d);tk+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke-width="${d%10===0?.45:.25}"/>`}
+ const ray=(d,R,w,c1,c2)=>{const [tx,ty]=P(R,d),[lx,ly]=P(w,d-90),[rx,ry]=P(w,d+90);return `<polygon points="50,50 ${lx},${ly} ${tx},${ty}" fill="${c1}"/><polygon points="50,50 ${rx},${ry} ${tx},${ty}" fill="${c2}"/>`};
+ let rose='';for(let d=11.25;d<360;d+=22.5)rose+=ray(d,17,1.4,'#5a4a36','#8a7556');for(let d=45;d<360;d+=90)rose+=ray(d,24,2.4,'#2a241c','#4b4134');for(let d=0;d<360;d+=90)rose+=ray(d,31,3.2,'#1d1a16','#3d352b');
+ const face=`<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47.5" fill="none" stroke="#6b5636" stroke-width=".5"/><circle cx="50" cy="50" r="41.5" fill="none" stroke="#6b5636" stroke-width=".35"/><g stroke="#3a2f22">${tk}</g>${rose}</svg>`;
+ const needle=`<svg viewBox="0 0 100 100"><polygon points="50,50 46.6,50 50,88" fill="#c0392b"/><polygon points="50,50 53.4,50 50,88" fill="#e2574a"/><polygon points="50,50 46.6,50 50,12" fill="#1f2328"/><polygon points="50,50 53.4,50 50,12" fill="#3b4148"/></svg>`;
+ const cels=Object.keys(POS).map(e=>`<div class="cel" data-e="${e}" style="left:${POS[e][0]}%;top:${POS[e][1]}%">${e}<small>${ELK[e]}</small></div>`).join('');
+ return `<div class="compass" id="comp"><div class="loop"></div><div class="face">${face}${cels}</div><div class="needle" id="needle">${needle}</div><div class="cap"></div></div>`}
+function stageFor(t){const r=storyR,P=r.P,ks=['hour','day','month','year'].filter(k=>P[k]);
+ if(/나침반/.test(t))return {html:compassHTML(),spin:true};
+ if(/한지|원국표/.test(t))return {html:`<div class="hanji">${ks.slice().reverse().map(k=>`<div><b class="hj e-${P[k].els[0]}">${P[k].stem}</b><b class="hj e-${P[k].els[1]}">${P[k].branch}</b><small>${({year:'해',month:'달',day:'날',hour:'시'})[k]}</small></div>`).join('')}</div>`,hanji:true};
+ if(/오행 막대/.test(t))return {html:ohengChart(r.cnt,r.need||(r.pick&&r.pick.need))};
+ const body=t.replace(/^\[[^\]]*\]\s*/,'');return {html:`<div class="scard">${body.split(' / ').join('<br>')}</div>`}}
+function buildSteps(lines){const out=[];let cur=null;const flush=()=>{if(cur&&(cur.talk.length||cur.nar))out.push(cur);cur=null};
+ for(let k=0;k<lines.length;k++){const [w,e,t]=lines[k];
+  if(w==='ui'){if(/^\[선택\]/.test(t)){const opts=t.replace(/^\[선택\]\s*/,'').split(' / ');flush();const nx=lines[k+1];
+    const alt=nx&&/^\(두 번째를 고르면\)\s*/.test(nx[2])?nx[2].replace(/^\(두 번째를 고르면\)\s*/,''):null;if(alt)k++;
+    out.push({talk:[],choice:opts,alt});continue}
+   if(/^\[입력\]/.test(t))continue;flush();const st=stageFor(t);out.push({talk:[],...st,stageOnly:true});continue}
+  if(!cur||cur.talk.length>=3)flush(),cur={talk:[]};
+  if(w==='n'){if(cur.talk.length){flush();cur={talk:[]}}cur.nar=(cur.nar?cur.nar+' ':'')+t}
+  else cur.talk.push([w==='y'?'윤':'범이',w==='b'?fixB(t):t,e])}
+ flush();
+ // 그림 단계는 다음 대사와 합치기
+ const m=[];for(let i=0;i<out.length;i++){const s=out[i];if(s.stageOnly&&out[i+1]&&!out[i+1].stageOnly&&!out[i+1].choice){const n=out[++i];m.push({...n,html:s.html,hanji:s.hanji,spin:s.spin})}else m.push(s)}
+ return m}
+function playSteps(steps,onEnd){rSteps=steps;ri=0;rEnd=onEnd;document.getElementById('ritual').classList.add('on');showRitual()}
+function startRitual(){storyR=StoryEngine.analyze(storyInp());storyS=StoryEngine.script(storyInp(),storyR);const G=id=>storyS.find(s=>s.id===id);
+ // 짧은 버전: 여덟 글자 → 나는 어떤 사람 → 나침반 → 채울 기운, 화면 두 번만 넘기면 바로 추천 명당
+ const one=(id,re)=>G(id).lines.find(l=>re.test(l[2]));
+ const a=[one('sMs',/^\[화면: 한지/),one('sMs',/^다 썼다/),one('s6',/자연으로 치면/)],
+  b=[one('s7',/^\[화면\].*나침반/),one('s7',/^이제 이 한지를 나침반/)],
+  c=[one('s7',/^…어\?/),one('s7',/쪽이 .*(비었네|못 쓰네)|새고 있던 거야/),one('s7',/^그래서 네가 채울 기운은/)];
+ if([...a,...b,...c].every(Boolean)){
+  // ① 여덟 글자·나는 어떤 사람 ② 한지를 나침반에 올림(바늘 돎) ③ 바늘이 멈춘 뒤: 어? → 비었네 → 채울 기운
+  const C=buildSteps(c).map(x=>({...x,keep:true}));
+  playSteps([...buildSteps(a),...buildSteps(b),...C],()=>startGuide());return}
+ playSteps(buildSteps([...G('sMs').lines,...G('s6').lines,...G('s7').lines]),()=>startGuide())}
+function sajuStory(){closeGuide();const G=id=>storyS.find(s=>s.id===id);playSteps(buildSteps([...G('s6b').lines,...G('s7b').lines]).concat([moreMenu()]),null)}
+// 내 사주 보기: 언제든 사주 이야기 만화를 다시 틀고, 끝에 골라 듣기 메뉴
+function mySaju(){try{closeSheet()}catch(e){}try{closeToon()}catch(e){}if(!storyS){try{startRitual()}catch(e){go('result')}return}sajuStory()}
+function moreMenu(){return {talk:[['범이','더 궁금한 거 있어? 골라 봐!']],menu:true}}
+function showRitual(){rT.forEach(clearTimeout);rT=[];const st=rSteps[ri],stage=document.getElementById('rstage'),cap=document.getElementById('rcap');
+ if(st.html!==undefined)stage.innerHTML=st.html;else if(!st.choice&&!st.keep)stage.innerHTML='';
+ let btn='<div class="tapnote">화면을 누르면 넘어가요</div>';
+ if(st.choice)btn=`<div class="sin" onclick="event.stopPropagation()"><div class="schips">${st.choice.map((o,k)=>`<button class="${k?'':'on'}" onclick="pickChoice(${k})">${o}</button>`).join('')}</div></div>`;
+ if(st.menu)btn=`<div class="sin" onclick="event.stopPropagation()"><div class="schips sub">${storyS.filter(s=>/^(sMs|s7|s8r|d\d)$/.test(s.id)).map(s=>`<button onclick="playMore('${s.id}')">${fixB(s.title.replace(/^사주 이야기 \d+\.\s*/,''))}</button>`).join('')}<button onclick="endRitual();go('result')">전체 리포트 보기</button><button class="on" onclick="playMore('s9')">이제 그만 들을래</button></div></div>`;
+ cap.innerHTML=vnBeats(st.nar,st.talk)+btn;vnShow(cap,0);
+ if(st.hanji)[...stage.querySelectorAll('.hanji div')].forEach((d,k)=>rT.push(setTimeout(()=>d.classList.add('show'),400+k*700)));
+ if(st.spin){rLock=Date.now()+3400;const nd=document.getElementById('needle'),need=storyR.pick.need;nd.style.transition='transform 3.2s cubic-bezier(.2,.7,.2,1)';setTimeout(()=>nd.style.transform=`rotate(${1440+ANG[need]}deg)`,60);
+  rT.push(setTimeout(()=>{const c=document.querySelector(`#comp .cel[data-e="${need}"]`);c&&c.classList.add('empty');if(need==='土')document.getElementById('comp').classList.add('sway')},3300))}}
+function pickChoice(k){const st=rSteps[ri];st.choice=null;if(k===1&&st.alt){rSteps.splice(ri+1,0,{talk:[['윤',st.alt]],keep:true})}ri++;showRitual()}
+function playMore(id){const s=storyS.find(x=>x.id===id),steps=buildSteps(s.lines);if(id==='s9'){playSteps(steps,null);return}playSteps(steps.concat([moreMenu()]),null)}
+function ritualNext(){if(Date.now()<rLock)return;if(vnAdvance(document.getElementById('rcap')))return;
+ const st=rSteps[ri];if(st.choice||st.menu)return;if(ri<rSteps.length-1){ri++;showRitual()}else endRitual()}
+function endRitual(){rT.forEach(clearTimeout);document.getElementById('ritual').classList.remove('on');const f=rEnd;rEnd=null;f&&f()}
+</script>
+<button class="navback" id="navback" onclick="event.stopPropagation();navPrev()">‹ 이전</button>
+<div class="keyhint" id="keyhint">→ · 스페이스 다음 &nbsp; ← 이전</div>
+<script>
+/* 이전 대사로 돌아가기 + 키보드로 넘기기 (프롤로그 · 사주 이야기 · 추천 대화) */
+function vnBack(cap){const i=+cap.dataset.vi||0;if(i>0){vnShow(cap,i-1);return true}return false}
+function prevScene(){if(vnBack(document.getElementById('cap')))return;if(sc>0){sc--;showScene(sc,true)}}
+function ritualPrev(){if(Date.now()<rLock)return;const cap=document.getElementById('rcap');if(vnBack(cap))return;if(ri<=0)return;ri--;showRitual();
+ const st=rSteps[ri];if(st.html===undefined&&st.keep){for(let j=ri;j>=0;j--)if(rSteps[j].html!==undefined){document.getElementById('rstage').innerHTML=rSteps[j].html;break}}
+ vnShow(cap,-1)}
+function guidePrev(){const cap=document.getElementById('gcap');if(vnBack(cap))return;if(gi>0){gi--;showGuide();vnShow(cap,-1)}}
+function activeOv(){if(document.querySelector('#toon.on'))return null;
+ if(document.getElementById('ritual').classList.contains('on'))return 'ritual';
+ const it=document.getElementById('intro');if(it.style.display!=='none'&&!it.classList.contains('off')&&document.getElementById('prolog').classList.contains('on'))return 'prolog';
+ if(document.getElementById('guide').classList.contains('on'))return 'guide';return null}
+function canPrev(ov){const id={prolog:'cap',ritual:'rcap',guide:'gcap'}[ov],v=+(document.getElementById(id).dataset.vi||0);
+ return v>0||(ov==='prolog'?sc>0:ov==='ritual'?ri>0:gi>0)}
+function navPrev(){const ov=activeOv();if(ov==='prolog')prevScene();else if(ov==='ritual')ritualPrev();else if(ov==='guide')guidePrev();syncNav()}
+function navNext(){const ov=activeOv();if(ov==='prolog')nextScene();else if(ov==='ritual')ritualNext();else if(ov==='guide')guideNext();syncNav()}
+function syncNav(){const ov=activeOv();document.getElementById('navback').classList.toggle('on',!!ov&&canPrev(ov));document.getElementById('keyhint').classList.toggle('on',!!ov)}
+setInterval(syncNav,250);
+addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const t=e.target||{},tag=t.tagName||'';
+ if(/INPUT|SELECT|TEXTAREA/.test(tag)||t.isContentEditable)return;
+ const fwd=['ArrowRight','ArrowDown',' ','Enter','PageDown'].includes(e.key),bk=['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(e.key);
+ if((e.key==='Enter'||e.key===' ')&&/BUTTON|A/.test(tag))return;
+ const ov=activeOv();
+ if(ov){if(!fwd&&!bk)return;e.preventDefault();fwd?navNext():navPrev();return}
+ if(document.querySelector('#sheet.on,#saju.on,#stage.on'))return;
+ const m=document.getElementById('map');if(!m||!window.GameMap)return;const r=m.getBoundingClientRect();if(r.bottom<innerHeight*.3||r.top>innerHeight*.7)return;
+ const d={ArrowLeft:[-.12,0],ArrowRight:[.12,0],ArrowUp:[0,-.12],ArrowDown:[0,.12]}[e.key];
+ if(d){e.preventDefault();GameMap.pan(d[0],d[1])}else if(e.key==='+'||e.key==='=')GameMap.zoomIn();else if(e.key==='-'||e.key==='_')GameMap.zoomOut()});
+</script>
+<script src="js/장소_사진.js"></script>
+<script src="js/명당_만화.js"></script>
+<script src="js/사주_모션.js"></script>
+<script src="js/사주_배경.js"></script>
+</body>
+</html>
