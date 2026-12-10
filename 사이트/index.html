@@ -287,7 +287,8 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 20px;bor
 .item.rec{border-color:#e9c77b;box-shadow:0 0 12px rgba(233,199,123,.25)}
 .recpq{display:flex;flex-direction:column;align-items:center;gap:12px;padding:10px 0 6px;width:100%}
 .rpq{position:relative;display:block;width:min(100%,380px);aspect-ratio:1016/236;padding:0;border:0;background:url(img/plaque_h.webp) center/100% 100% no-repeat;cursor:pointer;color:#3b1f08;text-align:left;transform-origin:4% 50%;animation:pqIn .42s cubic-bezier(.2,1.4,.4,1) both;filter:drop-shadow(0 6px 8px rgba(0,0,0,.55)) drop-shadow(0 0 12px rgba(255,190,100,.3))}
-.rpq:hover,.rpq:focus-visible{animation:rpqWig 1.1s ease-in-out}
+/* 등장(pqIn)을 목록에 그대로 둬야 마우스를 뗄 때 등장이 다시 돌며 패가 사라지지 않음 */
+.rpq:hover,.rpq:focus-visible{animation:pqIn .42s cubic-bezier(.2,1.4,.4,1) both,rpqWig 1.1s ease-in-out;animation-delay:0s,0s}
 @keyframes rpqWig{0%,100%{rotate:0deg}25%{rotate:-2deg}55%{rotate:1.4deg}80%{rotate:-.6deg}}
 .rpq .in{position:absolute;left:27%;right:4%;top:12%;bottom:12%;display:flex;align-items:center;gap:10px}
 .rpq .rk{flex:none;font-style:normal;display:flex;width:26px;height:26px;border-radius:50%;background:#e9c77b;color:#2a1c06;font-size:14px;font-weight:900;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.35)}
