@@ -897,7 +897,9 @@ let sc=-1,talkTimers=[];
  box.innerHTML=h})();
 function startPrologue(){const cv=document.getElementById('cover'),it=document.getElementById('intro');if(it.dataset.going)return;it.dataset.going='1';
  cv.style.opacity='0';it.classList.add('prologue-on');
- setTimeout(()=>{cv.style.display='none';cv.style.opacity='';delete it.dataset.going;const p=document.getElementById('prolog');p.classList.add('on');void p.offsetWidth;sc=-1;nextScene()},850)}
+ setTimeout(()=>{cv.style.display='none';cv.style.opacity='';delete it.dataset.going;const p=document.getElementById('prolog');p.classList.add('on');void p.offsetWidth;sc=-1;nextScene();
+  // 첫 장면에서만 말풍선도 서서히
+  const c=document.getElementById('cap');c.style.transition='none';c.style.opacity='0';void c.offsetWidth;c.style.transition='opacity 1s ease-in-out .3s';c.style.opacity='1';setTimeout(()=>{c.style.transition='';c.style.opacity=''},1500)},850)}
 let lastSc=-1;
 
 /* ---- 비주얼노벨식 대화 그리기 ---- */
