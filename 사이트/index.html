@@ -326,6 +326,8 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 20px;bor
 .schips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .schips button{padding:8px 16px;border-radius:99px;border:1px solid rgba(224,178,114,.6);background:rgba(10,14,24,.7);color:#f3ecd9;cursor:pointer;font-size:15px}
 .schips.sub button{font-size:13px;padding:6px 12px}
+.etcin{display:block;width:100%;max-width:320px;margin:8px auto 0;padding:10px 12px;border-radius:10px;border:1px solid rgba(224,178,114,.55);background:rgba(10,14,24,.7);color:#f3ecd9;font-size:16px;box-sizing:border-box}
+.subnote{margin:10px 0 0;color:#c9b48a}
 .schips button.on{background:var(--gold);color:#1b1408;font-weight:700}
 .sfield{display:block;width:100%;max-width:320px;margin:8px auto 0;padding:12px;border-radius:12px;border:1px solid rgba(224,178,114,.6);background:rgba(10,14,24,.85);color:#f3ecd9;font-size:16px;text-align:center}
 .enter:disabled{opacity:.4;animation:none;cursor:default}
@@ -696,7 +698,7 @@ function hkFor(p,w){const sub=state.subs&&state.subs[w];return (sub&&window.HKSU
 const KEEP={"보문산":[0,0],"식장산":0,"계족산 황톳길":0,"유성온천":0,"만인산 태조대왕태실":0,"우암사적공원":0,"동춘당":0,"구봉산 신선바위":0,"영동 영국사 은행나무":0,"금산 보석사 은행나무":0,"보은 정이품송":0,"천안 광덕사 호두나무":0,"태안 꽃지 할미할아비바위":0};
 (function(){const old=window.MAPDATA.places||[],oldNames=["보문산","식장산","계족산 황톳길","유성온천","괴곡동 느티나무","만인산 태조대왕태실","우암사적공원","동춘당","구봉산 신선바위","금병산","영동 영국사 은행나무","금산 보석사 은행나무","보은 정이품송","천안 광덕사 호두나무","예산 용궁리 백송","태안 꽃지 할미할아비바위","서산 용현리 마애여래삼존상","공주 유구·마곡 (십승지)","예산 남연군묘"];
  window.MAPDATA.places=P.map(p=>{const k=oldNames.indexOf(p.name);if(k>=0&&p.name in KEEP&&old[k])return{x:old[k].x,y:old[k].y,acc:'정확'};return{x:p.x,y:p.y,acc:'정확'}})})();
-const CAT={직장:["취업","이직"],학업:[],금전:["사업","투자","빚"],애정:["연애","재회","결혼"],관계:["가족","친구","동료"],불안:["번아웃","외로움"],건강:[]};
+const CAT={직장:["취업","이직"],학업:[],금전:["사업","투자","빚","기타"],애정:["연애","재회","결혼","이별"],관계:["가족","친구","동료"],불안:["번아웃","외로움","현재","미래"],건강:[]};
 const WISH=Object.keys(CAT);
 const COLOR={木:["초록색","#6fbf73"],火:["붉은색","#e2725b"],土:["노란색","#d9b45a"],金:["흰색","#e8edf0"],水:["검정·남색","#1f3550"]};
 const ELNAME={木:"나무",火:"불",土:"흙",金:"쇠",水:"물"};
@@ -778,10 +780,14 @@ birth.oninput=()=>document.getElementById('next1').disabled=!birth.value;
 state.subs={};
 function renderWishes(){const order=[...state.wishes];document.getElementById('wishes').innerHTML=WISH.map(w=>{const r=order.indexOf(w);return `<button class="${r>=0?'on':''}" onclick="toggleWish('${w}')" style="position:relative">${r>=0?`<span class="rk">${r+1}</span>`:''}${w}</button>`}).join('');
   const subs=order.filter(w=>CAT[w].length);
-  document.getElementById('subs').innerHTML=subs.map(w=>`<div class="tiny" style="margin:12px 0 6px">${w} · 어떤 쪽이에요? (선택)</div><div class="row" style="gap:6px">${CAT[w].map(x=>`<button class="hbtn${state.subs[w]===x?' gold':''}" onclick="pickSub('${w}','${x}')">${x}</button>`).join('')}</div>`).join('');
+  document.getElementById('subs').innerHTML=(subs.length?'<div class="tiny subnote">딱 맞는 게 없으면 안 골라도 괜찮아요.</div>':'')+subs.map(w=>`<div class="tiny" style="margin:12px 0 6px">${w} · 어떤 쪽이에요? (선택)</div><div class="row" style="gap:6px">${CAT[w].map(x=>`<button class="hbtn${(state.subs[w]===x||(x==='기타'&&isEtcSub(w,state.subs[w])))?' gold':''}" onclick="pickSub('${w}','${x}')">${x}</button>`).join('')}</div>${isEtcSub(w,state.subs[w])?etcBox(w,state.subs[w],`state.subs['${w}']=cleanEtc(this.value)||'기타'`):''}`).join('');
   document.getElementById('next2').disabled=!state.wishes.size}
 function toggleWish(w){if(state.wishes.has(w)){state.wishes.delete(w);delete state.subs[w]}else if(state.wishes.size<3)state.wishes.add(w);else{const n=document.getElementById('wishNote');n.style.color='var(--gold)';setTimeout(()=>n.style.color='',900);return}renderWishes()}
-function pickSub(w,x){state.subs[w]=state.subs[w]===x?undefined:x;renderWishes()}
+function pickSub(w,x){const cur=state.subs[w],isEtc=cur&&!CAT[w].includes(cur);state.subs[w]=(cur===x||(x==='기타'&&isEtc))?undefined:x;renderWishes();if(state.subs[w]==='기타'){const e=document.getElementById('etc-'+w);e&&e.focus()}}
+// 기타 고민 직접 적기: 12자, 꺾쇠·따옴표 등은 빼고 저장 (빈칸이면 그냥 '기타')
+const cleanEtc=v=>String(v||'').replace(/[<>"'`&\\]/g,'').trim().slice(0,12);
+const isEtcSub=(w,s)=>!!s&&(s==='기타'||!CAT[w].includes(s));
+const etcBox=(w,val,on)=>`<input id="etc-${w}" class="etcin" maxlength="12" placeholder="어떤 고민인지 짧게 적어 주세요" value="${val&&val!=='기타'?val:''}" oninput="${on}">`;
 renderWishes();
 function openSaju(){closeSheet();toStep1();document.getElementById('saju').classList.add('on')}
 function closeSaju(){document.getElementById('saju').classList.remove('on')}
@@ -881,7 +887,7 @@ const STORY_WISH={
 const story={wish:null,sub:null,name:'',g:'여'};
 function storyInput(kind){
  if(kind==='wish')return `<div class="sin" onclick="event.stopPropagation()"><div class="schips">${WISH.map(w=>`<button class="${story.wish===w?'on':''}" onclick="story.wish='${w}';story.sub=null;showScene(sc,true)">${w}</button>`).join('')}</div>`
-  +(story.wish&&CAT[story.wish].length?`<div class="tiny" style="margin:8px 0 4px">조금 더 자세히 말하면? (선택)</div><div class="schips sub">${CAT[story.wish].map(x=>`<button class="${story.sub===x?'on':''}" onclick="story.sub=story.sub==='${x}'?null:'${x}';showScene(sc,true)">${x}</button>`).join('')}</div>`:'')
+  +(story.wish&&CAT[story.wish].length?`<div class="tiny" style="margin:8px 0 4px">조금 더 자세히 말하면? (선택 · 딱 맞는 게 없으면 안 골라도 괜찮아요)</div><div class="schips sub">${CAT[story.wish].map(x=>`<button class="${(story.sub===x||(x==='기타'&&isEtcSub(story.wish,story.sub)))?'on':''}" onclick="story.sub=(story.sub==='${x}'||('${x}'==='기타'&&isEtcSub(story.wish,story.sub)))?null:'${x}';showScene(sc,true);if(story.sub==='기타')setTimeout(()=>{const e=document.getElementById('etc-'+story.wish);e&&e.focus()},50)">${x}</button>`).join('')}</div>${isEtcSub(story.wish,story.sub)?etcBox(story.wish,story.sub,`story.sub=cleanEtc(this.value)||'기타'`):''}`:'')
   +`<button class="enter" style="margin-top:14px" ${story.wish?'':'disabled'} onclick="sc++;showScene(sc)">이 고민이야</button></div>`;
  if(kind==='name')return `<div class="sin" onclick="event.stopPropagation()"><div class="lamp${story.name?' lit':''}" id="lamp">${lampName(story.name)}</div><input id="sName" class="sfield" maxlength="10" placeholder="이름 (별명도 괜찮아요)" value="${story.name}" oninput="story.name=this.value.trim();document.getElementById('sNameGo').disabled=!story.name;lamp.classList.toggle('lit',!!story.name);lamp.innerHTML=lampName(story.name)" onkeydown="if(event.key==='Enter'&&story.name){sc++;showScene(sc)}"><button class="enter" id="sNameGo" style="margin-top:12px" ${story.name?'':'disabled'} onclick="sc++;showScene(sc)">등불에 적기</button></div>`;
  if(kind==='birth')return `<div class="sin" onclick="event.stopPropagation()"><input type="date" id="sBirth" class="sfield" max="2026-12-31" value="${story.b||''}" oninput="story.b=this.value"><select id="sHour" class="sfield" onchange="story.h=this.value">${[...document.getElementById('hour').options].map((o,i)=>`<option value="${i}" ${String(i)===String(story.h??6)?'selected':''}>${o.text}</option>`).join('')}<option value="-1" ${String(story.h)==='-1'?'selected':''}>태어난 시간을 몰라요</option></select><div class="schips" style="margin-top:10px"><button class="${story.g!=='남'?'on':''}" onclick="story.g='여';pickG(this)">여자</button><button class="${story.g==='남'?'on':''}" onclick="story.g='남';pickG(this)">남자</button></div><button class="enter" style="margin-top:12px" onclick="finishStory()">말해 주기</button></div>`;
