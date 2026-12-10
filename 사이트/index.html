@@ -477,6 +477,11 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 20px;bor
 @media (prefers-reduced-motion:reduce){.oc .tk,.oc .ghost{animation:none;opacity:1;transform:none}}
 /* 대사 속 강조: 형광 노랑 대신 한지에 스민 황토색 밑줄 */
 mark{background:linear-gradient(transparent 56%,rgba(190,140,70,.34) 56%,rgba(190,140,70,.34) 92%,transparent 92%);color:inherit;padding:0 1px;border-radius:2px}
+.navback{position:fixed;left:14px;top:14px;z-index:260;display:none;min-height:40px;padding:8px 16px;border-radius:99px;border:1px solid rgba(224,178,114,.6);background:rgba(0,0,0,.6);color:#f3ecd9;font-size:15px;cursor:pointer}
+.navback.on{display:block}
+.keyhint{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:260;display:none;font-size:12px;color:rgba(243,236,217,.55);pointer-events:none;white-space:nowrap}
+.keyhint.on{display:block}
+@media (hover:none){.keyhint{display:none!important}}
 </style>
 </head>
 <body>
@@ -536,7 +541,7 @@ mark{background:linear-gradient(transparent 56%,rgba(190,140,70,.34) 56%,rgba(19
     </div>
     <div class="list" id="list"></div>
   </div>
-  <p class="tiny">휠·두 손가락으로 확대하고 끌어서 움직일 수 있어요. 경계: 통계청 2013 시군구 경계(공개 데이터). 점선 테두리 핀은 동네·구 단위의 대략 위치예요.</p>
+  <p class="tiny">휠·두 손가락으로 확대하고 끌어서 움직일 수 있어요. 키보드 방향키로 움직이고 +/− 키로 확대할 수도 있어요. 경계: 통계청 2013 시군구 경계(공개 데이터). 점선 테두리 핀은 동네·구 단위의 대략 위치예요.</p>
 </section>
 
 <!-- ============ 결과 ============ -->
@@ -572,28 +577,6 @@ mark{background:linear-gradient(transparent 56%,rgba(190,140,70,.34) 56%,rgba(19
   </div>
 </section>
 
-<!-- ============ 인증샷 카드 ============ -->
-<section class="view" id="v-card">
-  <h1 style="text-align:center">기운을 받았어요</h1>
-  <p class="sub" style="text-align:center">오늘의 인증샷 카드를 저장하거나 친구에게 보내 보세요</p>
-  <div class="share">
-    <div class="ph" style="min-height:220px">명당 체험 인증샷</div>
-    <div class="row" style="justify-content:center"><span class="el" id="c-el">水</span><b id="c-place">명당</b></div>
-    <div class="buff" style="font-size:24px;margin:8px 0" id="c-buff"></div>
-    <div class="tiny" id="c-date"></div>
-    <div class="tiny" style="margin-top:8px;color:var(--gold)">소원길</div>
-  </div>
-  <div class="row" style="justify-content:center;margin-top:18px">
-    <button class="btn gold">이미지로 저장</button>
-    <button class="btn">공유하기</button>
-    <button class="btn">링크 복사</button>
-  </div>
-  <div class="card" style="max-width:420px;margin:24px auto 0;text-align:center">
-    <b>친구도 자기 명당을 찾아볼까요?</b>
-    <p class="muted">링크로 들어오면 바로 사주 입력부터 시작해요</p>
-    <a class="btn" href="#home">처음 화면으로</a>
-  </div>
-</section>
 </main>
 
 <footer>소원길의 풀이와 추천은 재미와 참고를 위한 것이며 효과를 약속하지 않아요. 보호수·종교시설은 관람 예절을 지켜 주세요.</footer>
@@ -663,7 +646,7 @@ mark{background:linear-gradient(transparent 56%,rgba(190,140,70,.34) 56%,rgba(19
     <div class="tiny">기도 완료</div>
     <div class="buff" id="buff-text"></div>
     <p class="muted" id="buff-line"></p>
-    <button class="btn gold" onclick="exitStage();go('card')">인증샷 카드 만들기</button>
+    <button class="btn gold" onclick="exitStage();go('home')">지도로 돌아가기</button>
   </div>
 </div>
 
@@ -702,7 +685,7 @@ const ELNAME={木:"나무",火:"불",土:"흙",金:"쇠",水:"물"};
 
 /* ---- 라우팅 ---- */
 function go(v){location.hash=v}
-function route(){const h=(location.hash||'#home').slice(1);const v=['home','map','result','card'].includes(h)?(h==='map'?'home':h):'home';
+function route(){const h=(location.hash||'#home').slice(1);const v=['home','map','result'].includes(h)?(h==='map'?'home':h):'home';
   if(v==='result'&&!state.result){location.hash='home';return}
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
   if(h==='map')document.getElementById('map').scrollIntoView({behavior:'smooth'});else scrollTo(0,0)}
@@ -844,8 +827,7 @@ function enter(id){cur=P[id];closeSheet();const s=document.getElementById('stage
   setTimeout(()=>{document.getElementById('stage-loading').hidden=true;document.getElementById('stage-play').hidden=false;
     document.getElementById('npc-line').textContent=`(예시) 여기가 ${cur.name}이야. ${cur.story.slice(0,24)}… 가운데 빛나는 자리에서 기도해 봐!`},1400)}
 function pray(){logVisit(cur);document.getElementById('stage-play').hidden=true;document.getElementById('stage-buff').hidden=false;
-  const b=`${cur.el} · ${cur.wish[0]} 버프`;document.getElementById('buff-text').textContent=b;document.getElementById('buff-line').textContent='(예시) 명당별로 정해진 버프 문구가 들어가요';
-  document.getElementById('c-el').className='el '+cur.el;document.getElementById('c-el').textContent=cur.el;document.getElementById('c-place').textContent=cur.name;document.getElementById('c-buff').textContent=b;document.getElementById('c-date').textContent=new Date().toLocaleDateString('ko-KR')}
+  const b=`${cur.el} · ${cur.wish[0]} 버프`;document.getElementById('buff-text').textContent=b;document.getElementById('buff-line').textContent='(예시) 명당별로 정해진 버프 문구가 들어가요';}
 function exitStage(){document.getElementById('stage').classList.remove('on');document.getElementById('chatp').classList.remove('on')}
 function toggleChat(){document.getElementById('chatp').classList.toggle('on')}
 function send(){const i=document.getElementById('chatIn');if(!i.value.trim())return;const d=document.createElement('div');d.className='msg me';d.textContent=i.value;document.getElementById('msgs').appendChild(d);i.value=''}
@@ -860,7 +842,7 @@ const PROLOGUE=[
  {nar:'이 땅에는 <b>다섯 가지 기운</b>이 모이는 자리가 있다.',talk:[]},
  {nar:'사람도 저마다 다른 기운을 가지고 있고,<br><b>모자란 기운은 그 기운이 모인 자리에서 채운다.</b>',talk:[]},
  // 장면 1. 오프닝: 기운이 샌다
- {nar:'당신은 늦은 저녁 보문산 산길을 걷고 있다. 바람이 나뭇잎을 훑고 지나간다.<br>풀숲에서 소리가 들린다. 무언가가 당신에게 다가오고 있다.',talk:[['범이','잠깐잠깐! 거기 너!<br>지금 힘이 하나도 없어 보여. 기운이 줄줄 새고 있어!'],['윤','…맞네. 요즘 마음에 걸리는 일 있지?']],input:'wish'},
+ {nar:['당신은 늦은 저녁 보문산 산길을 걷고 있다. 바람이 나뭇잎을 훑고 지나간다.','풀숲에서 소리가 들린다. 무언가가 당신에게 다가오고 있다.','사극 차림을 한 남자와.....새끼 호랑이?'],talk:[['범이','잠깐잠깐! 거기 너!<br>지금 힘이 하나도 없어 보여. 기운이 줄줄 새고 있어!'],['윤','…맞네. 요즘 마음에 걸리는 일 있지?']],input:'wish'},
  // 장면 2. 고른 것에 바로 반응
  {nar:'',talk:()=>[...(STORY_WISH[story.wish]||[]),['윤','어떤 곳이 너한테 맞는지는 네 사주를 봐야 알 수 있어.']]},
  // 장면 3. 이름 = 등불 의식
@@ -911,7 +893,7 @@ function hongFace(t,e){if(e&&HONG_FACE[e])return HONG_FACE[e];if(/잠깐|어\?|�
 function yunFace(t){if(/^…어\?|어\?$/.test(t))return 'wow';if(/비었|새고|모자라|없어|힘을 못/.test(t))return 'worry';if(/따라와|다 썼다|불이 붙었/.test(t))return 'smile';if(/안 돼|가야지|봐야|기억해/.test(t))return 'firm';if(/방법이야|뜻이야|라고 해|라고 불러|거야\.?$/.test(t))return 'think';return 'base'}
 function splitLong(t,max=58){t=String(t);if(t.replace(/<[^>]+>/g,'').length<=max)return [t];const out=[];t.split(/(?<=[.!?。…])\s+/).forEach(x=>{const L=out.length-1;if(L>=0&&(out[L]+' '+x).replace(/<[^>]+>/g,'').length<=max)out[L]+=' '+x;else out.push(x)});return out}
 function vnBeats(nar,talks){talks=talks.flatMap(([w,t,e])=>splitLong(t).map(x=>[w,x,e]));const port=(who,side,dim,t,e)=>`<div class="vn-p ${side} ${who==='윤'?'yun':'hong'} ${dim?'dim':''}"><img src="img/${who==='윤'?'yun_'+(dim?'base':yunFace(t)):'hong_'+(dim?'base':hongFace(t,e))}.png" alt=""><i>${who}</i></div>`;
- return (nar?`<div class="vnb narb"><div class="vn-bub"><span>${nar}</span></div></div>`:'')+talks.map(([w,t,e])=>{const o=w==='윤'?'범이':'윤';return `<div class="vnb">${port(w,'L',false,t,e)}<div class="vn-bub"><span>${t}</span></div></div>`}).join('')}
+ return (nar?[].concat(nar).map(x=>`<div class="vnb narb"><div class="vn-bub"><span>${x}</span></div></div>`).join(''):'')+talks.map(([w,t,e])=>{const o=w==='윤'?'범이':'윤';return `<div class="vnb">${port(w,'L',false,t,e)}<div class="vn-bub"><span>${t}</span></div></div>`}).join('')}
 function vnShow(cap,idx){const B=[...cap.querySelectorAll('.vnb')];if(!B.length)return;if(idx<0)idx=B.length-1;B.forEach((b,k)=>b.classList.toggle('show',k===idx));cap.dataset.vi=idx;
  const last=idx>=B.length-1,si=cap.querySelector('.sin'),tn=cap.querySelector('.tapnote');if(si){si.style.display=last?'':'none';si.style.opacity=1}}
 function vnAdvance(cap){const n=cap.querySelectorAll('.vnb').length,i=+cap.dataset.vi||0;if(i<n-1){vnShow(cap,i+1);return true}return false}
@@ -1041,6 +1023,37 @@ function playMore(id){const s=storyS.find(x=>x.id===id),steps=buildSteps(s.lines
 function ritualNext(){if(Date.now()<rLock)return;if(vnAdvance(document.getElementById('rcap')))return;
  const st=rSteps[ri];if(st.choice||st.menu)return;if(ri<rSteps.length-1){ri++;showRitual()}else endRitual()}
 function endRitual(){rT.forEach(clearTimeout);document.getElementById('ritual').classList.remove('on');const f=rEnd;rEnd=null;f&&f()}
+</script>
+<button class="navback" id="navback" onclick="event.stopPropagation();navPrev()">‹ 이전</button>
+<div class="keyhint" id="keyhint">→ · 스페이스 다음 &nbsp; ← 이전</div>
+<script>
+/* 이전 대사로 돌아가기 + 키보드로 넘기기 (프롤로그 · 사주 이야기 · 추천 대화) */
+function vnBack(cap){const i=+cap.dataset.vi||0;if(i>0){vnShow(cap,i-1);return true}return false}
+function prevScene(){if(vnBack(document.getElementById('cap')))return;if(sc>0){sc--;showScene(sc,true)}}
+function ritualPrev(){if(Date.now()<rLock)return;const cap=document.getElementById('rcap');if(vnBack(cap))return;if(ri<=0)return;ri--;showRitual();
+ const st=rSteps[ri];if(st.html===undefined&&st.keep){for(let j=ri;j>=0;j--)if(rSteps[j].html!==undefined){document.getElementById('rstage').innerHTML=rSteps[j].html;break}}
+ vnShow(cap,-1)}
+function guidePrev(){const cap=document.getElementById('gcap');if(vnBack(cap))return;if(gi>0){gi--;showGuide();vnShow(cap,-1)}}
+function activeOv(){if(document.querySelector('#toon.on'))return null;
+ if(document.getElementById('ritual').classList.contains('on'))return 'ritual';
+ const it=document.getElementById('intro');if(it.style.display!=='none'&&!it.classList.contains('off')&&document.getElementById('prolog').classList.contains('on'))return 'prolog';
+ if(document.getElementById('guide').classList.contains('on'))return 'guide';return null}
+function canPrev(ov){const id={prolog:'cap',ritual:'rcap',guide:'gcap'}[ov],v=+(document.getElementById(id).dataset.vi||0);
+ return v>0||(ov==='prolog'?sc>0:ov==='ritual'?ri>0:gi>0)}
+function navPrev(){const ov=activeOv();if(ov==='prolog')prevScene();else if(ov==='ritual')ritualPrev();else if(ov==='guide')guidePrev();syncNav()}
+function navNext(){const ov=activeOv();if(ov==='prolog')nextScene();else if(ov==='ritual')ritualNext();else if(ov==='guide')guideNext();syncNav()}
+function syncNav(){const ov=activeOv();document.getElementById('navback').classList.toggle('on',!!ov&&canPrev(ov));document.getElementById('keyhint').classList.toggle('on',!!ov)}
+setInterval(syncNav,250);
+addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const t=e.target||{},tag=t.tagName||'';
+ if(/INPUT|SELECT|TEXTAREA/.test(tag)||t.isContentEditable)return;
+ const fwd=['ArrowRight','ArrowDown',' ','Enter','PageDown'].includes(e.key),bk=['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(e.key);
+ if((e.key==='Enter'||e.key===' ')&&/BUTTON|A/.test(tag))return;
+ const ov=activeOv();
+ if(ov){if(!fwd&&!bk)return;e.preventDefault();fwd?navNext():navPrev();return}
+ if(document.querySelector('#sheet.on,#saju.on,#stage.on'))return;
+ const m=document.getElementById('map');if(!m||!window.GameMap)return;const r=m.getBoundingClientRect();if(r.bottom<innerHeight*.3||r.top>innerHeight*.7)return;
+ const d={ArrowLeft:[-.12,0],ArrowRight:[.12,0],ArrowUp:[0,-.12],ArrowDown:[0,.12]}[e.key];
+ if(d){e.preventDefault();GameMap.pan(d[0],d[1])}else if(e.key==='+'||e.key==='=')GameMap.zoomIn();else if(e.key==='-'||e.key==='_')GameMap.zoomOut()});
 </script>
 <script src="js/장소_사진.js"></script>
 <script src="js/명당_만화.js"></script>

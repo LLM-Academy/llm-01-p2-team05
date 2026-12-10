@@ -172,6 +172,7 @@
       const cx = (Math.max(...xs) + Math.min(...xs)) / 2, cy = (Math.max(...ys) + Math.min(...ys)) / 2 - 20;
       vb = { x: cx - w / 2, y: cy - w * base.h / base.w / 2, w, h: w * base.h / base.w }; apply(); },
     zoomIn() { zoomCenter(1.6); }, zoomOut() { zoomCenter(1 / 1.6); }, reset,
+    pan(fx, fy) { if (!built) return; vb.x += vb.w * fx; vb.y += vb.h * fy; clamp(); apply(); },
     focus(id) { const c = window.MAPDATA.places[id]; if (!c) return; const w = base.w / 4; vb = { x: c.x - w / 2, y: c.y - w * base.h / base.w / 2 - 20, w, h: w * base.h / base.w }; apply(); }
   };
 })();
