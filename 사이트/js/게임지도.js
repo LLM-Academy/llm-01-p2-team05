@@ -22,49 +22,70 @@
     host.innerHTML = '';
     svg = el('svg', { class: 'gmap', preserveAspectRatio: 'xMidYMid meet' }, host);
     const defs = el('defs', {}, svg);
+    // 빛바랜 수채 고지도: 옅은 청회색 바다, 시군마다 다른 물감 색, 밝은 경계선, 갈색 잉크 글씨
     defs.innerHTML = `
-      <radialGradient id="gm-sea" cx="50%" cy="45%" r="80%"><stop offset="0" stop-color="#22344f"/><stop offset=".65" stop-color="#16243a"/><stop offset="1" stop-color="#0c1526"/></radialGradient>
-      <radialGradient id="gm-par" cx="45%" cy="40%" r="75%"><stop offset="0" stop-color="#f1e2bf"/><stop offset=".7" stop-color="#e3cc9c"/><stop offset="1" stop-color="#c9ab74"/></radialGradient>
+      <pattern id="gm-sea" patternUnits="userSpaceOnUse" width="420" height="420"><image href="img/map_sea.jpg" width="420" height="420" preserveAspectRatio="none"/></pattern>
+      <pattern id="gm-wash" patternUnits="userSpaceOnUse" width="260" height="260"><image href="img/map_wash.png" width="260" height="260" preserveAspectRatio="none"/></pattern>
+      <radialGradient id="gm-vig" cx="50%" cy="50%" r="70%"><stop offset=".55" stop-color="#efe4c8" stop-opacity="0"/><stop offset="1" stop-color="#e6d6b0" stop-opacity=".85"/></radialGradient>
       <filter id="gm-rough" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="3" seed="7"/><feDisplacementMap in="SourceGraphic" scale="2.5"/></filter>
-      <filter id="gm-paper"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .25  0 0 0 0 .12  0 0 0 .22 0"/><feComposite in2="SourceGraphic" operator="in"/></filter>
       <filter id="gm-blur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7"/></filter>
-      <symbol id="gm-rose" viewBox="-50 -50 100 100"><circle r="34" fill="none" stroke="#c9b48a" stroke-width="1"/><circle r="27" fill="none" stroke="#c9b48a" stroke-width=".6" stroke-dasharray="2 2"/><path d="M0,-46 L6,-6 L0,0 L-6,-6Z M0,46 L6,6 L0,0 L-6,6Z M-46,0 L-6,-6 L0,0 L-6,6Z M46,0 L6,-6 L0,0 L6,6Z" fill="#c9b48a"/><path d="M0,-46 L6,-6 L0,0Z M0,46 L-6,6 L0,0Z M-46,0 L-6,6 L0,0Z M46,0 L6,-6 L0,0Z" fill="#7d6a48"/><path d="M-24,-24 L3,-3 L0,0Z M24,24 L-3,3 L0,0Z M24,-24 L3,3 L0,0Z M-24,24 L-3,-3 L0,0Z" fill="#a8946a"/><circle r="3" fill="#f1e2bf"/></symbol>`;
-    // 바다 + 격자 + 방위선
-    el('rect', { x: -3000, y: -3000, width: 7000, height: 7000, fill: 'url(#gm-sea)' }, svg);
-    const grid = el('g', { stroke: '#8fa6c4', 'stroke-opacity': '.12', 'stroke-width': '1', 'vector-effect': 'non-scaling-stroke' }, svg);
-    for (let x = -400; x <= M.w + 400; x += 80) el('line', { x1: x, y1: -400, x2: x, y2: M.h + 400, 'vector-effect': 'non-scaling-stroke' }, grid);
-    for (let y = -400; y <= M.h + 400; y += 80) el('line', { x1: -400, y1: y, x2: M.w + 400, y2: y, 'vector-effect': 'non-scaling-stroke' }, grid);
-    const RC = [M.w * .1, M.h * .2];
-    const rays = el('g', { stroke: '#c9b48a', 'stroke-opacity': '.16', 'vector-effect': 'non-scaling-stroke' }, svg);
+      <filter id="gm-soft" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="2.2"/></filter>
+      <symbol id="gm-rose" viewBox="-50 -50 100 100"><g fill="none" stroke="#6b5434" stroke-width=".8"><circle r="36"/><circle r="31" stroke-dasharray="1.5 2"/><circle r="12"/></g><path d="M0,-48 L5,-5 L0,0 L-5,-5Z M0,48 L5,5 L0,0 L-5,5Z M-48,0 L-5,-5 L0,0 L-5,5Z M48,0 L5,-5 L0,0 L5,5Z" fill="#efe4c8" stroke="#5a4428" stroke-width=".8"/><path d="M0,-48 L5,-5 L0,0Z M0,48 L-5,5 L0,0Z M-48,0 L-5,5 L0,0Z M48,0 L5,-5 L0,0Z" fill="#5a4428"/><path d="M-26,-26 L3,-3 L0,0Z M26,26 L-3,3 L0,0Z M26,-26 L3,3 L0,0Z M-26,26 L-3,-3 L0,0Z" fill="#8a7350"/><text y="-52" text-anchor="middle" font-size="11" font-family="Nanum Myeongjo,serif" font-weight="800" fill="#4a3620">N</text></symbol>
+      <symbol id="gm-mt" viewBox="0 0 120 50"><g fill="none" stroke="#6b5434" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" opacity=".75"><path d="M2,48 L22,18 L30,26 L44,6 L60,30 L68,22 L84,44"/><path d="M44,6 L40,20 M44,6 L48,22 M22,18 L19,30 M68,22 L66,32 M44,12 l-3,9 m6,-6 l2,8"/><path d="M60,48 L80,24 L92,34 L104,20 L118,48"/><path d="M104,20 l-2,10 m-24,-4 l-2,10"/></g></symbol>`;
+    // 바다 (수채 무늬 타일) + 가장자리 바랜 종이색
+    el('rect', { x: -1500, y: -1500, width: 4000, height: 3700, fill: 'url(#gm-sea)' }, svg);
+    el('rect', { x: base.x, y: base.y, width: base.w, height: base.h, fill: 'url(#gm-vig)', 'pointer-events': 'none' }, svg);
+    const grid = el('g', { stroke: '#7a6444', 'stroke-opacity': '.13', 'stroke-width': '.8', 'vector-effect': 'non-scaling-stroke' }, svg);
+    for (let x = -400; x <= M.w + 400; x += 100) el('line', { x1: x, y1: -400, x2: x, y2: M.h + 400, 'vector-effect': 'non-scaling-stroke' }, grid);
+    for (let y = -400; y <= M.h + 400; y += 100) el('line', { x1: -400, y1: y, x2: M.w + 400, y2: y, 'vector-effect': 'non-scaling-stroke' }, grid);
+    const RC = [M.w * .08, M.h * .2];
+    const rays = el('g', { stroke: '#6b5434', 'stroke-opacity': '.14', 'vector-effect': 'non-scaling-stroke' }, svg);
     for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8; el('line', { x1: RC[0], y1: RC[1], x2: RC[0] + Math.cos(a) * 2000, y2: RC[1] + Math.sin(a) * 2000, 'vector-effect': 'non-scaling-stroke' }, rays); }
-    el('use', { href: '#gm-rose', x: RC[0] - 55, y: RC[1] - 55, width: 110, height: 110, opacity: '.75' }, svg);
+    el('use', { href: '#gm-rose', x: RC[0] - 55, y: RC[1] - 55, width: 110, height: 110, opacity: '.9' }, svg);
+    // 바다 이름 (고지도식 띄어 쓴 글씨)
+    const sea = el('text', { x: 12, y: M.h * .86, class: 'gm-sea' }, svg); sea.textContent = '서 해';
+    const sea2 = el('text', { x: 12, y: M.h * .86 + 20, class: 'gm-sea small' }, svg); sea2.textContent = 'YELLOW SEA';
 
     world = el('g', {}, svg);
     const allD = M.regions.map(r => r.d).join('');
-    // 해안 번짐 + 그림자
-    el('path', { d: allD, fill: '#000', opacity: '.45', transform: 'translate(4,10)', filter: 'url(#gm-blur)' }, world);
-    el('path', { d: allD, fill: 'none', stroke: '#d9c49a', 'stroke-opacity': '.18', 'stroke-width': 18, 'stroke-linejoin': 'round', filter: 'url(#gm-blur)' }, world);
-    // 양피지 땅
+    // 해안 둘레의 밝은 띠 (참고 지도처럼 땅 가장자리가 하얗게 번짐)
+    el('path', { d: allD, fill: 'none', stroke: '#f6eedb', 'stroke-opacity': '.85', 'stroke-width': 16, 'stroke-linejoin': 'round', filter: 'url(#gm-blur)' }, world);
+    el('path', { d: allD, fill: 'none', stroke: '#fbf5e6', 'stroke-opacity': '.9', 'stroke-width': 6, 'stroke-linejoin': 'round', filter: 'url(#gm-soft)' }, world);
+    // 시군마다 이웃과 다른 물감 색 (꼭짓점을 같이 쓰는 곳을 이웃으로 보고 차례로 칠함)
+    const PAL = ['#d9a556', '#cf8a4a', '#a9ac74', '#e0bf7e', '#8e9861', '#c47a55', '#c2ad6c', '#b7925a'];
+    const pts = M.regions.map(r => new Set((r.d.match(/-?\d+(\.\d+)?,-?\d+(\.\d+)?/g) || []).map(q => q.split(',').map(v => Math.round(+v)).join(','))));
+    const nb = M.regions.map((_, i) => M.regions.map((_, j) => j).filter(j => j !== i && [...pts[i]].some(q => pts[j].has(q))));
+    const col = [];
+    M.regions.map((r, i) => i).sort((i, j) => nb[j].length - nb[i].length).forEach(i => {
+      const used = new Set(nb[i].map(j => col[j]));
+      let k = (i * 3) % PAL.length; for (let t = 0; t < PAL.length && used.has(PAL[k]); t++) k = (k + 1) % PAL.length;
+      col[i] = PAL[k];
+    });
     const land = el('g', { filter: 'url(#gm-rough)' }, world);
-    el('path', { d: allD, fill: 'url(#gm-par)' }, land);
-    M.regions.forEach(r => {
-      const p = el('path', { d: r.d, fill: r.p === '대전' ? '#f6e4b6' : 'transparent', 'fill-opacity': r.p === '대전' ? '.9' : '1', stroke: '#8a6d42', 'stroke-opacity': '.35', 'stroke-width': '.7', 'stroke-dasharray': '3 2', 'vector-effect': 'non-scaling-stroke', class: 'gm-reg' }, land);
+    M.regions.forEach((r, i) => {
+      const p = el('path', { d: r.d, fill: col[i], class: 'gm-reg' }, land);
       const t = el('title', {}, p); t.textContent = `${r.p} ${r.n}`;
     });
-    el('path', { d: allD, fill: '#fff', filter: 'url(#gm-paper)', 'pointer-events': 'none' }, world);
-    // 도 경계(잉크선) + 해안선
+    // 물감이 가장자리에 고인 느낌: 같은 색을 진하게, 흐리게 테두리
+    M.regions.forEach((r, i) => el('path', { d: r.d, fill: 'none', stroke: col[i], 'stroke-width': 3, 'stroke-opacity': '.6', filter: 'url(#gm-soft)', style: 'mix-blend-mode:multiply', 'pointer-events': 'none' }, land));
+    // 수채 얼룩
+    el('path', { d: allD, fill: 'url(#gm-wash)', opacity: '.5', 'pointer-events': 'none' }, land);
+    // 시군 경계: 참고 지도처럼 밝은 크림색 선
+    el('path', { d: allD, fill: 'none', stroke: '#f7efdc', 'stroke-width': 1.4, 'stroke-opacity': '.95', 'vector-effect': 'non-scaling-stroke', 'pointer-events': 'none' }, land);
+    // 도 경계(옅은 잉크 점선) + 해안선
     ['충남', '충북', '세종', '대전'].forEach(pv => {
-      el('path', { d: M.regions.filter(r => r.p === pv).map(r => r.d).join(''), fill: 'none', stroke: pv === '대전' ? '#9a6a1e' : '#6b5232', 'stroke-width': pv === '대전' ? 2 : 1.1, 'stroke-opacity': '.8', 'vector-effect': 'non-scaling-stroke', 'pointer-events': 'none', filter: 'url(#gm-rough)' }, world);
+      el('path', { d: M.regions.filter(r => r.p === pv).map(r => r.d).join(''), fill: 'none', stroke: '#6b4f2c', 'stroke-width': pv === '대전' || pv === '세종' ? 1.4 : 1.1, 'stroke-opacity': '.55', 'stroke-dasharray': '5 3', 'vector-effect': 'non-scaling-stroke', 'pointer-events': 'none', filter: 'url(#gm-rough)' }, world);
     });
-    el('path', { d: allD, fill: 'none', stroke: '#4a3620', 'stroke-width': 1.8, 'vector-effect': 'non-scaling-stroke', 'pointer-events': 'none', filter: 'url(#gm-rough)' }, world);
+    el('path', { d: allD, fill: 'none', stroke: '#5a4126', 'stroke-width': 1.2, 'stroke-opacity': '.8', 'vector-effect': 'non-scaling-stroke', 'pointer-events': 'none', filter: 'url(#gm-rough)' }, world);
     // 라벨
     labelLayer = el('g', { 'pointer-events': 'none' }, world);
     const provC = {};
     M.regions.forEach(r => { (provC[r.p] = provC[r.p] || []).push(r.c); });
+    const PN = { 충남: '충 청 남 도', 충북: '충 청 북 도', 세종: '세 종', 대전: '대 전' };
     for (const pv in provC) {
       const cs = provC[pv]; const cx = cs.reduce((a, c) => a + c[0], 0) / cs.length, cy = cs.reduce((a, c) => a + c[1], 0) / cs.length;
       const off = pv === '대전' ? [0, 38] : pv === '세종' ? [0, -18] : [0, 0];
-      const t = el('text', { x: cx + off[0], y: cy + off[1], class: 'gm-prov' + (pv === '대전' ? ' dj' : '') }, labelLayer); t.textContent = pv;
+      const t = el('text', { x: cx + off[0], y: cy + off[1], class: 'gm-prov' + (pv === '대전' || pv === '세종' ? ' dj' : '') }, labelLayer); t.textContent = PN[pv] || pv;
     }
     M.regions.forEach(r => { const t = el('text', { x: r.c[0], y: r.c[1], class: 'gm-dist' }, labelLayer); t.textContent = r.n; });
 
@@ -80,7 +101,7 @@
     pinLayer.querySelectorAll('.gm-pin').forEach(g => g.setAttribute('transform', `translate(${g.dataset.x},${g.dataset.y}) scale(${s})`));
     labelLayer.classList.toggle('zoomed', z >= 2.2);
     labelLayer.style.setProperty('--ls', s);
-    labelLayer.querySelectorAll('text').forEach(t => t.style.fontSize = (t.classList.contains('gm-prov') ? 34 : 13) * s + 'px');
+    labelLayer.querySelectorAll('text').forEach(t => t.style.fontSize = (t.classList.contains('gm-prov') ? (t.classList.contains('dj') ? 22 : 30) : 13) * s + 'px');
     const zl = document.getElementById('gm-zl'); if (zl) zl.textContent = '×' + z.toFixed(1);
   }
 
@@ -150,10 +171,10 @@
         [0, 1].forEach(k => { const r = el('circle', { cx: 0, cy: 0, r: 10, fill: 'none', stroke: col, 'stroke-width': 3 }, g);
           r.innerHTML = `<animate attributeName="r" values="10;46" dur="2s" begin="${k}s" repeatCount="indefinite"/><animate attributeName="opacity" values=".9;0" dur="2s" begin="${k}s" repeatCount="indefinite"/>`; });
       } else {
-        el('ellipse', { cx: 0, cy: 0, rx: 10, ry: 4, fill: '#000', opacity: '.35' }, g);
+        el('ellipse', { cx: 0, cy: 0, rx: 10, ry: 4, fill: '#3a2a14', opacity: '.3' }, g);
       }
       const R = isRec ? 20 : 15, H = isRec ? 30 : 22;
-      el('path', { d: `M0,0 C${-R * .5},${-H * .45} ${-R},${-H * .75} ${-R},${-H - R * .2} A${R},${R} 0 1 1 ${R},${-H - R * .2} C${R},${-H * .75} ${R * .5},${-H * .45} 0,0Z`, fill: '#fff4d2', stroke: '#b98a3a', 'stroke-width': 2 }, g);
+      el('path', { d: `M0,0 C${-R * .5},${-H * .45} ${-R},${-H * .75} ${-R},${-H - R * .2} A${R},${R} 0 1 1 ${R},${-H - R * .2} C${R},${-H * .75} ${R * .5},${-H * .45} 0,0Z`, fill: '#fbf3df', stroke: '#5a4126', 'stroke-width': 1.6 }, g);
       el('circle', { cx: 0, cy: -H - R * .2, r: R * .72, fill: col, stroke: c.acc === '정확' ? 'none' : '#6b4a14', 'stroke-dasharray': c.acc === '정확' ? '' : '3 2', 'stroke-width': 1.5 }, g);
       const t = el('text', { x: 0, y: -H - R * .2 + R * .26, class: 'gm-pt', 'font-size': R * .78 }, g); t.textContent = p.el;
       if (isRec) { const b = el('g', { transform: `translate(${R * .8},${-H - R * 1.1})` }, g); el('circle', { r: 9, fill: '#e9c77b', stroke: '#3a2a10', 'stroke-width': 1.5 }, b); const n = el('text', { y: 4, class: 'gm-rank' }, b); n.textContent = rank; }
