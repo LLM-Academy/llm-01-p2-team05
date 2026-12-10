@@ -63,6 +63,17 @@ const css=`
 .pil i{display:block;font-style:normal;font-family:"Nanum Myeongjo",serif;font-size:24px;font-weight:800;line-height:1.4;border-radius:8px;margin:3px 0;color:#fff}
 .el-木{background:#4f9a5a}.el-火{background:#c8553f}.el-土{background:#b8923f}.el-金{background:#8d969c}.el-水{background:#2f4a70}
 .pil i.dm{box-shadow:0 0 0 2px #e0b272,0 0 14px #e0b272}
+/* 여덟 글자: 둥글고 굵은 한자 + 흰 테두리 + 오행 색 빛번짐 (네모 칸 없이) */
+.pil{max-width:320px;gap:4px;position:relative}
+.pil i{background:none!important;box-shadow:none!important;font-size:38px;line-height:1.2;margin:0;font-family:'M PLUS Rounded 1c','Nanum Myeongjo',sans-serif;font-weight:800;font-style:normal;color:var(--c,#e8667a);-webkit-text-stroke:.16em #fff;paint-order:stroke fill;filter:drop-shadow(0 0 5px rgba(255,255,255,.6)) drop-shadow(0 0 12px var(--c,#e8667a))}
+.pil i.el-木{--c:#5cb86a}.pil i.el-火{--c:#e8667a}.pil i.el-土{--c:#e0a94a}.pil i.el-金{--c:#9aa6b2}.pil i.el-水{--c:#4f8fd6}
+.pil i.dm{background:radial-gradient(circle,rgba(242,201,138,.45),rgba(242,201,138,0) 68%)!important;border-radius:50%}
+.pil::before,.pil::after{content:"";position:absolute;border-radius:50%;background:#e8667a;border:3px solid #fff;box-shadow:0 0 10px rgba(255,255,255,.7);pointer-events:none}
+.pil::before{width:12px;height:12px;left:-6px;top:10px}.pil::after{width:9px;height:9px;right:-4px;bottom:8px;background:#4f8fd6}
+/* 기운 막대가 위의 한자를 가리지 않게 (칸 높이를 막대에 맞춤) */
+.bars5{height:auto;min-height:90px;margin-top:22px}
+/* 3줄 넘는 말풍선을 나눈 경우 */
+.sc>.bb.more{margin-bottom:8px}.sc>.bb.cont{margin-top:0}
 .bars5{display:flex;justify-content:center;gap:10px;margin-top:18px;align-items:flex-end;height:90px}
 .bars5 div{width:42px;text-align:center;font-size:12px;color:#e9dfc8}
 .bars5 span{display:block;margin:0 auto 4px;width:22px;border-radius:6px 6px 0 0;transition:height 1.2s ease}
@@ -105,6 +116,25 @@ const sentences=t=>String(t).split(/(?<=[.!?])\s+/).filter(Boolean);
 
 /* ---- 사주에서 쓸 값 ---- */
 const SEL={'甲':'木','乙':'木','丙':'火','丁':'火','戊':'土','己':'土','庚':'金','辛':'金','壬':'水','癸':'水','寅':'木','卯':'木','巳':'火','午':'火','辰':'土','戌':'土','丑':'土','未':'土','申':'金','酉':'金','亥':'水','子':'水'};
+(function(){if(document.querySelector('link[href*="M+PLUS+Rounded"]'))return;const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@800&display=swap&text=%E7%94%B2%E4%B9%99%E4%B8%99%E4%B8%81%E6%88%8A%E5%B7%B1%E5%BA%9A%E8%BE%9B%E5%A3%AC%E7%99%B8%E5%AD%90%E4%B8%91%E5%AF%85%E5%8D%AF%E8%BE%B0%E5%B7%B3%E5%8D%88%E6%9C%AA%E7%94%B3%E9%85%89%E6%88%8C%E4%BA%A5';document.head.appendChild(l)})();
+function fitBubbles(root){
+ const prot=h=>h.replace(/<[^>]*>/g,m=>m.replace(/\s/g,'\u0001')),unp=h=>h.replace(/\u0001/g,' ');
+ root.querySelectorAll('.sc>.bb').forEach(b=>{
+  const s=b.lastElementChild;if(!s||b.classList.contains('cont'))return;
+  const lh=parseFloat(getComputedStyle(s).lineHeight)||24,lines=()=>Math.round(s.offsetHeight/lh);
+  if(lines()<=2)return;
+  const full=s.innerHTML;let open='';
+  const fix=h=>{const o=(h.match(/<b[\s>]/g)||[]).length,c=(h.match(/<\/b>/g)||[]).length;return o>c?h+'</b>':h};
+  const fits=h=>{s.innerHTML=fix(h);return lines()<=2};
+  const pack=units=>{const g=[];let cur='';units.forEach(u=>{const t=cur?cur+' '+u:u;if(cur&&!fits(t)){g.push(cur);cur=u}else cur=t});if(cur)g.push(cur);return g};
+  let groups=pack(prot(full).split(/(?<=[.!?…~,])\s+/).map(unp));
+  groups=groups.flatMap(g=>fits(g)?[g]:pack(prot(g).split(/\s+/).map(unp)));
+  if(groups.length<2){s.innerHTML=full;return}
+  // 태그가 두 말풍선에 걸치면 닫고 다음 말풍선에서 다시 열기
+  groups=groups.map(g=>{const h=open+g,ops=h.match(/<b[^>]*>/g)||[],c=(h.match(/<\/b>/g)||[]).length;const res=fix(h);open=ops.length>c?ops[ops.length-1]:'';return res});
+  s.innerHTML=groups[0];let prev=b;
+  groups.slice(1).forEach(g=>{const n=b.cloneNode(true);n.querySelector('.nm')?.remove();n.lastElementChild.innerHTML=g;n.classList.add('cont');prev.classList.add('more');prev.after(n);prev=n});
+ })}
 const ELC={木:'#6fbf73',火:'#e2725b',土:'#d9b45a',金:'#cfd6dc',水:'#5aa6e0'};
 function me(){
   const S=(typeof storyS!=='undefined'&&storyS)||[],R=(typeof storyR!=='undefined'&&storyR)||{},s6=(S.find(s=>s.id==='s6')||{lines:[]}).lines;
@@ -261,7 +291,7 @@ window.openToon=function(id,wo){after.hidden=true;
   H.push(sc(`${photo('end','sq')}${bb('범이','오늘 기운,<br>충전 완료!','right:6%;top:12%;--w:130px')}`,'--gx:50%;--gy:55%'));
   H.push(`<div class="tend"><button class="go" onclick="toonNext()">다음 추천 명당 볼래</button><button onclick="toonInfo()">장소 정보 자세히 보기</button></div><p class="tnote">전해지는 이야기와 사주 풀이는 재미와 참고를 위한 거예요.</p>`);
   const strip=document.getElementById('toon-strip');strip.innerHTML=H.join('');
-  root.classList.add('on');root.scrollTop=0;document.body.style.overflow='hidden';
+  root.classList.add('on');root.scrollTop=0;document.body.style.overflow='hidden';try{fitBubbles(root)}catch(e){}
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{root,threshold:.3});
   strip.querySelectorAll('.sc,.ln:not(.ov)').forEach(c=>io.observe(c));
 };
