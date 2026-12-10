@@ -24,15 +24,11 @@ wrap('vnAdvance',click);
 /* 프롤로그: 이름 적은 등불이 켜질 때 */
 wrap('showScene',i=>{try{if(PROLOGUE[i]&&PROLOGUE[i].lamp)sfx('sfx_lamp_on',.6)}catch(e){}});
 wrap('quickStart',()=>{if(document.getElementById('qBirth').value)sfx('sfx_wind_chime',.5)});
-wrap('submitSaju',()=>bgm('story'));
-wrap('openToon',()=>{sfx('sfx_place_reveal',.55);bgm('story')});
+/* 프롤로그만 이야기 BGM, 그 밖(지도·웹툰·사주 이야기)은 지도 BGM 하나로 계속 */
 wrap('toonPalm',()=>sfx('sfx_buff',.65));
-wrap('closeToon',()=>bgm('main'));
 wrap('enter',()=>{sfx('sfx_temple_bell',.5)});
-wrap('exitStage',()=>{sfx('sfx_light_off',.4);bgm('main')});
+wrap('exitStage',()=>sfx('sfx_light_off',.4));
 wrap('endPrologue',()=>bgm('main'));
-wrap('sajuStory',()=>{sfx('sfx_beomi_pop',.5);bgm('story')});
-wrap('startGuideAt',()=>sfx('sfx_beomi_pop',.45));
 /* 사주 이야기 화면: 한지에 글씨 → 붓 소리, 나침반 → 패철 소리 */
 wrap('showRitual',()=>{const st=document.getElementById('rstage');if(!st)return;if(st.querySelector('.hanji'))sfx('sfx_brush',.55);else if(st.querySelector('.compass'))sfx('sfx_compass_spin',.5);});
 })();
