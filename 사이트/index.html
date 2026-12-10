@@ -208,11 +208,6 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 20px;bor
 @media(max-width:700px){#prolog .scene .duo{height:auto;width:150%;bottom:110px}}
 /* 컷 1: 반복 영상 배경 (아래쪽은 내레이션이 잘 보이게 살짝 어둡게) */
 .scene .sv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%}
-/* 정지 그림 장면: 천천히 다가가는 느낌 */
-.scene .sv.kb{transform-origin:50% 55%}
-.scene.on .sv.kb{animation:kb 14s ease-out forwards}
-@keyframes kb{from{transform:scale(1)}to{transform:scale(1.07)}}
-@media (prefers-reduced-motion:reduce){.scene.on .sv.kb{animation:none}}
 .scene[data-s="0"]::after,.scene[data-s="1"]::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(5,8,16,.15),rgba(5,8,16,0) 40%,rgba(5,8,16,.55))}
 .orb{position:absolute;border-radius:50%;filter:blur(1px);animation:float 3s ease-in-out infinite alternate}
 .orb{transition:opacity .8s}#prolog:has(#cap .lamp) .orb{opacity:0} /* 이름 적는 동안엔 떠다니는 빛 구슬 숨김 */
@@ -613,10 +608,10 @@ mark{background:linear-gradient(transparent 56%,rgba(190,140,70,.34) 56%,rgba(19
  </div>
  <div class="prolog" id="prolog" onclick="nextScene()">
   <div class="scene" data-s="0">
-   <video class="sv" src="img/prologue_cut1_loop.mp4" poster="img/prologue_cut1.webp" muted loop playsinline preload="none"></video>
+   <video class="sv" src="img/prologue_cut1.mp4" poster="img/prologue_cut1.jpg" muted loop playsinline preload="none"></video>
   </div>
   <div class="scene" data-s="1">
-   <img class="sv kb" src="img/prologue_cut2.webp" alt="" loading="lazy" decoding="async">
+   <video class="sv" src="img/prologue_cut2.mp4" poster="img/prologue_cut2.jpg" muted loop playsinline preload="none"></video>
   </div>
   <div class="scene" data-s="2"><video class="sv" src="img/night_forest_loop.mp4" poster="img/night_forest_loop.jpg" muted loop playsinline preload="none"></video><img class="duo" src="img/yun_beomi_duo.webp" alt="윤과 새끼 호랑이 범이"></div>
   <div class="scene" data-s="3">
@@ -1049,7 +1044,7 @@ let sc=-1,talkTimers=[];
  for(let k=0,n=innerWidth<600?10:18;k<n;k++)h+=`<span class="fly" style="--x:${v(2,98).toFixed(1)}%;--y:${v(4,96).toFixed(1)}%;--s:${v(2,3.6).toFixed(1)}px;--d:${v(16,30).toFixed(1)}s;--dl:-${v(0,20).toFixed(1)}s;--g:${v(3.5,7).toFixed(1)}s;--gl:-${v(0,6).toFixed(1)}s;--ax:${m()};--ay:${m()};--bx:${m()};--by:${m()};--cx:${m()};--cy:${m()};--ex:${m()};--ey:${m()}"><i></i></span>`;
  box.innerHTML=h})();
 // ── 미리 받기: 첫 화면이 뜬 뒤 쉬는 틈에 대화 그림·소원패·등불·글꼴을 받아 두고, 영상은 프롤로그를 시작할 때 받기
-const WARM_IMG=['img/prologue_cut1.webp','img/prologue_cut2.webp',...['base','firm','grin','smile','think','worry','wow'].map(f=>'img/yun_'+f+'.webp'),...['base','cry','curious','drool','excited','proud','smile','wink','wow'].map(f=>'img/hong_'+f+'.webp'),'img/vn_bubble_oval.webp','img/vn_plate.webp','img/plaque.webp','img/lantern.webp','img/yun_beomi_duo.webp'];
+const WARM_IMG=[...['base','firm','grin','smile','think','worry','wow'].map(f=>'img/yun_'+f+'.webp'),...['base','cry','curious','drool','excited','proud','smile','wink','wow'].map(f=>'img/hong_'+f+'.webp'),'img/vn_bubble_oval.webp','img/vn_plate.webp','img/plaque.webp','img/lantern.webp','img/yun_beomi_duo.webp'];
 function warmAssets(){if(warmAssets.done)return;warmAssets.done=1;WARM_IMG.forEach(u=>{const i=new Image();i.decoding='async';i.src=u;i.decode&&i.decode().catch(()=>{})});document.fonts&&document.fonts.load("700 20px Shilla","가").catch(()=>{})}
 function warmVideos(){warmAssets();document.querySelectorAll('#prolog video.sv').forEach((v,i)=>{if(v.preload!=='auto'){v.preload='auto';if(i<2)v.load()}})}
 addEventListener('load',()=>{(window.requestIdleCallback||(f=>setTimeout(f,1200)))(warmAssets,{timeout:2500})});
