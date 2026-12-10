@@ -183,8 +183,16 @@ const afterCss=document.createElement('style');afterCss.textContent=`#toon-after
 const after=document.createElement('div');after.id='toon-after';after.hidden=true;
 (document.getElementById('map')||document.body.firstElementChild).insertAdjacentElement('afterend',after);
 let curW='';
-function showAfter(){if(!curP)return;const nm=curP.name.replace(/ \(.*\)/,'');
-  after.innerHTML=`<p>방금 본 <b>${esc(nm)}</b> 만화,<br>다른 고민으로도 볼래?</p><div>${WORRIES.map(x=>`<button class="${x===curW?'on':''}" onclick="openToon(${curP.id},'${x}')">${x}</button>`).join('')}</div>`;after.hidden=false}
+function showAfter(){if(!state.result)return;const cw=state.result.wishes[0];
+  after.innerHTML=`<p>다른 고민도 있어?<br>고르면 그 고민에 맞는 <b>소원길</b>을 새로 찾아 줄게.</p><div>${WORRIES.map(x=>`<button class="${x===cw?'on':''}" onclick="toonRewish('${x}')">${x}</button>`).join('')}</div>`;after.hidden=false}
+/* 고민을 바꾸면 사주는 그대로, 그 고민으로 추천 3곳을 새로 뽑고 1순위 만화부터 연다 (긴 사주 풀이 의식은 건너뜀) */
+window.toonRewish=function(w){if(!state.result)return;
+  state.wishes=new Set([w]);state.subs={};
+  const sr=window.startRitual;window.startRitual=function(){};
+  try{submitSaju()}finally{window.startRitual=sr}
+  try{storyR=StoryEngine.analyze(storyInp());storyS=StoryEngine.script(storyInp(),storyR)}catch(e){}
+  try{gi=0}catch(e){}
+  openToon(state.result.top[0].p.id,null,'list')};
 
 /* ---- 한 화 만들기 ---- */
 let curP=null;const epNo=()=>(typeof gi!=='undefined'?gi:0)+1;
