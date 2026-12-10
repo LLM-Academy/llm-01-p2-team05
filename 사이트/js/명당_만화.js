@@ -72,12 +72,12 @@ const css=`
 .pil::before,.pil::after{content:"";position:absolute;border-radius:50%;background:#e8667a;border:3px solid #fff;box-shadow:0 0 10px rgba(255,255,255,.7);pointer-events:none}
 .pil::before{width:12px;height:12px;left:-6px;top:10px}.pil::after{width:9px;height:9px;right:-4px;bottom:8px;background:#4f8fd6}
 /* 기운 막대가 위의 한자를 가리지 않게 (칸 높이를 막대에 맞춤) */
-.bars5{height:auto;min-height:90px;margin-top:22px}
+.bars5{height:auto;min-height:90px;margin-top:46px}
 /* 3줄 넘는 말풍선을 나눈 경우 */
 .sc>.bb.more{margin-bottom:8px}.sc>.bb.cont{margin-top:0}
 /* 말풍선 높이를 글자에 맞춤 (동그라미 안 빈 공간 줄이기) */
 .sc>.bb{min-height:0;padding:18px 20px}.sc>.bb.xl{padding:14px 20px}
-.bars5{display:flex;justify-content:center;gap:10px;margin-top:18px;align-items:flex-end;height:90px}
+.bars5{display:flex;justify-content:center;gap:10px;margin-top:46px;align-items:flex-end;min-height:90px}
 .bars5 div{width:42px;text-align:center;font-size:12px;color:#e9dfc8}
 .bars5 span{display:block;margin:0 auto 4px;width:22px;border-radius:6px 6px 0 0;transition:height 1.2s ease}
 .bars5 .empty span{height:6px!important;background:transparent!important;outline:2px dashed #e0b272;animation:t_blink 1s infinite alternate}
