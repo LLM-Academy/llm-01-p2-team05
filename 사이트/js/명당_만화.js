@@ -65,7 +65,8 @@ const css=`
 .pil i.dm{box-shadow:0 0 0 2px #e0b272,0 0 14px #e0b272}
 /* 여덟 글자: 둥글고 굵은 한자 + 흰 테두리 + 오행 색 빛번짐 (네모 칸 없이) */
 .pil{max-width:320px;gap:4px;position:relative}
-.pil i{background:none!important;box-shadow:none!important;font-size:38px;line-height:1.2;margin:0;font-family:'M PLUS Rounded 1c','Nanum Myeongjo',sans-serif;font-weight:800;font-style:normal;color:var(--c,#e8667a);-webkit-text-stroke:.16em #fff;paint-order:stroke fill;filter:drop-shadow(0 0 5px rgba(255,255,255,.6)) drop-shadow(0 0 12px var(--c,#e8667a))}
+.pil i{position:relative;background:none!important;box-shadow:none!important;font-size:38px;line-height:1.2;margin:0;font-family:'Yusei Magic','Nanum Myeongjo',sans-serif;font-weight:400;font-style:normal;color:var(--c,#e8667a);-webkit-text-stroke:.12em #fff;paint-order:stroke fill;filter:drop-shadow(0 0 5px rgba(255,255,255,.6)) drop-shadow(0 0 12px var(--c,#e8667a))}
+.pil i::after{content:attr(data-t);position:absolute;inset:0;-webkit-text-stroke:.06em color-mix(in srgb,var(--c,#e8667a) 72%,#3a1020);color:var(--c,#e8667a);paint-order:stroke fill;filter:none}
 .pil i.el-木{--c:#5cb86a}.pil i.el-火{--c:#e8667a}.pil i.el-土{--c:#e0a94a}.pil i.el-金{--c:#9aa6b2}.pil i.el-水{--c:#4f8fd6}
 .pil i.dm{background:radial-gradient(circle,rgba(242,201,138,.45),rgba(242,201,138,0) 68%)!important;border-radius:50%}
 .pil::before,.pil::after{content:"";position:absolute;border-radius:50%;background:#e8667a;border:3px solid #fff;box-shadow:0 0 10px rgba(255,255,255,.7);pointer-events:none}
@@ -118,7 +119,7 @@ const sentences=t=>String(t).split(/(?<=[.!?])\s+/).filter(Boolean);
 
 /* ---- 사주에서 쓸 값 ---- */
 const SEL={'甲':'木','乙':'木','丙':'火','丁':'火','戊':'土','己':'土','庚':'金','辛':'金','壬':'水','癸':'水','寅':'木','卯':'木','巳':'火','午':'火','辰':'土','戌':'土','丑':'土','未':'土','申':'金','酉':'金','亥':'水','子':'水'};
-(function(){if(document.querySelector('link[href*="M+PLUS+Rounded"]'))return;const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@800&display=swap&text=%E7%94%B2%E4%B9%99%E4%B8%99%E4%B8%81%E6%88%8A%E5%B7%B1%E5%BA%9A%E8%BE%9B%E5%A3%AC%E7%99%B8%E5%AD%90%E4%B8%91%E5%AF%85%E5%8D%AF%E8%BE%B0%E5%B7%B3%E5%8D%88%E6%9C%AA%E7%94%B3%E9%85%89%E6%88%8C%E4%BA%A5';document.head.appendChild(l)})();
+(function(){if(document.querySelector('link[href*="Yusei+Magic"]'))return;const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Yusei+Magic&display=swap&text=%E7%94%B2%E4%B9%99%E4%B8%99%E4%B8%81%E6%88%8A%E5%B7%B1%E5%BA%9A%E8%BE%9B%E5%A3%AC%E7%99%B8%E5%AD%90%E4%B8%91%E5%AF%85%E5%8D%AF%E8%BE%B0%E5%B7%B3%E5%8D%88%E6%9C%AA%E7%94%B3%E9%85%89%E6%88%8C%E4%BA%A5';document.head.appendChild(l)})();
 function fitBubbles(root){
  // 글자 수 기준: 40자 이하는 한 말풍선, 넘으면 문장(안 되면 낱말) 단위로 34자 안팎씩 나눔
  const MAX=40,CH=36,len=h=>plain(h).length;
@@ -245,7 +246,7 @@ window.openToon=function(id,wo){after.hidden=true;
   document.getElementById('toon-ep').textContent=`${epNo()}화 · ${short}`;
   root.style.setProperty('--elc',ELC[el]);
   const say=sentences(p.say);
-  const pil=['hour','day','month','year'].filter(k=>m.P[k]).map(k=>`<div>${({year:'해',month:'달',day:'날',hour:'시'})[k]}<i class="el-${SEL[m.P[k].stem]} ${k==='day'?'dm':''}">${m.P[k].stem}</i><i class="el-${SEL[m.P[k].branch]}">${m.P[k].branch}</i></div>`).join('');
+  const pil=['hour','day','month','year'].filter(k=>m.P[k]).map(k=>`<div>${({year:'해',month:'달',day:'날',hour:'시'})[k]}<i class="el-${SEL[m.P[k].stem]} ${k==='day'?'dm':''}" data-t="${m.P[k].stem}">${m.P[k].stem}</i><i class="el-${SEL[m.P[k].branch]}" data-t="${m.P[k].branch}">${m.P[k].branch}</i></div>`).join('');
   const mx=Math.max(1,...Object.values(m.cnt||{}));
   const bars=['木','火','土','金','水'].map(e=>`<div class="${e===need?'empty':''}" data-e="${e}"><span style="height:${8+((m.cnt||{})[e]||0)/mx*60}px;background:${ELC[e]}"></span>${ELNAME[e]} <small>${(m.cnt||{})[e]||0}</small></div>`).join('');
   const yeok=m.sal.includes('역마');
