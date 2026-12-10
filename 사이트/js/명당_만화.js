@@ -69,8 +69,6 @@ const css=`
 .pil i::after{content:attr(data-t);position:absolute;inset:0;-webkit-text-stroke:.06em color-mix(in srgb,var(--c,#e8667a) 72%,#3a1020);color:var(--c,#e8667a);paint-order:stroke fill;filter:none}
 .pil i.el-木{--c:#5cb86a}.pil i.el-火{--c:#e8667a}.pil i.el-土{--c:#e0a94a}.pil i.el-金{--c:#9aa6b2}.pil i.el-水{--c:#4f8fd6}
 .pil i.dm{background:radial-gradient(circle,rgba(242,201,138,.45),rgba(242,201,138,0) 68%)!important;border-radius:50%}
-.pil::before,.pil::after{content:"";position:absolute;border-radius:50%;background:#e8667a;border:3px solid #fff;box-shadow:0 0 10px rgba(255,255,255,.7);pointer-events:none}
-.pil::before{width:12px;height:12px;left:-6px;top:10px}.pil::after{width:9px;height:9px;right:-4px;bottom:8px;background:#4f8fd6}
 /* 기운 막대가 위의 한자를 가리지 않게 (칸 높이를 막대에 맞춤) */
 .bars5{height:auto;min-height:90px;margin-top:46px}
 /* 3줄 넘는 말풍선을 나눈 경우 */
