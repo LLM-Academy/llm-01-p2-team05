@@ -15,10 +15,12 @@ btn.onclick=e=>{e.stopPropagation();on=!on;try{localStorage.setItem('swg_sound',
   if(on){unlocked=true;const k=cur||'main';cur=null;bgm(k)}else Object.values(BGM).forEach(a=>fade(a,0,400))};
 document.body.appendChild(btn);
 addEventListener('pointerdown',()=>{if(!unlocked){unlocked=true;bgm(cur||'main')}},{capture:true});
-document.addEventListener('click',e=>{const b=e.target.closest('button,a.enter-s');if(b&&b!==btn)sfx('sfx_click',.35)},true);
+document.addEventListener('click',e=>{const b=e.target.closest('button,a.enter-s');if(b&&b!==btn)click()},true);
 const wrap=(name,fn)=>{const o=window[name];if(typeof o!=='function')return;window[name]=function(){const r=o.apply(this,arguments);try{fn.apply(this,arguments)}catch(e){}return r}};
 wrap('startPrologue',()=>{sfx('sfx_enter',.5);bgm('story')});
-wrap('nextScene',()=>sfx('sfx_page',.3));
+/* 대사를 넘길 때마다 딸깍 (프롤로그·사주 이야기·안내 대화 모두) */
+let lastClick=0;const click=()=>{const t=Date.now();if(t-lastClick<150)return;lastClick=t;sfx('sfx_click',.35)};
+wrap('vnAdvance',click);
 /* 프롤로그: 이름 적은 등불이 켜질 때 */
 wrap('showScene',i=>{try{if(PROLOGUE[i]&&PROLOGUE[i].lamp)sfx('sfx_lamp_on',.6)}catch(e){}});
 wrap('quickStart',()=>{if(document.getElementById('qBirth').value)sfx('sfx_wind_chime',.5)});
@@ -31,6 +33,6 @@ wrap('exitStage',()=>{sfx('sfx_light_off',.4);bgm('main')});
 wrap('endPrologue',()=>bgm('main'));
 wrap('sajuStory',()=>{sfx('sfx_beomi_pop',.5);bgm('story')});
 wrap('startGuideAt',()=>sfx('sfx_beomi_pop',.45));
-/* 사주 이야기 화면: 한지에 글씨 → 붓 소리, 도표가 뜨면 → 등불 켜짐 */
-wrap('showRitual',()=>{const st=document.getElementById('rstage');if(!st)return;if(st.querySelector('.hanji'))sfx('sfx_brush',.55);else if(st.querySelector('.compass'))sfx('sfx_compass_spin',.5);else if(st.querySelector('.mg'))sfx('sfx_lamp_on',.4)});
+/* 사주 이야기 화면: 한지에 글씨 → 붓 소리, 나침반 → 패철 소리 */
+wrap('showRitual',()=>{const st=document.getElementById('rstage');if(!st)return;if(st.querySelector('.hanji'))sfx('sfx_brush',.55);else if(st.querySelector('.compass'))sfx('sfx_compass_spin',.5);});
 })();
