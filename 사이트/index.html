@@ -346,13 +346,13 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 20px;bor
 .lamp img{filter:drop-shadow(0 0 14px rgba(255,170,80,.35)) drop-shadow(0 8px 18px rgba(0,0,0,.5)) brightness(.9)}
 .lamp.lit img{filter:drop-shadow(0 0 26px rgba(255,180,90,.85)) drop-shadow(0 0 60px rgba(255,150,60,.5)) brightness(1.1)}
 .lamp.lit .lg{opacity:1}.lamp.lit .lh{opacity:1;transform:translate(-50%,-50%) scale(1.15)}
-.lamp span.nm{position:absolute;left:0;right:0;top:76.5%;transform:translateY(-50%);text-align:center;font-family:'Nanum Myeongjo',serif;font-weight:800;letter-spacing:.04em;text-indent:.04em;line-height:1.1;color:#3a1d00;white-space:nowrap;text-shadow:0 0 1px rgba(58,29,0,.4);transition:color 1.2s}
+.lamp span.nm{position:absolute;left:0;right:0;top:76.5%;transform:translateY(-50%);text-align:center;font-family:'Shilla','Nanum Myeongjo',serif;font-weight:700;letter-spacing:.02em;text-indent:.02em;line-height:1.1;color:#3a1d00;white-space:nowrap;text-shadow:0 0 1px rgba(58,29,0,.4);transition:color 1.2s}
 .lamp.lit span.nm{color:#4a1f00;text-shadow:0 0 8px rgba(255,236,190,.9)}
 @media(max-width:700px){.lamp{top:60px;height:min(36vh,300px)}}
 @keyframes lampIn{from{opacity:0;transform:translate(-50%,40px) scale(.92)}to{opacity:1;transform:translateX(-50%)}}
 @keyframes lampBob{0%,100%{transform:translateY(0) rotate(-.6deg)}50%{transform:translateY(-8px) rotate(.6deg)}}
 @media (prefers-reduced-motion:reduce){.lamp,.lamp .lb{animation:none}}
-@font-face{font-family:'Shilla';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2206-02@1.0/Shilla_CultureB-Bold.woff2') format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:'Shilla';src:url('fonts/Shilla_CultureB-Bold.woff2') format('woff2');font-weight:700;font-display:swap}
 #sName{font-family:'Shilla','Nanum Myeongjo',serif;font-weight:700;font-size:19px}
 /* 만세력·나침반 의식 */
 #ritual{position:fixed;inset:0;z-index:180;display:none;align-items:center;justify-content:flex-end;flex-direction:column;padding:0 18px 7vh;background:radial-gradient(ellipse at 50% 30%,#1b2440 0%,#0b0f1c 60%,#05070d 100%);cursor:pointer}
