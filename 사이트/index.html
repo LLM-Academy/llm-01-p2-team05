@@ -179,8 +179,11 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 20px;bor
 .prolog.on{display:flex}
 .scene{position:absolute;inset:0;opacity:0;transition:opacity 1.6s ease-in-out}.scene.on{opacity:1}
 /* 보문산 산길로 넘어갈 때는 더 천천히 */
-#prolog .scene[data-s="2"].on{transition-duration:3.2s}
-#prolog .scene[data-s="1"]:not(.on){transition-duration:2.4s}
+#prolog .scene[data-s="2"].on{transition-duration:2.6s}
+#prolog .scene[data-s="1"]:not(.on){transition-duration:1.6s}
+/* 입장하기: 표지가 완전히 어두워진 뒤 프롤로그가 서서히 나타남 */
+.cover,#intro .coverbg,#intro .flies{transition:opacity 1.2s ease-in-out}
+#intro.prologue-on .coverbg,#intro.prologue-on .flies{opacity:0!important}
 /* 3페이지부터: 깜깜한 밤 숲길 1인칭 배경 */
 #prolog .scene[data-s="2"],#prolog .scene[data-s="3"]{background:#05070d url(img/night_forest_path.jpg) center/cover no-repeat}
 /* 컷 1: 반복 영상 배경 (아래쪽은 내레이션이 잘 보이게 살짝 어둡게) */
@@ -892,7 +895,10 @@ let sc=-1,talkTimers=[];
   const m=()=>v(-70,70).toFixed(0)+'px';
   h+=`<span class="fly" style="--x:${x.toFixed(1)}%;--y:${y.toFixed(1)}%;--s:${v(2.5,4.5).toFixed(1)}px;--d:${v(14,26).toFixed(1)}s;--dl:-${v(0,20).toFixed(1)}s;--g:${v(3.2,6.5).toFixed(1)}s;--gl:-${v(0,6).toFixed(1)}s;--ax:${m()};--ay:${m()};--bx:${m()};--by:${m()};--cx:${m()};--cy:${m()};--ex:${m()};--ey:${m()}"><i></i></span>`;k++}
  box.innerHTML=h})();
-function startPrologue(){document.getElementById('cover').style.display='none';document.getElementById('intro').classList.add('prologue-on');document.getElementById('prolog').classList.add('on');sc=-1;nextScene()}
+function startPrologue(){const cv=document.getElementById('cover'),it=document.getElementById('intro');if(it.dataset.going)return;it.dataset.going='1';
+ cv.style.opacity='0';it.classList.add('prologue-on');
+ setTimeout(()=>{cv.style.display='none';cv.style.opacity='';delete it.dataset.going;const p=document.getElementById('prolog');p.classList.add('on');void p.offsetWidth;sc=-1;nextScene()},1300)}
+let lastSc=-1;
 
 /* ---- 비주얼노벨식 대화 그리기 ---- */
 const HONG_FACE={놀람:'wow',울먹:'cry',웃음:'smile',윙크:'wink',뿌듯:'proud','침 흘림':'drool'};
@@ -906,6 +912,8 @@ function vnShow(cap,idx){const B=[...cap.querySelectorAll('.vnb')];if(!B.length)
 function vnAdvance(cap){const n=cap.querySelectorAll('.vnb').length,i=+cap.dataset.vi||0;if(i<n-1){vnShow(cap,i+1);return true}return false}
 function showScene(i,keep){
  talkTimers.forEach(clearTimeout);talkTimers=[];
+ // 보문산 산길로 갈 때만: 앞 장면이 완전히 어두워진 뒤 숲길이 나타나게
+ document.querySelector('#prolog .scene[data-s="2"]').style.transitionDelay=(lastSc===1&&i===2)?'1.7s':'0s';lastSc=i;
  document.querySelectorAll('#prolog .scene').forEach(e=>e.classList.toggle('on',+e.dataset.s===Math.min(i,3)));
  document.querySelectorAll('#prolog .scene video').forEach(v=>{if(v.closest('.scene').classList.contains('on')){const p=v.play();p&&p.catch(()=>{})}else v.pause()});
  const P=PROLOGUE[i],cap=document.getElementById('cap');
