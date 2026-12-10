@@ -5,7 +5,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@700;800&family=Gowun+Batang&display=swap" rel="stylesheet">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>소원길 — 내 사주에 맞는 명당 찾기</title>
+<title>소원길 — 내 사주에 맞는 장소 찾기</title>
 <style>
 :root{--bg:#0d1216;--panel:#161e24;--panel2:#1d272e;--line:#2a3640;--text:#ece6d6;--muted:#9aa3a8;--gold:#e0b272;
 --wood:#6fbf73;--fire:#e2725b;--earth:#d9b45a;--metal:#cfd6dc;--water:#5aa6e0;--r:14px}
@@ -513,7 +513,7 @@ mark{background:linear-gradient(transparent 56%,rgba(190,140,70,.34) 56%,rgba(19
   <img class="emblem-img" src="img/emblem.png" alt="">
   <div class="kicker">내 사주에 꼭 맞는 기운을 찾을 기회</div>
   <h1 class="logo-img"><img src="img/title_sowongil.png" alt="소원길"></h1>
-  <p class="hook">사주로 찾는 오늘의 명당, 들어가서 기운 받기</p>
+  <p class="hook">사주로 찾는 오늘의 내 장소, 들어가서 기운 받기</p>
   <button class="enter" onclick="startPrologue()">입장하기</button>
  </div>
  <div class="prolog" id="prolog" onclick="nextScene()">
@@ -576,7 +576,7 @@ mark{background:linear-gradient(transparent 56%,rgba(190,140,70,.34) 56%,rgba(19
   <h2>오늘 조심할 것</h2>
   <div class="card"><ul class="caution" id="r-caution"></ul><p class="tiny">재미와 참고를 위한 풀이예요. 결과를 단정하지 않아요.</p></div>
 
-  <h2>나에게 맞는 명당 3곳</h2>
+  <h2>나에게 맞는 장소 3곳</h2>
   <div class="card" id="r-course-wrap" hidden style="margin-bottom:14px"><div class="tiny" style="margin-bottom:6px">가서 해 볼 것</div><div id="r-course"></div></div>
   <div class="grid3" id="r-places"></div>
 
@@ -586,7 +586,7 @@ mark{background:linear-gradient(transparent 56%,rgba(190,140,70,.34) 56%,rgba(19
     <div><div class="tiny">추천 색</div><b id="rx-colorname" style="font-size:18px"></b><p id="rx-text" style="margin:6px 0 0"></p></div>
   </div>
 
-  <h2>웹툰 1화 · 나의 명당 이야기</h2>
+  <h2>웹툰 1화 · 나의 장소 이야기</h2>
   <div class="toon" id="r-toon"></div>
   <p class="tiny">콘티 단계 미리보기예요. 생성 에이전트가 만든 장면·대사로 바뀌어요.</p>
 
@@ -629,12 +629,12 @@ mark{background:linear-gradient(transparent 56%,rgba(190,140,70,.34) 56%,rgba(19
     </div>
     <div id="step2" hidden>
       <h1 style="font-size:22px">요즘 가장 마음 쓰이는 건?</h1>
-      <p class="muted" id="wishNote">최대 3개까지 고를 수 있어요. <b>먼저 누른 순서대로 1순위</b>가 되고, 순위가 높은 고민에 맞는 명당을 먼저 추천해요.</p>
+      <p class="muted" id="wishNote">최대 3개까지 고를 수 있어요. <b>먼저 누른 순서대로 1순위</b>가 되고, 순위가 높은 고민에 맞는 장소를 먼저 추천해요.</p>
       <div class="wishes" id="wishes"></div>
       <div id="subs"></div>
       <div class="row" style="margin-top:20px">
         <button class="btn grow" onclick="toStep1()">이전</button>
-        <button class="btn gold grow" id="next2" onclick="submitSaju()" disabled>명당 찾기</button>
+        <button class="btn gold grow" id="next2" onclick="submitSaju()" disabled>내 장소 찾기</button>
       </div>
     </div>
   </div>
@@ -644,18 +644,18 @@ mark{background:linear-gradient(transparent 56%,rgba(190,140,70,.34) 56%,rgba(19
 <div class="stage" id="stage">
   <div class="center" id="stage-loading">
     <div class="face" style="width:72px;height:72px">🐯</div>
-    <b id="load-title">명당으로 가는 중…</b>
+    <b id="load-title">기운 좋은 곳으로 가는 중…</b>
     <div class="progress"><i id="bar"></i></div>
     <span class="tiny">방향키·WASD 또는 화면 터치로 움직여요</span>
   </div>
   <div id="stage-play" hidden>
-    <div class="center"><span>3D 명당 공간 (Three.js로 별도 제작)</span><span class="tiny">내 캐릭터 · 다른 방문자 캐릭터가 여기에 보여요</span></div>
+    <div class="center"><span>3D 장소 공간 (Three.js로 별도 제작)</span><span class="tiny">내 캐릭터 · 다른 방문자 캐릭터가 여기에 보여요</span></div>
     <div class="hud tl"><button class="btn" onclick="exitStage()">← 나가기</button></div>
     <div class="hud tr"><span class="chip" style="background:rgba(22,30,36,.85)">접속 중 ○명</span><button class="btn" onclick="toggleChat()">💬 채팅</button></div>
     <div class="npc talk"><div class="face">🐯</div><div class="bubble"><b>범이</b><span id="npc-line"></span></div></div>
     <div class="hud bottom"><button class="btn gold" onclick="pray()">🙏 기도하고 기운 받기</button></div>
     <div class="chatp" id="chatp">
-      <div class="row"><b class="grow">명당 채팅</b><button class="btn" style="min-height:32px;padding:4px 10px" onclick="toggleChat()">닫기</button></div>
+      <div class="row"><b class="grow">장소 채팅</b><button class="btn" style="min-height:32px;padding:4px 10px" onclick="toggleChat()">닫기</button></div>
       <div class="tiny">대화 내용은 저장되지 않아요</div>
       <div class="msgs" id="msgs"><div class="msg">반가워요! 다들 어떤 소원 빌러 오셨어요?</div></div>
       <div class="row" style="flex-wrap:nowrap"><input id="chatIn" placeholder="메시지 입력" onkeydown="if(event.key==='Enter')send()"><button class="btn gold" onclick="send()">전송</button></div>
@@ -718,9 +718,9 @@ function recIds(){return state.result?state.result.top.map(t=>t.p.id):[]}
 function recOnly(){return recIds().length&&!showAll}
 function setShowAll(v){showAll=v;filter='전체';wishF='전체';renderFilters();renderMap();if(!v)GameMap.fit(recIds());else GameMap.reset()}
 function renderFilters(){const f=document.getElementById('filters');
-  if(recOnly()){f.innerHTML=`<span class="recnote">✦ ${state.result.area?state.result.area+'에서 ':''}내 소원길 3곳${state.result.top.some(t=>!t.inArea)?' <small>(지역 안에 맞는 곳이 적어 가까운 곳도 넣었어요)</small>':''}</span><button class="allbtn" onclick="setShowAll(true)">전체 명당 보기 (${P.length})</button>`;return}
+  if(recOnly()){f.innerHTML=`<span class="recnote">✦ ${state.result.area?state.result.area+'에서 ':''}내 소원길 3곳${state.result.top.some(t=>!t.inArea)?' <small>(지역 안에 맞는 곳이 적어 가까운 곳도 넣었어요)</small>':''}</span><button class="allbtn" onclick="setShowAll(true)">전체 장소 보기 (${P.length})</button>`;return}
   const W=['전체',...new Set(P.flatMap(p=>p.wish))];
-  f.innerHTML=`<div class="frow"><span class="fk">오행</span>`+['전체','木','火','土','金','水'].map(x=>`<button class="${x===filter?'on':''}" onclick="filter='${x}';renderFilters();renderMap()">${x==='전체'?'전체':x+' '+ELNAME[x]}</button>`).join('')+(recIds().length?`<button class="allbtn" onclick="setShowAll(false)">추천만 보기</button>`:'')+`</div><div class="frow"><span class="fk">고민</span>`+W.map(x=>`<button class="${x===wishF?'on':''}" onclick="wishF='${x}';renderFilters();renderMap()">${x}</button>`).join('')+`</div><div class="frow"><span class="fk">검색</span><input class="fsearch" placeholder="명당 이름·지역·이야기 검색" value="${qF}" oninput="qF=this.value.trim();renderMap()"></div>`}
+  f.innerHTML=`<div class="frow"><span class="fk">오행</span>`+['전체','木','火','土','金','水'].map(x=>`<button class="${x===filter?'on':''}" onclick="filter='${x}';renderFilters();renderMap()">${x==='전체'?'전체':x+' '+ELNAME[x]}</button>`).join('')+(recIds().length?`<button class="allbtn" onclick="setShowAll(false)">추천만 보기</button>`:'')+`</div><div class="frow"><span class="fk">고민</span>`+W.map(x=>`<button class="${x===wishF?'on':''}" onclick="wishF='${x}';renderFilters();renderMap()">${x}</button>`).join('')+`</div><div class="frow"><span class="fk">검색</span><input class="fsearch" placeholder="장소 이름·지역·이야기 검색" value="${qF}" oninput="qF=this.value.trim();renderMap()"></div>`}
 function renderMap(){
   const m=document.getElementById('map-canvas');renderBoard();
   GameMap.render(m);
@@ -728,7 +728,7 @@ function renderMap(){
   document.getElementById('list').innerHTML=L.map(p=>{const k=R.indexOf(p.id);return `<button class="item${k>=0?' rec':''}" onclick="openPlace(${p.id})"><span class="el ${p.el}">${p.el}</span><span><b>${k>=0?`<em class="rk">${k+1}</em>`:''}${p.name}</b><span class="tiny">${p.region} · ${p.wish.join('·')}</span></span></button>`}).join('')}
 
 
-/* ---- 진행판: 채운 기운 · 방문한 명당 · 오늘의 버프 (이 기기에만 저장) ---- */
+/* ---- 진행판: 채운 기운 · 방문한 곳 · 오늘의 버프 (이 기기에만 저장) ---- */
 function todayStr(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function getLog(){try{return JSON.parse(localStorage.getItem('mdm_log')||'[]')}catch(e){return[]}}
 function logVisit(p){const L=getLog();L.push({id:p.id,el:p.el,buff:`${p.el} · ${p.wish[0]} 버프`,date:todayStr()});localStorage.setItem('mdm_log',JSON.stringify(L));renderMap()}
@@ -759,13 +759,13 @@ function openPlace(id,why){const p=P[id];const myW=state.result?state.result.wis
    ${others.length?`<details class="ps-more"><summary>다른 고민이라면</summary>${others.map(([w,t])=>`<div><b>${(state.subs&&state.subs[w])||w}</b>${t}</div>`).join('')}</details>`:''}
    <div class="ps-info">
     <div><h4>왜 ${ELNAME[p.el]} 기운?</h4><p>${p.why?p.why+' · ':''}${R.mean}</p></div>
-    ${p.md?`<div><h4>명당 이야기</h4><p>${p.md}</p></div>`:''}
+    ${p.md?`<div><h4>장소 이야기</h4><p>${p.md}</p></div>`:''}
     <div><h4>확인된 사실</h4><p>${p.fs||p.fact}</p></div>
     ${foods.length?`<div><h4>근처에서 먹기</h4><div class="ps-tags">${foods.map(f=>`<span>${f}</span>`).join('')}</div></div>`:''}
    </div>
    <p class="ps-note">관람 주의 · ${p.care||'보호수·종교시설은 관람 예절을 지켜 주세요.'}<br>출처 · ${p.src}</p>
    ${fromGuide?`<div class="row" style="margin-top:14px"><button class="btn gold grow" onclick="closeSheet();gi++;startGuideAt()">다른 소원길 볼래</button><button class="btn grow" onclick="closeSheet();go('result')">전체 리포트 보기</button></div>`:''}
-   ${state.result?`<button class="btn block" style="margin-top:${fromGuide?8:14}px" onclick="closeSheet();openToon(${p.id})">명당 만화 보기</button>`:''}
+   ${state.result?`<button class="btn block" style="margin-top:${fromGuide?8:14}px" onclick="closeSheet();openToon(${p.id})">장소 만화 보기</button>`:''}
    <button class="btn ${fromGuide?'':'gold '}block" style="margin-top:8px" onclick="enter(${p.id})">3D로 입장해 기운 받기</button>
    ${state.result?'':`<button class="btn block" style="margin-top:8px" onclick="closeSheet();openSaju()">내 사주로 맞는지 확인하기</button>`}`;
   document.getElementById('sheet').classList.add('on');document.getElementById('scrim').classList.add('on');
@@ -825,7 +825,7 @@ function renderResult(){const r=state.result,[cn,cc]=COLOR[r.need];
   document.getElementById('talk-beomi').textContent=`(예시) 그럼 ${ELNAME[r.need]} 기운 가득한 곳으로 가 보자! '${state.subs[r.wishes[0]]||r.wishes[0]}' 고민에 맞는 데도 골라 놨어.`;
   const tj=Manse.today(),F=(window.FORTUNE&&FORTUNE.data[S.dayMaster+'|'+tj.stem+tj.branch]);
   document.getElementById('r-caution').innerHTML=F
-    ?`<p style="margin:0 0 8px">${F.summary}</p>${F.cautions.map(t=>`<li>${t}</li>`).join('')}<div class="why" style="margin-top:10px">${F.urgent} 아래 명당 3곳을 골라 뒀어요.</div><p class="tiny">생성 문구 ${FORTUNE.version} · 일간 ${S.dayMaster} × 일진 ${tj.stem+tj.branch} (${F.rel})</p>`
+    ?`<p style="margin:0 0 8px">${F.summary}</p>${F.cautions.map(t=>`<li>${t}</li>`).join('')}<div class="why" style="margin-top:10px">${F.urgent} 아래 장소 3곳을 골라 뒀어요.</div><p class="tiny">생성 문구 ${FORTUNE.version} · 일간 ${S.dayMaster} × 일진 ${tj.stem+tj.branch} (${F.rel})</p>`
     :`<li class="muted">일간 ${S.dayMaster} × 오늘 일진 ${tj.stem+tj.branch} 조합의 문구는 아직 생성 전이에요.</li>`;
   const FL=FLOW[r.wishes[0]];document.getElementById('r-course').innerHTML=FL?`<p style="margin:0 0 10px">${FL.intro}</p><ol style="margin:0;padding-left:20px">${FL.steps.map(t=>`<li>${t}</li>`).join('')}</ol>`:'';document.getElementById('r-course-wrap').hidden=!FL;
   document.getElementById('r-places').innerHTML=r.top.map((t,i)=>{const p=t.p;const why=[p.el===r.need?`채울 기운 ${p.el}`:null,t.wm.length?`고민 '${t.wm.map(w=>state.subs[w]?w+'·'+state.subs[w]:w).join(', ')}'`:null].filter(Boolean).join(' + ')||'피할 기운과 겹치지 않는 곳';
@@ -846,7 +846,7 @@ function enter(id){cur=P[id];closeSheet();const s=document.getElementById('stage
   setTimeout(()=>{document.getElementById('stage-loading').hidden=true;document.getElementById('stage-play').hidden=false;
     document.getElementById('npc-line').textContent=`(예시) 여기가 ${cur.name}이야. ${cur.story.slice(0,24)}… 가운데 빛나는 자리에서 기도해 봐!`},1400)}
 function pray(){logVisit(cur);document.getElementById('stage-play').hidden=true;document.getElementById('stage-buff').hidden=false;
-  const b=`${cur.el} · ${cur.wish[0]} 버프`;document.getElementById('buff-text').textContent=b;document.getElementById('buff-line').textContent='(예시) 명당별로 정해진 버프 문구가 들어가요';}
+  const b=`${cur.el} · ${cur.wish[0]} 버프`;document.getElementById('buff-text').textContent=b;document.getElementById('buff-line').textContent='(예시) 장소별로 정해진 버프 문구가 들어가요';}
 function exitStage(){document.getElementById('stage').classList.remove('on');document.getElementById('chatp').classList.remove('on')}
 function toggleChat(){document.getElementById('chatp').classList.toggle('on')}
 function send(){const i=document.getElementById('chatIn');if(!i.value.trim())return;const d=document.createElement('div');d.className='msg me';d.textContent=i.value;document.getElementById('msgs').appendChild(d);i.value=''}
@@ -975,12 +975,12 @@ function showGuide(){gTimers.forEach(clearTimeout);gTimers=[];
  const r=state.result,list=r.ranked,p=list[gi]&&list[gi].p,cap=document.getElementById('gcap');
  const B='style="display:inline;font-size:inherit"';
  let talk,btns;
- if(!p){talk=[['윤','더 보여 줄 명당이 없네. 리포트에서 다시 골라 보자.']];btns=`<button class="go" onclick="closeGuide();go('result')">내 리포트 보기</button>`}
+ if(!p){talk=[['윤','더 보여 줄 곳이 없네. 리포트에서 다시 골라 보자.']];btns=`<button class="go" onclick="closeGuide();go('result')">내 리포트 보기</button>`}
  else{
   const nm=p.name.startsWith(p.region)?p.name:p.region+' '+p.name;const w=r.wishes[0],sub=state.subs&&state.subs[w],tag=sub||w,line=(sub&&window.HKTALK&&HKTALK[p.id]&&HKTALK[p.id][sub])||hkFor(p,w)||p.say;
   talk=[];
   if(gi===0)talk.push(['범이',`${ELK[r.need]} 기운 채우러 출발! ${tag} 고민에 딱 맞는 곳부터 보여 줄게.`,'웃음']);
-  talk.push(['윤',gi===0?`그럼 첫 번째 명당부터 가 보자. <b ${B}>${nm}</b>.`:`알았어, 그럼 여긴 어때? <b ${B}>${nm}</b>.`]);
+  talk.push(['윤',gi===0?`그럼 첫 번째 장소부터 가 보자. <b ${B}>${nm}</b>.`:`알았어, 그럼 여긴 어때? <b ${B}>${nm}</b>.`]);
   // 말풍선 크기가 앞 장면과 같도록 긴 설명은 문장 단위로 나눠서 넘기기
   const parts=[];String(line+' 들어가 볼래?').split(/(?<=[.!?。])\s+/).forEach(x=>{const L=parts.length-1;if(L>=0&&(parts[L]+' '+x).length<=48)parts[L]+=' '+x;else parts.push(x)});
   parts.forEach((t,k)=>talk.push(['범이',t,k===parts.length-1?'윙크':'웃음']));
@@ -1002,7 +1002,7 @@ function guideNext(){vnAdvance(document.getElementById('gcap'))}
 const ELK={木:'나무',火:'불',土:'흙',金:'쇠',水:'물'};
 const POS={火:[50,19],木:[81,50],金:[19,50],水:[50,81],土:[50,50]},ANG={火:180,木:270,金:90,水:0,土:0};
 let rSteps=[],ri=0,rT=[],rEnd=null,storyS=null,storyR=null,rLock=0;
-const fixB=t=>String(t).replace(/명당 얘기 끝나고 사주 이야기 할 때 알려 줄게~/,'조금 있다가 골라 들을 수 있게 해 줄게~').replace(/(^|\s)형([,!…])/g,'$1윤$2').replace(/형 보물/g,'윤 보물');
+const fixB=t=>String(t).replace(/장소 얘기 끝나고 사주 이야기 할 때 알려 줄게~/,'조금 있다가 골라 들을 수 있게 해 줄게~').replace(/(^|\s)형([,!…])/g,'$1윤$2').replace(/형 보물/g,'윤 보물');
 function storyInp(){const b=birth.value.split('-').map(Number),hu=document.getElementById('hourUnknown').checked;
  return {name:state.name||'',y:b[0],m:b[1],d:b[2],h:hu?null:hour.selectedIndex,hLabel:hu?'모름':hour.options[hour.selectedIndex].text,wish:[...state.wishes][0]||'직장',sub:(state.subs||{})[[...state.wishes][0]]||'',g:state.gender||'여'}}
 function compassHTML(){
