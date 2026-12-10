@@ -132,6 +132,9 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 20px;bor
 .prolog{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 20px 9vh;cursor:pointer}
 .prolog.on{display:flex}
 .scene{position:absolute;inset:0;opacity:0;transition:opacity .8s}.scene.on{opacity:1}
+/* 컷 1: 반복 영상 배경 (아래쪽은 내레이션이 잘 보이게 살짝 어둡게) */
+.scene .sv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%}
+.scene[data-s="0"]::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(5,8,16,.15),rgba(5,8,16,0) 40%,rgba(5,8,16,.55))}
 .orb{position:absolute;border-radius:50%;filter:blur(1px);animation:float 3s ease-in-out infinite alternate}
 @keyframes float{to{transform:translateY(-12px)}}
 .o-wood{background:#5fc27a;box-shadow:0 0 24px #5fc27a}.o-fire{background:#ef6a5a;box-shadow:0 0 24px #ef6a5a}.o-earth{background:#e8c35a;box-shadow:0 0 24px #e8c35a}.o-metal{background:#f2f2f2;box-shadow:0 0 24px #fff}.o-water{background:#5aa0ef;box-shadow:0 0 24px #5aa0ef}
@@ -143,7 +146,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 20px;bor
 .talk{background:rgba(10,14,24,.82);border:1px solid rgba(224,178,114,.5);border-radius:14px;padding:10px 14px;margin:8px 0;text-align:left;font-size:15px;opacity:0;transform:translateY(8px);transition:.4s}
 .talk.show{opacity:1;transform:none}
 .talk b{color:var(--gold);margin-right:6px}
-.skip{position:absolute;right:18px;bottom:18px;background:rgba(0,0,0,.4);border:1px solid var(--line);color:var(--muted);border-radius:99px;padding:6px 14px;font-size:13px;cursor:pointer;z-index:2}
+.skip{position:absolute;right:18px;top:18px;background:rgba(0,0,0,.55);border:1px solid rgba(224,178,114,.6);color:#f3ecd9;border-radius:99px;padding:9px 18px;font-size:15px;cursor:pointer;z-index:5}
 .dots{display:flex;gap:6px;justify-content:center;margin-top:12px}.dots i{width:6px;height:6px;border-radius:50%;background:#4a5560}.dots i.on{background:var(--gold)}
 .tapnote{font-size:12px;color:var(--muted);margin-top:8px}
 
@@ -156,7 +159,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 20px;bor
 .cover .sub{color:#ffe7a8;font-size:clamp(12px,1.4vw,17px);letter-spacing:.5em;font-weight:700;text-shadow:0 0 10px rgba(0,0,0,.8)}
 .cover .hook{color:#fff;font-size:clamp(18px,2vw,26px);line-height:1.45;font-weight:700;margin:10px 0 0;text-shadow:0 2px 10px #000}
 .cover .enter{margin-top:auto;background:rgba(20,16,40,.72);color:#ffe7a8;border:1px solid #ffe7a8;box-shadow:0 0 24px rgba(255,210,120,.45)}
-.cover .back{margin:8px 0 0;font-size:13px;color:#cfd4dc}
+.cover .back{margin:10px 0 0;font-size:15px;color:#cfd4dc}
 @media (max-width:760px){
  .coverbg{background-position:18% center}
  .cover{left:0;right:0;width:auto;top:2%;bottom:5%;padding:0 16px}
@@ -246,7 +249,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 20px;bor
 #guide .gbtns button{flex:1;min-width:130px;max-width:240px;min-height:46px;padding:10px 16px;border-radius:99px;font-weight:700;font-size:15px;cursor:pointer;border:1px solid var(--gold);background:rgba(10,14,24,.85);color:var(--gold)}
 #guide .gbtns button.go{background:var(--gold);color:#1b1408}
 #guide .glinks{display:flex;gap:14px;justify-content:center;margin-top:6px}
-#guide .gskip{background:none;border:0;color:#cfc6b2;font-size:13px;cursor:pointer;text-decoration:underline;min-height:32px}
+#guide .gskip{background:none;border:0;color:#e8dfc8;font-size:16px;cursor:pointer;text-decoration:underline;min-height:40px;padding:4px 8px}
 
 /* 스토리 입력 */
 .sin{transition:opacity .4s;margin-top:10px}
@@ -425,9 +428,7 @@ mark{background:linear-gradient(transparent 56%,rgba(190,140,70,.34) 56%,rgba(19
  </div>
  <div class="prolog" id="prolog" onclick="nextScene()">
   <div class="scene" data-s="0">
-   <div class="orb o-wood" style="left:14%;top:58%;width:14px;height:14px"></div><div class="orb o-fire" style="left:32%;top:50%;width:12px;height:12px;animation-delay:.4s"></div>
-   <div class="orb o-earth" style="left:52%;top:60%;width:15px;height:15px;animation-delay:.8s"></div><div class="orb o-metal" style="left:70%;top:52%;width:11px;height:11px;animation-delay:1.2s"></div>
-   <div class="orb o-water" style="left:86%;top:62%;width:14px;height:14px;animation-delay:1.6s"></div>
+   <video class="sv" src="img/prologue_cut1.mp4" poster="img/prologue_cut1.jpg" muted loop playsinline preload="auto"></video>
   </div>
   <div class="scene" data-s="1">
    <div class="orb o-water" style="left:30%;top:58%;width:16px;height:16px"></div>
@@ -439,14 +440,14 @@ mark{background:linear-gradient(transparent 56%,rgba(190,140,70,.34) 56%,rgba(19
    <div class="orb o-earth" style="left:42%;top:30%;width:18px;height:18px"></div><div class="orb o-wood" style="left:58%;top:36%;width:14px;height:14px;animation-delay:.6s"></div>
   </div>
   <div class="cap" id="cap"></div>
-  <button class="skip" onclick="event.stopPropagation();endPrologue()">건너뛰기 ›</button>
+  <button class="skip" onclick="event.stopPropagation();endPrologue(!state.result)">건너뛰고 바로 사주 넣기 ›</button>
  </div>
 </div>
 
 
 <header>
   <a class="logo" href="#" onclick="event.preventDefault();showCover()" title="표지로">소원길</a>
-  <button class="hbtn gold" id="sajuBtn" onclick="state.result?go('result'):openSaju()">내 사주 입력</button>
+  <button class="hbtn gold" id="sajuBtn" onclick="state.result?mySaju():openSaju()">내 사주 입력</button>
 </header>
 
 <main>
@@ -691,7 +692,8 @@ function openPlace(id,why){const p=P[id];const myW=state.result?state.result.wis
    <div class="kv"><div class="k">관람 주의</div><span class="muted">${p.care||'보호수·종교시설은 관람 예절을 지켜 주세요.'}</span></div>
    <div class="kv"><div class="k">출처</div><span class="muted">${p.src}</span></div>
    ${fromGuide?`<div class="row" style="margin-top:14px"><button class="btn gold grow" onclick="closeSheet();gi++;startGuideAt()">다른 소원길 볼래</button><button class="btn grow" onclick="closeSheet();go('result')">전체 리포트 보기</button></div>`:''}
-   <button class="btn ${fromGuide?'':'gold '}block" style="margin-top:${fromGuide?8:14}px" onclick="enter(${p.id})">3D로 입장해 기운 받기</button>
+   ${state.result?`<button class="btn block" style="margin-top:${fromGuide?8:14}px" onclick="closeSheet();openToon(${p.id})">명당 만화 보기</button>`:''}
+   <button class="btn ${fromGuide?'':'gold '}block" style="margin-top:8px" onclick="enter(${p.id})">3D로 입장해 기운 받기</button>
    ${state.result?'':`<button class="btn block" style="margin-top:8px" onclick="closeSheet();openSaju()">내 사주로 맞는지 확인하기</button>`}`;
   document.getElementById('sheet').classList.add('on');document.getElementById('scrim').classList.add('on');
   document.querySelectorAll('.pin').forEach((b,i)=>b.classList.toggle('on',i===id))}
@@ -831,7 +833,8 @@ function startPrologue(){document.getElementById('cover').style.display='none';d
 const HONG_FACE={놀람:'wow',울먹:'cry',웃음:'smile',윙크:'wink',뿌듯:'proud','침 흘림':'drool'};
 function hongFace(t,e){if(e&&HONG_FACE[e])return HONG_FACE[e];if(/잠깐|어\?|우와/.test(t))return 'wow';if(/…|구나~|겠다/.test(t))return 'cry';if(/출발|가자|알아!/.test(t))return 'excited';if(/좋다|~$|~!/.test(t))return 'smile';if(/\?\s*$/.test(t))return 'curious';return 'base'}
 function yunFace(t){if(/^…어\?|어\?$/.test(t))return 'wow';if(/비었|새고|모자라|없어|힘을 못/.test(t))return 'worry';if(/따라와|다 썼다|불이 붙었/.test(t))return 'smile';if(/안 돼|가야지|봐야|기억해/.test(t))return 'firm';if(/방법이야|뜻이야|라고 해|라고 불러|거야\.?$/.test(t))return 'think';return 'base'}
-function vnBeats(nar,talks){const port=(who,side,dim,t,e)=>`<div class="vn-p ${side} ${who==='윤'?'yun':'hong'} ${dim?'dim':''}"><img src="img/${who==='윤'?'yun_'+(dim?'base':yunFace(t)):'hong_'+(dim?'base':hongFace(t,e))}.png" alt=""><i>${who}</i></div>`;
+function splitLong(t,max=58){t=String(t);if(t.replace(/<[^>]+>/g,'').length<=max)return [t];const out=[];t.split(/(?<=[.!?。…])\s+/).forEach(x=>{const L=out.length-1;if(L>=0&&(out[L]+' '+x).replace(/<[^>]+>/g,'').length<=max)out[L]+=' '+x;else out.push(x)});return out}
+function vnBeats(nar,talks){talks=talks.flatMap(([w,t,e])=>splitLong(t).map(x=>[w,x,e]));const port=(who,side,dim,t,e)=>`<div class="vn-p ${side} ${who==='윤'?'yun':'hong'} ${dim?'dim':''}"><img src="img/${who==='윤'?'yun_'+(dim?'base':yunFace(t)):'hong_'+(dim?'base':hongFace(t,e))}.png" alt=""><i>${who}</i></div>`;
  return (nar?`<div class="vnb narb"><div class="vn-bub"><span>${nar}</span></div></div>`:'')+talks.map(([w,t,e])=>{const o=w==='윤'?'범이':'윤';return `<div class="vnb">${port(w,'L',false,t,e)}<div class="vn-bub"><span>${t}</span></div></div>`}).join('')}
 function vnShow(cap,idx){const B=[...cap.querySelectorAll('.vnb')];if(!B.length)return;if(idx<0)idx=B.length-1;B.forEach((b,k)=>b.classList.toggle('show',k===idx));cap.dataset.vi=idx;
  const last=idx>=B.length-1,si=cap.querySelector('.sin'),tn=cap.querySelector('.tapnote');if(si){si.style.display=last?'':'none';si.style.opacity=1}}
@@ -839,6 +842,7 @@ function vnAdvance(cap){const n=cap.querySelectorAll('.vnb').length,i=+cap.datas
 function showScene(i,keep){
  talkTimers.forEach(clearTimeout);talkTimers=[];
  document.querySelectorAll('#prolog .scene').forEach(e=>e.classList.toggle('on',+e.dataset.s===Math.min(i,3)));
+ document.querySelectorAll('#prolog .scene video').forEach(v=>{if(v.closest('.scene').classList.contains('on')){const p=v.play();p&&p.catch(()=>{})}else v.pause()});
  const P=PROLOGUE[i],cap=document.getElementById('cap');
  const TK=typeof P.talk==='function'?P.talk():P.talk;
  cap.innerHTML=(P.lamp?'<div class="lamp lit"><span>'+story.name+'</span></div>':'')+vnBeats(P.nar,TK)
@@ -851,7 +855,9 @@ function nextScene(){
  if(PROLOGUE[sc]&&PROLOGUE[sc].input)return; if(sc>=PROLOGUE.length-1)return; sc++; showScene(sc)}
 function endPrologue(toSaju){localStorage.setItem('mdm_seenPrologue','1');document.getElementById('intro').classList.add('off');setTimeout(()=>document.getElementById('intro').style.display='none',600);if(toSaju)openSaju()}
 // 이미 프롤로그를 본 사람: 표지의 입장하기가 바로 홈으로
-function setReturning(){const en=document.querySelector('#cover .enter');en.setAttribute('onclick','endPrologue()');if(!document.querySelector('#cover .back'))en.insertAdjacentHTML('afterend','<p class="back">다시 오셨네요! <a href="#" style="color:var(--gold)" onclick="event.preventDefault();startPrologue()">프롤로그 다시 보기</a></p>')}
+// 사주를 아직 안 넣었으면 입장하기는 늘 프롤로그로(이름·생일 입력까지 이어짐). 다시 온 사람은 바로 사주 입력으로 갈 수도 있음
+function setReturning(){const en=document.querySelector('#cover .enter'),done=!!(typeof state!=='undefined'&&state.result);en.setAttribute('onclick',done?'endPrologue()':'startPrologue()');const old=document.querySelector('#cover .back');if(old)old.remove();
+ en.insertAdjacentHTML('afterend',done?'<p class="back">다시 오셨네요! <a href="#" style="color:var(--gold)" onclick="event.preventDefault();startPrologue()">프롤로그 다시 보기</a></p>':'<p class="back">다시 오셨네요! <a href="#" style="color:var(--gold)" onclick="event.preventDefault();endPrologue(true)">프롤로그 건너뛰고 바로 사주 넣기</a></p>')}
 if(localStorage.getItem('mdm_seenPrologue'))setReturning();
 // 상단 '소원길'을 누르면 표지로 돌아가기 (열려 있던 대화·만화·입력창은 닫음)
 function showCover(){
@@ -886,7 +892,7 @@ function showGuide(){gTimers.forEach(clearTimeout);gTimers=[];
   try{document.getElementById('map').scrollIntoView({block:'start'});GameMap.focus(p.id)}catch(e){}
  }
  cap.innerHTML=`<div class="gnum">추천 ${gi+1}</div>`+vnBeats('',talk)
-  +`<div class="sin" onclick="event.stopPropagation()"><div class="gbtns">${btns}</div><div class="glinks"><button class="gskip" onclick="sajuStory()">사주 이야기 더 듣기</button><button class="gskip" onclick="closeGuide();go('result')">전체 리포트 보기</button></div></div>`;
+  +`<div class="sin" onclick="event.stopPropagation()"><div class="gbtns">${btns}</div><div class="glinks"><button class="gskip" onclick="event.stopPropagation();mySaju()">내 사주 보기</button><button class="gskip" onclick="closeGuide();go('result')">전체 리포트 보기</button></div></div>`;
  vnShow(cap,0)}
 function guideNext(){vnAdvance(document.getElementById('gcap'))}
 </script>
@@ -938,12 +944,14 @@ function startRitual(){storyR=StoryEngine.analyze(storyInp());storyS=StoryEngine
   playSteps([...buildSteps(a),...buildSteps(b),...C],()=>startGuide());return}
  playSteps(buildSteps([...G('sMs').lines,...G('s6').lines,...G('s7').lines]),()=>startGuide())}
 function sajuStory(){closeGuide();const G=id=>storyS.find(s=>s.id===id);playSteps(buildSteps([...G('s6b').lines,...G('s7b').lines]).concat([moreMenu()]),null)}
+// 내 사주 보기: 언제든 사주 이야기 만화를 다시 틀고, 끝에 골라 듣기 메뉴
+function mySaju(){try{closeSheet()}catch(e){}try{closeToon()}catch(e){}if(!storyS){try{startRitual()}catch(e){go('result')}return}sajuStory()}
 function moreMenu(){return {talk:[['범이','더 궁금한 거 있어? 골라 봐!']],menu:true}}
 function showRitual(){rT.forEach(clearTimeout);rT=[];const st=rSteps[ri],stage=document.getElementById('rstage'),cap=document.getElementById('rcap');
  if(st.html!==undefined)stage.innerHTML=st.html;else if(!st.choice&&!st.keep)stage.innerHTML='';
  let btn='<div class="tapnote">화면을 누르면 넘어가요</div>';
  if(st.choice)btn=`<div class="sin" onclick="event.stopPropagation()"><div class="schips">${st.choice.map((o,k)=>`<button class="${k?'':'on'}" onclick="pickChoice(${k})">${o}</button>`).join('')}</div></div>`;
- if(st.menu)btn=`<div class="sin" onclick="event.stopPropagation()"><div class="schips sub">${storyS.filter(s=>/^(sMs|s7|s8r|d\d)$/.test(s.id)).map(s=>`<button onclick="playMore('${s.id}')">${fixB(s.title.replace(/^사주 이야기 \d+\.\s*/,''))}</button>`).join('')}<button class="on" onclick="playMore('s9')">이제 그만 들을래</button></div></div>`;
+ if(st.menu)btn=`<div class="sin" onclick="event.stopPropagation()"><div class="schips sub">${storyS.filter(s=>/^(sMs|s7|s8r|d\d)$/.test(s.id)).map(s=>`<button onclick="playMore('${s.id}')">${fixB(s.title.replace(/^사주 이야기 \d+\.\s*/,''))}</button>`).join('')}<button onclick="endRitual();go('result')">전체 리포트 보기</button><button class="on" onclick="playMore('s9')">이제 그만 들을래</button></div></div>`;
  cap.innerHTML=vnBeats(st.nar,st.talk)+btn;vnShow(cap,0);
  if(st.hanji)[...stage.querySelectorAll('.hanji div')].forEach((d,k)=>rT.push(setTimeout(()=>d.classList.add('show'),400+k*700)));
  if(st.spin){rLock=Date.now()+3400;const nd=document.getElementById('needle'),need=storyR.pick.need;nd.style.transition='transform 3.2s cubic-bezier(.2,.7,.2,1)';setTimeout(()=>nd.style.transform=`rotate(${1440+ANG[need]}deg)`,60);
