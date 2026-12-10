@@ -901,7 +901,9 @@ let sc=-1,talkTimers=[];
  box.innerHTML=h})();
 function startPrologue(){const cv=document.getElementById('cover'),it=document.getElementById('intro');if(it.dataset.going)return;it.dataset.going='1';
  cv.style.opacity='0';it.classList.add('prologue-on');
- setTimeout(()=>{cv.style.display='none';cv.style.opacity='';delete it.dataset.going;const p=document.getElementById('prolog');p.classList.add('on');void p.offsetWidth;sc=-1;nextScene();
+ setTimeout(()=>{cv.style.display='none';cv.style.opacity='';delete it.dataset.going;const p=document.getElementById('prolog');p.classList.add('on');void p.offsetWidth;
+  // 언제나 첫 장면부터: 이전에 보던 대사·효과 상태를 모두 지우고 시작
+  clearTimeout(showScene.t);showScene.busy=false;lastSc=-1;it.classList.remove('to-black');const du=document.querySelector('#prolog .duo');if(du)du.classList.remove('in');const cp=document.getElementById('cap');cp.innerHTML='';cp.dataset.vi=0;sc=0;showScene(0);
   // 첫 장면에서만 말풍선도 서서히
   fadeCap(.3,1)},850)}
 let lastSc=-1;
