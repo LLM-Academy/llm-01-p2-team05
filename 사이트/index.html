@@ -573,7 +573,6 @@ mark{background:linear-gradient(transparent 56%,rgba(190,140,70,.34) 56%,rgba(19
   <div class="card" id="r-saju" style="margin-bottom:14px"></div>
 
   <div class="talk"><div class="face">🧑‍🎓</div><div class="bubble"><b>윤</b><span id="talk-yoon"></span></div></div>
-  <div class="talk"><div class="face">🐯</div><div class="bubble"><b>범이</b><span id="talk-beomi"></span></div></div>
 
   <h2>오늘 조심할 것</h2>
   <div class="card"><ul class="caution" id="r-caution"></ul><p class="tiny">재미와 참고를 위한 풀이예요. 결과를 단정하지 않아요.</p></div>
@@ -828,7 +827,7 @@ function renderResult(){const r=state.result,[cn,cc]=COLOR[r.need];
   document.getElementById('r-need').textContent=`${r.need}(${ELNAME[r.need]})`;document.getElementById('r-need').style.color={木:'var(--wood)',火:'var(--fire)',土:'var(--earth)',金:'var(--metal)',水:'var(--water)'}[r.need];
   document.getElementById('r-date').textContent=new Date().toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'long'})+' 기준 · 고민: '+r.wishes.map(w=>state.subs[w]?w+'('+state.subs[w]+')':w).join(', ');
   document.getElementById('talk-yoon').textContent=`(예시) 네 사주는 ${ELNAME[r.need]} 기운이 조금 모자라. 오늘은 서두르지 않는 게 좋겠어.`;
-  document.getElementById('talk-beomi').textContent=`(예시) 그럼 ${ELNAME[r.need]} 기운 가득한 곳으로 가 보자! '${state.subs[r.wishes[0]]||r.wishes[0]}' 고민에 맞는 데도 골라 놨어.`;
+  if(document.getElementById('talk-beomi'))document.getElementById('talk-beomi').textContent=`(예시) 그럼 ${ELNAME[r.need]} 기운 가득한 곳으로 가 보자! '${state.subs[r.wishes[0]]||r.wishes[0]}' 고민에 맞는 데도 골라 놨어.`;
   const tj=Manse.today(),F=(window.FORTUNE&&FORTUNE.data[S.dayMaster+'|'+tj.stem+tj.branch]);
   document.getElementById('r-caution').innerHTML=F
     ?`<p style="margin:0 0 8px">${F.summary}</p>${F.cautions.map(t=>`<li>${t}</li>`).join('')}<div class="why" style="margin-top:10px">${F.urgent} 아래 명당 3곳을 골라 뒀어요.</div><p class="tiny">생성 문구 ${FORTUNE.version} · 일간 ${S.dayMaster} × 일진 ${tj.stem+tj.branch} (${F.rel})</p>`
