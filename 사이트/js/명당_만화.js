@@ -174,11 +174,23 @@ const WLINE={금전:{木:'나무는 조금씩 자라는 기운이라, 돈도 꾸
  애정:{木:'나무는 새싹 같은 기운이라, 새로운 인연이 싹트게 해 줘.',火:'불은 설렘의 기운이라, 식은 마음에 다시 불을 붙여 줘.',土:'흙은 믿음의 기운이라, 오래가는 단단한 사랑을 만들어 줘.',金:'쇠는 약속의 기운이라, 애매한 관계를 분명하게 맺어 줘.',水:'물은 감성의 기운이라, 마음을 솔직하게 주고받게 해 줘.'}};
 const WDO={금전:'올해 모으고 싶은 금액 하나만 정하고 와.',불안:'걱정 하나를 마음속으로 여기 내려놓고 와.',건강:'천천히 걸으면서 깊은 숨 열 번 쉬고 와.',관계:'떠오르는 사람한테 안부 문자 하나 보내 봐.',직장:'이번 주에 꼭 끝낼 일 하나만 정하고 와.',학업:'오늘 외울 것 하나를 여기서 소리 내어 읽어 봐.',애정:'고마운 사람 얼굴을 떠올리고 이름을 불러 봐.'};
 
+/* 웹툰을 나가면 지도 맨 위에 '다른 고민으로도 볼래?' (웹툰 안에는 두지 않음) */
+const afterCss=document.createElement('style');afterCss.textContent=`#toon-after{margin:0 0 14px;padding:14px 14px 12px;border-radius:16px;border:1px solid rgba(224,178,114,.45);background:rgba(16,22,40,.92);text-align:center}
+#toon-after p{margin:0 0 10px;font-family:"Gowun Batang",serif;color:#e9dfc8;font-size:15px;line-height:1.5}#toon-after p b{color:#e0b272}
+#toon-after div{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+#toon-after button{min-height:38px;padding:4px 14px;border-radius:99px;border:1px solid rgba(224,178,114,.55);background:transparent;color:#e8d9b8;font-size:14px;cursor:pointer}
+#toon-after button.on{background:#e0b272;color:#1b1408;font-weight:700}`;document.head.appendChild(afterCss);
+const after=document.createElement('div');after.id='toon-after';after.hidden=true;
+(document.getElementById('map')||document.body.firstElementChild).insertAdjacentElement('afterend',after);
+let curW='';
+function showAfter(){if(!curP)return;const nm=curP.name.replace(/ \(.*\)/,'');
+  after.innerHTML=`<p>방금 본 <b>${esc(nm)}</b> 만화,<br>다른 고민으로도 볼래?</p><div>${WORRIES.map(x=>`<button class="${x===curW?'on':''}" onclick="openToon(${curP.id},'${x}')">${x}</button>`).join('')}</div>`;after.hidden=false}
+
 /* ---- 한 화 만들기 ---- */
 let curP=null;const epNo=()=>(typeof gi!=='undefined'?gi:0)+1;
-window.openToon=function(id,wo){
+window.openToon=function(id,wo){after.hidden=true;
   const p=P[id];curP=p;const r=state.result,m=me(),el=p.el,need=m.need,R=RULE[el]||{},kind=kindOf(p);
-  const w0=r.wishes[0],w=wo||w0,mine=w===w0,sub=mine&&state.subs&&state.subs[w],tag=sub||w;
+  const w0=r.wishes[0],w=curW=wo||w0,mine=w===w0,sub=mine&&state.subs&&state.subs[w],tag=sub||w;
   const hk=mine?((sub&&window.HKTALK&&HKTALK[p.id]&&HKTALK[p.id][sub])||hkFor(p,w)||''):((p.hk&&p.hk[w])||`${(WLINE[w]||{})[p.el]||''} 여기서는 ${WDO[w]||''}`);
   const fills=el===need, short=p.name.replace(/ \(.*\)/,'');
   const pl=short.startsWith(p.region)?short:p.region+' '+short;
@@ -239,7 +251,7 @@ window.openToon=function(id,wo){
    <div class="row2"><b>관람 주의</b><span style="color:#b9ad95">${esc(p.care||'보호수·종교시설은 관람 예절을 지켜 주세요.')}</span></div></div>`);
   /* 8. 마무리 */
   H.push(sc(`${photo('end','sq')}${bb('범이','오늘 기운,<br>충전 완료!','right:6%;top:12%;--w:130px')}`,'--gx:50%;--gy:55%'));
-  H.push(`<div class="tend"><div class="wsel"><p>다른 고민으로도 볼래?</p><div>${WORRIES.map(x=>`<button class="${x===w?'on':''}" onclick="toonWorry(${p.id},'${x}')">${x}</button>`).join('')}</div></div><button class="go" onclick="toonNext()">다음 추천 명당 볼래</button><button onclick="toonInfo()">장소 정보 자세히 보기</button><button onclick="toonCard()">인증샷 카드 만들기</button></div><p class="tnote">전해지는 이야기와 사주 풀이는 재미와 참고를 위한 거예요.</p>`);
+  H.push(`<div class="tend"><button class="go" onclick="toonNext()">다음 추천 명당 볼래</button><button onclick="toonInfo()">장소 정보 자세히 보기</button></div><p class="tnote">전해지는 이야기와 사주 풀이는 재미와 참고를 위한 거예요.</p>`);
   const strip=document.getElementById('toon-strip');strip.innerHTML=H.join('');
   root.classList.add('on');root.scrollTop=0;document.body.style.overflow='hidden';
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{root,threshold:.3});
@@ -251,7 +263,7 @@ window.toonPalm=function(){const pl=document.getElementById('toon-palm');if(!pl|
   const b=document.querySelector(`#toon-bars [data-e="${p.el}"]`);if(b){b.classList.add('filled');const s=b.querySelector('span');s.style.height='40px';s.style.background=ELC[p.el]}
   document.getElementById('toon-palm-msg').innerHTML=p.el===need?`<b style="color:#f2c98a">${ELNAME[p.el]} 기운 +1</b> · 비어 있던 칸이 채워졌어요`:`<b style="color:#f2c98a">${ELNAME[p.el]} 기운 +1</b> · 오늘 기운을 받았어요`;
   if(navigator.vibrate)try{navigator.vibrate(30)}catch(e){}};
-window.closeToon=function(back){root.classList.remove('on');document.body.style.overflow='';if(back)try{document.getElementById('map').scrollIntoView({block:'start'})}catch(e){}};
+window.closeToon=function(back){root.classList.remove('on');showAfter();document.body.style.overflow='';if(back)try{document.getElementById('map').scrollIntoView({block:'start'})}catch(e){}};
 window.skipToon=function(){const p=curP;closeToon();fromGuide=true;openPlace(p.id)};
 window.toonInfo=window.skipToon;
 window.toonNext=function(){closeToon();gi++;startGuideAt()};
