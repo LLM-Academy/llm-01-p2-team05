@@ -74,6 +74,8 @@ const css=`
 .bars5{height:auto;min-height:90px;margin-top:22px}
 /* 3줄 넘는 말풍선을 나눈 경우 */
 .sc>.bb.more{margin-bottom:8px}.sc>.bb.cont{margin-top:0}
+/* 말풍선 높이를 글자에 맞춤 (동그라미 안 빈 공간 줄이기) */
+.sc>.bb{min-height:0;padding:18px 20px}.sc>.bb.xl{padding:14px 20px}
 .bars5{display:flex;justify-content:center;gap:10px;margin-top:18px;align-items:flex-end;height:90px}
 .bars5 div{width:42px;text-align:center;font-size:12px;color:#e9dfc8}
 .bars5 span{display:block;margin:0 auto 4px;width:22px;border-radius:6px 6px 0 0;transition:height 1.2s ease}
@@ -118,22 +120,28 @@ const sentences=t=>String(t).split(/(?<=[.!?])\s+/).filter(Boolean);
 const SEL={'甲':'木','乙':'木','丙':'火','丁':'火','戊':'土','己':'土','庚':'金','辛':'金','壬':'水','癸':'水','寅':'木','卯':'木','巳':'火','午':'火','辰':'土','戌':'土','丑':'土','未':'土','申':'金','酉':'金','亥':'水','子':'水'};
 (function(){if(document.querySelector('link[href*="M+PLUS+Rounded"]'))return;const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@800&display=swap&text=%E7%94%B2%E4%B9%99%E4%B8%99%E4%B8%81%E6%88%8A%E5%B7%B1%E5%BA%9A%E8%BE%9B%E5%A3%AC%E7%99%B8%E5%AD%90%E4%B8%91%E5%AF%85%E5%8D%AF%E8%BE%B0%E5%B7%B3%E5%8D%88%E6%9C%AA%E7%94%B3%E9%85%89%E6%88%8C%E4%BA%A5';document.head.appendChild(l)})();
 function fitBubbles(root){
+ // 글자 수 기준: 40자 이하는 한 말풍선, 넘으면 문장(안 되면 낱말) 단위로 34자 안팎씩 나눔
+ const MAX=40,CH=36,len=h=>plain(h).length;
  const prot=h=>h.replace(/<[^>]*>/g,m=>m.replace(/\s/g,'\u0001')),unp=h=>h.replace(/\u0001/g,' ');
+ const fix=h=>{const o=(h.match(/<b[\s>]/g)||[]).length,c=(h.match(/<\/b>/g)||[]).length;return o>c?h+'</b>':h};
+ const pack=(units,lim)=>{const g=[];let cur='';units.forEach(u=>{const t=cur?cur+' '+u:u;if(cur&&len(t)>lim){g.push(cur);cur=u}else cur=t});if(cur)g.push(cur);return g};
+ const size=(n,h)=>{n.classList.remove('wide','xl');const k=len(h)>24?'xl':len(h)>14?'wide':'';if(k)n.classList.add(k)};
  root.querySelectorAll('.sc>.bb').forEach(b=>{
   const s=b.lastElementChild;if(!s||b.classList.contains('cont'))return;
-  const lh=parseFloat(getComputedStyle(s).lineHeight)||24,lines=()=>Math.round(s.offsetHeight/lh);
-  if(lines()<=2)return;
-  const full=s.innerHTML;let open='';
-  const fix=h=>{const o=(h.match(/<b[\s>]/g)||[]).length,c=(h.match(/<\/b>/g)||[]).length;return o>c?h+'</b>':h};
-  const fits=h=>{s.innerHTML=fix(h);return lines()<=2};
-  const pack=units=>{const g=[];let cur='';units.forEach(u=>{const t=cur?cur+' '+u:u;if(cur&&!fits(t)){g.push(cur);cur=u}else cur=t});if(cur)g.push(cur);return g};
-  let groups=pack(prot(full).split(/(?<=[.!?…~,])\s+/).map(unp));
-  groups=groups.flatMap(g=>fits(g)?[g]:pack(prot(g).split(/\s+/).map(unp)));
-  if(groups.length<2){s.innerHTML=full;return}
-  // 태그가 두 말풍선에 걸치면 닫고 다음 말풍선에서 다시 열기
+  const full=s.innerHTML;if(len(full)<=MAX)return;
+  // 비슷한 길이로: 몇 개로 나눌지 정하고 한 조각 목표 길이를 맞춤
+  const k=Math.ceil(len(full)/CH),lim=Math.ceil(len(full)/k)+4;
+  let groups=pack(prot(full).split(/(?<=[.!?…~])\s+/).map(unp),lim);
+  const bad=g=>g.some(x=>len(x)>lim+6)||g.length>k+1;
+  if(bad(groups))groups=pack(prot(full).split(/(?<=[.!?…~,])\s+/).map(unp),lim);
+  if(bad(groups))groups=pack(prot(full).split(/\s+/).map(unp),lim);
+  // 마지막 조각이 너무 짧으면 앞 조각에 붙이기
+  if(groups.length>1&&len(groups[groups.length-1])<10){const l=groups.pop();groups[groups.length-1]+=' '+l}
+  if(groups.length<2)return;
+  let open='';
   groups=groups.map(g=>{const h=open+g,ops=h.match(/<b[^>]*>/g)||[],c=(h.match(/<\/b>/g)||[]).length;const res=fix(h);open=ops.length>c?ops[ops.length-1]:'';return res});
-  s.innerHTML=groups[0];let prev=b;
-  groups.slice(1).forEach(g=>{const n=b.cloneNode(true);n.querySelector('.nm')?.remove();n.lastElementChild.innerHTML=g;n.classList.add('cont');prev.classList.add('more');prev.after(n);prev=n});
+  s.innerHTML=groups[0];size(b,groups[0]);let prev=b;
+  groups.slice(1).forEach(g=>{const n=b.cloneNode(true);n.querySelector('.nm')?.remove();n.lastElementChild.innerHTML=g;size(n,g);n.classList.add('cont');prev.classList.add('more');prev.after(n);prev=n});
  })}
 const ELC={木:'#6fbf73',火:'#e2725b',土:'#d9b45a',金:'#cfd6dc',水:'#5aa6e0'};
 function me(){
