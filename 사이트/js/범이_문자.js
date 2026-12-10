@@ -1,5 +1,5 @@
 /* 범이 문자: 사주 이야기 마지막 [범이 문자] 장면을 아이폰 목업 + 문자(iMessage) 화면으로 보여 준다.
-   stageFor·showRitual을 감싸서 쓴다. 필요한 파일: img/phone_frame.png, img/hong_smile.png */
+   stageFor·showRitual을 감싸서 쓴다. 필요한 파일: img/phone_frame.png, img/hong_smile.webp */
 (function(){
 const css=`
 .bmsg{position:relative;height:min(76vh,640px);aspect-ratio:1104/2222;max-width:86vw;filter:drop-shadow(0 18px 40px rgba(0,0,0,.6));cursor:pointer}
@@ -50,7 +50,7 @@ function phoneHTML(text){
  const bubbles=split(text);
  return `<div class="bmsg" id="bmsg"><img class="frame" src="img/phone_frame.png" alt="">
  <div class="scr"><div class="sb"><span>8:00</span><i>▂▄▆ ᯤ ▭</i></div>
-  <div class="hd"><span class="bk">‹</span><img src="img/hong_smile.png" alt="범이"><b>범이</b></div>
+  <div class="hd"><span class="bk">‹</span><img src="img/hong_smile.webp" alt="범이"><b>범이</b></div>
   <div class="body"><div class="dt"><b>문자 메시지</b><br>오늘 오전 8:00</div>
    ${bubbles.map((b,k)=>`<div class="bmb${k===bubbles.length-1?' last':''}">${esc(b)}</div>`).join('')}
    <div class="typing"><i></i><i></i><i></i></div></div>

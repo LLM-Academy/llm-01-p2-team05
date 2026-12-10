@@ -1,7 +1,7 @@
 /* 소원길 소리: 배경음악 2곡 + 효과음. 첫 터치 뒤에만 재생(브라우저 자동재생 규칙), 오른쪽 아래 버튼으로 끄고 켜기. */
 (function(){
 const A=n=>{const a=new Audio('sound/'+n+'.mp3');a.preload='auto';return a};
-const BGM={main:A('bgm_main_soweongil'),story:A('bgm_saju_story')};Object.values(BGM).forEach(a=>{a.loop=true;a.volume=0});
+const BGM={main:A('bgm_main_soweongil'),story:A('bgm_saju_story')};Object.values(BGM).forEach(a=>a.preload='none'); /* 배경음악(4MB)은 페이지 열 때 받지 않고, 처음 틀 때 받기 시작 */Object.values(BGM).forEach(a=>{a.loop=true;a.volume=0});
 let on=true;try{on=localStorage.getItem('swg_sound')!=='off'}catch(e){}
 let cur=null,unlocked=false;
 function fade(a,to,ms){const from=a.volume,t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/ms);a.volume=Math.max(0,Math.min(1,from+(to-from)*Math.max(0,k)));if(k<1)requestAnimationFrame(f);else if(to===0)a.pause()})(t0)}
