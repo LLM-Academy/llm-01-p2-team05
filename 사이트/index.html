@@ -396,6 +396,15 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 20px;bor
 .compass .cap{width:12%;background:radial-gradient(circle at 34% 28%,#fffbe6,#f0cf7c 22%,#b8862f 55%,#5e3e12 100%);box-shadow:0 5px 7px rgba(0,0,0,.55),0 0 0 1.5px #4e3612,inset 0 -2px 3px rgba(60,35,8,.6)}
 .compass .cel{text-shadow:0 1px 0 rgba(255,255,255,.75),0 -1px 0 rgba(80,55,20,.25)}
 .compass .needle{inset:3%}
+/* 자막(.cap) 규칙이 나침반 가운데 단추에 걸리지 않게: 단추는 항상 판 한가운데 */
+#ritual .compass .cap,.compass .cap{position:absolute;left:50%;top:50%;max-width:none;text-align:initial}
+#ritual .compass .face,.compass .face{margin:0}
+/* 오행 글자가 바늘에 가려지지 않게 바늘 위로 + 한지색 빛 테두리 */
+.compass .cel{z-index:4;text-shadow:0 0 3px #f5ecd6,0 0 6px #f5ecd6,0 0 10px #efe2c4}
+.compass .cel small{text-shadow:0 0 3px #f5ecd6,0 0 6px #f5ecd6}
+/* 가운데 土(흙): 바늘 위로 올리고 한지색 빛 테두리로 또렷하게 */
+.compass .cel[data-e="土"]{width:42%;padding-bottom:2.5%;z-index:4;border-color:rgba(110,80,35,.55);text-shadow:0 0 3px #f5ecd6,0 0 6px #f5ecd6,0 0 10px #efe2c4,0 0 14px #efe2c4}
+.compass .cel[data-e="土"] small{text-shadow:0 0 3px #f5ecd6,0 0 6px #f5ecd6}
 .compass .loop{border-color:#c39446;box-shadow:inset 0 0 0 2px #7a5622,inset 0 2px 2px rgba(255,240,200,.7),0 4px 6px rgba(0,0,0,.5)}
 .scard{background:rgba(239,228,200,.95);color:#1d140b;border-radius:10px;padding:14px 18px;max-width:min(88vw,520px);font-size:15px;line-height:1.6;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.6)}
 .hanji.bars{align-items:flex-end}.hanji.bars div{font-size:15px;display:flex;flex-direction:column;align-items:center;gap:4px}.hanji.bars i{display:block;width:26px;background:#8a6a3a;border-radius:4px 4px 0 0}
