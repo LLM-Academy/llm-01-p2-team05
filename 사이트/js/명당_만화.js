@@ -185,13 +185,25 @@ function worryTalk(p,w,useSub){const sub=useSub&&state.subs&&state.subs[w];
   return own||`${(WLINE[w]||{})[p.el]||''} 여기서는 ${WDO[w]||''}`}
 const worryBar=(w,id)=>`<div class="wbar"><span>고민 바꿔 보기</span>${WORRIES.map(x=>`<button class="${x===w?'on':''}" onclick="toonWorry(${id},'${x}')">${x}</button>`).join('')}</div>`;
 
+/* 웹툰을 나가면 지도 맨 위에 '다른 고민으로도 볼래?' (웹툰 안에는 두지 않음) */
+const afterCss=document.createElement('style');afterCss.textContent=`#toon-after{margin:0 0 14px;padding:14px 14px 12px;border-radius:16px;border:1px solid rgba(224,178,114,.45);background:rgba(16,22,40,.92);text-align:center}
+#toon-after p{margin:0 0 10px;font-family:"Gowun Batang",serif;color:#e9dfc8;font-size:15px;line-height:1.5}#toon-after p b{color:#e0b272}
+#toon-after div{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+#toon-after button{min-height:38px;padding:4px 14px;border-radius:99px;border:1px solid rgba(224,178,114,.55);background:transparent;color:#e8d9b8;font-size:14px;cursor:pointer}
+#toon-after button.on{background:#e0b272;color:#1b1408;font-weight:700}`;document.head.appendChild(afterCss);
+const after=document.createElement('div');after.id='toon-after';after.hidden=true;
+(document.getElementById('map')||document.body.firstElementChild).insertAdjacentElement('afterend',after);
+let curW='';
+function showAfter(){if(!curP)return;const nm=curP.name.replace(/ \(.*\)/,'');
+  after.innerHTML=`<p>방금 본 <b>${esc(nm)}</b> 만화,<br>다른 고민으로도 볼래?</p><div>${WORRIES.map(x=>`<button class="${x===curW?'on':''}" onclick="openToon(${curP.id},'${x}')">${x}</button>`).join('')}</div>`;after.hidden=false}
+
 /* ---- 한 화 만들기 ---- */
 let curP=null,curSrc='guide',plainPlace=false;
 const topIds=()=>((state.result&&state.result.top)||[]).map(t=>t.p.id);
 const epNo=()=>{const k=curP?topIds().indexOf(curP.id):-1;return k>=0?k+1:(typeof gi!=='undefined'?gi:0)+1};
-window.openToon=function(id,wo,src){if(!wo)curSrc=src||'guide';
+window.openToon=function(id,wo,src){if(!wo)curSrc=src||'guide';after.hidden=true;
   const p=P[id];curP=p;const r=state.result,m=me(),el=p.el,need=m.need,R=RULE[el]||{},kind=kindOf(p);
-  const w0=r.wishes[0],w=wo||w0,useSub=w===w0,sub=useSub&&state.subs&&state.subs[w],tag=sub||w,hk=worryTalk(p,w,useSub);
+  const w0=r.wishes[0],w=curW=wo||w0,useSub=w===w0,sub=useSub&&state.subs&&state.subs[w],tag=sub||w,hk=worryTalk(p,w,useSub);
   const fills=el===need, short=p.name.replace(/ \(.*\)/,'');
   const pl=short.startsWith(p.region)?short:p.region+' '+short;
   const [cn,cc]=COLOR[need]||['',''];const flow=FLOW[w]||{};
@@ -205,7 +217,7 @@ window.openToon=function(id,wo,src){if(!wo)curSrc=src||'guide';
   const yeok=m.sal.includes('역마');
   const H=[];
   // 0. 표지
-  H.push(cut(`<div class="ttl"><small>소원길 · ${epNo()}화</small><h2>${esc(p.title)}</h2><p>${esc(you())}의 ${ELNAME[need]} 기운을 찾아, ${esc(pl)}</p>${worryBar(w,p.id)}</div><div class="bg wide kb">${bgArt(p,kind,el,{gy:210})}${credit(p)}</div>`,'in'));
+  H.push(cut(`<div class="ttl"><small>소원길 · ${epNo()}화</small><h2>${esc(p.title)}</h2><p>${esc(you())}의 ${ELNAME[need]} 기운을 찾아, ${esc(pl)}</p></div><div class="bg wide kb">${bgArt(p,kind,el,{gy:210})}${credit(p)}</div>`,'in'));
   // 1. 도착
   H.push(cut(`<div class="bg kb">${bgArt(p,kind,el,{me:1,mx:96,my:262,gx:240})}</div><div class="tcap top">${esc(you())}는 홍아를 따라 ${esc(pl)}에 들어섰다. 발밑이 ${fills?'따뜻하게 울렸다':'조용히 가라앉았다'}.</div><div class="sfx" style="right:16px;top:64px">${fills?'우웅…':'스윽…'}</div>${img('홍아','excited','R')}${bub('홍아',`${esc(call())}! 도착했어! 여기가 <b>${esc(short)}</b>${bat(short)?'이야':'야'}.`,{css:'left:12px;bottom:18%',tail:'tr'},'d2')}`));
   // 2. 전해지는 이야기 (옛날 컷, 세피아)
@@ -235,7 +247,7 @@ window.openToon=function(id,wo,src){if(!wo)curSrc=src||'guide';
    <div class="row2" style="align-items:flex-start"><b>진짜 이야기</b><span>${esc(p.fs||p.fact||'')}</span></div>
    <div class="row2"><b>관람 주의</b><span style="color:#6b5a45">${esc(p.care||'보호수·종교시설은 관람 예절을 지켜 주세요.')}</span></div>
    ${photo(p)?`<div class="row2"><b>사진 출처</b><span style="font-size:12.5px;color:#6b5a45"><a href="${esc(photo(p).src)}" target="_blank" rel="noopener" style="color:inherit">${esc(photo(p).by)}</a> · ${esc(photo(p).lic)} · 위키미디어 공용 (그림 효과를 입혀 변형)</span></div>`:''}</div>`));
-  H.push(`<div class="tend">${worryBar(w,p.id)}<button class="go" onclick="toonNext()">다음 소원길 볼래</button><button onclick="toonInfo()">장소 정보 자세히 보기</button><button onclick="toonCard()">인증샷 카드 만들기</button></div><p class="tnote">전해지는 이야기와 사주 풀이는 재미와 참고를 위한 거예요.</p>`);
+  H.push(`<div class="tend"><button class="go" onclick="toonNext()">다음 소원길 볼래</button><button onclick="toonInfo()">장소 정보 자세히 보기</button></div><p class="tnote">전해지는 이야기와 사주 풀이는 재미와 참고를 위한 거예요.</p>`);
   const strip=document.getElementById('toon-strip');strip.innerHTML=H.join('');
   root.classList.add('on');root.scrollTop=0;document.body.style.overflow='hidden';
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{root,threshold:.25});
@@ -247,7 +259,7 @@ window.toonPalm=function(){const pl=document.getElementById('toon-palm');if(!pl|
   ohengAdd('toon-bars',p.el);
   document.getElementById('toon-palm-msg').innerHTML=p.el===need?`<b style="color:#e0b272">${ELNAME[p.el]} 기운 +1</b> · 비어 있던 칸이 채워졌어요`:`<b style="color:#e0b272">${ELNAME[p.el]} 기운 +1</b> · 오늘 기운을 받았어요`;
   if(navigator.vibrate)try{navigator.vibrate(30)}catch(e){}};
-window.closeToon=function(back){root.classList.remove('on');document.body.style.overflow='';if(back)try{document.getElementById('map').scrollIntoView({block:'start'})}catch(e){}};
+window.closeToon=function(back){root.classList.remove('on');showAfter();document.body.style.overflow='';if(back)try{document.getElementById('map').scrollIntoView({block:'start'})}catch(e){}};
 window.skipToon=function(){const p=curP;closeToon();fromGuide=curSrc==='guide';plainPlace=true;openPlace(p.id)};
 window.toonInfo=window.skipToon;
 window.toonNext=function(){if(curSrc==='list'){const t=topIds(),k=t.indexOf(curP.id);openToon(t[(k+1)%t.length],null,'list');return}closeToon();gi++;startGuideAt()};
