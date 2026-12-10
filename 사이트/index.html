@@ -901,7 +901,7 @@ function startPrologue(){const cv=document.getElementById('cover'),it=document.g
  cv.style.opacity='0';it.classList.add('prologue-on');
  setTimeout(()=>{cv.style.display='none';cv.style.opacity='';delete it.dataset.going;const p=document.getElementById('prolog');p.classList.add('on');void p.offsetWidth;sc=-1;nextScene();
   // 첫 장면에서만 말풍선도 서서히
-  const c=document.getElementById('cap');c.style.transition='none';c.style.opacity='0';void c.offsetWidth;c.style.transition='opacity 1s ease-in-out .3s';c.style.opacity='1';setTimeout(()=>{c.style.transition='';c.style.opacity=''},1500)},850)}
+  fadeCap(.3,1)},850)}
 let lastSc=-1;
 
 /* ---- 비주얼노벨식 대화 그리기 ---- */
@@ -917,7 +917,7 @@ function vnAdvance(cap){const n=cap.querySelectorAll('.vnb').length,i=+cap.datas
 function showScene(i,keep){
  talkTimers.forEach(clearTimeout);talkTimers=[];
  // 보문산 산길로 갈 때만: 앞 장면이 완전히 어두워진 뒤 숲길이 나타나게
- document.querySelector('#prolog .scene[data-s="2"]').style.transitionDelay=(lastSc===1&&i===2)?'1.1s':'0s';lastSc=i;document.getElementById('intro').classList.toggle('to-black',i>=2);
+ const toNight=lastSc===1&&i===2;document.querySelector('#prolog .scene[data-s="2"]').style.transitionDelay=toNight?'1.1s':'0s';lastSc=i;document.getElementById('intro').classList.toggle('to-black',i>=2);
  document.querySelectorAll('#prolog .scene').forEach(e=>e.classList.toggle('on',+e.dataset.s===Math.min(i,3)));
  document.querySelectorAll('#prolog .scene video').forEach(v=>{if(v.closest('.scene').classList.contains('on')){const p=v.play();p&&p.catch(()=>{})}else v.pause()});
  const P=PROLOGUE[i],cap=document.getElementById('cap');
@@ -926,7 +926,10 @@ function showScene(i,keep){
   +(P.input?storyInput(P.input):`<div class="tapnote">화면을 누르면 넘어가요</div>`)
   +`<div class="dots">${PROLOGUE.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div>`;
  vnShow(cap,keep?-1:0);
+ if(toNight)fadeCap(1.1,1.6);
 }
+// 말풍선 서서히 나타나기 (첫 장면, 보문산 산길)
+function fadeCap(delay,dur){const c=document.getElementById('cap');c.style.transition='none';c.style.opacity='0';void c.offsetWidth;c.style.transition=`opacity ${dur}s ease-in-out ${delay}s`;c.style.opacity='1';clearTimeout(fadeCap.t);fadeCap.t=setTimeout(()=>{c.style.transition='';c.style.opacity=''},(delay+dur)*1000+100)}
 function nextScene(){
  if(vnAdvance(document.getElementById('cap')))return; // 대사를 한 줄씩 넘기기
  if(PROLOGUE[sc]&&PROLOGUE[sc].input)return; if(sc>=PROLOGUE.length-1)return; sc++; showScene(sc)}
