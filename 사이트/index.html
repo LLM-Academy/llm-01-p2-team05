@@ -914,7 +914,7 @@ function splitLong(t,max=58){t=String(t);if(t.replace(/<[^>]+>/g,'').length<=max
 function vnBeats(nar,talks){talks=talks.flatMap(([w,t,e])=>splitLong(t).map(x=>[w,x,e]));const port=(who,side,dim,t,e)=>`<div class="vn-p ${side} ${who==='윤'?'yun':'hong'} ${dim?'dim':''}"><img src="img/${who==='윤'?'yun_'+(dim?'base':yunFace(t)):'hong_'+(dim?'base':hongFace(t,e))}.png" alt=""><i>${who}</i></div>`;
  return (nar?[].concat(nar).map(x=>`<div class="vnb narb"><div class="vn-bub"><span>${x}</span></div></div>`).join(''):'')+talks.map(([w,t,e])=>{const o=w==='윤'?'범이':'윤';return `<div class="vnb">${port(w,'L',false,t,e)}<div class="vn-bub"><span>${t}</span></div></div>`}).join('')}
 function vnShow(cap,idx){const B=[...cap.querySelectorAll('.vnb')];if(!B.length)return;if(idx<0)idx=B.length-1;B.forEach((b,k)=>b.classList.toggle('show',k===idx));cap.dataset.vi=idx;
- const du=document.querySelector('#prolog .duo');if(du&&cap.id==='cap')du.classList.toggle('in',sc===2&&idx>=2);
+ const du=document.querySelector('#prolog .duo');if(du&&cap.id==='cap')du.classList.toggle('in',sc===2&&idx>=2&&idx<=3);
  const last=idx>=B.length-1,si=cap.querySelector('.sin'),tn=cap.querySelector('.tapnote');if(si){si.style.display=last?'':'none';si.style.opacity=1}}
 function vnAdvance(cap){const n=cap.querySelectorAll('.vnb').length,i=+cap.dataset.vi||0;if(i<n-1){vnShow(cap,i+1);return true}return false}
 function showScene(i,keep){
@@ -942,6 +942,7 @@ function nextScene(){
  if(showScene.busy)return;
  const cp=document.getElementById('cap'),du=document.querySelector('#prolog .duo');
  if(sc===2&&du&&+cp.dataset.vi===1){du.classList.add('in');showScene.busy=true;clearTimeout(showScene.t);showScene.t=setTimeout(()=>{showScene.busy=false;vnShow(cp,2)},1500);return} // 윤·범이가 먼저 서서히 나타난 뒤 대사 바뀜
+ if(sc===2&&du&&+cp.dataset.vi===3){du.classList.remove('in');showScene.busy=true;clearTimeout(showScene.t);showScene.t=setTimeout(()=>{showScene.busy=false;vnShow(cp,4);const si=cp.querySelector('.sin');if(si){si.style.transition='none';si.style.opacity='0';void si.offsetWidth;si.style.transition='opacity 1s ease-in-out';si.style.opacity='1'}},1500);return} // 윤·범이가 사라진 뒤 고민 입력창이 스르르 뜨며 대사 바뀜
  if(vnAdvance(document.getElementById('cap')))return; // 대사를 한 줄씩 넘기기
  if(PROLOGUE[sc]&&PROLOGUE[sc].input)return; if(sc>=PROLOGUE.length-1)return; sc++; showScene(sc)}
 function endPrologue(toSaju){localStorage.setItem('mdm_seenPrologue','1');document.getElementById('intro').classList.add('off');setTimeout(()=>document.getElementById('intro').style.display='none',600);if(toSaju)openSaju()}
@@ -1062,7 +1063,7 @@ function endRitual(){rT.forEach(clearTimeout);document.getElementById('ritual').
 <script>
 /* 이전 대사로 돌아가기 + 키보드로 넘기기 (프롤로그 · 사주 이야기 · 추천 대화) */
 function vnBack(cap){const i=+cap.dataset.vi||0;if(i>0){vnShow(cap,i-1);return true}return false}
-function prevScene(){if(showScene.busy&&sc===2){clearTimeout(showScene.t);showScene.busy=false;const d=document.querySelector('#prolog .duo');if(d)d.classList.remove('in');return}if(vnBack(document.getElementById('cap')))return;if(sc>0){sc--;showScene(sc,true)}}
+function prevScene(){if(showScene.busy&&sc===2){clearTimeout(showScene.t);showScene.busy=false;const c=document.getElementById('cap'),d=document.querySelector('#prolog .duo');if(d)d.classList.toggle('in',+c.dataset.vi===3);return}if(vnBack(document.getElementById('cap')))return;if(sc>0){sc--;showScene(sc,true)}}
 function ritualPrev(){if(Date.now()<rLock)return;const cap=document.getElementById('rcap');if(vnBack(cap))return;if(ri<=0)return;ri--;showRitual();
  const st=rSteps[ri];if(st.html===undefined&&st.keep){for(let j=ri;j>=0;j--)if(rSteps[j].html!==undefined){document.getElementById('rstage').innerHTML=rSteps[j].html;break}}
  vnShow(cap,-1)}
