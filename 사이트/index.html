@@ -269,9 +269,11 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 20px;bor
 .schips button.on{background:var(--gold);color:#1b1408;font-weight:700}
 .sfield{display:block;width:100%;max-width:320px;margin:8px auto 0;padding:12px;border-radius:12px;border:1px solid rgba(224,178,114,.6);background:rgba(10,14,24,.85);color:#f3ecd9;font-size:16px;text-align:center}
 .enter:disabled{opacity:.4;animation:none;cursor:default}
-.lamp{width:54px;height:70px;margin:0 auto 6px;border-radius:40% 40% 30% 30%;border:2px solid #7a5a2e;background:#2a2116;display:flex;align-items:center;justify-content:center;transition:.6s}
+.lamp{width:54px;min-height:70px;padding:6px 0;box-sizing:border-box;margin:0 auto 6px;border-radius:40% 40% 30% 30%;border:2px solid #7a5a2e;background:#2a2116;display:flex;align-items:center;justify-content:center;transition:.6s}
 .lamp.lit{background:radial-gradient(circle,#ffd98a,#e0863a 70%);box-shadow:0 0 40px 10px rgba(255,170,80,.55)}
-.lamp span{font-size:12px;color:#3a1d00;font-weight:800;writing-mode:vertical-rl}
+@font-face{font-family:'Shilla';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2206-02@1.0/Shilla_CultureB-Bold.woff2') format('woff2');font-weight:700;font-display:swap}
+.lamp span{font-family:'Shilla','Nanum Myeongjo',serif;font-size:17px;line-height:1.05;color:#3a1d00;font-weight:700;writing-mode:vertical-rl;white-space:nowrap}
+#sName{font-family:'Shilla','Nanum Myeongjo',serif;font-weight:700;font-size:19px}
 /* 만세력·나침반 의식 */
 #ritual{position:fixed;inset:0;z-index:180;display:none;align-items:center;justify-content:flex-end;flex-direction:column;padding:0 18px 7vh;background:radial-gradient(ellipse at 50% 30%,#1b2440 0%,#0b0f1c 60%,#05070d 100%);cursor:pointer}
 #ritual.on{display:flex}
@@ -819,10 +821,14 @@ function storyInput(kind){
  if(kind==='wish')return `<div class="sin" onclick="event.stopPropagation()"><div class="schips">${WISH.map(w=>`<button class="${story.wish===w?'on':''}" onclick="story.wish='${w}';story.sub=null;showScene(sc,true)">${w}</button>`).join('')}</div>`
   +(story.wish&&CAT[story.wish].length?`<div class="tiny" style="margin:8px 0 4px">조금 더 자세히 말하면? (선택)</div><div class="schips sub">${CAT[story.wish].map(x=>`<button class="${story.sub===x?'on':''}" onclick="story.sub=story.sub==='${x}'?null:'${x}';showScene(sc,true)">${x}</button>`).join('')}</div>`:'')
   +`<button class="enter" style="margin-top:14px" ${story.wish?'':'disabled'} onclick="sc++;showScene(sc)">이 고민이야</button></div>`;
- if(kind==='name')return `<div class="sin" onclick="event.stopPropagation()"><div class="lamp" id="lamp"></div><input id="sName" class="sfield" maxlength="10" placeholder="이름 (별명도 괜찮아요)" value="${story.name}" oninput="story.name=this.value.trim();document.getElementById('sNameGo').disabled=!story.name;lamp.classList.toggle('lit',!!story.name)" onkeydown="if(event.key==='Enter'&&story.name){sc++;showScene(sc)}"><button class="enter" id="sNameGo" style="margin-top:12px" ${story.name?'':'disabled'} onclick="sc++;showScene(sc)">등불에 적기</button></div>`;
- if(kind==='birth')return `<div class="sin" onclick="event.stopPropagation()"><input type="date" id="sBirth" class="sfield" max="2026-12-31"><select id="sHour" class="sfield">${[...document.getElementById('hour').options].map((o,i)=>`<option value="${i}" ${i===6?'selected':''}>${o.text}</option>`).join('')}<option value="-1">태어난 시간을 몰라요</option></select><div class="schips" style="margin-top:10px"><button class="${story.g!=='남'?'on':''}" onclick="story.g='여';showScene(sc,true)">여자</button><button class="${story.g==='남'?'on':''}" onclick="story.g='남';showScene(sc,true)">남자</button></div><button class="enter" style="margin-top:12px" onclick="finishStory()">말해 주기</button></div>`;
+ if(kind==='name')return `<div class="sin" onclick="event.stopPropagation()"><div class="lamp${story.name?' lit':''}" id="lamp">${lampName(story.name)}</div><input id="sName" class="sfield" maxlength="10" placeholder="이름 (별명도 괜찮아요)" value="${story.name}" oninput="story.name=this.value.trim();document.getElementById('sNameGo').disabled=!story.name;lamp.classList.toggle('lit',!!story.name);lamp.innerHTML=lampName(story.name)" onkeydown="if(event.key==='Enter'&&story.name){sc++;showScene(sc)}"><button class="enter" id="sNameGo" style="margin-top:12px" ${story.name?'':'disabled'} onclick="sc++;showScene(sc)">등불에 적기</button></div>`;
+ if(kind==='birth')return `<div class="sin" onclick="event.stopPropagation()"><input type="date" id="sBirth" class="sfield" max="2026-12-31"><select id="sHour" class="sfield">${[...document.getElementById('hour').options].map((o,i)=>`<option value="${i}" ${i===6?'selected':''}>${o.text}</option>`).join('')}<option value="-1">태어난 시간을 몰라요</option></select><div class="schips" style="margin-top:10px"><button class="${story.g!=='남'?'on':''}" onclick="story.g='여';pickG(this)">여자</button><button class="${story.g==='남'?'on':''}" onclick="story.g='남';pickG(this)">남자</button></div><button class="enter" style="margin-top:12px" onclick="finishStory()">말해 주기</button></div>`;
  return '';
 }
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// 등불 이름: 세로 한 줄에 들어가게 길이에 따라 글씨 크기 조절 (등불 안쪽 약 58px)
+function lampName(n){n=String(n||'');if(!n)return '';const L=[...n].length,fs=Math.max(9,Math.min(19,Math.floor(56/(L*1.05))));return `<span style="font-size:${fs}px">${esc(n)}</span>`}
+function pickG(b){b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))}
 function finishStory(){const b=document.getElementById('sBirth').value;if(!b){document.getElementById('sBirth').focus();return}
  const h=+document.getElementById('sHour').value;
  birth.value=b;document.getElementById('hourUnknown').checked=h<0;if(h>=0)hour.selectedIndex=h;
@@ -853,7 +859,7 @@ function showScene(i,keep){
  document.querySelectorAll('#prolog .scene video').forEach(v=>{if(v.closest('.scene').classList.contains('on')){const p=v.play();p&&p.catch(()=>{})}else v.pause()});
  const P=PROLOGUE[i],cap=document.getElementById('cap');
  const TK=typeof P.talk==='function'?P.talk():P.talk;
- cap.innerHTML=(P.lamp?'<div class="lamp lit"><span>'+story.name+'</span></div>':'')+vnBeats(P.nar,TK)
+ cap.innerHTML=(P.lamp?'<div class="lamp lit">'+lampName(story.name)+'</div>':'')+vnBeats(P.nar,TK)
   +(P.input?storyInput(P.input):`<div class="tapnote">화면을 누르면 넘어가요</div>`)
   +`<div class="dots">${PROLOGUE.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div>`;
  vnShow(cap,keep?-1:0);
