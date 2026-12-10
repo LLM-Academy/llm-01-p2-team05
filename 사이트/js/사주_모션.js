@@ -99,10 +99,10 @@ const avoidX=b=>`<div class="mg"><div class="cap2">지금 너한테 기가 빠�
 /* 말 속 낱말로 띄우는 도표 */
 const DIR={木:'청룡',火:'주작',金:'백호',水:'현무',土:'명당'};
 const sasin=()=>{const need=R().pick.need,hi=n=>DIR[need]===n;const P=(n,x,y,c,d)=>`<g class="pop" style="animation-delay:${d}s"><circle cx="${x}" cy="${y}" r="${hi(n)?34:28}" fill="${c}" ${hi(n)?'stroke="#ffe3a3" stroke-width="3"':''}/><text x="${x}" y="${y+5}" text-anchor="middle" fill="#fff" font-size="14" font-family="Gowun Batang">${n}</text></g>`;
- return `<div class="mg"><div class="cap2">명당을 감싸는 네 산, 사신사</div><svg viewBox="0 0 300 250" width="300"><circle cx="150" cy="125" r="70" fill="none" stroke="rgba(242,201,138,.35)" stroke-dasharray="4 6"/>
+ return `<div class="mg"><div class="cap2">명당을 감싸는 네 산, 사신사</div><svg viewBox="0 -16 300 286" width="300"><circle cx="150" cy="125" r="70" fill="none" stroke="rgba(242,201,138,.35)" stroke-dasharray="4 6"/>
  <g class="pop" style="animation-delay:.2s"><circle cx="150" cy="125" r="16" fill="#e0b272"/><text class="lbl" x="150" y="160" text-anchor="middle">혈(穴)</text></g>
  ${P('현무',150,40,'#2b3a55',.5)}${P('주작',150,210,'#c8553f',.8)}${P('청룡',52,125,'#4f9a5a',1.1)}${P('백호',248,125,'#9aa3a9',1.4)}
- <text class="lbl fade" style="animation-delay:1.6s" x="150" y="14" text-anchor="middle">뒤 · 북</text><text class="lbl fade" style="animation-delay:1.6s" x="150" y="248" text-anchor="middle">앞 · 남</text></svg></div>`};
+ <text class="lbl fade" style="animation-delay:1.6s" x="150" y="-4" text-anchor="middle">뒤 · 북</text><text class="lbl fade" style="animation-delay:1.6s" x="150" y="264" text-anchor="middle">앞 · 남</text></svg></div>`};
 const baesan=()=>`<div class="mg"><div class="cap2">배산임수: 산을 등지고 물을 바라보고</div><svg viewBox="0 0 320 200" width="320">
  <path class="draw" style="--l:500" d="M0 120 L70 50 L120 95 L170 30 L230 100 L270 70 L320 120" stroke="#6b8f6e" stroke-width="3" fill="none"/>
  <path class="fade" style="animation-delay:.8s" d="M0 120 L70 50 L120 95 L170 30 L230 100 L270 70 L320 120 Z" fill="rgba(79,154,90,.25)"/>
