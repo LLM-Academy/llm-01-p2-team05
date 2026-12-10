@@ -58,6 +58,49 @@ h1{font-size:clamp(22px,4vw,30px);margin:0 0 6px;line-height:1.3}h2{font-size:18
 .sheet .close{position:absolute;right:14px;top:12px;background:none;border:none;font-size:26px;color:var(--muted)}
 .ph{background:var(--panel2);border:1px dashed var(--line);border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:13px;min-height:160px;margin:10px 0}
 .kv{border-top:1px solid var(--line);padding:12px 0}.kv .k{font-size:12px;color:var(--gold);margin-bottom:2px}
+/* ===== 장소 상세: 밤하늘 + 금테 사진 + 오행 도장 + 양피지 이야기 + 범이 말풍선 ===== */
+#sheet{background:radial-gradient(120% 50% at 50% 0,#1a2440 0,#0e1424 55%,#0b0f1a 100%);border-color:rgba(224,178,114,.35)}
+#sheet .close{z-index:3;width:38px;height:38px;border-radius:50%;background:rgba(8,11,20,.65);color:#f3e3bf;font-size:22px;line-height:1;display:flex;align-items:center;justify-content:center;right:12px;top:12px;cursor:pointer}
+.ps-hero{margin:-20px -20px 0;position:relative;height:clamp(190px,30vh,250px);overflow:hidden;border-bottom:1.5px solid rgba(224,178,114,.6)}
+.ps-hero img{width:100%;height:100%;object-fit:cover;display:block}
+.ps-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,15,26,0) 40%,rgba(11,15,26,.9));pointer-events:none}
+.ps-hero .cr{position:absolute;right:10px;bottom:8px;z-index:2;font-size:10.5px;color:#d9cfb8;text-decoration:none;max-width:58%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ps-hero .art{position:absolute;inset:0;background:linear-gradient(160deg,var(--c1),var(--c2))}
+.ps-hero .art svg{position:absolute;left:0;right:0;bottom:0;width:100%;height:62%}
+.ps-hero .art span{position:absolute;right:9%;top:12%;font:800 100px 'M PLUS Rounded 1c',serif;color:rgba(255,255,255,.13)}
+.art.e-木{--c1:#2f5a3a;--c2:#0f1d18}.art.e-火{--c1:#6a2b33;--c2:#1a0f14}.art.e-土{--c1:#6a5226;--c2:#1a150c}.art.e-金{--c1:#4a5058;--c2:#14171b}.art.e-水{--c1:#22406a;--c2:#0c1424}
+.ps-head{display:flex;gap:10px;align-items:center;margin:-34px 0 4px;position:relative;z-index:2}
+.ps-seal{flex:none;width:68px;height:68px;display:flex;align-items:center;justify-content:center;font:800 40px 'M PLUS Rounded 1c','Nanum Myeongjo',sans-serif;color:var(--c);-webkit-text-stroke:.16em #fff;paint-order:stroke fill;filter:drop-shadow(0 0 5px rgba(255,255,255,.6)) drop-shadow(0 0 12px var(--c));background:radial-gradient(circle,rgba(11,15,26,.92) 52%,rgba(11,15,26,0) 70%);border-radius:50%}
+.ps-seal.e-木{--c:#5cb86a}.ps-seal.e-火{--c:#e8667a}.ps-seal.e-土{--c:#e0a94a}.ps-seal.e-金{--c:#9aa6b2}.ps-seal.e-水{--c:#4f8fd6}
+.ps-reg{font-size:12.5px;color:#c9b48a;letter-spacing:.06em;margin-top:34px}
+.ps-name{font-family:'Nanum Myeongjo',serif;font-weight:800;font-size:clamp(22px,6vw,26px);color:#f3e3bf;margin:2px 0 0;line-height:1.25}
+.ps-chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 2px}
+.ps-chips span{font-size:12.5px;padding:3px 11px;border-radius:99px;border:1px solid rgba(224,178,114,.35);color:#c9bfa6}
+.ps-chips span.on{background:var(--gold);color:#1b1408;border-color:var(--gold);font-weight:700}
+.ps-title{font-family:'Gowun Batang',serif;font-size:19px;color:var(--gold);margin:16px 0 12px;text-align:center;text-wrap:balance}
+.ps-why{font-size:13px;color:#e8dcc0;background:rgba(224,178,114,.1);border:1px solid rgba(224,178,114,.3);border-radius:10px;padding:8px 12px;margin-bottom:12px}
+.ps-card{background:radial-gradient(ellipse at 50% 35%,#fbf1d6,#ecdcb4);color:#3a2a14;border:1px solid #c9a35f;border-radius:14px;padding:16px 18px;box-shadow:0 6px 20px rgba(0,0,0,.45)}
+.ps-card h3{font-family:'Gowun Batang',serif;font-size:12.5px;color:#8a6a3a;letter-spacing:.25em;margin:0 0 8px;text-align:center;font-weight:400}
+.ps-card p{margin:0;font-family:'Gowun Batang',serif;font-size:15.5px;line-height:1.8}
+.ps-card small{display:block;margin-top:8px;color:#7b6a52;font-size:11.5px;line-height:1.5}
+.ps-talk{display:flex;gap:10px;align-items:flex-start;margin:18px 0 14px}
+.ps-talk .pt{flex:none;width:62px;text-align:center}
+.ps-talk .pt img{width:58px;height:58px;border-radius:50%;object-fit:cover;border:2px solid #c9a35f;background:#f6ecd2;display:block;margin:0 auto}
+.ps-talk .pt i{display:block;font-style:normal;font-size:11.5px;color:#f0d9a8;margin-top:3px}
+.ps-talk .pb{position:relative;flex:1;background:#f6ecd2;color:#3a2a14;border-radius:16px;padding:12px 14px;font-size:14.5px;line-height:1.65;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.ps-talk .pb::before{content:"";position:absolute;left:-7px;top:20px;border:8px solid transparent;border-right-color:#f6ecd2;border-left:0}
+.ps-talk .pb b{display:block;font-size:12px;color:#9b3a1e;margin-bottom:3px}
+.ps-more{margin:0 0 12px;border:1px solid rgba(224,178,114,.25);border-radius:12px;padding:0 14px}
+.ps-more summary{cursor:pointer;padding:11px 0;color:#e0b272;font-size:14px;min-height:44px;box-sizing:border-box}
+.ps-more div{font-size:14px;line-height:1.65;color:#d9d1bd;padding:0 0 12px}
+.ps-more div b{display:block;color:#c9a46c;font-size:12px}
+.ps-info>div{border-top:1px solid rgba(224,178,114,.18);padding:12px 0}
+.ps-info h4{margin:0 0 3px;font-size:12.5px;color:var(--gold);font-weight:700}
+.ps-info p{margin:0;font-size:14.5px;line-height:1.7;color:#e3dccb}
+.ps-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}.ps-tags span{font-size:13.5px;padding:4px 12px;border-radius:99px;background:rgba(224,178,114,.12);color:#f0d9a8;border:1px solid rgba(224,178,114,.3)}
+.ps-note{font-size:11.5px;color:#8f978f;line-height:1.6;margin:4px 0}
+#sheet .btn:not(.gold){background:rgba(10,14,24,.6);border-color:rgba(224,178,114,.5);color:#e0b272;border-radius:99px}#sheet .btn.gold{border-radius:99px}
+@media (max-width:760px){.ps-hero{border-radius:18px 18px 0 0}}
 /* modal */
 .modal{position:fixed;z-index:50;inset:0;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.7)}
 .modal.on{display:flex}
@@ -696,28 +739,36 @@ function renderBoard(){const L=getLog(),els=new Set(L.map(v=>v.el)),visited=new 
 /* ---- 명당 상세 ---- */
 function openPlace(id,why){const p=P[id];const myW=state.result?state.result.wishes:[];const R=RULE[p.el];
   const hk=Object.keys(p.hk||{}).map(w=>[w,hkFor(p,w)]).sort((a,b)=>(myW.includes(b[0])-myW.includes(a[0])));
-  const mid=(p.cf||'').startsWith('중간');
+  const mid=(p.cf||'').startsWith('중간'),ph=(window.PLACE_PHOTOS||{})[p.id];
+  const es=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  // 내 고민 이야기는 범이 말풍선으로, 나머지 고민은 접어 두기
+  const mine=hk.filter(([w])=>myW.includes(w)),talkW=mine.length?mine:hk.slice(0,1),others=hk.filter(x=>!talkW.includes(x));
+  const foods=String(p.food||'').split(/,\s*|·\s*/).map(x=>x.trim()).filter(Boolean);
+  const hero=ph?`<img src="${es(ph.f)}" alt="${es(p.name)} 사진"><a class="cr" href="${es(ph.src)}" target="_blank" rel="noopener">사진 ${es(ph.by)} · ${es(ph.lic)}</a>`
+   :`<div class="art e-${p.el}"><svg viewBox="0 0 400 200" preserveAspectRatio="none" aria-hidden="true"><path d="M0 150 L70 95 L130 130 L210 70 L290 125 L340 100 L400 135 L400 200 L0 200Z" fill="rgba(0,0,0,.22)"/><path d="M0 176 L90 136 L170 165 L260 128 L330 160 L400 146 L400 200 L0 200Z" fill="rgba(0,0,0,.32)"/></svg><span>${p.el}</span></div>`;
   document.getElementById('sheet-body').innerHTML=`
-   <div class="tiny">${p.region}</div><h1 style="font-size:24px;margin-top:2px">${p.name}</h1>
-   <div><span class="el ${p.el}">${p.el}</span> <span class="chip">${ELNAME[p.el]} 기운</span>${p.wish.map(w=>`<span class="chip${myW.includes(w)?' on':''}">${w}</span>`).join('')}</div>
-   <div class="ph">명당 사진</div>
-   <p style="font-size:18px;color:var(--gold);margin:4px 0 4px;font-weight:800">"${p.title}"</p>
-   ${mid?`<div class="tiny" style="margin-bottom:8px">※ 지역에서 전해지는 이야기예요. 자세한 내용은 출처마다 조금씩 달라요.</div>`:''}
-   ${why?`<div class="why" style="margin-bottom:10px">추천 이유 · ${why}</div>`:''}
-   <div class="kv"><div class="k">전해지는 이야기</div>${p.say}</div>
-   ${hk.map(([w,t])=>`<div class="kv"><div class="k">${(state.subs&&state.subs[w])||w} 고민이라면</div>${t}</div>`).join('')}
-   <div class="kv"><div class="k">왜 ${ELNAME[p.el]} 기운?</div>${p.why?p.why+' · ':''}${R.mean}</div>
-   ${p.md?`<div class="kv"><div class="k">명당 이야기</div>${p.md}</div>`:''}
-   <div class="kv"><div class="k">확인된 사실</div>${p.fs||p.fact}</div>
-   ${p.food?`<div class="kv"><div class="k">근처에서 먹기</div>${p.food}</div>`:''}
-   <div class="kv"><div class="k">관람 주의</div><span class="muted">${p.care||'보호수·종교시설은 관람 예절을 지켜 주세요.'}</span></div>
-   <div class="kv"><div class="k">출처</div><span class="muted">${p.src}</span></div>
+   <figure class="ps-hero">${hero}</figure>
+   <div class="ps-head"><b class="ps-seal e-${p.el}" aria-label="${ELNAME[p.el]} 기운">${p.el}</b><div><div class="ps-reg">${p.region} · ${ELNAME[p.el]} 기운</div><h1 class="ps-name">${p.name}</h1></div></div>
+   <div class="ps-chips">${p.wish.map(w=>`<span class="${myW.includes(w)?'on':''}">${w}</span>`).join('')}</div>
+   <p class="ps-title">“${p.title}”</p>
+   ${why?`<div class="ps-why">추천 이유 · ${why}</div>`:''}
+   <section class="ps-card"><h3>전해지는 이야기</h3><p>${p.say}</p>${mid?`<small>※ 지역에서 전해지는 이야기예요. 자세한 내용은 출처마다 조금씩 달라요.</small>`:''}</section>
+   ${talkW.map(([w,t])=>`<div class="ps-talk"><div class="pt"><img src="img/hong_smile.png" alt=""><i>범이</i></div><div class="pb"><b>${(state.subs&&state.subs[w])||w} 고민이라면</b>${t}</div></div>`).join('')}
+   ${others.length?`<details class="ps-more"><summary>다른 고민이라면</summary>${others.map(([w,t])=>`<div><b>${(state.subs&&state.subs[w])||w}</b>${t}</div>`).join('')}</details>`:''}
+   <div class="ps-info">
+    <div><h4>왜 ${ELNAME[p.el]} 기운?</h4><p>${p.why?p.why+' · ':''}${R.mean}</p></div>
+    ${p.md?`<div><h4>명당 이야기</h4><p>${p.md}</p></div>`:''}
+    <div><h4>확인된 사실</h4><p>${p.fs||p.fact}</p></div>
+    ${foods.length?`<div><h4>근처에서 먹기</h4><div class="ps-tags">${foods.map(f=>`<span>${f}</span>`).join('')}</div></div>`:''}
+   </div>
+   <p class="ps-note">관람 주의 · ${p.care||'보호수·종교시설은 관람 예절을 지켜 주세요.'}<br>출처 · ${p.src}</p>
    ${fromGuide?`<div class="row" style="margin-top:14px"><button class="btn gold grow" onclick="closeSheet();gi++;startGuideAt()">다른 소원길 볼래</button><button class="btn grow" onclick="closeSheet();go('result')">전체 리포트 보기</button></div>`:''}
    ${state.result?`<button class="btn block" style="margin-top:${fromGuide?8:14}px" onclick="closeSheet();openToon(${p.id})">명당 만화 보기</button>`:''}
    <button class="btn ${fromGuide?'':'gold '}block" style="margin-top:8px" onclick="enter(${p.id})">3D로 입장해 기운 받기</button>
    ${state.result?'':`<button class="btn block" style="margin-top:8px" onclick="closeSheet();openSaju()">내 사주로 맞는지 확인하기</button>`}`;
   document.getElementById('sheet').classList.add('on');document.getElementById('scrim').classList.add('on');
   document.querySelectorAll('.pin').forEach((b,i)=>b.classList.toggle('on',i===id))}
+(function(){if(document.getElementById('ps-font'))return;const l=document.createElement('link');l.id='ps-font';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@800&display=swap&text=%E7%94%B2%E4%B9%99%E4%B8%99%E4%B8%81%E6%88%8A%E5%B7%B1%E5%BA%9A%E8%BE%9B%E5%A3%AC%E7%99%B8%E5%AD%90%E4%B8%91%E5%AF%85%E5%8D%AF%E8%BE%B0%E5%B7%B3%E5%8D%88%E6%9C%AA%E7%94%B3%E9%85%89%E6%88%8C%E4%BA%A5%E6%9C%A8%E7%81%AB%E5%9C%9F%E9%87%91%E6%B0%B4';document.head.appendChild(l)})();
 function closeSheet(){fromGuide=false;document.getElementById('sheet').classList.remove('on');document.getElementById('scrim').classList.remove('on')}
 
 /* ---- 사주 입력 ---- */
