@@ -346,7 +346,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 20px;bor
 .lamp img{filter:drop-shadow(0 0 14px rgba(255,170,80,.35)) drop-shadow(0 8px 18px rgba(0,0,0,.5)) brightness(.9)}
 .lamp.lit img{filter:drop-shadow(0 0 26px rgba(255,180,90,.85)) drop-shadow(0 0 60px rgba(255,150,60,.5)) brightness(1.1)}
 .lamp.lit .lg{opacity:1}.lamp.lit .lh{opacity:1;transform:translate(-50%,-50%) scale(1.15)}
-.lamp span.nm{position:absolute;left:50%;top:76.5%;transform:translate(-50%,-50%);max-width:52%;text-align:center;font-family:'Shilla','Nanum Myeongjo',serif;font-weight:700;line-height:1.1;color:#3a1d00;white-space:nowrap;text-shadow:0 0 1px rgba(58,29,0,.4);transition:color 1.2s}
+.lamp span.nm{position:absolute;left:0;right:0;top:76.5%;transform:translateY(-50%);text-align:center;font-family:'Nanum Myeongjo',serif;font-weight:800;letter-spacing:.04em;text-indent:.04em;line-height:1.1;color:#3a1d00;white-space:nowrap;text-shadow:0 0 1px rgba(58,29,0,.4);transition:color 1.2s}
 .lamp.lit span.nm{color:#4a1f00;text-shadow:0 0 8px rgba(255,236,190,.9)}
 @media(max-width:700px){.lamp{top:60px;height:min(36vh,300px)}}
 @keyframes lampIn{from{opacity:0;transform:translate(-50%,40px) scale(.92)}to{opacity:1;transform:translateX(-50%)}}
@@ -954,7 +954,7 @@ function storyInput(kind){
 }
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // 등불 이름: 세로 한 줄에 들어가게 길이에 따라 글씨 크기 조절 (등불 안쪽 약 58px)
-function lampName(n){n=String(n||'');const L=Math.max(1,[...n].length),h=document.querySelector('.lamp')?.offsetHeight||300,fs=Math.round(Math.max(.035,Math.min(.085,.3/L))*h);return `<span class="nm" style="font-size:${fs}px">${esc(n)}</span>`}
+function lampName(n){n=String(n||'');const L=Math.max(1,[...n].length),h=document.querySelector('.lamp')?.offsetHeight||300,w=h*443/1098,fs=Math.round(Math.max(.03*h,Math.min(.085*h,w*.5/(L*1.04))));return `<span class="nm" style="font-size:${fs}px">${esc(n)}</span>`}
 function lampHTML(n){const sp=[[18,3,3.4,0,-14],[34,2.5,4.2,1.1,10],[52,3.5,3.8,.5,-6],[66,2.5,4.6,1.8,16],[80,3,3.6,2.4,-10],[42,2,5,2.9,8],[60,2,4.4,.2,-18]].map(([x,s,d,dl,dx])=>`<i class="sp" style="--x:${x}%;--s:${s}px;--d:${d}s;--dl:${dl}s;--dx:${dx}px"></i>`).join('');return `<div class="lb"><i class="lh"></i><img src="img/lantern.webp" alt=""><i class="lg"></i>${lampName(n)}${sp}</div>`}
 function pickG(b){b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))}
 function finishStory(){const b=document.getElementById('sBirth').value;if(!b){document.getElementById('sBirth').focus();return}
