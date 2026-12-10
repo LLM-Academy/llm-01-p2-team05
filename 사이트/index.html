@@ -421,6 +421,8 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 20px;bor
 @media (max-width:760px){.cover{padding:3vh 16px}.cover .logo-art{width:min(88vw,420px)}.cover .hook{font-size:15px}}
 /* 표지 반딧불이: 로고가 놓이는 가운데는 비우고 가장자리에서 떠다닌다 */
 #intro .flies{position:absolute;inset:0;pointer-events:none;transition:opacity .8s}
+/* 표지 별: 원근 3겹으로 아주 천천히 왼쪽으로 흐르며 은은하게 반짝임 (발표자료와 같은 효과) */
+#intro canvas.flies{display:block;width:100%;height:100%}
 #intro.prologue-on .flies{opacity:.35}
 .fly{position:absolute;left:var(--x);top:var(--y);animation:flyMove var(--d) ease-in-out var(--dl) infinite alternate}
 .fly i{display:block;width:var(--s);height:var(--s);border-radius:50%;background:#f4ffb0;box-shadow:0 0 6px 2px rgba(214,255,120,.85),0 0 16px 6px rgba(170,230,90,.35);opacity:0;animation:flyGlow var(--g) ease-in-out var(--gl) infinite}
@@ -544,7 +546,7 @@ mark{background:linear-gradient(transparent 56%,rgba(190,140,70,.34) 56%,rgba(19
  <div class="stars"></div>
  <div class="moon" id="moon"></div>
  <div class="hills"></div>
- <div class="coverbg" id="coverbg"></div><div class="fog f1"></div><div class="fog f2"></div><div class="flies" id="flies" aria-hidden="true"></div><div class="blackout" aria-hidden="true"></div>
+ <div class="coverbg" id="coverbg"></div><div class="fog f1"></div><div class="fog f2"></div><canvas class="flies" id="starsky" aria-hidden="true"></canvas><div class="blackout" aria-hidden="true"></div>
  <div class="cover" id="cover">
   <img class="emblem-img" src="img/emblem.png" alt="">
   <div class="kicker">내 사주에 꼭 맞는 기운을 찾을 기회</div>
@@ -954,6 +956,18 @@ function quickStart(){const b=document.getElementById('qBirth').value,f=document
  document.getElementById('next1').disabled=false;
  endPrologue();openSaju();toStep2()}
 let sc=-1,talkTimers=[];
+(function(){/* 표지 별 흐름: 멀수록 작고 느린 3겹, 별똥별 없음 */
+ const c=document.getElementById('starsky');if(!c)return;const x=c.getContext('2d'),it=document.getElementById('intro');let W,H,d,L=[],last=0;
+ const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ function rs(){d=Math.min(devicePixelRatio||1,2);W=c.clientWidth||innerWidth;H=c.clientHeight||innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0);
+  L=[[.3,.6,Math.round(W*H/260)],[.45,1.2,Math.round(W*H/1200)],[.7,2,Math.round(W*H/9000)]].map(([r,v,n])=>({v,st:Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,r:r*(.6+Math.random()*.6),p:Math.random()*6.28,s:.08+Math.random()*.25}))}))}
+ addEventListener('resize',rs);rs();
+ function f(ms){const t=ms/1000,dt=Math.min(.05,(ms-last)/1000||0);last=ms;
+  if(it&&(it.style.display==='none'||it.classList.contains('off'))){requestAnimationFrame(f);return} // 표지가 안 보일 땐 그리지 않음
+  x.clearRect(0,0,W,H);x.fillStyle='#f6f1e1';
+  for(const l of L)for(const s of l.st){s.x-=l.v*dt;if(s.x<-2)s.x+=W+4;x.globalAlpha=.45+.55*Math.abs(Math.sin(t*s.s+s.p));x.beginPath();x.arc(s.x,s.y,s.r,0,6.283);x.fill()}
+  x.globalAlpha=1;if(!still)requestAnimationFrame(f)}
+ requestAnimationFrame(f)})();
 (function(){const box=document.getElementById('flies');if(!box)return;let sd=7;const R=()=>(sd=(sd*16807)%2147483647)/2147483647,v=(a,b)=>a+R()*(b-a);
  const n=innerWidth<600?14:24;let h='',k=0,guard=0;
  while(k<n&&guard++<400){const x=v(3,97),y=v(8,92);if(x>24&&x<76&&y>24&&y<70)continue; // 로고·문구·버튼 자리는 비움
