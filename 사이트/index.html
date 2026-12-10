@@ -342,6 +342,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 20px;bor
 #ritual .rstage{position:absolute;top:8vh;left:0;right:0;display:flex;justify-content:center}
 .hanji{background:#efe4c8;color:#1d140b;border-radius:6px;padding:18px 22px;display:flex;gap:18px;box-shadow:0 8px 30px rgba(0,0,0,.6);font-family:'Nanum Myeongjo',serif}
 .hanji div{text-align:center;font-size:30px;line-height:1.25;opacity:0;transition:opacity .6s}
+.sin.arming{pointer-events:none}.sin.arming button{opacity:.55;transition:opacity .3s}
 .hanji div.show{opacity:1}.hanji small{display:block;font-size:11px;color:#6b5a40;margin-top:4px}
 /* 해·달·날·시 여덟 글자: 둥글고 굵은 한자 + 흰 테두리 + 오행 색 빛번짐 */
 .hanji:not(.bars){background:none;box-shadow:none;padding:14px 6px 6px;gap:clamp(10px,4vw,22px);position:relative}
@@ -961,7 +962,8 @@ function vnBeats(nar,talks){talks=talks.flatMap(([w,t,e])=>splitLong(t).map(x=>[
  return (nar?[].concat(nar).map(x=>`<div class="vnb narb"><div class="vn-bub"><span>${x}</span></div></div>`).join(''):'')+talks.map(([w,t,e])=>{const o=w==='윤'?'범이':'윤';return `<div class="vnb">${port(w,'L',false,t,e)}<div class="vn-bub"><span>${t}</span></div></div>`}).join('')}
 function vnShow(cap,idx){const B=[...cap.querySelectorAll('.vnb')];if(!B.length)return;if(idx<0)idx=B.length-1;B.forEach((b,k)=>b.classList.toggle('show',k===idx));cap.dataset.vi=idx;
  const du=document.querySelector('#prolog .duo');if(du&&cap.id==='cap')du.classList.toggle('in',sc===2&&idx>=2&&idx<=3);
- const last=idx>=B.length-1,si=cap.querySelector('.sin'),tn=cap.querySelector('.tapnote');if(si){si.style.display=last?'':'none';si.style.opacity=1}}
+ const last=idx>=B.length-1,si=cap.querySelector('.sin'),tn=cap.querySelector('.tapnote');if(si){const was=si.style.display!=='none'&&si.dataset.shown;si.style.display=last?'':'none';si.style.opacity=1;
+  if(last&&!was){si.dataset.shown=1;si.classList.add('arming');clearTimeout(si._arm);si._arm=setTimeout(()=>si.classList.remove('arming'),700)}else if(!last)si.dataset.shown=''}}
 function vnAdvance(cap){const n=cap.querySelectorAll('.vnb').length,i=+cap.dataset.vi||0;if(i<n-1){vnShow(cap,i+1);return true}return false}
 function showScene(i,keep){
  talkTimers.forEach(clearTimeout);talkTimers=[];
@@ -1123,7 +1125,7 @@ if(window.ResizeObserver){const ro=new ResizeObserver(()=>fitStage());addEventLi
 addEventListener('resize',fitStage);
 function endRitual(){rT.forEach(clearTimeout);document.getElementById('ritual').classList.remove('on');const f=rEnd;rEnd=null;f&&f()}
 </script>
-<button class="navback" id="navback" onclick="event.stopPropagation();navPrev()">‹ 이전</button>
+<button class="navback" id="navback" onmousedown="event.preventDefault()" onclick="event.stopPropagation();navPrev();this.blur()">‹ 이전</button>
 <div class="keyhint" id="keyhint">→ · 스페이스 다음 &nbsp; ← 이전</div>
 <script>
 /* 이전 대사로 돌아가기 + 키보드로 넘기기 (프롤로그 · 사주 이야기 · 추천 대화) */
@@ -1147,7 +1149,7 @@ setInterval(syncNav,250);
 addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const t=e.target||{},tag=t.tagName||'';
  if(/INPUT|SELECT|TEXTAREA/.test(tag)||t.isContentEditable)return;
  const fwd=['ArrowRight','ArrowDown',' ','Enter','PageDown'].includes(e.key),bk=['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(e.key);
- if((e.key==='Enter'||e.key===' ')&&/BUTTON|A/.test(tag))return;
+ if((e.key==='Enter'||e.key===' ')&&/BUTTON|A/.test(tag)&&t.id!=='navback'&&t.offsetParent)return;
  const ov=activeOv();
  if(ov){if(!fwd&&!bk)return;e.preventDefault();fwd?navNext():navPrev();return}
  if(document.querySelector('#sheet.on,#saju.on,#stage.on'))return;
