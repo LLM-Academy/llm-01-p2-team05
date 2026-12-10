@@ -926,7 +926,6 @@ function ritualNext(){if(Date.now()<rLock)return;if(vnAdvance(document.getElemen
  const st=rSteps[ri];if(st.choice||st.menu)return;if(ri<rSteps.length-1){ri++;showRitual()}else endRitual()}
 function endRitual(){rT.forEach(clearTimeout);document.getElementById('ritual').classList.remove('on');const f=rEnd;rEnd=null;f&&f()}
 </script>
-<script src="js/장소_사진.js"></script>
 <script src="js/명당_만화.js"></script>
 </body>
 </html>
