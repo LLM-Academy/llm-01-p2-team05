@@ -233,7 +233,7 @@ window.openToon=function(id,wo){
    <div class="row2" style="align-items:flex-start"><b>진짜 이야기</b><span>${esc(p.fs||p.fact||'')}</span></div>
    <div class="row2"><b>관람 주의</b><span style="color:#6b5a45">${esc(p.care||'보호수·종교시설은 관람 예절을 지켜 주세요.')}</span></div>
    ${photo(p)?`<div class="row2"><b>사진 출처</b><span style="font-size:12.5px;color:#6b5a45"><a href="${esc(photo(p).src)}" target="_blank" rel="noopener" style="color:inherit">${esc(photo(p).by)}</a> · ${esc(photo(p).lic)} · 위키미디어 공용 (그림 효과를 입혀 변형)</span></div>`:''}</div>`));
-  H.push(`<div class="tend">${worryBar(w,p.id)}<button class="go" onclick="toonNext()">다음 추천 명당 볼래</button><button onclick="toonInfo()">장소 정보 자세히 보기</button><button onclick="toonCard()">인증샷 카드 만들기</button></div><p class="tnote">전해지는 이야기와 사주 풀이는 재미와 참고를 위한 거예요.</p>`);
+  H.push(`<div class="tend">${worryBar(w,p.id)}<button class="go" onclick="toonNext()">다음 소원길 볼래</button><button onclick="toonInfo()">장소 정보 자세히 보기</button><button onclick="toonCard()">인증샷 카드 만들기</button></div><p class="tnote">전해지는 이야기와 사주 풀이는 재미와 참고를 위한 거예요.</p>`);
   const strip=document.getElementById('toon-strip');strip.innerHTML=H.join('');
   root.classList.add('on');root.scrollTop=0;document.body.style.overflow='hidden';
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{root,threshold:.25});

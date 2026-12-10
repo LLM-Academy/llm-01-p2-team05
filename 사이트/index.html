@@ -682,7 +682,7 @@ function openPlace(id,why){const p=P[id];const myW=state.result?state.result.wis
    ${p.food?`<div class="kv"><div class="k">근처에서 먹기</div>${p.food}</div>`:''}
    <div class="kv"><div class="k">관람 주의</div><span class="muted">${p.care||'보호수·종교시설은 관람 예절을 지켜 주세요.'}</span></div>
    <div class="kv"><div class="k">출처</div><span class="muted">${p.src}</span></div>
-   ${fromGuide?`<div class="row" style="margin-top:14px"><button class="btn gold grow" onclick="closeSheet();gi++;startGuideAt()">다른 추천 명당 볼래</button><button class="btn grow" onclick="closeSheet();go('result')">전체 리포트 보기</button></div>`:''}
+   ${fromGuide?`<div class="row" style="margin-top:14px"><button class="btn gold grow" onclick="closeSheet();gi++;startGuideAt()">다른 소원길 볼래</button><button class="btn grow" onclick="closeSheet();go('result')">전체 리포트 보기</button></div>`:''}
    <button class="btn ${fromGuide?'':'gold '}block" style="margin-top:${fromGuide?8:14}px" onclick="enter(${p.id})">3D로 입장해 기운 받기</button>
    ${state.result?'':`<button class="btn block" style="margin-top:8px" onclick="closeSheet();openSaju()">내 사주로 맞는지 확인하기</button>`}`;
   document.getElementById('sheet').classList.add('on');document.getElementById('scrim').classList.add('on');
