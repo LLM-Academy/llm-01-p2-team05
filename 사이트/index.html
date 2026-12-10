@@ -10,7 +10,7 @@
 :root{--bg:#0d1216;--panel:#161e24;--panel2:#1d272e;--line:#2a3640;--text:#ece6d6;--muted:#9aa3a8;--gold:#e0b272;
 --wood:#6fbf73;--fire:#e2725b;--earth:#d9b45a;--metal:#cfd6dc;--water:#5aa6e0;--r:14px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;line-height:1.6}
+html{background:var(--bg)}html,body{margin:0;color:var(--text);font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;line-height:1.6}
 button{font:inherit;color:inherit;cursor:pointer}
 a{color:inherit}
 /* header */
@@ -427,6 +427,12 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 20px;bor
 @keyframes flyMove{0%{transform:translate(0,0)}25%{transform:translate(var(--ax),var(--ay))}50%{transform:translate(var(--bx),var(--by))}75%{transform:translate(var(--cx),var(--cy))}100%{transform:translate(var(--ex),var(--ey))}}
 @keyframes flyGlow{0%,100%{opacity:0}18%{opacity:.95}45%{opacity:.55}62%{opacity:1}84%{opacity:.1}}
 @media (prefers-reduced-motion:reduce){#intro .fog,.cover .emblem-img,.fly{animation:none}.fly i{animation:none;opacity:.6}}
+/* 본문 배경: 프롤로그처럼 위에서 번지는 푸른 밤빛 + 은은한 금빛 + 반딧불이 + 아래 안개 (내용 뒤에 깔림) */
+.pageglow{position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 70% 45% at 50% 0%,rgba(224,178,114,.10),transparent 70%),radial-gradient(ellipse at 50% 22%,#1b2440 0%,#0e1424 50%,#070a12 100%)}
+.pageglow .pg-fog{position:absolute;left:0;right:0;bottom:-2vh;height:22vh;background:url(img/fog.png) repeat-x 0 100%;background-size:220vh 100%;opacity:.16;animation:pgFog 360s linear infinite}
+@keyframes pgFog{to{background-position-x:-220vh}}
+.pageglow .pg-flies{position:absolute;inset:0;opacity:.7}
+@media (prefers-reduced-motion:reduce){.pageglow .pg-fog{animation:none}}
 
 /* 비주얼노벨식 대화창: 말하는 쪽 초상(왼쪽·밝게), 듣는 쪽(오른쪽·어둡게), 가운데 양피지 말풍선 */
 .cap{max-width:860px;z-index:3}
@@ -533,6 +539,7 @@ mark{background:linear-gradient(transparent 56%,rgba(190,140,70,.34) 56%,rgba(19
 </style>
 </head>
 <body>
+<div class="pageglow" aria-hidden="true"><div class="pg-fog"></div><div class="pg-flies" id="pgflies"></div></div>
 <div id="intro">
  <div class="stars"></div>
  <div class="moon" id="moon"></div>
@@ -582,7 +589,7 @@ mark{background:linear-gradient(transparent 56%,rgba(190,140,70,.34) 56%,rgba(19
 <section class="view" id="v-home">
   <div class="hero">
     <div>
-      <h1>지금 나에게 모자란 기운,<br>어느 명당에서 채울까?</h1>
+      <h1>지금 나에게 모자란 기운,<br>어디에서 채울까?</h1>
       <p class="sub">생년월일시와 고민을 알려주면 충청의 기운 좋은 곳 61곳 중 나에게 맞는 3곳을 골라 드려요. 대표 장소에는 캐릭터로 직접 들어가 기운을 받을 수 있어요.</p>
     </div>
   </div>
@@ -800,7 +807,7 @@ function openPlace(id,why){const p=P[id];const myW=state.result?state.result.wis
    </div>
    <p class="ps-note">관람 주의 · ${p.care||'보호수·종교시설은 관람 예절을 지켜 주세요.'}<br>출처 · ${p.src}</p>
    ${fromGuide?`<div class="row" style="margin-top:14px"><button class="btn gold grow" onclick="closeSheet();gi++;startGuideAt()">다른 소원길 볼래</button><button class="btn grow" onclick="closeSheet();go('result')">전체 리포트 보기</button></div>`:''}
-   ${state.result?`<button class="btn block" style="margin-top:${fromGuide?8:14}px" onclick="closeSheet();openToon(${p.id})">명당 만화 보기</button>`:''}
+   ${state.result?`<button class="btn block" style="margin-top:${fromGuide?8:14}px" onclick="closeSheet();openToon(${p.id})">장소 만화 보기</button>`:''}
    <button class="btn ${fromGuide?'':'gold '}block" style="margin-top:8px" onclick="enter(${p.id})">3D로 입장해 기운 받기</button>
    ${state.result?'':`<button class="btn block" style="margin-top:8px" onclick="closeSheet();openSaju()">내 사주로 맞는지 확인하기</button>`}`;
   document.getElementById('sheet').classList.add('on');document.getElementById('scrim').classList.add('on');
@@ -952,6 +959,10 @@ let sc=-1,talkTimers=[];
  while(k<n&&guard++<400){const x=v(3,97),y=v(8,92);if(x>24&&x<76&&y>24&&y<70)continue; // 로고·문구·버튼 자리는 비움
   const m=()=>v(-70,70).toFixed(0)+'px';
   h+=`<span class="fly" style="--x:${x.toFixed(1)}%;--y:${y.toFixed(1)}%;--s:${v(2.5,4.5).toFixed(1)}px;--d:${v(14,26).toFixed(1)}s;--dl:-${v(0,20).toFixed(1)}s;--g:${v(3.2,6.5).toFixed(1)}s;--gl:-${v(0,6).toFixed(1)}s;--ax:${m()};--ay:${m()};--bx:${m()};--by:${m()};--cx:${m()};--cy:${m()};--ex:${m()};--ey:${m()}"><i></i></span>`;k++}
+ box.innerHTML=h})();
+// 본문 배경 반딧불이 (가운데도 비우지 않고 고루, 수는 적게)
+(function(){const box=document.getElementById('pgflies');if(!box)return;let sd=31;const R=()=>(sd=(sd*16807)%2147483647)/2147483647,v=(a,b)=>a+R()*(b-a),m=()=>v(-60,60).toFixed(0)+'px';let h='';
+ for(let k=0,n=innerWidth<600?10:18;k<n;k++)h+=`<span class="fly" style="--x:${v(2,98).toFixed(1)}%;--y:${v(4,96).toFixed(1)}%;--s:${v(2,3.6).toFixed(1)}px;--d:${v(16,30).toFixed(1)}s;--dl:-${v(0,20).toFixed(1)}s;--g:${v(3.5,7).toFixed(1)}s;--gl:-${v(0,6).toFixed(1)}s;--ax:${m()};--ay:${m()};--bx:${m()};--by:${m()};--cx:${m()};--cy:${m()};--ex:${m()};--ey:${m()}"><i></i></span>`;
  box.innerHTML=h})();
 function startPrologue(){const cv=document.getElementById('cover'),it=document.getElementById('intro');if(it.dataset.going)return;it.dataset.going='1';
  cv.style.opacity='0';it.classList.add('prologue-on');
