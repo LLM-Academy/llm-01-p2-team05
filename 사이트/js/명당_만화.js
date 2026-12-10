@@ -148,7 +148,8 @@ const cut=(inner,cls)=>`<section class="tc ${cls||''}">${inner}</section>`;
 let curP=null;const epNo=()=>(typeof gi!=='undefined'?gi:0)+1;
 window.openToon=function(id){
   const p=P[id];curP=p;const r=state.result,m=me(),el=p.el,need=m.need,R=RULE[el]||{},kind=kindOf(p);
-  const w=r.wishes[0],sub=state.subs&&state.subs[w],tag=sub||w,hk=(sub&&window.HKTALK&&HKTALK[p.id]&&HKTALK[p.id][sub])||hkFor(p,w)||'';
+  // 고민을 안 골랐으면 'undefined' 대신 '이런저런 일', 기타를 고르고 비워 두면 큰 고민 이름으로
+  const w=(r.wishes||[])[0],sub=w&&state.subs&&state.subs[w],tag=(sub&&sub!=='기타'?sub:w)||'이런저런 일',hk=(sub&&window.HKTALK&&HKTALK[p.id]&&HKTALK[p.id][sub])||hkFor(p,w)||'';
   const fills=el===need, short=p.name.replace(/ \(.*\)/,'');
   const pl=short.startsWith(p.region)?short:p.region+' '+short;
   const [cn,cc]=COLOR[need]||['',''];const flow=FLOW[w]||{};
