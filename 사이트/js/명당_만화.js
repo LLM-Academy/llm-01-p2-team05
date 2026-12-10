@@ -55,6 +55,8 @@ const css=`
 .ln .br.lt{color:#f2c98a}
 .ln .nr{font-family:"Gowun Batang",serif;font-size:16px;line-height:1.85;color:#e9dfc8}
 .ln .nr.dk{color:#3b2c1c}
+/* 옛이야기 글자: 그림은 그대로 두고 글자만 진한 먹색 + 한지색 빛 테두리로 또렷하게 */
+.old .ln .nr.dk{color:#1e1408;font-weight:700;text-shadow:0 0 2px #f6ead0,0 0 6px #f3e4c2,0 0 12px #efdcb4,0 0 18px #efdcb4}
 .ln small{display:block;font-family:"Gowun Batang",serif;font-size:12px;letter-spacing:.3em;color:#c9a46a;margin-bottom:8px}
 .ln.ov{position:absolute;left:0;right:0;z-index:3}
 .ln.ov.t{top:4%}.ln.ov.b{bottom:4%}
