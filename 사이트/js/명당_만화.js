@@ -323,7 +323,7 @@ let curP=null;const epNo=()=>(typeof gi!=='undefined'?gi:0)+1;
 window.openToon=function(id,wo){after.hidden=true;
   const p=P[id];curP=p;const r=state.result,m=me(),el=p.el,need=m.need,R=RULE[el]||{},kind=kindOf(p);
   // 고민을 안 골랐으면 'undefined' 대신 '이런저런 일', 기타를 고르고 비워 두면 큰 고민 이름으로
-  const w0=(r.wishes||[])[0],w=curW=wo||w0,mine=w===w0,sub=mine&&w&&state.subs&&state.subs[w],tag=(sub&&sub!=='기타'?sub:w)||'이런저런 일';
+  const w0=(r.wishes||[])[0],w=curW=wo||w0,mine=w===w0,sub=mine&&w&&state.subs&&state.subs[w],tag=({현재:'지금의 불안',미래:'앞날의 불안'})[sub]||(sub&&sub!=='기타'?sub:w)||'이런저런 일';
   const hk=mine?((sub&&window.HKTALK&&HKTALK[p.id]&&HKTALK[p.id][sub])||hkFor(p,w)||''):((p.hk&&p.hk[w])||`${(WLINE[w]||{})[p.el]||''} 여기서는 ${WDO[w]||''}`);
   const fills=el===need, short=p.name.replace(/ \(.*\)/,'');
   const pl=short.startsWith(p.region)?short:p.region+' '+short;
@@ -365,7 +365,7 @@ window.openToon=function(id,wo){after.hidden=true;
   H.push(ln(`<small>${esc(subj())} 태어난 해·달·날·시를 적은 여덟 글자</small><div class="pil">${pil}</div><div class="bars5" id="toon-bars">${bars}</div><div class="nr" style="margin-top:12px;font-size:14px">점선 칸이 비어 있는 <b style="color:#f2c98a">${ELNAME[need]}</b> 기운</div>`));
   H.push(sc(`${toonPic(`img/toon/yun_orb_${EKEY[need]}.jpg`)}${bb('윤',`${m.nature?`너는 <b>${esc(m.nature)}</b> 같은 사람이야. `:''}그런데 <b>${ELNAME[need]}</b> 기운이 ${empty}. 그래서 요즘 힘이 쉽게 빠졌을 거야.`,'left:5%;top:5%')}`,'--gx:50%;--gy:55%'));
   const link=fills?`이 땅은 <b>${ELNAME[el]}</b> 기운이 모인 자리야. ${esc(p.why||R.place||'')}. 너한테 없던 바로 그 기운이지.`
-    :`이 땅은 <b>${ELNAME[el]}</b> 기운 터야. 비어 있는 ${ELNAME[need]}은 아니지만, 네가 조심할 ${ELNAME[m.avoid]||''} 기운도 아니고 <b>${esc(tag)}</b> 고민에 잘 맞아서 골랐어.`;
+    :`이 땅은 <b>${ELNAME[el]}</b> 기운 터야. 비어 있는 ${ELNAME[need]}${/[불흙물]$/.test(ELNAME[need]||'')?'은':'는'} 아니지만, 네가 조심할 ${ELNAME[m.avoid]||''} 기운도 아니고 <b>${esc(tag)}</b> 고민에 잘 맞아서 골랐어.`;
   H.push(sc(`${toonPic(`img/toon/yun_point.jpg`)}${bb('윤',link,'right:5%;top:5%')}`,'--gx:50%;--gy:60%'));
   /* 5. 고민 */
   const hs=sentences(hk);
