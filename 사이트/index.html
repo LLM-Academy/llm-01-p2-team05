@@ -183,8 +183,9 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 20px;bor
 #prolog .scene[data-s="1"]:not(.on){transition-duration:1s}
 /* 입장하기: 표지가 완전히 어두워진 뒤 프롤로그가 서서히 나타남 */
 .cover,#intro .coverbg,#intro .flies{transition:opacity .8s ease-in-out}
-#intro.prologue-on .coverbg,#intro.prologue-on .flies,#intro.prologue-on .stars,#intro.prologue-on .moon,#intro.prologue-on .hills,#intro.prologue-on .fog{opacity:0!important;transition:opacity .8s ease-in-out}
-#intro.prologue-on{background:#000}
+/* 보문산으로 갈 때만 뒤 하늘 배경까지 검게 덮기 */
+#intro .blackout{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity 1s ease-in-out}
+#intro.to-black .blackout{opacity:1}
 /* 3페이지부터: 깜깜한 밤 숲길 1인칭 배경 */
 #prolog .scene[data-s="2"],#prolog .scene[data-s="3"]{background:#05070d url(img/night_forest_path.jpg) center/cover no-repeat}
 /* 컷 1: 반복 영상 배경 (아래쪽은 내레이션이 잘 보이게 살짝 어둡게) */
@@ -500,7 +501,7 @@ mark{background:linear-gradient(transparent 56%,rgba(190,140,70,.34) 56%,rgba(19
  <div class="stars"></div>
  <div class="moon" id="moon"></div>
  <div class="hills"></div>
- <div class="coverbg" id="coverbg"></div><div class="fog f1"></div><div class="fog f2"></div><div class="flies" id="flies" aria-hidden="true"></div>
+ <div class="coverbg" id="coverbg"></div><div class="fog f1"></div><div class="fog f2"></div><div class="flies" id="flies" aria-hidden="true"></div><div class="blackout" aria-hidden="true"></div>
  <div class="cover" id="cover">
   <img class="emblem-img" src="img/emblem.png" alt="">
   <div class="kicker">내 사주에 꼭 맞는 기운을 찾을 기회</div>
@@ -916,7 +917,7 @@ function vnAdvance(cap){const n=cap.querySelectorAll('.vnb').length,i=+cap.datas
 function showScene(i,keep){
  talkTimers.forEach(clearTimeout);talkTimers=[];
  // 보문산 산길로 갈 때만: 앞 장면이 완전히 어두워진 뒤 숲길이 나타나게
- document.querySelector('#prolog .scene[data-s="2"]').style.transitionDelay=(lastSc===1&&i===2)?'1.1s':'0s';lastSc=i;
+ document.querySelector('#prolog .scene[data-s="2"]').style.transitionDelay=(lastSc===1&&i===2)?'1.1s':'0s';lastSc=i;document.getElementById('intro').classList.toggle('to-black',i>=2);
  document.querySelectorAll('#prolog .scene').forEach(e=>e.classList.toggle('on',+e.dataset.s===Math.min(i,3)));
  document.querySelectorAll('#prolog .scene video').forEach(v=>{if(v.closest('.scene').classList.contains('on')){const p=v.play();p&&p.catch(()=>{})}else v.pause()});
  const P=PROLOGUE[i],cap=document.getElementById('cap');
@@ -939,7 +940,7 @@ function showCover(){
  try{closeGuide()}catch(e){}try{if(typeof closeToon==='function')closeToon()}catch(e){}try{closeSaju()}catch(e){}
  try{rT.forEach(clearTimeout)}catch(e){}const ri=document.getElementById('ritual');if(ri)ri.classList.remove('on');
  talkTimers.forEach(clearTimeout);talkTimers=[];
- const it=document.getElementById('intro');it.style.display='';it.classList.remove('prologue-on');void it.offsetWidth;it.classList.remove('off');
+ const it=document.getElementById('intro');it.style.display='';it.classList.remove('prologue-on','to-black');void it.offsetWidth;it.classList.remove('off');
  document.getElementById('prolog').classList.remove('on');document.getElementById('cover').style.display='';
  if(localStorage.getItem('mdm_seenPrologue'))setReturning();
  scrollTo(0,0)}
