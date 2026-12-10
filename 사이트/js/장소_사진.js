@@ -249,9 +249,9 @@ window.PLACE_PHOTOS={
 },
 "41": {
 "f": "img/places/41.jpg",
-"by": "Korea Heritage Service",
-"lic": "KOGL Type 1",
-"src": "https://commons.wikimedia.org/wiki/File:%EC%98%81%EB%8F%99%EC%98%81%EA%B5%AD%EC%82%AC%EC%9D%98%EC%9D%80%ED%96%89%EB%82%98%EB%AC%B4.jpg"
+"by": "팀 제공",
+"lic": "출처 확인 중",
+"src": "#"
 },
 "42": {
 "f": "img/places/42.jpg",
