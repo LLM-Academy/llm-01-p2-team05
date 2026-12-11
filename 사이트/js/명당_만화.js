@@ -272,9 +272,9 @@ function scene(kind,el,opt){opt=opt||{};const [s0,s1,s2]=SKY[el]||SKY.水,id='g'
 const CUT={me:['cut1_morning.jpg','30%'],me_m:['cut1_morning_m.jpg','30%'],me_job:['cut1_job.jpg','30%'],me_job_m:['cut1_job_m.jpg','30%'],me_health:['cut1_health.jpg','35%'],me_health_m:['cut1_health_m.jpg','35%'],me_study_m:['cut1_study_m.jpg','35%'],me_people_m:['cut1_people_m.jpg','35%'],map:['cut3_map.jpg','40%'],place:['cut4_place.jpg','74%'],yun:['cut2_yun.jpg','22%'],pray:['cut5_pray.jpg','24%'],end:['cut6_end.jpg','50%'],yun_m:['cut2_yun_m.jpg','30%'],pray_m:['cut5_pray_m.jpg','24%'],end_m:['cut6_end_m.jpg','50%']};
 // 첫 컷 '고민 많은 나': 고민·성별에 맞는 그림이 있으면 그걸, 없으면 기본 그림(cut1_morning)
 const ME_W={직장:'job',학업:'study',관계:'people',건강:'health'};
-// 세부 고민이 그림과 안 맞으면 기본 그림 (예: 회의실 그림은 이미 다니는 사람이라 '취업' 준비와 안 맞음)
-const ME_SKIP={직장:['취업']};
-const meCut=(w,sub)=>{const s=ME_W[w];if(!s||(ME_SKIP[w]||[]).includes(sub))return 'me';const m=typeof state!=='undefined'&&state.gender==='남';return CUT['me_'+s+(m?'_m':'')]?'me_'+s:'me'};
+// 그림이 특정 세부 고민에만 맞으면 그때만 (예: 퇴근 전 빈 회의실 = 직장 > 이직 전용). 그 밖에는 기본 그림
+const ME_ONLY={직장:['이직']};
+const meCut=(w,sub)=>{const s=ME_W[w];if(!s||(ME_ONLY[w]&&!ME_ONLY[w].includes(sub)))return 'me';const m=typeof state!=='undefined'&&state.gender==='남';return CUT['me_'+s+(m?'_m':'')]?'me_'+s:'me'};
 const photo=(k,cls)=>{if(typeof state!=='undefined'&&state.gender==='남'&&CUT[k+'_m'])k+='_m';return `<div class="pic ${cls||''}"><img class="ph" src="img/${CUT[k][0]}" style="object-position:${CUT[k][1]} 50%" alt="" loading="lazy"></div>`};
 const port=(who,face,flip)=>{const f=who==='윤'?'yun':'hong';return `<div class="pic port ${flip?'flip':''}"><img src="img/${f}_${face}.webp" alt="${who}" onerror="this.src='img/${f}_base.webp'"></div>`};
 /* 그림 컷: 먼저 만든 웹툰 컷(img/toon/…)을 찾고, 없으면 지금 있는 컷으로 대신 */
