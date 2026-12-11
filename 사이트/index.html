@@ -938,7 +938,7 @@ function renderResult(){const r=state.result,[cn,cc]=COLOR[r.need];
   if(document.getElementById('talk-beomi'))document.getElementById('talk-beomi').textContent=`(예시) 그럼 ${ELNAME[r.need]} 기운 가득한 곳으로 가 보자! '${state.subs[r.wishes[0]]||r.wishes[0]}' 고민에 맞는 데도 골라 놨어.`;
   const tj=Manse.today(),F=(window.FORTUNE&&FORTUNE.data[S.dayMaster+'|'+tj.stem+tj.branch]);
   document.getElementById('r-caution').innerHTML=F
-    ?`<p style="margin:0 0 8px">${F.summary}</p>${F.cautions.map(t=>`<li>${t}</li>`).join('')}<div class="why" style="margin-top:10px">${F.urgent} 아래 장소 3곳을 골라 뒀어요.</div><p class="tiny">생성 문구 ${FORTUNE.version} · 일간 ${S.dayMaster} × 일진 ${tj.stem+tj.branch} (${F.rel})</p>`
+    ?`<p style="margin:0 0 8px">${F.summary}</p>${F.cautions.map(t=>`<li>${t}</li>`).join('')}<div class="why" style="margin-top:10px">${F.urgent} 아래 장소 3곳을 골라 뒀어요.</div><p class="tiny">일간 ${S.dayMaster} × 일진 ${tj.stem+tj.branch} (${F.rel})</p>`
     :`<li class="muted">일간 ${S.dayMaster} × 오늘 일진 ${tj.stem+tj.branch} 조합의 문구는 아직 생성 전이에요.</li>`;
   const FL=FLOW[r.wishes[0]];document.getElementById('r-course').innerHTML=FL?`<p style="margin:0 0 10px">${FL.intro}</p><ol style="margin:0;padding-left:20px">${FL.steps.map(t=>`<li>${t}</li>`).join('')}</ol>`:'';document.getElementById('r-course-wrap').hidden=!FL;
   document.getElementById('r-places').innerHTML=r.top.map((t,i)=>{const p=t.p;const why=[p.el===r.need?`채울 기운 ${p.el}`:null,t.wm.length?`고민 '${t.wm.map(w=>state.subs[w]?w+'·'+state.subs[w]:w).join(', ')}'`:null].filter(Boolean).join(' + ')||'피할 기운과 겹치지 않는 곳';
