@@ -272,7 +272,9 @@ function scene(kind,el,opt){opt=opt||{};const [s0,s1,s2]=SKY[el]||SKY.水,id='g'
 const CUT={me:['cut1_morning.jpg','30%'],me_m:['cut1_morning_m.jpg','30%'],me_job:['cut1_job.jpg','30%'],me_job_m:['cut1_job_m.jpg','30%'],me_health:['cut1_health.jpg','35%'],me_health_m:['cut1_health_m.jpg','35%'],me_study_m:['cut1_study_m.jpg','35%'],me_people_m:['cut1_people_m.jpg','35%'],map:['cut3_map.jpg','40%'],place:['cut4_place.jpg','74%'],yun:['cut2_yun.jpg','22%'],pray:['cut5_pray.jpg','24%'],end:['cut6_end.jpg','50%'],yun_m:['cut2_yun_m.jpg','30%'],pray_m:['cut5_pray_m.jpg','24%'],end_m:['cut6_end_m.jpg','50%']};
 // 첫 컷 '고민 많은 나': 고민·성별에 맞는 그림이 있으면 그걸, 없으면 기본 그림(cut1_morning)
 const ME_W={직장:'job',학업:'study',관계:'people',건강:'health'};
-const meCut=w=>{const s=ME_W[w];if(!s)return 'me';const m=typeof state!=='undefined'&&state.gender==='남';return CUT['me_'+s+(m?'_m':'')]?'me_'+s:'me'};
+// 세부 고민이 그림과 안 맞으면 기본 그림 (예: 회의실 그림은 이미 다니는 사람이라 '취업' 준비와 안 맞음)
+const ME_SKIP={직장:['취업']};
+const meCut=(w,sub)=>{const s=ME_W[w];if(!s||(ME_SKIP[w]||[]).includes(sub))return 'me';const m=typeof state!=='undefined'&&state.gender==='남';return CUT['me_'+s+(m?'_m':'')]?'me_'+s:'me'};
 const photo=(k,cls)=>{if(typeof state!=='undefined'&&state.gender==='남'&&CUT[k+'_m'])k+='_m';return `<div class="pic ${cls||''}"><img class="ph" src="img/${CUT[k][0]}" style="object-position:${CUT[k][1]} 50%" alt="" loading="lazy"></div>`};
 const port=(who,face,flip)=>{const f=who==='윤'?'yun':'hong';return `<div class="pic port ${flip?'flip':''}"><img src="img/${f}_${face}.webp" alt="${who}" onerror="this.src='img/${f}_base.webp'"></div>`};
 /* 그림 컷: 먼저 만든 웹툰 컷(img/toon/…)을 찾고, 없으면 지금 있는 컷으로 대신 */
@@ -368,7 +370,7 @@ window.openToon=function(id,wo){after.hidden=true;
   H.push(ln(`<small>소원길</small><div class="br lt">${esc(p.title)}</div>`,'in'));
   /* 0. 1화에만: 고민 많은 나 → 윤 등장 (예전 결과 화면의 웹툰 1화 6컷을 여기로 옮김) */
   if(epNo()===1){
-    H.push(sc(`${photo(meCut(w))}${bb('나',MONO[tag]||MONO[w]||'요즘 왜 이렇게<br>마음이 무겁지…','right:6%;top:18%;--w:168px')}`));
+    H.push(sc(`${photo(meCut(w,sub))}${bb('나',MONO[tag]||MONO[w]||'요즘 왜 이렇게<br>마음이 무겁지…','right:6%;top:18%;--w:168px')}`));
     H.push(ln(`<div class="nr">한숨이 길어지던 저녁,<br>누군가 말을 걸어왔다.</div>`));
     H.push(sc(`${photo('yun')}${bb('윤','네 기운,<br>내가 읽어 줄까?','left:6%;top:14%;--w:140px')}`,'--gx:30%;--gy:55%'));
     H.push(ln(`<div class="nr">지관 도령 윤이 책을 펼쳤다.</div>`));
