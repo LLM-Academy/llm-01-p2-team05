@@ -269,14 +269,18 @@ function scene(kind,el,opt){opt=opt||{};const [s0,s1,s2]=SKY[el]||SKY.水,id='g'
   return `<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="${id}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${s0}"/><stop offset=".75" stop-color="${s1}"/></linearGradient><radialGradient id="${id}r"><stop offset="0" stop-color="${ELC[el]}" stop-opacity=".8"/><stop offset="1" stop-color="${ELC[el]}" stop-opacity="0"/></radialGradient></defs><rect width="400" height="300" fill="url(#${id}s)"/>${stars}<circle cx="${opt.moonx||330}" cy="52" r="20" fill="#f6ecd0" opacity=".9"/>${hills}${glow}${fg}${fig}${orbs}</svg>`}
 
 /* ---- 장면 조립 도우미 ---- */
-const CUT={me:['cut1_morning.jpg','30%'],me_m:['cut1_morning_m.jpg','30%'],me_job:['cut1_job.jpg','30%'],me_job_m:['cut1_job_m.jpg','30%'],me_health:['cut1_health.jpg','35%'],me_health_m:['cut1_health_m.jpg','35%'],me_study_m:['cut1_study_m.jpg','35%'],me_people_m:['cut1_people_m.jpg','35%'],map:['cut3_map.jpg','40%'],place:['cut4_place.jpg','74%'],yun:['cut2_yun.jpg','22%'],pray:['cut5_pray.jpg','24%'],end:['cut6_end.jpg','50%'],yun_m:['cut2_yun_m.jpg','30%'],pray_m:['cut5_pray_m.jpg','24%'],end_m:['cut6_end_m.jpg','50%']};
+const CUT={me:['cut1_morning.jpg','30%'],me_m:['cut1_morning_m.jpg','30%'],me_job_move:['cut1_job.jpg','30%'],me_health:['cut1_health.jpg','35%'],
+ me_study_m:['cut1_study_m.jpg','35%'],me_health_m:['cut1_health_m.jpg','35%'],me_people_m:['cut1_people_m.jpg','35%'],me_money_m:['cut1_money_m.jpg','40%'],me_love_m:['cut1_love_m.jpg','40%'],me_calm_m:['cut1_calm_m.jpg','40%'],
+ me_job_jobseek_m:['cut1_job_jobseek_m.jpg','40%'],me_job_move_m:['cut1_job_move_m.jpg','40%'],me_love_dating_m:['cut1_love_dating_m.jpg','40%'],me_love_reunion_m:['cut1_love_reunion_m.jpg','40%'],me_love_breakup_m:['cut1_love_breakup_m.jpg','40%'],
+ me_people_family_m:['cut1_people_family_m.jpg','40%'],me_people_friend_m:['cut1_people_friend_m.jpg','40%'],me_people_coworker_m:['cut1_people_coworker_m.jpg','40%'],
+ me_calm_burnout_m:['cut1_calm_burnout_m.jpg','40%'],me_calm_lonely_m:['cut1_calm_lonely_m.jpg','40%'],me_calm_now_m:['cut1_calm_now_m.jpg','40%'],me_calm_future_m:['cut1_calm_future_m.jpg','40%'],map:['cut3_map.jpg','40%'],place:['cut4_place.jpg','74%'],yun:['cut2_yun.jpg','22%'],pray:['cut5_pray.jpg','24%'],end:['cut6_end.jpg','50%'],yun_m:['cut2_yun_m.jpg','30%'],pray_m:['cut5_pray_m.jpg','24%'],end_m:['cut6_end_m.jpg','50%']};
 // 첫 컷 '고민 많은 나': 고민·성별에 맞는 그림이 있으면 그걸, 없으면 기본 그림(cut1_morning)
-const ME_W={직장:'job',학업:'study',관계:'people',건강:'health'};
-// 그림이 특정 세부 고민에만 맞으면 그때만 (예: 퇴근 전 빈 회의실 = 직장 > 이직 전용). 그 밖에는 기본 그림
-const ME_ONLY={직장:['이직']};
-// 세부 고민에 따로 쓰는 그림 (예: 직장 > 취업 = 도서관에서 다시 보는 문제)
-const ME_SUB={취업:'study'};
-const meCut=(w,sub)=>{const o=ME_SUB[sub],s=o||ME_W[w];if(!s||(!o&&ME_ONLY[w]&&!ME_ONLY[w].includes(sub)))return 'me';const m=typeof state!=='undefined'&&state.gender==='남';return CUT['me_'+s+(m?'_m':'')]?'me_'+s:'me'};
+// 세부 고민 그림(me_고민_세부) → 고민 그림(me_고민) → 기본 그림 순서로 찾음. 남자는 _m 그림만, 여자는 _m 없는 그림만 씀
+// 예: 직장 그림은 세부 고민(취업·이직)에만 있어서 '직장'만 고르면 기본 그림
+const ME_W={직장:'job',학업:'study',금전:'money',애정:'love',관계:'people',불안:'calm',건강:'health'};
+const ME_S={취업:'jobseek',이직:'move',연애:'dating',재회:'reunion',이별:'breakup',가족:'family',친구:'friend',동료:'coworker',번아웃:'burnout',외로움:'lonely',현재:'now',미래:'future'};
+const meCut=(w,sub)=>{const s=ME_W[w];if(!s)return 'me';const m=typeof state!=='undefined'&&state.gender==='남',has=k=>!!CUT[k+(m?'_m':'')];
+ return [ME_S[sub]&&'me_'+s+'_'+ME_S[sub],'me_'+s].filter(Boolean).find(has)||'me'};
 const photo=(k,cls)=>{if(typeof state!=='undefined'&&state.gender==='남'&&CUT[k+'_m'])k+='_m';return `<div class="pic ${cls||''}"><img class="ph" src="img/${CUT[k][0]}" style="object-position:${CUT[k][1]} 50%" alt="" loading="lazy"></div>`};
 const port=(who,face,flip)=>{const f=who==='윤'?'yun':'hong';return `<div class="pic port ${flip?'flip':''}"><img src="img/${f}_${face}.webp" alt="${who}" onerror="this.src='img/${f}_base.webp'"></div>`};
 /* 그림 컷: 먼저 만든 웹툰 컷(img/toon/…)을 찾고, 없으면 지금 있는 컷으로 대신 */
