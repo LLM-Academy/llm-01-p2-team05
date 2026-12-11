@@ -375,7 +375,7 @@ window.openToon=function(id,wo){after.hidden=true;
   const bars=['木','火','土','金','水'].map(e=>{const n=(m.cnt||{})[e]||0;return `<div class="${n===0||e===need?'empty':''}" data-e="${e}" data-n="${n}" data-mx="${mx}"><span class="ill" style="--k:${(n/mx).toFixed(2)}">${ELSVG[e]}</span><b>${ELNAME[e]}</b><small>${n}</small></div>`}).join('');
   const yeok=m.sal.includes('역마');
   const H=[];
-  H.push(ln(`<small>소원길</small><div class="br lt">${esc(p.title)}</div>`,'in'));
+  H.push(ln(`<small>소원길 · ${esc(p.region||'')}</small><div class="br lt">${esc(p.title)}</div>`,'in'));
   /* 0. 1화에만: 고민 많은 나 → 윤 등장 (예전 결과 화면의 웹툰 1화 6컷을 여기로 옮김) */
   if(epNo()===1){
     H.push(sc(`${photo(meCut(w,sub))}${bb('나',MONO[tag]||MONO[w]||'요즘 왜 이렇게<br>마음이 무겁지…','right:6%;top:18%;--w:168px')}`));
@@ -418,6 +418,13 @@ window.openToon=function(id,wo){after.hidden=true;
   H.push(sc(`${photo('pray')}${bb('나','부디 이번엔…','right:6%;top:10%;--w:120px')}<div class="palm" id="toon-palm" onclick="toonPalm()"><svg viewBox="0 0 64 64" fill="none" stroke="#f2c98a" stroke-width="2.5" stroke-linecap="round"><path d="M20 36V16a3 3 0 0 1 6 0v14M26 14V10a3 3 0 0 1 6 0v18M32 12a3 3 0 0 1 6 0v18M38 16a3 3 0 0 1 6 0v22c0 10-6 18-15 18s-14-6-17-12l-4-8a3 3 0 0 1 5-3l5 7"/></svg><div class="orbs">${Array.from({length:10},(_,i)=>`<i style="left:${30+i*7}%;top:60%;--dx:${(i-5)*9}px;animation-delay:${i*.08}s"></i>`).join('')}</div></div>`,'--gx:40%;--gy:70%'));
   H.push(ln(`<div class="bars5" id="toon-bars" style="margin-top:6px">${bars}</div>`));
   H.push(ln(`<div class="nr" id="toon-palm-msg" style="font-size:14px;color:#c9bfa6">손바닥을 누르면 기운을 받아요</div>`));
+  /* 6-1. 기운 부스터 밥상: 빈 기운에 맞는 음식 + 이 명당 근처 가게 (명당_주변.js) */
+  const OF=(window.OH_FOOD||{})[need],AR=(window.AROUND||{})[p.id]||{},BE=window.boostEat?window.boostEat(p,need):null;
+  if(OF&&BE&&BE.e){
+    const where=BE.dj?'대전 안에서라면':'이 근처라면';
+    H.push(ln(`<div class="nr">범이가 배를 문질렀다.<br>"기운 받았으면 밥도 먹어야지!"</div>`));
+    H.push(ln(`<div class="boost"><div class="bt">${ELNAME[need]} 기운 부스터 밥상</div><p>${esc(OF.say)}. <b>${esc(OF.taste)}</b>·<b>${esc(OF.color)}</b> 음식이 좋아.</p><p>${where} <b>${esc(BE.e.n)}</b>에서 <b>${esc(BE.e.m)}</b> 어때?${BE.other?`<br><span class="bo">${ELNAME[need]} 기운 음식은 아니어도 ${BE.e.k?'명당 바로 근처에서 사람들이 자주 찾는 집이야':'이 동네 대표 먹거리야'}.</span>`:''}</p></div>`));
+  }
   /* 7. 가서 해 볼 것 */
   const steps=(flow.steps||[]).map(s=>`<li>${esc(s)}</li>`).join('');
   H.push(ln(`<div class="br lt">${esc(you())}의 오늘 처방</div>`));
@@ -426,11 +433,14 @@ window.openToon=function(id,wo){after.hidden=true;
    <div class="row2"><b>챙길 색</b><span><span class="sw" style="background:${cc}"></span>${esc(cn)} 소품 하나</span></div>
    ${steps?`<div class="row2"><b>가서 해 볼 것</b><ol>${steps}</ol></div>`:''}
    ${p.food?`<div class="row2"><b>근처에서 먹기</b><span>${esc(p.food)}</span></div>`:''}
+   ${AR.shop?`<div class="row2"><b>주변 상권</b><span>${esc(AR.shop)}</span></div>`:''}
+   ${(AR.spots||[]).length?`<div class="row2"><b>같이 가볼 곳</b><span>${AR.spots.map(esc).join(' · ')}</span></div>`:''}
    <div class="row2"><b>진짜 이야기</b><span>${esc(p.fs||p.fact||'')}</span></div>
    <div class="row2"><b>관람 주의</b><span style="color:#b9ad95">${esc(p.care||'보호수·종교시설은 관람 예절을 지켜 주세요.')}</span></div></div>`);
   /* 8. 마무리 */
   H.push(sc(`${photo('end','sq')}${bb('범이','오늘 기운,<br>충전 완료!','right:6%;top:12%;--w:130px')}`,'--gx:50%;--gy:55%'));
   H.push(`<div class="tend"><button class="go" onclick="toonNext()">다음 추천 장소 볼래</button><button onclick="toonInfo()">장소 정보 자세히 보기</button></div><p class="tnote">전해지는 이야기와 사주 풀이는 재미와 참고를 위한 거예요.</p>`);
+  if(!document.getElementById('boost-css')){const st=document.createElement('style');st.id='boost-css';st.textContent='#toon .boost{margin:0 auto;max-width:440px;padding:18px 20px;border-radius:14px;background:#1f1a14;border:1px solid #6b5636;color:#eadfc8;font-size:15px;line-height:1.7;text-align:left}#toon .boost .bt{font-weight:700;color:#f2c98a;margin-bottom:6px;font-size:16px}#toon .boost p{margin:6px 0}#toon .boost b{color:#f6dcae}#toon .boost .bo{color:#b9ad95;font-size:13px}';document.head.appendChild(st)}
   const strip=document.getElementById('toon-strip');strip.innerHTML=H.join('');
   root.classList.add('on');root.scrollTop=0;document.body.style.overflow='hidden';try{fitBubbles(root)}catch(e){}
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{root,threshold:.3});
