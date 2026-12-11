@@ -137,10 +137,13 @@
     let s = null;
     try { s = JSON.parse(sessionStorage.getItem(KEY) || 'null'); sessionStorage.removeItem(KEY); } catch(e) {}
     const st = getState();
-    if(!s || Date.now() - s.t > FRESH || (st && st.result)) return; // 기록이 없거나 오래됐거나, 화면이 그대로 살아 있으면 할 일 없음
-    restore(s);
+    // index.html <head> 가 미리 숨겨 둔 표지는, 돌아가기를 마친 뒤(또는 할 일이 없을 때) 숨김 표시를 풂
+    const done = () => document.documentElement.classList.remove('map-return');
+    if(!s || Date.now() - s.t > FRESH || (st && st.result)){ done(); return; } // 기록이 없거나 오래됐거나, 화면이 그대로 살아 있으면 할 일 없음
+    try { restore(s); } finally { done(); }
   }
-  if(document.readyState === 'complete') onReturn(); else addEventListener('load', onReturn);
+  // 그림을 다 받을 때까지 기다리지 않고, 화면 구조가 준비되자마자(모든 스크립트 실행 뒤) 돌아가기
+  if(document.readyState !== 'loading') onReturn(); else document.addEventListener('DOMContentLoaded', onReturn);
   // '뒤로 가기'로 페이지가 그대로 돌아온 경우(화면이 살아 있음)엔 기록만 지우기
   addEventListener('pageshow', e => { if(e.persisted){ try { sessionStorage.removeItem(KEY); } catch(_) {} } });
 })();
