@@ -60,7 +60,26 @@ function readPhotos() {
   return { f, s, a, b, data: JSON.parse(s.slice(a, b + 1)) };
 }
 
-/* ---------- TourAPI 호출 ---------- */
+/* ---------- TourAPI 호출 ----------
+   주의: _type=json을 보내도 XML로 응답하는 경우가 있어서 둘 다 처리해요.
+   (2026-12-11 실제 호출에서 XML이 돌아오는 걸 확인했음) */
+const TAGS = ['title', 'addr1', 'mapx', 'mapy', 'firstimage', 'contentid'];
+
+function parseXmlItems(xml) {
+  const out = [];
+  const blocks = xml.match(/<item>[\s\S]*?<\/item>/g) || [];
+  for (const b of blocks) {
+    const o = {};
+    for (const t of TAGS) {
+      const m = b.match(new RegExp(`<${t}>([\\s\\S]*?)</${t}>`));
+      // CDATA로 감싸져 오는 경우도 있음
+      o[t] = m ? m[1].replace(/^<!\[CDATA\[|\]\]>$/g, '').trim() : '';
+    }
+    out.push(o);
+  }
+  return out;
+}
+
 async function search(keyword) {
   const q = new URLSearchParams({
     serviceKey: KEY, MobileOS: 'ETC', MobileApp: 'sowongil',
@@ -70,10 +89,41 @@ async function search(keyword) {
   });
   const r = await fetch(`${API}/searchKeyword2?${q}`);
   if (!r.ok) throw new Error('HTTP ' + r.status);
-  const j = await r.json();
-  const items = j?.response?.body?.items?.item;
-  if (!items) return [];
-  return Array.isArray(items) ? items : [items];
+  const text = await r.text();
+
+  if (text.trim().startsWith('{')) {          // JSON으로 온 경우
+    const j = JSON.parse(text);
+    const code = j?.response?.header?.resultCode;
+    if (code && code !== '0000') throw new Error(`API ${code}: ${j.response.header.resultMsg}`);
+    const items = j?.response?.body?.items?.item;
+    if (!items) return [];
+    return Array.isArray(items) ? items : [items];
+  }
+  // XML로 온 경우
+  const code = (text.match(/<resultCode>([\s\S]*?)<\/resultCode>/) || [])[1];
+  if (code && code.replace(/<!\[CDATA\[|\]\]>/g, '').trim() !== '0000') {
+    const msg = (text.match(/<resultMsg>([\s\S]*?)<\/resultMsg>/) || [])[1] || '';
+    throw new Error(`API ${code}: ${msg}`);
+  }
+  return parseXmlItems(text);
+}
+
+/* 검색어 후보: 전체 이름 → 지역 접두어를 뗀 이름.
+   '예산 덕산온천'보다 '덕산온천'이 더 잘 잡혀요. */
+function keywords(place) {
+  const base = String(place.name).replace(/\s*\(.*?\)\s*/g, ' ').trim();
+  const list = [base];
+  const parts = base.split(/\s+/);
+  if (parts.length > 1) list.push(parts.slice(1).join(' '));   // 앞 지역명 제거
+  if (parts.length > 2) list.push(parts.slice(-1)[0]);         // 마지막 낱말만
+  return [...new Set(list)];
+}
+
+/* 기존 좌표에서 너무 멀면 다른 장소일 가능성이 커요 */
+function km(aLat, aLon, bLat, bLon) {
+  const rad = x => x * Math.PI / 180;
+  const dx = rad(bLon - aLon) * Math.cos(rad(aLat)), dy = rad(bLat - aLat);
+  return 6371 * Math.hypot(dx, dy);
 }
 
 // 지역이 맞고 이름이 가장 비슷한 후보 고르기
@@ -124,9 +174,25 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     if (!needPhoto && !needCoord) { report.건너뜀.push({ id: p.id, name: p.name, 이유: '사진·좌표 모두 확인됨' }); continue; }
 
     try {
-      const best = pickBest(await search(String(p.name).replace(/\s*\(.*?\)\s*/g, ' ').trim()), p);
-      if (!best) { report.실패.push({ id: p.id, name: p.name, 이유: '이름이 맞는 후보 없음' }); await sleep(250); continue; }
+      // 검색어를 바꿔 가며 시도
+      let best = null;
+      for (const kw of keywords(p)) {
+        best = pickBest(await search(kw), p);
+        if (best) break;
+        await sleep(250);
+      }
+      if (!best) { report.실패.push({ id: p.id, name: p.name, 이유: 'TourAPI에 없거나 이름이 맞는 후보 없음' }); await sleep(250); continue; }
       const it = best.it;
+
+      // 기존 좌표에서 15km 넘게 떨어지면 다른 장소로 보고 건너뜀
+      if (it.mapy && it.mapx && p.lat && p.lon) {
+        const d = km(p.lat, p.lon, +it.mapy, +it.mapx);
+        if (d > 15) {
+          report.실패.push({ id: p.id, name: p.name, matchedName: it.title,
+            이유: `기존 좌표에서 ${d.toFixed(1)}km 떨어져 있어 다른 장소로 판단` });
+          await sleep(250); continue;
+        }
+      }
 
       if (needCoord && it.mapy && it.mapx) {
         const lat = +(+it.mapy).toFixed(6), lon = +(+it.mapx).toFixed(6);
