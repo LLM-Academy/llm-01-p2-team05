@@ -354,7 +354,7 @@ window.openToon=function(id,wo){after.hidden=true;
   const pl=short.startsWith(p.region)?short:p.region+' '+short;
   const [cn,cc]=COLOR[need]||['',''];const flow=FLOW[w]||{};
   const empty=(m.cnt&&m.cnt[need]===0)?'하나도 없어':'거의 없어';
-  document.getElementById('toon-ep').textContent=`${epNo()}화 · ${short}`;
+  document.getElementById('toon-ep').textContent=short;
   root.style.setProperty('--elc',ELC[el]);
   const say0=sentences(p.say),say=say0.map(narr);
   const pil=['hour','day','month','year'].filter(k=>m.P[k]).map(k=>`<div>${({year:'해',month:'달',day:'날',hour:'시'})[k]}<i class="el-${SEL[m.P[k].stem]} ${k==='day'?'dm':''}" data-t="${m.P[k].stem}">${m.P[k].stem}</i><i class="el-${SEL[m.P[k].branch]}" data-t="${m.P[k].branch}">${m.P[k].branch}</i></div>`).join('');
@@ -362,7 +362,7 @@ window.openToon=function(id,wo){after.hidden=true;
   const bars=['木','火','土','金','水'].map(e=>{const n=(m.cnt||{})[e]||0;return `<div class="${n===0||e===need?'empty':''}" data-e="${e}" data-n="${n}" data-mx="${mx}"><span class="ill" style="--k:${(n/mx).toFixed(2)}">${ELSVG[e]}</span><b>${ELNAME[e]}</b><small>${n}</small></div>`}).join('');
   const yeok=m.sal.includes('역마');
   const H=[];
-  H.push(ln(`<small>소원길 · ${epNo()}화</small><div class="br lt">${esc(p.title)}</div>`,'in'));
+  H.push(ln(`<small>소원길</small><div class="br lt">${esc(p.title)}</div>`,'in'));
   /* 0. 1화에만: 고민 많은 나 → 윤 등장 (예전 결과 화면의 웹툰 1화 6컷을 여기로 옮김) */
   if(epNo()===1){
     H.push(sc(`${photo(state.gender==='남'?'me_m':'me')}${bb('나',MONO[tag]||MONO[w]||'요즘 왜 이렇게<br>마음이 무겁지…','right:6%;top:18%;--w:168px')}`));
