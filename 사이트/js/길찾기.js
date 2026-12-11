@@ -32,6 +32,11 @@
     return `https://map.naver.com/p/search/${encodeURIComponent(placeName(p))}`;
   }
 
+  // 지도는 같은 탭에서 열기 → 지도 화면에서 브라우저 '뒤로 가기'로 소원길(보던 화면)로 돌아올 수 있어요.
+  // 소원길이 다른 페이지 안(iframe, 예: 아티팩트)에 들어가 있으면 같은 탭으로 열 때 지도가 깨지므로 그때만 새 탭.
+  const inFrame = (() => { try { return window.self !== window.top; } catch(e) { return true; } })();
+  const TGT = () => inFrame ? 'target="_blank" ' : '';
+
   const esc = t => String(t==null?'':t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
   /* 명당 상세 시트용 (버튼 두 개) */
@@ -39,9 +44,9 @@
     if(!p || p.lat==null || p.lon==null) return '';
     const label = fine(p) ? '길찾기' : '지도에서 보기';
     return `<div class="ps-go">
-      <a class="go-btn kakao" data-pid="${esc(p.id)}" href="${esc(kakaoURL(p))}" target="_blank" rel="noopener noreferrer">
+      <a class="go-btn kakao" data-pid="${esc(p.id)}" href="${esc(kakaoURL(p))}" ${TGT()}rel="noopener noreferrer">
         <span aria-hidden="true">📍</span> 카카오맵 ${label}</a>
-      <a class="go-btn naver" data-pid="${esc(p.id)}" href="${esc(naverURL(p))}" target="_blank" rel="noopener noreferrer">
+      <a class="go-btn naver" data-pid="${esc(p.id)}" href="${esc(naverURL(p))}" ${TGT()}rel="noopener noreferrer">
         <span aria-hidden="true">🗺️</span> 네이버 지도</a>
     </div>`;
   }
@@ -49,7 +54,7 @@
   /* 추천 카드용 (작은 링크 하나) */
   function goLink(p){
     if(!p || p.lat==null || p.lon==null) return '';
-    return `<a class="go-mini" data-pid="${esc(p.id)}" href="${esc(kakaoURL(p))}" target="_blank" rel="noopener noreferrer"
+    return `<a class="go-mini" data-pid="${esc(p.id)}" href="${esc(kakaoURL(p))}" ${TGT()}rel="noopener noreferrer"
       onclick="event.stopPropagation()">📍 ${fine(p)?'길찾기':'지도'}</a>`;
   }
 
