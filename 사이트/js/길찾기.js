@@ -72,32 +72,23 @@
     padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700;text-decoration:none;
     color:#191600;background:#FEE500;vertical-align:middle;white-space:nowrap}
   .go-mini:hover{background:#ffef3d}
-  @media (max-width:420px){.ps-go{flex-direction:column}}
-  #map-back{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:270;
-    display:none;align-items:center;gap:8px;max-width:calc(100% - 32px);padding:4px 4px 4px 16px;border-radius:999px;
-    background:rgba(8,11,20,.92);border:1.5px solid #e0b272;box-shadow:0 8px 24px rgba(0,0,0,.55);color:#f3e3bf;font-size:14.5px}
-  #map-back.on{display:flex}
-  #map-back .mb-go{border:0;background:none;color:#f3e3bf;font:inherit;font-weight:800;cursor:pointer;padding:8px 0;
-    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  #map-back .mb-go b{color:#e0b272}
-  #map-back .mb-x{flex:none;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:#cfc3a6;font-size:18px;cursor:pointer}`;
+  @media (max-width:420px){.ps-go{flex-direction:column}}`;
   (document.head || document.documentElement).appendChild(css);
 
-  /* ===== 지도 앱에 다녀온 뒤 '지도 누르기 전 화면'으로 돌아가기 =====
-     카카오맵·네이버 지도 화면 안에는 버튼을 넣을 수 없어서(다른 사이트), 소원길 쪽에 돌아가기 버튼을 띄워요.
-     - 지도 버튼을 누를 때 그때 화면(명당 상세 시트 / 전체 리포트 위치)을 기억해 둠
-     - 돌아와서 버튼을 누르면 그 화면을 다시 열어 줌
-     - 휴대폰에서 같은 창으로 지도가 열려 소원길이 새로 열렸다면, 입력했던 사주·고민으로 결과를 다시 만든 뒤 그 화면을 열어 줌 */
-  const KEY = 'sowon_map_back';
-  // index.html 의 전역(const state, P) 읽기 — 스크립트끼리 같은 전역 범위를 써서 이름으로 바로 읽을 수 있어요
+  /* ===== 지도에서 '뒤로 가기'로 돌아오면 지도 누르기 전 화면으로 바로 =====
+     카카오맵·네이버 지도 안에는 버튼을 넣을 수 없어서(다른 사이트), 소원길이 다시 열릴 때 스스로 그 화면을 열어요.
+     - 지도 버튼을 누르는 순간: 그때 화면(명당 상세·스크롤 위치 / 리포트 위치)과 입력값을 이 창에만 기억(sessionStorage, 30분)
+     - 지도가 같은 창으로 열렸다가 '뒤로 가기'로 돌아와 소원길이 처음부터 다시 열리면:
+       표지를 건너뛰고, 입력했던 사주·성별·고민으로 결과를 다시 만든 뒤 그 화면을 바로 엶 (이야기 장면은 건너뜀)
+     - 지도가 새 창으로 열렸다면 원래 창은 그대로라 따로 할 일 없음 */
+  const KEY = 'sowon_map_back', FRESH = 30 * 60 * 1000;
+  // index.html 의 전역(const state) 읽기 — 스크립트끼리 같은 전역 범위를 써서 이름으로 바로 읽을 수 있어요
   const getState = () => (typeof state !== 'undefined' ? state : null);
-  const getP = () => (typeof P !== 'undefined' ? P : null);
-  let snap = null;
+  const $ = id => document.getElementById(id);
 
   function take(pid){
-    const st = getState() || {}, sheet = document.getElementById('sheet');
-    const $ = id => document.getElementById(id);
-    snap = {
+    const st = getState() || {}, sheet = $('sheet');
+    const snap = {
       pid: +pid, t: Date.now(), hash: location.hash || '#home', y: window.scrollY,
       sheet: !!(sheet && sheet.classList.contains('on')), sheetY: sheet ? sheet.scrollTop : 0,
       birth: $('birth') && $('birth').value, hu: !!($('hourUnknown') && $('hourUnknown').checked),
@@ -105,38 +96,11 @@
       wishes: st.wishes ? [...st.wishes] : [], subs: st.subs || {}
     };
     try { sessionStorage.setItem(KEY, JSON.stringify(snap)); } catch(e) {}
-    show();
   }
 
-  function placeLabel(){
-    const PL = getP(), p = PL && snap && PL[snap.pid];
-    return p ? (window.mapGo.placeName(p)) : '';
-  }
-
-  function show(){
-    let el = document.getElementById('map-back');
-    if(!el){
-      el = document.createElement('div'); el.id = 'map-back'; el.setAttribute('role','region'); el.setAttribute('aria-label','지도 보기 전 화면으로 돌아가기');
-      el.innerHTML = '<button type="button" class="mb-go"></button><button type="button" class="mb-x" aria-label="닫기">×</button>';
-      el.querySelector('.mb-go').onclick = back;
-      el.querySelector('.mb-x').onclick = hide;
-      document.body.appendChild(el);
-    }
-    const nm = placeLabel();
-    el.querySelector('.mb-go').innerHTML = `← 지도 보기 전 화면으로${nm ? ` · <b>${esc(nm)}</b>` : ''}`;
-    el.classList.add('on');
-  }
-
-  function hide(){
-    const el = document.getElementById('map-back'); if(el) el.classList.remove('on');
-    snap = null; try { sessionStorage.removeItem(KEY); } catch(e) {}
-  }
-
-  // 소원길이 새로 열린 경우: 입력했던 사주·고민으로 결과를 다시 만들기
+  // 입력했던 사주·고민으로 결과를 다시 만들기 (이야기·추천 대화는 바로 닫음)
   function rebuild(s){
     const st = getState(); if(!st || st.result || !s.birth || !s.wishes.length) return;
-    const $ = id => document.getElementById(id);
-    try { if(typeof endPrologue === 'function') endPrologue(); } catch(e) {}
     $('birth').value = s.birth; $('hourUnknown').checked = s.hu; $('hour').disabled = s.hu; if(!s.hu) $('hour').selectedIndex = s.hi;
     st.gender = s.gender; st.name = s.name; st.wishes = new Set(s.wishes); st.subs = s.subs || {};
     submitSaju();
@@ -144,19 +108,17 @@
     try { closeGuide(); } catch(e) {}
   }
 
-  function back(){
-    const s = snap; if(!s){ hide(); return; }
+  function restore(s){
+    // 표지가 잠깐이라도 보이지 않게 바로 걷기
+    const it = $('intro'); if(it){ it.classList.add('off'); it.style.display = 'none'; }
+    try { localStorage.setItem('mdm_seenPrologue', '1'); } catch(e) {}
     try { rebuild(s); } catch(e) {}
-    // 표지(intro)가 덮고 있으면 걷기
-    const it = document.getElementById('intro');
-    if(it && it.style.display !== 'none' && !it.classList.contains('off')) { try { endPrologue(); } catch(e) {} }
     try { closeToon(); } catch(e) {}
     const goTo = () => {
-      if(s.sheet){ openPlace(s.pid); const sh = document.getElementById('sheet'); if(sh) sh.scrollTop = s.sheetY || 0; }
+      if(s.sheet){ openPlace(s.pid); const sh = $('sheet'); if(sh) sh.scrollTop = s.sheetY || 0; }
       else window.scrollTo(0, s.y || 0);
     };
-    if((location.hash || '#home') !== s.hash){ location.hash = s.hash; setTimeout(goTo, 60); } else goTo();
-    hide();
+    if((location.hash || '#home') !== s.hash){ location.hash = s.hash; setTimeout(goTo, 60); } else setTimeout(goTo, 0);
   }
 
   // 지도 버튼을 누르는 순간 기억
@@ -165,13 +127,15 @@
     if(a) take(a.dataset.pid);
   }, true);
 
-  // 새로 열린 소원길에 기억해 둔 화면이 있으면(3시간 안) 버튼을 다시 띄움
-  addEventListener('load', () => {
-    try {
-      const s = JSON.parse(sessionStorage.getItem(KEY) || 'null');
-      if(s && Date.now() - s.t < 3 * 3600 * 1000){ snap = s; show(); } else sessionStorage.removeItem(KEY);
-    } catch(e) {}
-  });
-  // 뒤로 가기로 페이지가 그대로 돌아온 경우에도 버튼이 보이게
-  addEventListener('pageshow', e => { if(e.persisted && snap) show(); });
+  // 소원길이 처음부터 다시 열렸을 때, 방금(30분 안) 지도로 나갔던 기록이 있으면 그 화면으로
+  function onReturn(){
+    let s = null;
+    try { s = JSON.parse(sessionStorage.getItem(KEY) || 'null'); sessionStorage.removeItem(KEY); } catch(e) {}
+    const st = getState();
+    if(!s || Date.now() - s.t > FRESH || (st && st.result)) return; // 기록이 없거나 오래됐거나, 화면이 그대로 살아 있으면 할 일 없음
+    restore(s);
+  }
+  if(document.readyState === 'complete') onReturn(); else addEventListener('load', onReturn);
+  // '뒤로 가기'로 페이지가 그대로 돌아온 경우(화면이 살아 있음)엔 기록만 지우기
+  addEventListener('pageshow', e => { if(e.persisted){ try { sessionStorage.removeItem(KEY); } catch(_) {} } });
 })();
