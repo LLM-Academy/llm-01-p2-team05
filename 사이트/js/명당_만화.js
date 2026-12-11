@@ -274,7 +274,9 @@ const CUT={me:['cut1_morning.jpg','30%'],me_m:['cut1_morning_m.jpg','30%'],me_jo
 const ME_W={직장:'job',학업:'study',관계:'people',건강:'health'};
 // 그림이 특정 세부 고민에만 맞으면 그때만 (예: 퇴근 전 빈 회의실 = 직장 > 이직 전용). 그 밖에는 기본 그림
 const ME_ONLY={직장:['이직']};
-const meCut=(w,sub)=>{const s=ME_W[w];if(!s||(ME_ONLY[w]&&!ME_ONLY[w].includes(sub)))return 'me';const m=typeof state!=='undefined'&&state.gender==='남';return CUT['me_'+s+(m?'_m':'')]?'me_'+s:'me'};
+// 세부 고민에 따로 쓰는 그림 (예: 직장 > 취업 = 도서관에서 다시 보는 문제)
+const ME_SUB={취업:'study'};
+const meCut=(w,sub)=>{const o=ME_SUB[sub],s=o||ME_W[w];if(!s||(!o&&ME_ONLY[w]&&!ME_ONLY[w].includes(sub)))return 'me';const m=typeof state!=='undefined'&&state.gender==='남';return CUT['me_'+s+(m?'_m':'')]?'me_'+s:'me'};
 const photo=(k,cls)=>{if(typeof state!=='undefined'&&state.gender==='남'&&CUT[k+'_m'])k+='_m';return `<div class="pic ${cls||''}"><img class="ph" src="img/${CUT[k][0]}" style="object-position:${CUT[k][1]} 50%" alt="" loading="lazy"></div>`};
 const port=(who,face,flip)=>{const f=who==='윤'?'yun':'hong';return `<div class="pic port ${flip?'flip':''}"><img src="img/${f}_${face}.webp" alt="${who}" onerror="this.src='img/${f}_base.webp'"></div>`};
 /* 그림 컷: 먼저 만든 웹툰 컷(img/toon/…)을 찾고, 없으면 지금 있는 컷으로 대신 */
