@@ -595,6 +595,9 @@ mark{background:linear-gradient(transparent 56%,rgba(190,140,70,.34) 56%,rgba(19
 .keyhint.on{display:block}
 @media (hover:none){.keyhint{display:none!important}}
 </style>
+<!-- 지도(카카오·네이버)에서 뒤로 가기로 돌아올 때 표지가 잠깐 보이지 않게, 그려지기 전에 표지를 숨김 (js/길찾기.js 와 짝) -->
+<style>.map-return #intro{display:none!important}</style>
+<script>try{var _mb=JSON.parse(sessionStorage.getItem('sowon_map_back')||'null');if(_mb&&Date.now()-_mb.t<1800000)document.documentElement.classList.add('map-return')}catch(e){}</script>
 </head>
 <body>
 <div class="pageglow" aria-hidden="true"><div class="pg-fog"></div><div class="pg-flies" id="pgflies"></div></div>
