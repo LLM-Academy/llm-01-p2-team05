@@ -855,6 +855,7 @@ function openPlace(id,why){const p=P[id];const myW=state.result?state.result.wis
    <figure class="ps-hero">${hero}</figure>
    <div class="ps-head"><b class="ps-seal e-${p.el}" aria-label="${ELNAME[p.el]} 기운">${p.el}</b><div><div class="ps-reg">${p.region} · ${ELNAME[p.el]} 기운</div><h1 class="ps-name">${p.name}</h1></div></div>
    <div class="ps-chips">${p.wish.map(w=>`<span class="${myW.includes(w)?'on':''}">${w}</span>`).join('')}</div>
+   ${window.mapGo?window.mapGo.goBox(p):''}
    <p class="ps-title">“${p.title}”</p>
    ${why?`<div class="ps-why">추천 이유 · ${why}</div>`:''}
    <section class="ps-card"><h3>전해지는 이야기</h3><p>${p.say}</p>${mid?`<small>※ 지역에서 전해지는 이야기예요. 자세한 내용은 출처마다 조금씩 달라요.</small>`:''}</section>
@@ -942,7 +943,7 @@ function renderResult(){const r=state.result,[cn,cc]=COLOR[r.need];
     :`<li class="muted">일간 ${S.dayMaster} × 오늘 일진 ${tj.stem+tj.branch} 조합의 문구는 아직 생성 전이에요.</li>`;
   const FL=FLOW[r.wishes[0]];document.getElementById('r-course').innerHTML=FL?`<p style="margin:0 0 10px">${FL.intro}</p><ol style="margin:0;padding-left:20px">${FL.steps.map(t=>`<li>${t}</li>`).join('')}</ol>`:'';document.getElementById('r-course-wrap').hidden=!FL;
   document.getElementById('r-places').innerHTML=r.top.map((t,i)=>{const p=t.p;const why=[p.el===r.need?`채울 기운 ${p.el}`:null,t.wm.length?`고민 '${t.wm.map(w=>state.subs[w]?w+'·'+state.subs[w]:w).join(', ')}'`:null].filter(Boolean).join(' + ')||'피할 기운과 겹치지 않는 곳';
-    return `<div class="card pcard"><div class="row"><span class="rank grow">추천 ${i+1}</span><span class="el ${p.el}">${p.el}</span></div><h3>${p.name}</h3><span class="tiny">${p.region}</span><div class="why">${why}</div><p style="margin:0 0 4px;color:var(--gold);font-weight:800">"${p.title}"</p><p class="muted" style="margin:0">${hkFor(p,r.wishes[0])||p.say}</p><div class="row" style="margin-top:auto"><button class="btn grow" onclick="openPlace(${p.id},'${why}')">자세히</button><button class="btn gold grow" onclick="enter(${p.id})">입장</button></div></div>`}).join('');
+    return `<div class="card pcard"><div class="row"><span class="rank grow">추천 ${i+1}</span><span class="el ${p.el}">${p.el}</span></div><h3>${p.name}</h3><span class="tiny">${p.region}${window.mapGo?window.mapGo.goLink(p):''}</span><div class="why">${why}</div><p style="margin:0 0 4px;color:var(--gold);font-weight:800">"${p.title}"</p><p class="muted" style="margin:0">${hkFor(p,r.wishes[0])||p.say}</p><div class="row" style="margin-top:auto"><button class="btn grow" onclick="openPlace(${p.id},'${why}')">자세히</button><button class="btn gold grow" onclick="enter(${p.id})">입장</button></div></div>`}).join('');
   document.getElementById('rx-color').style.background=cc;document.getElementById('rx-colorname').textContent=cn;
   document.getElementById('rx-text').textContent=`(예시) ${cn} 소품 하나 챙기고, 물가를 10분 걸어 보기`;
   const first=r.top[0].p.name;
@@ -1280,6 +1281,7 @@ addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const t=
 </script>
 <script src="js/장소_사진.js"></script>
 <script src="js/음력_변환.js"></script>
+<script src="js/길찾기.js"></script>
 <script src="js/명당_주변.js"></script>
 <script src="js/명당_만화.js"></script>
 <script src="js/사주_모션.js"></script>
