@@ -142,6 +142,11 @@ const css = `
 .cs-alt button{border:1px solid rgba(154,106,46,.45);background:#fffaf0;color:#3a2a18;border-radius:12px;padding:6px 10px;font-size:13px;cursor:pointer;text-align:left;line-height:1.3}
 .cs-alt button small{display:block;color:#8a6a44;font-size:11px}
 .cs-alt button:hover{background:#f3e3bf}
+.cs-alt .alt-c{display:inline-flex;align-items:stretch;border:1px solid rgba(154,106,46,.45);border-radius:12px;background:#fffaf0;overflow:hidden}
+.cs-alt .alt-c a{padding:6px 10px;font-size:13px;color:#3a2a18;text-decoration:none;line-height:1.3}
+.cs-alt .alt-c a small{display:block;color:#8a6a44;font-size:11px}
+.cs-alt .alt-c a:hover{background:#f3e3bf}
+.cs-alt .alt-c button{border:0;border-left:1px dashed rgba(154,106,46,.45);border-radius:0;padding:0 9px;font-size:14px;color:#8a5a1e}
 .cs-stop.flash .cs-card{animation:csFlash 1.1s ease}
 @keyframes csFlash{0%{box-shadow:0 0 0 0 rgba(224,178,114,.95)}100%{box-shadow:0 0 0 16px rgba(224,178,114,0)}}
 
@@ -606,7 +611,7 @@ function render(flash){const {id,steps}=S;const p=P[id];
     const link=s.link||(s.type==='place'&&window.mapGo?mapGo.kakaoURL(P[s.pid]):'');
     const nv=naverOf(link,s);const kk=kakaoOf(link,s);
     const meta=[nv?`<a href="${esc(nv)}" target="_blank" rel="noopener noreferrer">🗺️ 네이버 지도</a>`:'',kk?`<a href="${esc(kk)}" target="_blank" rel="noopener noreferrer">📍 카카오맵</a>`:'',s.o?`<span>🕘 ${esc(s.o)}</span>`:'',s.c?`<span>휴무 ${esc(s.c)}</span>`:'',s.tel?`<span>☎ ${esc(s.tel)}</span>`:''].join('');
-    const alts=(s.alts||[]).length?`<div class="cs-alt"><b>추천 후보지!</b><div>${s.alts.map((e,k)=>`<button type="button" onclick="csSwap(${i},${k})">${foodEmo(e.m)} ${esc(e.n.replace(/\s*\(.*?\)\s*/g,''))}<small>${esc(e.m)}</small></button>`).join('')}</div></div>`:'';
+    const alts=(s.alts||[]).length?`<div class="cs-alt"><b>추천 후보지!</b><div>${s.alts.map((e,k)=>{const as=eatStop(id,e,'',[]);const u=kakaoOf(as.link,as);return `<span class="alt-c"><a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${foodEmo(e.m)} ${esc(e.n.replace(/\s*\(.*?\)\s*/g,''))}<small>${esc(e.m)} · 📍 지도 열기</small></a><button type="button" title="코스에 넣기" aria-label="${esc(e.n)} 코스에 넣기" onclick="csSwap(${i},${k})">⇄</button></span>`}).join('')}</div></div>`:'';
     h+=`<div class="rv cs-stop ${side}${flash&&flash.includes(i)?' flash':''}" data-i="${i}">${fig}
       <div class="cs-card"><div class="cs-pin">${i+1}</div><span class="cs-emo">${stopEmo(s)}</span><div class="cs-k">${tms?`<span class="cs-tm">${tms[i]}</span>`:''}${esc(s.k||TYPE_K[s.type]||'')}</div><h4>${esc(s.h)}</h4>${s.why?`<div class="cs-why">${esc(s.why)}</div>`:''}<p>${esc(s.t||'')}</p>${ph}${meta?`<div class="cs-meta">${meta}</div>`:''}${alts}</div></div>`});
   h+=`<div class="rv cs-conn"><img src="img/story/붓길.png" alt=""></div>
