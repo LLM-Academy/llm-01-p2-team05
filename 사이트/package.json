@@ -1,0 +1,10 @@
+{
+  "name": "sowongil-site",
+  "private": true,
+  "type": "module",
+  "description": "Netlify에서 범이 답장 함수가 쓰는 패키지 (사이트 화면은 패키지 없이 돌아가요)",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
+    "@netlify/blobs": "^11.1.13"
+  }
+}

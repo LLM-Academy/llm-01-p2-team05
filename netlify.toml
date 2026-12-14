@@ -1,0 +1,10 @@
+# Netlify 설정: 저장소의 '사이트' 폴더를 그대로 공개하고,
+# 범이 답장(api/reply)은 사이트/netlify/functions/reply.mjs 가 맡아요.
+[build]
+  base = "사이트"
+  publish = "."
+  functions = "netlify/functions"
+  command = ""
+
+[functions]
+  node_bundler = "esbuild"
