@@ -601,7 +601,7 @@ function script(inp,R){
     y(`맞아. 네 일간 ${R.dm}(${pk.day.ko[0]})${J(pk.day.ko[0],'은','는')} ${ELK[R.dmEl]} 기운인데, 자연으로 치면 <mark>${D[0]}</mark>${IYA(D[0]).slice(D[0].length)}. ${D[2]}이지.`),
     y(`일간 바로 아래 글자는 일지(日支), 날 기둥의 땅 글자라고 해. 네가 딛고 선 땅이고, 가장 가까운 사람의 자리이기도 해. 너는 ${pk.day.branch}(${pk.day.ko[1]}), 동물로는 ${IYA(ANIMAL[pk.day.branch])}.`),
     y(`그리고 ${EUN(D[1])} 이 땅 위에서 <b>${R.us}</b> 자리에 있어. 사람의 한평생을 열두 단계로 나누면, ${US_M[R.us]}. 이걸 십이운성(十二運星)이라고 해.`,'12운성'),
-    b('뿌듯',`그래서 날 기둥 두 글자를 색이랑 동물로 부르면 별명이 돼! ${R.dm}(${pk.day.ko[0]})${J(pk.day.ko[0],'은','는')} ${STEMCOLOR[R.dm]}색이고 ${pk.day.branch}(${pk.day.ko[1]})${J(pk.day.ko[1],'은','는')} ${josa(ANIMAL[pk.day.branch],'이니까','니까')}, <b>${STEMCOLOR[R.dm]} ${ANIMAL[pk.day.branch]} ${N}</b>!`,'포스텔러 일주 별명'),
+    b('뿌듯',`그래서 날 기둥 두 글자를 색이랑 동물로 부르면 별명이 돼! ${R.dm}(${pk.day.ko[0]})${J(pk.day.ko[0],'은','는')} ${STEMCOLOR[R.dm]}색이고 ${pk.day.branch}(${pk.day.ko[1]})${J(pk.day.ko[1],'은','는')} ${josa(ANIMAL[pk.day.branch],'이니까','니까')}, <b>${STEMCOLOR[R.dm]} ${ANIMAL[pk.day.branch]} ${N}</b>!${window.ILJU?ILJU.pic(pk.day.stem+pk.day.branch,130):''}`,'포스텔러 일주 별명'),
     y('이걸 다 합쳐서, 우리는 네 팔자를 이렇게 불러.'),
     ui(`[화면: 이름 카드] ${WAIT[need]} ${D[1]}`,`한지 맨 위에, 윤이 굵은 글씨로 이름을 하나 적었다. <b>${WAIT[need]} ${D[1]}</b>.`),
     y(`${R.season}에 태어난 ${D[1]}인데, ${ELK[need]} 기운을 기다리고 있다는 뜻이야.`)]);
@@ -655,7 +655,7 @@ function script(inp,R){
     y(`너는 ${R.dm}(${pk.day.ko[0]}), 자연으로 치면 <mark>${D[0]}</mark>${J(D[0],'이야','야')}. ${D[2]}이지.`),
     y(`${DM2[R.dm][0]} ${DM2[R.dm][1]}`,'일간 장점·주의'),
     y(DM2[R.dm][2],'일간 한마디'),
-    b('뿌듯',`그리고 태어난 날 두 글자를 색이랑 띠 동물로 부르면 별명이 돼! 너는 <b>${STEMCOLOR[R.dm]} ${ANIMAL[pk.day.branch]} ${N}</b>!`,'포스텔러 일주 별명'),
+    b('뿌듯',`그리고 태어난 날 두 글자를 색이랑 띠 동물로 부르면 별명이 돼! 너는 <b>${STEMCOLOR[R.dm]} ${ANIMAL[pk.day.branch]} ${N}</b>!${window.ILJU?ILJU.pic(pk.day.stem+pk.day.branch,130):''}`,'포스텔러 일주 별명'),
     ...(()=>{const n=napeum(pk.day);return [y(`네 날 기둥 ${pk.day.stem}${pk.day.branch}${J(pk.day.ko,'을','를')} 옛 소리 오행, 납음(納音)으로 읽으면 '${n[0]}(${n[1]})'${J(n[0],'이야','야')}. ${n[2]}, ${n[3]}${J(n[3],'이지','지')}.`,'납음오행')]})(),
     ui(`[화면: 이름 카드] ${WAIT[need]} ${D[1]}`,`한지 맨 위에, 윤이 굵은 글씨로 이름을 하나 적었다. <b>${WAIT[need]} ${D[1]}</b>.`),
     y(`${R.season}에 태어난 ${D[1]}인데, ${ELK[need]} 기운을 기다리고 있다는 뜻이야. 그게 뭔지는 조금 이따 알려 줄게.`,'떡밥'),
