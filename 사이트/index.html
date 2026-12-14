@@ -1212,6 +1212,8 @@ function buildSteps(lines){const out=[];let cur=null;const flush=()=>{if(cur&&(c
  return m}
 function playSteps(steps,onEnd){rSteps=steps;ri=0;rEnd=onEnd;document.getElementById('ritual').classList.add('on');showRitual()}
 function startRitual(){storyR=StoryEngine.analyze(storyInp());storyS=StoryEngine.script(storyInp(),storyR);const G=id=>storyS.find(s=>s.id===id);
+ // 생년월일을 넣자마자 범이가 일주 캐릭터를 알려 줌 (너는 푸른 소야!)
+ let I=[];try{const st=window.ILJU&&ILJU.introStep();if(st)I=[st]}catch(e){}
  // 짧은 버전: 여덟 글자 → 나는 어떤 사람 → 나침반 → 채울 기운, 화면 두 번만 넘기면 바로 추천 명당
  const one=(id,re)=>G(id).lines.find(l=>re.test(l[2]));
  const a=[one('sMs',/^\[화면: 한지/),one('sMs',/^다 썼다/),one('s6',/자연으로 치면/)],
@@ -1220,8 +1222,8 @@ function startRitual(){storyR=StoryEngine.analyze(storyInp());storyS=StoryEngine
  if([...a,...b,...c].every(Boolean)){
   // ① 여덟 글자·나는 어떤 사람 ② 한지를 나침반에 올림(바늘 돎) ③ 바늘이 멈춘 뒤: 어? → 비었네 → 채울 기운
   const C=buildSteps(c).map(x=>({...x,keep:true}));
-  playSteps([...buildSteps(a),...buildSteps(b),...C],()=>startGuide());return}
- playSteps(buildSteps([...G('sMs').lines,...G('s6').lines,...G('s7').lines]),()=>startGuide())}
+  playSteps([...I,...buildSteps(a),...buildSteps(b),...C],()=>startGuide());return}
+ playSteps([...I,...buildSteps([...G('sMs').lines,...G('s6').lines,...G('s7').lines])],()=>startGuide())}
 function sajuStory(){closeGuide();const G=id=>storyS.find(s=>s.id===id);playSteps(buildSteps([...G('s6b').lines,...G('s7b').lines]).concat([moreMenu()]),null)}
 // 내 사주 보기: 언제든 사주 이야기 만화를 다시 틀고, 끝에 골라 듣기 메뉴
 function mySaju(){try{closeSheet()}catch(e){}try{closeToon()}catch(e){}if(!storyS){try{startRitual()}catch(e){go('result')}return}sajuStory()}
