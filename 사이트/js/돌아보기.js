@@ -73,7 +73,7 @@ html.rl-lock,html.rl-lock body{overflow:hidden}
     if (document.getElementById('rl-ov')) return;
     const ov = document.createElement('div'); ov.id = 'rl-ov'; ov.className = 'rl-ov ' + mode;
     ov.innerHTML = '<div class="rl-box"><button class="rl-x" aria-label="닫기" title="닫기">×</button>'
-      + '<iframe src="돌아보기.html?embed=1' + (who !== null ? '&who=' + encodeURIComponent(who) : '') + '" title="범이의 안부 편지"></iframe></div>';
+      + '<iframe src="돌아보기.html?embed=1' + (FORCE ? '&demo=1' : '') + (who !== null ? '&who=' + encodeURIComponent(who) : '') + '" title="범이의 안부 편지"></iframe></div>';
     document.body.appendChild(ov); frame = ov.querySelector('iframe');
     requestAnimationFrame(() => requestAnimationFrame(() => ov.classList.add('on')));
     ov.querySelector('.rl-x').onclick = closeLetter;
