@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>소원길 · 범이의 안부 편지</title>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@700;800&family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Gaegu:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;color:#ece6d6;line-height:1.6;
+ background:transparent}
+html{background:#050a0a}
+/* 소원앱 표지 배경과 같은 밤하늘 사진 (앱: #050a0a + night_bg.jpg, 투명도 .45) */
+.sky{position:fixed;inset:0;z-index:-3;background:#050a0a url(img/night_bg.jpg) center/cover no-repeat;pointer-events:none}
+.stars{position:fixed;inset:0;width:100%;height:100%;z-index:-2;pointer-events:none}
+.fog{position:fixed;left:0;right:0;bottom:-2vh;z-index:-1;pointer-events:none;background:url(img/fog.webp) repeat-x 0 100%}
+.fog.f1{height:26vh;background-size:243vh 100%;opacity:.5;animation:fogA 420s linear infinite}
+.fog.f2{height:20vh;background-size:187vh 100%;opacity:.3;transform:scaleX(-1);animation:fogB 300s linear infinite}
+@keyframes fogA{to{background-position-x:-243vh}}@keyframes fogB{to{background-position-x:-187vh}}
+@media (prefers-reduced-motion:reduce){.fog{animation:none}}
+.wrap{max-width:540px;margin:0 auto;padding:26px 18px 60px}
+.hidden{display:none!important}
+.top{text-align:center;margin:0 0 6px}
+.kicker{font-family:"Gowun Batang",serif;font-size:14px;letter-spacing:.12em;color:#e3b77a}
+.logo-img{margin:0 auto;line-height:0}.logo-img img{width:min(250px,64vw);height:auto;filter:drop-shadow(0 6px 14px rgba(10,5,30,.55))}
+.top h1{margin:2px 0 4px;font-family:"Gowun Batang",serif;font-weight:700;font-size:19px;letter-spacing:.1em;color:#e3b77a}
+.sub{margin:0 0 26px;color:#cfc3a6;font-size:13.5px;font-family:"Gowun Batang",serif}
+
+/* ── 범이의 편지 (한지 느낌) ── */
+.letter{position:relative;margin:34px 0 16px;padding:40px 22px 20px;border-radius:6px;color:#3a2a14;font-family:"Gowun Batang",serif;
+ background:radial-gradient(ellipse at 50% 30%,#fbf3dc,#ecdcb4);
+ box-shadow:0 10px 28px rgba(0,0,0,.45),inset 0 0 0 1px rgba(168,116,47,.35),inset 0 0 0 6px #f6ecd2,inset 0 0 0 7px rgba(168,116,47,.28)}
+.letter .seal-pt{position:absolute;top:-30px;left:50%;transform:translateX(-50%);width:62px;height:62px;border-radius:50%;padding:3px;background:#e0b272;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+.letter .seal-pt img{width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:50% 12%;background:#f6ecd2;display:block}
+.lt-head{text-align:center;font-family:"Gaegu",cursive;font-weight:700;font-size:21px;color:#8a5a22}
+.lt-body{margin:10px 0 0;font-family:"Gaegu",cursive;font-weight:700;font-size:17px;line-height:1.8;text-align:center}
+.lt-body b{color:#6a3410;font-weight:700;padding:0 2px;background:linear-gradient(transparent 52%,rgba(224,178,114,.75) 52%,rgba(224,178,114,.75) 94%,transparent 94%);-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.memo{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 6px;margin:8px auto 0;font-size:12.5px;color:#7d6542;font-family:-apple-system,"Malgun Gothic",sans-serif}
+.memo b{color:#5a3a12}.memo #memo-now{color:#b5452f}
+.letter.back{margin-top:40px}
+.letter.back .lt-body{text-align:left}
+
+/* ── 답장 쓰기 ── */
+.reply{border-radius:18px;padding:16px 16px 14px;border:1px solid rgba(227,183,122,.55);background:rgba(5,10,10,.8);box-shadow:0 0 28px rgba(227,183,122,.18)}
+.r-label{font-family:"Gaegu",cursive;font-weight:700;font-size:18px;color:#e0b272;margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid rgba(224,178,114,.4);background:rgba(13,18,22,.6);color:#e8dcc0;border-radius:99px;padding:6px 12px;font-size:13px;cursor:pointer;font-family:"Gowun Dodum",sans-serif}
+.chip:hover{background:rgba(224,178,114,.14)}
+.chip.on{background:#e0b272;color:#1b1408;border-color:#e0b272;font-weight:700}
+.chips.mini .chip{padding:3px 10px;font-size:12.5px}
+#newwish{margin:8px 0 0;padding:8px 0 0 10px;border-left:2px solid rgba(224,178,114,.5)}
+textarea#ans{display:block;width:100%;min-height:64px;margin:12px 0 0;resize:vertical;border:0;border-bottom:1px solid rgba(224,178,114,.45);border-radius:0;background:transparent;
+ color:#f3e7c9;font-family:"Gowun Batang",serif;font-size:15.5px;line-height:1.8;padding:4px 2px}
+textarea#ans:focus{outline:none;border-bottom-color:#e0b272}
+textarea#ans::placeholder{color:#8f8a7c}
+
+/* 지난 명당 + 다녀왔어요 스위치 */
+.lastp{display:flex;align-items:center;gap:10px;margin:14px 0 0;padding:8px;border-radius:12px;background:rgba(13,18,22,.6)}
+.lastp img{width:46px;height:46px;border-radius:8px;object-fit:cover;flex:none}
+.lastp div{flex:1;min-width:0;line-height:1.35}.lastp small{display:block;font-size:11.5px;color:#a79f8b}.lastp b{font-size:14px;color:#f3e3bf;font-weight:700}
+.sw{position:relative;display:flex;align-items:center;gap:6px;flex:none;font-size:12.5px;color:#cfc3a6;cursor:pointer}
+.sw input{position:absolute;opacity:0;width:1px;height:1px}
+.sw i{width:38px;height:22px;border-radius:99px;background:#2a3640;position:relative;transition:background .15s}
+.sw i::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#cfc3a6;transition:transform .15s}
+.sw input:checked+i{background:#e0b272}.sw input:checked+i::after{transform:translateX(16px);background:#1b1408}
+.sw input:focus-visible+i{outline:2px solid #e0b272;outline-offset:2px}
+.whyrow{margin:8px 2px 0;font-size:12.5px;color:#cfc3a6}
+.whyrow .chips{margin-top:5px;align-items:center}
+#near{margin-top:6px}#near>span{margin-right:2px}
+
+.btn{display:block;width:100%;border:0;border-radius:99px;padding:13px;background:#e0b272;color:#1b1408;font-size:15.5px;font-weight:800;cursor:pointer;font-family:inherit}
+.btn.ghost{background:rgba(5,10,10,.6);color:#e3b77a;border:1px solid #e3b77a;box-shadow:0 0 24px rgba(227,183,122,.3)}
+#send{margin-top:14px;font-family:"Gaegu",cursive;font-size:19px}
+.note{font-size:11.5px;color:#8f978f;margin:8px 0 0;text-align:center}
+.later{display:block;margin:6px auto 0;border:0;background:none;color:#a79f8b;font-size:12.5px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-family:inherit}
+.later:hover{color:#e0b272}
+.laterrow{display:flex;justify-content:center;align-items:center;gap:14px;margin-top:6px}.laterrow .later{margin:0}.laterrow i{width:1px;height:11px;background:#5a5446}
+.bye{text-align:center;margin:6px 0 0;padding:18px 16px;border-radius:18px;border:1px solid rgba(227,183,122,.55);background:rgba(5,10,10,.8);box-shadow:0 0 28px rgba(227,183,122,.18)}
+.bye p{margin:0;font-family:"Gaegu",cursive;font-weight:700;font-size:19px;color:#f0d9a8}.bye p b{color:#e0b272}
+.bye small{display:block;margin:6px 0 12px;font-size:12px;color:#a79f8b}
+
+/* ── 보낸 답장 · 범이의 답장 ── */
+.mine{margin:0 0 0 auto;max-width:86%;padding:10px 14px;border-radius:14px 14px 4px 14px;background:rgba(5,10,10,.8);border:1px solid rgba(227,183,122,.4);color:#f3e7c9;font-size:14.5px}
+.mine small{display:block;font-size:11px;letter-spacing:.16em;color:#c9b48a}
+.thinking{text-align:center;font-size:14px;color:#c9b48a;margin:22px 0 0}
+.thinking span{display:inline-block;animation:b 1s infinite}.thinking span:nth-child(2){animation-delay:.15s}.thinking span:nth-child(3){animation-delay:.3s}
+@keyframes b{50%{transform:translateY(-4px)}}
+.act{display:flex;gap:8px;align-items:flex-start;margin:0 0 12px;padding:10px 14px;border-radius:12px;background:rgba(181,69,47,.14);border:1px solid rgba(181,69,47,.45);font-size:14px;color:#f2d3b0}
+.act::before{content:"✦";color:#e0b272}
+
+/* 명당 엽서 */
+.place{position:relative;display:block;border-radius:16px;overflow:hidden;background:rgba(5,10,10,.85);border:1px solid rgba(227,183,122,.55);box-shadow:0 0 28px rgba(227,183,122,.14);cursor:pointer;transition:transform .12s}
+.place:hover{transform:translateY(-2px)}
+.place img{display:block;width:100%;height:150px;object-fit:cover}
+.place .pc{padding:10px 14px 12px}
+.place small{color:#c9b48a;font-size:12px}.place b{display:block;font-family:"Nanum Myeongjo",serif;font-size:17px;color:#f3e3bf;margin-top:1px}.place p{margin:2px 0 0;font-size:13px;color:#cfc3a6}
+.place .more{display:block;margin-top:6px;font-size:12.5px;color:#e0b272;font-weight:700}
+.place .stamp{position:absolute;top:10px;right:10px;width:40px;height:40px;display:grid;place-items:center;border:2px solid #b5452f;border-radius:6px;background:rgba(251,243,220,.9);color:#b5452f;font-family:"Nanum Myeongjo",serif;font-weight:800;font-size:20px;font-style:normal;transform:rotate(6deg)}
+/* ?inapp=1 : 앱에 넣었을 때 모습 (예시용 안내·버튼 숨김) */
+.inapp .sub,.inapp .demo,.inapp .mode,.inapp #again,.inapp #reset,.inapp .bye small,.inapp #bye-back{display:none!important}
+.inapp .top{margin-bottom:26px}
+.demo{margin:-18px 0 22px;font-size:12px;color:#e0b272;text-align:center}
+/* 다음 안부 메모 (답장 뒤) */
+.nextmemo{margin:0 0 12px;padding:12px 14px;border-radius:12px;background:rgba(224,178,114,.1);border:1px dashed rgba(224,178,114,.55);font-size:13.5px;color:#e8dcc0;line-height:1.7}
+.nextmemo b{color:#f0d9a8}.nextmemo .t{display:block;font-family:"Gaegu",cursive;font-weight:700;font-size:17px;color:#e0b272}
+#reset{margin-top:8px;padding:10px;font-size:14px}
+.mode{display:inline-block;margin:12px 0 10px;font-size:12px;padding:2px 10px;border-radius:99px;background:rgba(224,178,114,.15);color:#f0d9a8}
+
+/* 명당 상세 시트 버튼 (앱과 같은 모양) */
+#sheet .btn{display:block;width:100%;margin-top:10px;padding:12px;border:1px solid rgba(224,178,114,.5);border-radius:99px;font-size:15px;font-weight:800;cursor:pointer;background:rgba(10,14,24,.6);color:#e0b272}
+#sheet .btn.gold{background:#e0b272;color:#1b1408;border-color:#e0b272}
+</style>
+<link rel="stylesheet" href="돌아보기_명당.css">
+</head>
+<body>
+<div class="sky" aria-hidden="true"></div><canvas class="stars" id="stars" aria-hidden="true"></canvas><div class="fog f1" aria-hidden="true"></div><div class="fog f2" aria-hidden="true"></div>
+<div class="wrap">
+ <header class="top">
+  <div class="kicker" id="kicker">소원길 · 예시</div>
+  <div class="logo-img"><img src="img/title_sowongil.webp" alt="소원길"></div>
+  <h1>한 달 뒤 돌아보기</h1>
+  <p class="sub">다시 들어오면 범이가 안부를 묻고, 내 답장에 맞춰 한 번 답해요.</p>
+  <p class="demo hidden" id="demo"></p>
+ </header>
+
+ <section id="s2">
+  <!-- 다시 들어오자마자 범이의 안부 편지 -->
+  <article class="letter">
+   <div class="seal-pt"><img src="img/hong_smile.webp" alt="범이"></div>
+   <div class="lt-head">범이의 안부</div>
+   <div class="memo"><span>지난번 고민 · <b id="memo-old">직장 → 이직</b></span><span id="m-date"></span><b id="memo-now"></b></div>
+   <p class="lt-body" id="lt-q">왔구나! 21일 만이야.<br>지난번 <b>이직 고민</b>은 어떻게 됐어?<br><b>만인산 태조대왕태실</b>은 다녀왔어?</p>
+  </article>
+
+  <div id="ask" class="reply">
+   <div class="r-label">답장 쓰기</div>
+   <div class="chips quick" id="quick">
+    <button class="chip">면접 봤는데 결과 기다리는 중이야</button>
+    <button class="chip">아직 회사에 그대로 있어</button>
+    <button class="chip">이직했어!</button>
+    <button class="chip" id="chg">고민이 다른 걸로 바뀌었어</button>
+   </div>
+   <div id="newwish" class="hidden"><div class="chips mini" id="nw-main"></div></div>
+   <textarea id="ans" maxlength="300" placeholder="범이에게 짧게 알려 줘 (300자까지)"></textarea>
+   <div class="lastp"><img id="lp-img" src="img/place/5.jpg" alt=""><div><small>지난번 추천 명당</small><b id="lp-name">만인산 태조대왕태실</b></div>
+    <label class="sw"><input type="checkbox" id="visited"><i></i>다녀왔어요</label></div>
+   <!-- 다녀왔어요를 안 켰을 때만 보임 -->
+   <div id="whyrow" class="whyrow">못 갔다면 이유는?
+    <div class="chips mini" id="why"><button class="chip" data-r="time">시간이 없었어</button><button class="chip" data-r="far">너무 멀어</button><button class="chip" data-r="nope">끌리지 않았어</button></div>
+    <div class="chips mini hidden" id="near"><span>어디가 가까워?</span><button class="chip" data-g="대전">대전</button><button class="chip" data-g="세종">세종</button><button class="chip" data-g="충북">충북</button><button class="chip" data-g="충남">충남</button></div>
+   </div>
+   <button class="btn" id="send">답장 보내기</button>
+   <p class="note">적은 내용은 답장을 만드는 데에만 쓰고 저장하지 않아요.</p>
+   <div class="laterrow"><button class="later" id="later">나중에 할래</button><i></i><button class="later" id="fresh" title="지난 고민은 접고 새 고민으로 다시 찾기">새로 하기</button></div>
+  </div>
+
+  <!-- "나중에 할래"를 누르면 (앱에서는 이 창이 닫히고 원래 화면으로 감) -->
+  <div id="bye" class="bye hidden"><p><b>알겠어!</b> 다음에 들어오면 그때 또 물어볼게.</p>
+   <small>앱에서는 여기서 이 창이 닫히고 원래 보던 화면으로 가요. 이번에 들어와 있는 동안은 다시 뜨지 않아요.</small>
+   <button class="btn ghost" id="bye-back">예시 다시 보기</button></div>
+  <div id="log"></div>
+  <div id="thinking" class="thinking hidden">범이가 답장을 쓰는 중<span>.</span><span>.</span><span>.</span></div>
+  <div id="result" class="hidden">
+   <div class="act" id="action"></div>
+   <div class="place" id="place"></div>
+   <span class="mode" id="mode"></span>
+   <div class="nextmemo" id="next"></div>
+   <button class="btn" id="again">한 달 뒤 안부 미리 보기</button>
+   <button class="btn ghost" id="reset">처음 예시로 되돌리기</button>
+   <button class="btn hidden" id="toapp">소원길로 가기 ›</button>
+  </div>
+ </section>
+
+</div>
+
+<!-- 명당 상세 (앱의 명당 정보 화면과 같은 구성) -->
+<div class="scrim" id="scrim"></div>
+<aside class="sheet" id="sheet" aria-modal="true"><button class="close" id="sheet-x" aria-label="닫기">✕</button><div id="sheet-body"></div></aside>
+
+<!-- 앱의 명당 데이터·사진·세부 고민 문구·길찾기 버튼을 그대로 불러옴 (앱 파일은 바꾸지 않음) -->
+<script src="js/명당_61곳_데이터.js"></script>
+<script src="js/장소_사진.js"></script>
+<script src="js/세부고민_해석문구.js"></script>
+<script src="js/길찾기.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+// ?inapp=1 이면 앱에 넣은 모습으로 보여 줌 (발표용)
+// ?embed=1 : 소원길 앱 안에 띄운 편지 → 버튼을 누르면 앱에 알려 줌
+const EMBED=new URLSearchParams(location.search).has('embed');
+// 오행 이름 (지난번 채울 기운에 맞춰 편지·명당을 고름)
+const EN={'木':'나무','火':'불','土':'흙','金':'쇠','水':'물'};
+const tellApp=t=>{try{parent.postMessage({sowon:t},location.origin==='null'?'*':location.origin)}catch(e){}};  // 파일로 열면 origin 이 'null'
+if(EMBED||new URLSearchParams(location.search).has('inapp')){document.documentElement.classList.add('inapp');$('kicker').textContent='다시 찾아와 줘서 반가워'}
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// 앱이 처음 방문 때 저장해 둔 것 (예시 값)
+// 처음 예시 값 (저장된 기억이 없을 때)
+const MEM={wish:'직장',sub:'이직',el:'土',need:'흙(土)',last_place:'만인산 태조대왕태실',last_id:5,days:21};
+// 지난번 답장 뒤 저장해 둔 "다음 안부" 기억이 있으면 그걸로 시작 (적은 답장 내용은 저장하지 않음)
+const KEY='sowon_month_memo';
+let SAVED=null;try{SAVED=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+if(SAVED&&SAVED.wish){
+ const real=Math.floor((Date.now()-new Date(SAVED.date))/864e5);
+ const el=EN[SAVED.el]?SAVED.el:'土';
+ Object.assign(MEM,{wish:SAVED.wish,sub:SAVED.sub||'',el,need:EN[el]+'('+el+')',last_place:SAVED.last_place,last_id:SAVED.last_id,days:real>=7?real:30});
+ $('demo').textContent='저장해 둔 지난 고민으로 시작했어요'+(real<7?' · 예시라서 한 달 지난 것처럼 보여 줘요':'');
+ $('demo').classList.remove('hidden');
+}
+// 고민 7개와 세부 고민 (앱과 같은 목록)
+const WISH={직장:['취업','이직'],학업:[],금전:['사업','투자','빚'],애정:['연애','재회','결혼','이별'],관계:['가족','친구','동료'],불안:['번아웃','외로움','현재','미래'],건강:[]};
+const cur={wish:MEM.wish,sub:MEM.sub,changed:false};  // 지금 고민 (바뀌면 여기만 바뀜)
+// 다음 명당 후보: 앱이 고름 (지난번 채울 기운 + 지금 고민). AI 는 이 안에서만 골라요.
+function candidates(){
+ const P=(window.PLACES||[]).filter(p=>p.el===MEM.el);
+ let c=P.filter(p=>p.wish.includes(cur.wish));if(c.length<2)c=P;  // 그 고민 명당이 거의 없으면 같은 기운 전체에서
+ const last=P.find(p=>p.name===MEM.last_place);if(!cur.changed&&last&&!c.includes(last))c.unshift(last);
+ return (c.length?c:CANDS).slice(0,5).map(p=>({id:p.id,name:p.name,region:p.region,el:p.el,title:p.title,img:p.img||('img/place/'+p.id+'.jpg')}));
+}
+const CANDS=[
+ {id:5,name:'만인산 태조대왕태실',region:'대전',el:'土',title:'연꽃 봉우리에 묻은 왕의 태',img:'img/place/5.jpg'},
+ {id:52,name:'충주 탑평리 칠층석탑 (중앙탑)',region:'충북',el:'土',title:'나라 한가운데 탑',img:'img/place/52.jpg'},
+ {id:16,name:'세종 운주산성',region:'세종',el:'土',title:'백제 부흥군의 산성',img:'img/place/16.jpg'},
+ {id:23,name:'예산 남연군묘',region:'충남',el:'土',title:'천자가 난다는 자리',img:'img/place/23.jpg'}
+];
+const d=new Date();d.setDate(d.getDate()-MEM.days);$('m-date').textContent=`${d.getMonth()+1}월 ${d.getDate()}일`;
+// 받침 있으면 '은', 없으면 '는'
+const eunNeun=w=>{const c=String(w).replace(/\s*\(.*\)\s*$/,'').slice(-1).charCodeAt(0)-0xAC00;return c>=0&&c<11172&&c%28?'은':'는'};
+// 기억에 맞춰 범이 편지 · 지난 명당 · 빠른 답 버튼 채우기
+(function(){
+ const topic=MEM.sub||MEM.wish;
+ $('memo-old').textContent=MEM.wish+(MEM.sub?' → '+MEM.sub:'');
+ $('lt-q').innerHTML=`왔구나! ${MEM.days}일 만이야.<br>지난번 <b>${esc(topic)} 고민</b>은 어떻게 됐어?<br><b>${esc(MEM.last_place)}</b>${eunNeun(MEM.last_place)} 다녀왔어?`;
+ $('lp-img').src='img/place/'+MEM.last_id+'.jpg';$('lp-name').textContent=MEM.last_place;
+ document.querySelector('.sw').lastChild.textContent='다녀왔어요';
+ const Q=(MEM.wish==='직장'&&MEM.sub==='이직')?null:['조금 나아졌어','아직 그대로야','해결됐어!'];  // 이직 말고는 어느 고민에나 맞는 답
+ if(Q)$('quick').querySelectorAll('.chip:not(#chg)').forEach((b,i)=>b.textContent=Q[i]);
+})();
+
+// 빠른 답을 누르면: 그 답만 켜고, 열려 있던 "고민 바꾸기"는 닫고 원래 고민으로 되돌림
+document.querySelectorAll('.quick .chip:not(#chg)').forEach(c=>c.onclick=()=>{
+ // 이미 켜진 답을 한 번 더 누르면: 선택 풀고, 그 답이 그대로 들어 있으면 칸도 비움
+ if(c.classList.contains('on')){c.classList.remove('on');if($('ans').value.trim()===c.textContent.trim())$('ans').value='';$('ans').focus();return}
+ $('newwish').classList.add('hidden');
+ document.querySelectorAll('#nw-main .chip').forEach(b=>b.classList.remove('on'));
+ cur.wish=MEM.wish;cur.sub=MEM.sub;cur.changed=false;$('memo-now').textContent='';
+ document.querySelectorAll('.quick .chip').forEach(b=>b.classList.toggle('on',b===c));
+ $('ans').value=c.textContent;$('ans').focus();$('ans').select()});
+// 빠른 답 글이 그대로 있는 동안 칸을 누르거나 글자를 치면: 글 전체를 선택해 둬서
+// 쓰기 시작하면 이어 붙지 않고 빠른 답 글이 지워지고 새 글로 바뀜 (한글 입력도 그대로 됨)
+const pickedOnly=()=>{const b=document.querySelector('.quick .chip.on:not(#chg)');return !!b&&$('ans').value.trim()===b.textContent.trim()};
+$('ans').addEventListener('click',()=>{if(pickedOnly())setTimeout(()=>$('ans').select(),0)});
+$('ans').addEventListener('keydown',e=>{if(pickedOnly()&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/^(Arrow|Tab|Shift|Control|Alt|Meta|Escape|Home|End|Page)/.test(e.key))$('ans').select()});
+// 직접 쓰기 시작하면: 고른 빠른 답과 글이 달라지는 순간 노란 표시를 끔 (헷갈리지 않게)
+$('ans').addEventListener('input',()=>{const v=$('ans').value.trim();
+ document.querySelectorAll('.quick .chip.on:not(#chg)').forEach(b=>{if(b.textContent.trim()!==v)b.classList.remove('on')})});
+// "고민이 다른 걸로 바뀌었어" → 고민 7개 → (있으면) 세부 고민
+$('chg').onclick=()=>{$('newwish').classList.remove('hidden');document.querySelectorAll('.quick .chip').forEach(b=>b.classList.toggle('on',b.id==='chg'));$('newwish').scrollIntoView({block:'nearest',behavior:'smooth'})};
+$('nw-main').innerHTML=Object.keys(WISH).map(w=>`<button class="chip" data-w="${w}">${w}</button>`).join('');
+function pickWish(w,sb){
+ cur.wish=w;cur.sub=sb||'';cur.changed=!(w===MEM.wish&&(sb||'')===MEM.sub);
+ document.querySelectorAll('#nw-main .chip').forEach(b=>b.classList.toggle('on',b.dataset.w===w));
+ const label=w+(sb?' → '+sb:'');
+ $('ans').value=`고민이 ${label}(으)로 바뀌었어. `;$('ans').focus();
+ $('memo-now').textContent=cur.changed?`→ 지금 고민 · ${label}`:'';
+}
+$('nw-main').onclick=e=>{const b=e.target.closest('[data-w]');if(b)pickWish(b.dataset.w,'')};  // 큰 고민만 고름 (세부 고민 없이)
+$('again').onclick=()=>{scrollTo(0,0);location.reload()};
+$('later').onclick=()=>{if(EMBED){tellApp('later');return}$('ask').classList.add('hidden');$('bye').classList.remove('hidden')};
+$('toapp').onclick=()=>tellApp('close');
+$('fresh').onclick=()=>{if(EMBED){tellApp('new');return}try{localStorage.removeItem('sowon_month_memo')}catch(e){}location.reload()};
+$('bye-back').onclick=()=>{$('bye').classList.add('hidden');$('ask').classList.remove('hidden')};
+$('reset').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}scrollTo(0,0);location.reload()};
+// 못 간 이유: 시간 없음 → 지난 명당 다시 / 너무 멀어 → 가까운 지역의 같은 기운 명당 / 끌리지 않음 → 새 곳
+const why={reason:'',region:''};
+$('visited').onchange=()=>{const v=$('visited').checked;$('whyrow').classList.toggle('hidden',v);
+ if(v){why.reason='';why.region='';document.querySelectorAll('#why .chip,#near .chip').forEach(x=>x.classList.remove('on'));$('near').classList.add('hidden')}};
+$('why').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;why.reason=b.dataset.r;why.region='';
+ document.querySelectorAll('#why .chip').forEach(x=>x.classList.toggle('on',x===b));
+ document.querySelectorAll('#near .chip').forEach(x=>x.classList.remove('on'));
+ $('near').classList.toggle('hidden',why.reason!=='far')};
+$('near').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;why.region=b.dataset.g;
+ document.querySelectorAll('#near .chip').forEach(x=>x.classList.toggle('on',x===b))};
+
+$('send').onclick=async()=>{
+ const answer=$('ans').value.trim();if(!answer){$('ans').focus();return}
+ $('ask').classList.add('hidden');
+ $('log').innerHTML=`<div class="mine"><small>내 답장</small>${esc(answer)}</div>`;
+ $('thinking').classList.remove('hidden');$('thinking').scrollIntoView({block:'center',behavior:'smooth'});
+ // 다녀왔으면 그 명당은 후보에서 빼고 다른 곳을 추천 (앱이 정함 — AI 는 남은 후보 안에서만 골라요)
+ const visited=$('visited').checked;
+ const reason=visited?'':why.reason;
+ const P=(window.PLACES||[]).filter(x=>x.el===MEM.el),toC=x=>({id:x.id,name:x.name,region:x.region,el:x.el,title:x.title,img:'img/place/'+x.id+'.jpg'});
+ const lastP=P.find(x=>x.name===MEM.last_place);
+ let pool=candidates();
+ if(visited||reason==='nope')pool=pool.filter(x=>x.name!==MEM.last_place);           // 다녀왔거나 끌리지 않았으면 지난 곳은 빼기
+ if(reason==='time'&&lastP)pool=[toC(lastP),...pool.filter(x=>x.id!==lastP.id)];      // 시간이 없었으면 지난 곳을 맨 앞에
+ if(reason==='far'){                                                                    // 너무 멀면 고른 지역의 같은 기운 명당
+  const near=P.filter(x=>x.name!==MEM.last_place&&(!why.region||String(x.region).startsWith(why.region)));
+  const nearWish=near.filter(x=>x.wish.includes(cur.wish));
+  pool=(nearWish.length?nearWish:near).slice(0,5).map(toC);if(!pool.length)pool=candidates().filter(x=>x.name!==MEM.last_place);
+ }
+ if(!pool.length)pool=candidates();
+ const req={...MEM,wish:cur.wish,sub:cur.sub,changed_from:cur.changed?(MEM.wish+' > '+MEM.sub):'',visited,not_visited_reason:{time:'시간이 없었음',far:'너무 멀었음'+(why.region?' (가까운 지역: '+why.region+')':''),nope:'끌리지 않았음'}[reason]||'',answer,candidates:pool.map(({id,name,el,title})=>({id,name,el,title}))};
+ // 답장 서버(도구/답장_서버.py)로 열었으면 Claude 가 답장, 아니면(파일로 열기 등) 화면 안의 예시 답장
+ let out=null;
+ try{if(/^https?:$/.test(location.protocol)){const r=await fetch('api/reply',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(req)});
+  if(r.ok){const j=await r.json();if(j&&j.reply)out=j}}}catch(e){}
+ if(!out)out=sampleReply(req);
+ $('thinking').classList.add('hidden');
+ $('log').insertAdjacentHTML('beforeend',`<article class="letter back"><div class="seal-pt"><img src="img/hong_wink.webp" alt="범이"></div><div class="lt-head">범이의 답장</div><p class="lt-body">${esc(out.reply)}</p></article>`);
+ const p=pool.find(x=>x.id===out.place_id)||pool[0];
+ $('action').textContent='오늘 해 볼 것 · '+out.action;
+ $('place').innerHTML=`<img src="${p.img}" alt=""><i class="stamp">${p.el}</i><div class="pc"><small>${cur.changed?'새 고민에 맞는 명당':visited?'다녀왔으니 다음 명당':reason==='time'?'이번엔 꼭 여기부터':reason==='far'?'더 가까운 명당':reason==='nope'?'새로운 명당':(p.name===MEM.last_place?'아직 안 갔다면 여기부터':'다음 추천 명당')} · ${p.region} · ${EN[p.el]||''} 기운</small><b>${esc(p.name)}</b><p>"${esc(p.title)}"</p><span class="more">명당 이야기 보기 ›</span></div>`;
+ $('place').onclick=()=>openPlace(p.id);
+ // 다음 안부를 위해 기억해 두기: 지금 고민 · 이번에 추천한 명당 · 오늘 날짜 (적은 답장은 저장 안 함)
+ try{localStorage.setItem(KEY,JSON.stringify({wish:cur.wish,sub:cur.sub,el:MEM.el,last_place:p.name,last_id:p.id,date:new Date().toISOString()}))}catch(e){}
+ const nd=new Date();nd.setDate(nd.getDate()+30);
+ $('next').innerHTML=`<span class="t">한 달 뒤에 또 물어볼게!</span>기억해 둔 것 · <b>${esc(cur.sub||cur.wish)} 고민</b> · <b>${esc(p.name)}</b><br>${nd.getMonth()+1}월 ${nd.getDate()}일쯤 다시 오면 범이가 먼저 안부를 물어요.`;
+ $('mode').textContent=out.mode==='claude'?'Claude API 답장':'예시 답장 (답장 서버 연결 전)';
+ $('result').classList.remove('hidden');
+ if(EMBED){$('toapp').classList.remove('hidden');tellApp('replied')}
+ document.querySelector('.letter.back').scrollIntoView({block:'start',behavior:'smooth'});
+};
+
+/* ---- 예시 답장 (답장 서버가 없을 때): ① 고민에 대한 한마디 → ② 명당 이야기 ---- */
+const WISH_LINE={
+ 직장:['일 고민은 한 번에 풀리지 않아도 괜찮아. 방향만 잡혀 있으면 돼.','내가 원하는 조건 세 가지만 적어 보기'],
+ 학업:['지금까지 버틴 것만으로도 충분히 잘하고 있어. 공부는 꾸준함이 제일이야.','오늘 공부할 것 딱 하나만 정하기'],
+ 금전:['돈 걱정은 마음을 제일 조급하게 만들지. 한 번에 하나씩 정리해 보자.','이번 달 꼭 나갈 돈만 적어 보기'],
+ 애정:['마음 쓰는 일이 제일 힘들지. 네 마음부터 잘 챙겨.','오늘 내 기분을 한 줄로 적어 보기'],
+ 관계:['사람 사이 일은 시간이 조금 필요해. 서두르지 않아도 돼.','고마운 사람 한 명에게 짧게 연락하기'],
+ 불안:['불안한 마음이 드는 건 당연해. 오늘 하루만 잘 버텨도 충분해.','걱정을 종이에 적고 10분 산책하기'],
+ 건강:['몸이 먼저야. 쉬는 것도 할 일이야.','오늘은 30분 일찍 잠자리에 들기']};
+const ANSWER_LINE=[
+ ['면접 봤는데','면접까지 봤구나, 정말 애썼어! 결과 기다리는 시간이 제일 길게 느껴지지.','결과 생각은 10분만 내려놓고 산책하기'],
+ ['아직 회사에 그대로','아직 그대로구나. 이직은 서두를 일이 아니야, 내가 원하는 조건부터 하나씩 정리해 보자.','내가 원하는 조건 세 가지만 적어 보기'],
+ ['이직했어','와, 이직했구나! 정말 축하해. 새 자리에 잘 뿌리 내리길 범이가 응원할게.','새 회사에서 편한 사람 한 명 만들기'],
+ ['조금 나아졌어','조금이라도 나아졌다니 정말 다행이야! 그 작은 변화가 제일 중요해.',''],
+ ['아직 그대로야','그대로여도 괜찮아. 지금까지 버틴 것만으로도 잘한 거야.',''],
+ ['해결됐어','와, 해결됐구나! 정말 잘했어, 스스로를 꼭 칭찬해 줘.','']];
+function sampleReply(d){
+ const c=(d.candidates&&d.candidates[0])||{id:MEM.last_id,name:MEM.last_place},name=c.name,last=d.last_place,en=EN[MEM.el]||'';
+ let [worry,action]=WISH_LINE[d.wish]||['요즘 마음이 많이 쓰였겠다.','오늘 할 일 하나만 정하기'];
+ if(d.changed_from)worry=`고민이 ${d.wish}${d.sub?' > '+d.sub:''}(으)로 바뀌었구나. `+worry;
+ else for(const [k,l,a] of ANSWER_LINE)if(String(d.answer).startsWith(k)){worry=l;if(a)action=a;break}
+ const r=d.not_visited_reason||'';let place;
+ if(d.visited)place=`${last}까지 다녀왔다니 잘했어! 이번엔 ${name}에서 한 번 더 다져 보자.`;
+ else if(r.startsWith('시간'))place=`바빠서 못 갔다면 ${name}${eunNeun(name)} 반나절이면 충분하니까, 이번 주말에 짧게라도 다녀와 봐.`;
+ else if(r.startsWith('너무 멀'))place=`지난번 곳이 멀었다면 더 가까운 ${name}${eunNeun(name)} 어때? 같은 ${en} 기운이야.`;
+ else if(r.startsWith('끌리지'))place=`지난번 곳이 안 끌렸다면 ${name}${eunNeun(name)} 어때? 이야기가 마음에 들면 가 보자.`;
+ else if(d.changed_from)place=`새 고민엔 ${name}부터 가 보자.`;
+ else if(name===last)place=`아직 못 갔다면 ${name}에 한 번 다녀와 봐. ${en} 기운이 힘이 되어 줄 거야.`;
+ else place=`${en} 기운을 채우게 ${name}에 한 번 다녀와 봐.`;
+ return {reply:worry+' '+place,place_id:c.id,action,mode:'sample'};
+}
+
+/* ---- 앱 표지와 같은 별 흐름: 멀수록 작고 느린 3겹 ---- */
+(function(){const c=$('stars');if(!c)return;const x=c.getContext('2d');let W,H,d,L=[],last=0;
+ const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ function rs(){d=Math.min(devicePixelRatio||1,2);W=c.clientWidth||innerWidth;H=c.clientHeight||innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0);
+  L=[[.3,.6,Math.round(W*H/260)],[.45,1.2,Math.round(W*H/1200)],[.7,2,Math.round(W*H/9000)]].map(([r,v,n])=>({v,st:Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,r:r*(.6+Math.random()*.6),p:Math.random()*6.28,s:.08+Math.random()*.25}))}))}
+ addEventListener('resize',rs);rs();
+ function f(ms){const t=ms/1000,dt=Math.min(.05,(ms-last)/1000||0);last=ms;x.clearRect(0,0,W,H);x.fillStyle='#f6f1e1';
+  for(const l of L)for(const s of l.st){s.x-=l.v*dt;if(s.x<-2)s.x+=W+4;x.globalAlpha=.45+.55*Math.abs(Math.sin(t*s.s+s.p));x.beginPath();x.arc(s.x,s.y,s.r,0,6.283);x.fill()}
+  x.globalAlpha=1;if(!still)requestAnimationFrame(f)}
+ requestAnimationFrame(f)})();
+
+/* ---- 명당 상세: 앱의 명당 정보 화면(index.html openPlace)과 같은 구성으로 그림 ---- */
+const ELNAME={'木':'나무','火':'불','土':'흙','金':'쇠','水':'물'};
+function openPlace(id){
+ const P=window.PLACES||[],p=P.find(x=>x.id===id);if(!p)return;
+ const R=(window.RULE||{})[p.el]||{mean:''},ph=(window.PLACE_PHOTOS||{})[p.id];
+ const talk=(cur.sub&&window.HKSUB&&HKSUB[p.id]&&HKSUB[p.id][cur.sub])||(p.hk&&p.hk[cur.wish])||'';
+ const foods=String(p.food||'').split(/,\s*|·\s*/).map(x=>x.trim()).filter(Boolean);
+ const hero=ph?`<img src="${esc(ph.f)}" alt="${esc(p.name)} 사진"><span class="cr">사진 ${esc(ph.by)} · ${esc(ph.lic)}</span>`:'';
+ $('sheet-body').innerHTML=`
+  <figure class="ps-hero">${hero}</figure>
+  <div class="ps-head"><b class="ps-seal e-${p.el}">${p.el}</b><div><div class="ps-reg">${esc(p.region)} · ${ELNAME[p.el]} 기운</div><h1 class="ps-name">${esc(p.name)}</h1></div></div>
+  <div class="ps-chips">${p.wish.map(w=>`<span class="${w===cur.wish?'on':''}">${esc(w)}</span>`).join('')}</div>
+  ${window.mapGo?mapGo.goBox(p):''}
+  <p class="ps-title">“${esc(p.title)}”</p>
+  <div class="ps-why">범이 추천 · ${cur.changed?'새 고민 '+(cur.sub||cur.wish)+'에 맞춰':'지난번 '+(cur.sub||cur.wish)+' 고민에 이어서'}</div>
+  <section class="ps-card"><h3>전해지는 이야기</h3><p>${esc(p.say)}</p></section>
+  ${talk?`<div class="ps-talk"><div class="pt"><img src="img/hong_smile.webp" alt=""><i>범이</i></div><div class="pb"><b>${cur.sub||cur.wish} 고민이라면</b>${esc(talk)}</div></div>`:''}
+  <div class="ps-info">
+   <div><h4>왜 ${ELNAME[p.el]} 기운?</h4><p>${p.why?esc(p.why)+' · ':''}${esc(R.mean)}</p></div>
+   <div><h4>확인된 사실</h4><p>${esc(p.fs||p.fact||'')}</p></div>
+   ${foods.length?`<div><h4>근처에서 먹기</h4><div class="ps-tags">${foods.map(f=>`<span>${esc(f)}</span>`).join('')}</div></div>`:''}
+  </div>
+  <p class="ps-note">관람 주의 · ${esc(p.care||'보호수·종교시설은 관람 예절을 지켜 주세요.')}<br>출처 · ${esc(p.src||'')}</p>
+  <button class="btn" onclick="closePlace()">범이 대화로 돌아가기</button>`;
+ $('sheet').scrollTop=0;$('sheet').classList.add('on');$('scrim').classList.add('on');
+}
+function closePlace(){$('sheet').classList.remove('on');$('scrim').classList.remove('on')}
+$('sheet-x').onclick=closePlace;$('scrim').onclick=closePlace;
+addEventListener('keydown',e=>{if(e.key==='Escape')closePlace()});
+</script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+/* 소원길 사이트 index.html 의 명당 상세(#sheet) 스타일을 그대로 옮김 (예시용 복사본) */
+:root{--bg:#0d1216;--panel:#161e24;--panel2:#1d272e;--line:#2a3640;--text:#ece6d6;--muted:#9aa3a8;--gold:#e0b272;
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:40;display:none}.scrim.on{display:block}
+.sheet{position:fixed;z-index:41;right:0;top:0;bottom:0;width:min(440px,100%);background:var(--panel);border-left:1px solid var(--line);transform:translateX(100%);transition:transform .25s;overflow:auto;padding:20px 20px 40px}
+.sheet.on{transform:none}
+.sheet .close{position:absolute;right:14px;top:12px;background:none;border:none;font-size:26px;color:var(--muted)}
+#sheet{background:radial-gradient(120% 50% at 50% 0,#1a2440 0,#0e1424 55%,#0b0f1a 100%);border-color:rgba(224,178,114,.35)}
+#sheet .close{z-index:3;width:38px;height:38px;border-radius:50%;background:rgba(8,11,20,.65);color:#f3e3bf;font-size:22px;line-height:1;display:flex;align-items:center;justify-content:center;right:12px;top:12px;cursor:pointer}
+.ps-hero{margin:-20px -20px 0;position:relative;height:clamp(190px,30vh,250px);overflow:hidden;border-bottom:1.5px solid rgba(224,178,114,.6)}
+.ps-hero img{width:100%;height:100%;object-fit:cover;display:block}
+.ps-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,15,26,0) 40%,rgba(11,15,26,.9));pointer-events:none}
+.ps-hero .cr{position:absolute;right:10px;bottom:8px;z-index:2;font-size:10.5px;color:#d9cfb8;text-decoration:none;max-width:58%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ps-hero .art{position:absolute;inset:0;background:linear-gradient(160deg,var(--c1),var(--c2))}
+.ps-hero .art svg{position:absolute;left:0;right:0;bottom:0;width:100%;height:62%}
+.ps-hero .art span{position:absolute;right:9%;top:12%;font:400 100px 'Zen Antique Soft',serif;color:rgba(255,255,255,.13)}
+.art.e-木{--c1:#2f5a3a;--c2:#0f1d18}.art.e-火{--c1:#6a2b33;--c2:#1a0f14}.art.e-土{--c1:#6a5226;--c2:#1a150c}.art.e-金{--c1:#4a5058;--c2:#14171b}.art.e-水{--c1:#22406a;--c2:#0c1424}
+.ps-head{display:flex;gap:10px;align-items:center;margin:-34px 0 4px;position:relative;z-index:2}
+.ps-seal{flex:none;width:68px;height:68px;display:flex;align-items:center;justify-content:center;font:400 40px 'Zen Antique Soft','Nanum Myeongjo',sans-serif;color:var(--c);-webkit-text-stroke:.16em #fff;paint-order:stroke fill;filter:drop-shadow(0 0 5px rgba(255,255,255,.6)) drop-shadow(0 0 12px var(--c));background:radial-gradient(circle,rgba(11,15,26,.92) 52%,rgba(11,15,26,0) 70%);border-radius:50%}
+.ps-seal.e-木{--c:#5cb86a}.ps-seal.e-火{--c:#e8667a}.ps-seal.e-土{--c:#e0a94a}.ps-seal.e-金{--c:#9aa6b2}.ps-seal.e-水{--c:#4f8fd6}
+.ps-reg{font-size:12.5px;color:#c9b48a;letter-spacing:.06em;margin-top:34px}
+.ps-name{font-family:'Nanum Myeongjo',serif;font-weight:800;font-size:clamp(22px,6vw,26px);color:#f3e3bf;margin:2px 0 0;line-height:1.25}
+.ps-chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 2px}
+.ps-chips span{font-size:12.5px;padding:3px 11px;border-radius:99px;border:1px solid rgba(224,178,114,.35);color:#c9bfa6}
+.ps-chips span.on{background:var(--gold);color:#1b1408;border-color:var(--gold);font-weight:700}
+.ps-title{font-family:'Gowun Batang',serif;font-size:19px;color:var(--gold);margin:16px 0 12px;text-align:center;text-wrap:balance}
+.ps-why{font-size:13px;color:#e8dcc0;background:rgba(224,178,114,.1);border:1px solid rgba(224,178,114,.3);border-radius:10px;padding:8px 12px;margin-bottom:12px}
+.ps-card{background:radial-gradient(ellipse at 50% 35%,#fbf1d6,#ecdcb4);color:#3a2a14;border:1px solid #c9a35f;border-radius:14px;padding:16px 18px;box-shadow:0 6px 20px rgba(0,0,0,.45)}
+.ps-card h3{font-family:'Gowun Batang',serif;font-size:12.5px;color:#8a6a3a;letter-spacing:.25em;margin:0 0 8px;text-align:center;font-weight:400}
+.ps-card p{margin:0;font-family:'Gowun Batang',serif;font-size:15.5px;line-height:1.8}
+.ps-card small{display:block;margin-top:8px;color:#7b6a52;font-size:11.5px;line-height:1.5}
+.ps-talk{display:flex;gap:10px;align-items:flex-start;margin:18px 0 14px}
+.ps-talk .pt{flex:none;width:62px;text-align:center}
+.ps-talk .pt img{width:58px;height:58px;border-radius:50%;object-fit:cover;border:2px solid #c9a35f;background:#f6ecd2;display:block;margin:0 auto}
+.ps-talk .pt i{display:block;font-style:normal;font-size:11.5px;color:#f0d9a8;margin-top:3px}
+.ps-talk .pb{position:relative;flex:1;background:#f6ecd2;color:#3a2a14;border-radius:16px;padding:12px 14px;font-size:14.5px;line-height:1.65;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.ps-talk .pb::before{content:"";position:absolute;left:-7px;top:20px;border:8px solid transparent;border-right-color:#f6ecd2;border-left:0}
+.ps-talk .pb b{display:block;font-size:12px;color:#9b3a1e;margin-bottom:3px}
+.ps-more{margin:0 0 12px;border:1px solid rgba(224,178,114,.25);border-radius:12px;padding:0 14px}
+.ps-more summary{cursor:pointer;padding:11px 0;color:#e0b272;font-size:14px;min-height:44px;box-sizing:border-box}
+.ps-more div{font-size:14px;line-height:1.65;color:#d9d1bd;padding:0 0 12px}
+.ps-more div b{display:block;color:#c9a46c;font-size:12px}
+.ps-info>div{border-top:1px solid rgba(224,178,114,.18);padding:12px 0}
+.ps-info h4{margin:0 0 3px;font-size:12.5px;color:var(--gold);font-weight:700}
+.ps-info p{margin:0;font-size:14.5px;line-height:1.7;color:#e3dccb}
+.ps-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}.ps-tags span{font-size:13.5px;padding:4px 12px;border-radius:99px;background:rgba(224,178,114,.12);color:#f0d9a8;border:1px solid rgba(224,178,114,.3)}
+.ps-note{font-size:11.5px;color:#8f978f;line-height:1.6;margin:4px 0}
+#sheet .btn:not(.gold){background:rgba(10,14,24,.6);border-color:rgba(224,178,114,.5);color:#e0b272;border-radius:99px}#sheet .btn.gold{border-radius:99px}
