@@ -1228,13 +1228,26 @@ function startRitual(){storyR=StoryEngine.analyze(storyInp());storyS=StoryEngine
  playSteps([...I,...buildSteps([...G('sMs').lines,...G('s6').lines,...G('s7').lines])],()=>startGuide())}
 function sajuStory(){closeGuide();const G=id=>storyS.find(s=>s.id===id);playSteps(buildSteps([...G('s6b').lines,...G('s7b').lines]).concat([moreMenu()]),null)}
 // 내 사주 보기: 언제든 사주 이야기 만화를 다시 틀고, 끝에 골라 듣기 메뉴
-function mySaju(){try{closeSheet()}catch(e){}try{closeToon()}catch(e){}if(!storyS){try{startRitual()}catch(e){go('result')}return}sajuStory()}
+function mySaju(){rememberView();try{closeSheet()}catch(e){}try{closeToon()}catch(e){}if(!storyS){sajuBack=null;try{startRitual()}catch(e){go('result')}return}sajuStory()}
+// 내 사주 보기 전에 보던 화면(추천 안내 · 명당 만화 · 장소 정보 · 스크롤 위치)을 기억해 두었다가, 이야기를 끝까지 들으면 그 자리로 돌려놓음
+let sajuBack=null;
+function rememberView(){const T=document.getElementById('toon');
+ sajuBack={y:scrollY,guide:document.getElementById('guide').classList.contains('on'),
+  toon:!!(T&&T.classList.contains('on')),toonTop:T?T.scrollTop:0,
+  sheet:document.getElementById('sheet').classList.contains('on'),fromGuide}}
+function restoreView(){const b=sajuBack;sajuBack=null;if(!b)return;
+ if(b.toon){const T=document.getElementById('toon'),A=document.getElementById('toon-after');if(A)A.hidden=true;
+  T.classList.add('on');document.body.style.overflow='hidden';T.scrollTop=b.toonTop;try{T.focus({preventScroll:true})}catch(e){}
+  try{T.animate([{opacity:0},{opacity:1}],{duration:450,easing:'ease-out'})}catch(e){}return}
+ scrollTo(0,b.y);
+ if(b.sheet){fromGuide=b.fromGuide;document.getElementById('sheet').classList.add('on');document.getElementById('scrim').classList.add('on');return}
+ if(b.guide)startGuideAt()}
 function moreMenu(){return {talk:[['범이','더 궁금한 거 있어? 골라 봐!']],menu:true}}
 function showRitual(){rT.forEach(clearTimeout);rT=[];const st=rSteps[ri],stage=document.getElementById('rstage'),cap=document.getElementById('rcap');
  if(st.html!==undefined)stage.innerHTML=st.html;else if(!st.choice&&!st.keep)stage.innerHTML='';
  let btn='<div class="tapnote">화면을 누르면 넘어가요</div>';
  if(st.choice)btn=`<div class="sin" onclick="event.stopPropagation()"><div class="schips">${st.choice.map((o,k)=>`<button class="${k?'':'on'}" onclick="pickChoice(${k})">${o}</button>`).join('')}</div></div>`;
- if(st.menu)btn=`<div class="sin" onclick="event.stopPropagation()"><div class="schips sub">${storyS.filter(s=>/^(sMs|s7|s8r|d\d)$/.test(s.id)).map(s=>`<button onclick="playMore('${s.id}')">${fixB(s.title.replace(/^사주 이야기 \d+\.\s*/,''))}</button>`).join('')}<button onclick="endRitual();go('result')">전체 리포트 보기</button><button class="on" onclick="playMore('s9')">이제 그만 들을래</button></div></div>`;
+ if(st.menu)btn=`<div class="sin" onclick="event.stopPropagation()"><div class="schips sub">${storyS.filter(s=>/^(sMs|s7|s8r|d\d)$/.test(s.id)).map(s=>`<button onclick="playMore('${s.id}')">${fixB(s.title.replace(/^사주 이야기 \d+\.\s*/,''))}</button>`).join('')}<button onclick="sajuBack=null;endRitual();go('result')">전체 리포트 보기</button><button class="on" onclick="playMore('s9')">이제 그만 들을래</button></div></div>`;
  cap.innerHTML=vnBeats(st.nar,st.talk)+btn;vnShow(cap,0);requestAnimationFrame(fitStage);
  if(st.hanji)[...stage.querySelectorAll('.hanji div')].forEach((d,k)=>rT.push(setTimeout(()=>d.classList.add('show'),400+k*700)));
  // 이전(←)으로 돌아왔을 때는 바늘을 다시 돌리지 않고 멈춘 모습으로 바로 보여 줌 (키가 막히지 않게)
@@ -1242,7 +1255,7 @@ function showRitual(){rT.forEach(clearTimeout);rT=[];const st=rSteps[ri],stage=d
  else if(st.spin){rLock=Date.now()+3400;const nd=document.getElementById('needle'),need=storyR.pick.need;nd.style.transition='transform 3.2s cubic-bezier(.2,.7,.2,1)';setTimeout(()=>nd.style.transform=`rotate(${1440+ANG[need]}deg)`,60);
   rT.push(setTimeout(()=>{const c=document.querySelector(`#comp .cel[data-e="${need}"]`);c&&c.classList.add('empty');},3300))}}
 function pickChoice(k){const st=rSteps[ri];st.choice=null;if(k===1&&st.alt){rSteps.splice(ri+1,0,{talk:[['윤',st.alt]],keep:true})}ri++;showRitual()}
-function playMore(id){const s=storyS.find(x=>x.id===id),steps=buildSteps(s.lines);if(id==='s9'){playSteps(steps,null);return}playSteps(steps.concat([moreMenu()]),null)}
+function playMore(id){const s=storyS.find(x=>x.id===id),steps=buildSteps(s.lines);if(id==='s9'){playSteps(steps,restoreView);return}playSteps(steps.concat([moreMenu()]),null)}
 function ritualNext(){if(Date.now()<rLock)return;if(vnAdvance(document.getElementById('rcap')))return;
  const st=rSteps[ri];if(st.choice||st.menu)return;if(ri<rSteps.length-1){ri++;showRitual()}else endRitual()}
 // 사주 이야기: 위의 그림(원·네모 칸)이 아래 대사 창에 가려 잘리지 않게, 남는 높이에 맞춰 그림을 줄여 보여 줌
@@ -1311,6 +1324,7 @@ addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const t=
 <script src="js/충남_큐레이션.js"></script>
 <script src="js/일주_캐릭터.js"></script>
 <script src="js/코스지도.js"></script>
+<script src="js/공식_근처.js"></script>
 <script src="js/기운_코스.js"></script>
 <script>
 
