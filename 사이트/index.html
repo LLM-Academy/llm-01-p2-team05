@@ -129,6 +129,7 @@ input[type=date],select{width:100%;background:#0f161b;border:1px solid var(--lin
 .wishes button{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 4px;font-size:14px}
 .wishes .rk{position:absolute;top:-7px;left:-7px;width:20px;height:20px;border-radius:50%;background:var(--gold);color:#1b1408;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center}
 .wishes button.on{border-color:var(--gold);color:var(--gold);background:#2a2416}
+.wishes button.pq,.wishes button.pq.on{background:none;border:0;border-radius:0;padding:0;color:inherit}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.grow{flex:1}
 /* result */
 .talk{display:flex;gap:12px;align-items:flex-start;margin:10px 0}
@@ -594,6 +595,7 @@ mark{background:linear-gradient(transparent 56%,rgba(190,140,70,.34) 56%,rgba(19
 .keyhint{position:fixed;left:50%;top:26px;transform:translateX(-50%);z-index:260;display:none;font-size:12px;color:rgba(243,236,217,.55);pointer-events:none;white-space:nowrap}
 .keyhint.on{display:block}
 @media (hover:none){.keyhint{display:none!important}}
+
 </style>
 <!-- 지도(카카오·네이버)에서 뒤로 가기로 돌아올 때 표지가 잠깐 보이지 않게, 그려지기 전에 표지를 숨김 (js/길찾기.js 와 짝) -->
 <style>.map-return #intro{display:none!important}</style>
@@ -772,6 +774,8 @@ mark{background:linear-gradient(transparent 56%,rgba(190,140,70,.34) 56%,rgba(19
   </div>
 </div>
 
+<div id="course"></div>
+
 <script src="js/만세력_계산.js"></script>
 <script src="js/오늘의운세_문구.js"></script>
 <script src="js/게임지도_데이터.js"></script>
@@ -874,6 +878,7 @@ function openPlace(id,why){const p=P[id];const myW=state.result?state.result.wis
    ${fromGuide?`<div class="row" style="margin-top:14px"><button class="btn gold grow" onclick="closeSheet();gi++;startGuideAt()">다른 소원길 볼래</button><button class="btn grow" onclick="closeSheet();go('result')">전체 리포트 보기</button></div>`:''}
    ${state.result?`<button class="btn block" style="margin-top:${fromGuide?8:14}px" onclick="closeSheet();openToon(${p.id})">장소 만화 보기</button>`:''}
    <button class="btn ${fromGuide?'':'gold '}block" style="margin-top:8px" onclick="enter(${p.id})">3D로 입장해 기운 받기</button>
+   <button class="btn block" style="margin-top:8px" onclick="closeSheet();openCourse(${p.id})">🖌️ 이 근처 기운 코스 보기</button>
    ${state.result?'':`<button class="btn block" style="margin-top:8px" onclick="closeSheet();openSaju()">내 사주로 맞는지 확인하기</button>`}`;
   document.getElementById('sheet').classList.add('on');document.getElementById('scrim').classList.add('on');
   document.querySelectorAll('.pin').forEach((b,i)=>b.classList.toggle('on',i===id))}
@@ -1291,5 +1296,14 @@ addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const t=
 <script src="js/사주_배경.js"></script>
 <script src="js/소리.js"></script>
 <script src="js/범이_문자.js"></script>
+<script src="js/대전_관광쇼핑.js"></script>
+<script src="js/대전의_맛_책.js"></script>
+<script src="js/명당_동네카페.js"></script>
+<script src="js/충남_큐레이션.js"></script>
+<script src="js/코스지도.js"></script>
+<script src="js/기운_코스.js"></script>
+<script>
+
+</script>
 </body>
 </html>
