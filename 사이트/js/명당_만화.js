@@ -482,7 +482,7 @@ window.toonPalm=function(){const pl=document.getElementById('toon-palm');if(!pl|
   setTimeout(async()=>{if(GAME_MAP[p.id]&&await gameReady())goGame(p,GAME_MAP[p.id]);else if(GAME_MAP[p.id])toonModal(`${p.name.replace(/ \(.*\)/,'')} 맵은 아직 공개 전이에요.`,'곧 이곳에서 캐릭터로 들어가 볼 수 있어요.');else toonModal('아직 맵이 생성되지 않았습니다.',`지금은 ${gameNames()} 들어가 볼 수 있어요.`)},1600)};
 /* 캐릭터로 들어가 보는 게임 맵이 있는 곳 (지금은 면천 은행나무 하나). 로컬 미리보기는 게임이 다른 포트(8765)에서 돎 */
 /* 게임 맵이 있는 장소: 장소 id → 게임 주소의 ?map= 이름 (게임_데모/index.html 의 MAPS) */
-const GAME_MAP={25:'ginkgo',0:'bomunsan',1:'sikjangsan'};
+const GAME_MAP={25:'ginkgo',0:'bomunsan',1:'sikjangsan',12:'yongsaem'};
 const gameNames=()=>Object.keys(GAME_MAP).map(id=>P[id]&&P[id].name.replace(/ \(.*\)/,'')).filter(Boolean).join('·')+'만';  // 열 때 계산(P는 index.html에서 만듦)
 /* 게임 주소: 로컬 미리보기는 다른 포트(8765)에서 돎. 공개 사이트(아티팩트)는 같은 곳의 game/ 폴더.
    game/ 폴더가 없는 곳(예: GitHub 사이트)에서는 '공개 전' 안내 팝업이 뜸 */
