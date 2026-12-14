@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>소원길 보완 기획안 · 기능 목록 · 일정</title>
+<meta name="claude:search" content="사주 기반 충청 명소 추천 서비스의 보완 기획안 문서. 바뀐 부분과 이유, 기간 안에 만들 핵심 기능과 확장 계획, 팀원별 담당과 날짜별 제작 일정을 표로 정리했다. 번호 매긴 카드 모양의 서비스 흐름도와 수익이 생기는 지점을 함께 보여 준다.">
+<link href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet">
+<style>
+/* VOICE: 팀 제출용 문서, 군더더기 없이 결론부터.
+   IDEA: 금융 앱의 깔끔한 카드 화면 — 흰 바탕, 회색 카드, 파란 포인트 하나.
+   PICTURE: 상단의 번호 매긴 단계 카드 7개 + 3D 갈래, 돈이 생기는 지점은 파란 칩.
+   COLOUR and TYPE: 흰색 #fff, 글 #191f28, 회색 카드 #f2f4f6, 파랑 #3182f6. Pretendard 한 가지, 굵기로 위계.
+   LAYOUT: 머리말·흐름 → 바뀐 점 → 수익 → 기능 두 칸 → 담당 4칸 → 일정. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17171c);--ink:light-dark(#191f28,#f2f4f6);--sub:light-dark(#4e5968,#c3c8cf);--mute:light-dark(#8b95a1,#8b95a1);--line:light-dark(#f2f4f6,#2c2c35);--card:light-dark(#f9fafb,#202027);--chip:light-dark(#f2f4f6,#2c2c35);--blue:light-dark(#3182f6,#4f95ff);--bluebg:light-dark(#e8f3ff,#1b2a40);--red:var(--blue);--ginkbg:var(--card);--wood:var(--blue)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Pretendard,"Apple SD Gothic Neo",system-ui,sans-serif;letter-spacing:-.01em;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-weight:700;letter-spacing:-.03em;line-height:1.3;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4.4vw,44px)}h2{font-size:clamp(24px,2.8vw,30px);margin-bottom:6px}h3{font-size:18px}
+.band{padding:clamp(36px,5vw,72px) max(5vw,20px)}.wrap{max-width:1080px;margin:0 auto}
+.lead{color:var(--sub);margin:8px 0 24px;max-width:68ch}
+.eyebrow{color:var(--blue);font-weight:700;font-size:15px;margin:0 0 10px}
+.def{font-size:clamp(17px,2vw,20px);color:var(--sub);max-width:60ch;margin:16px 0 0}.def b{color:var(--ink)}
+.meta{color:var(--mute);font-size:14px;margin:12px 0 0}
+nav.scroll{display:flex;gap:8px;padding:12px max(5vw,20px);background:var(--bg);border-bottom:1px solid var(--line)}
+nav a{flex:none;color:var(--sub);text-decoration:none;font-size:15px;font-weight:600;padding:9px 16px;border-radius:999px;background:var(--chip);min-height:40px}
+nav a:hover,nav a:focus-visible{background:var(--bluebg);color:var(--blue);outline:none}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5;backdrop-filter:blur(8px)}}
+section+section{border-top:10px solid var(--line)}
+/* 흐름 */
+.flow{margin-top:36px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
+.st{position:relative;background:var(--card);border-radius:18px;padding:18px 14px 20px;display:flex;flex-direction:column;gap:6px}
+.st .n{width:26px;height:26px;border-radius:50%;background:var(--chip);color:var(--sub);font-size:13px;font-weight:700;display:grid;place-items:center}
+.st b{font-size:16px;line-height:1.35}.st small{font-size:13px;color:var(--mute);line-height:1.45}
+.st.new{background:var(--bluebg)}.st.new .n{background:var(--blue);color:#fff}
+.st.new::after{content:"새로";position:absolute;top:16px;right:14px;font-size:12px;font-weight:700;color:var(--blue)}
+.coin{margin-top:auto;align-self:flex-start;background:var(--bg);color:var(--blue);font-size:12px;font-weight:700;border-radius:8px;padding:4px 8px;white-space:nowrap}
+.branch{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap;margin-top:10px}
+.branch .st{flex:0 1 260px}.arrow{align-self:center;color:var(--mute);font-size:20px}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-top:20px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-1px;margin-right:6px}
+@media(max-width:900px){.flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* 표 */
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:14px 12px;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.k{font-weight:700;white-space:nowrap}td.was{color:var(--mute)}
+.why{color:var(--sub)}.why em{font-style:normal;color:var(--blue);font-weight:700}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px;white-space:nowrap}
+.t-done{background:var(--chip);color:var(--sub)}.t-doing{background:var(--bluebg);color:var(--blue)}.t-new{background:var(--blue);color:#fff}
+.keep{margin-top:20px;font-size:15px;color:var(--sub);background:var(--card);border-radius:16px;padding:16px 18px}
+/* 수익 */
+.money{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.mc{background:var(--card);border-radius:20px;padding:22px}
+.mc p{margin:8px 0 0;font-size:15px;color:var(--sub)}.mc .src{color:var(--mute);font-size:13px;margin-top:12px}
+/* 기능 */
+.two{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:40px}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+.colh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px;flex-wrap:wrap}
+.colh span{color:var(--mute);font-size:14px}
+.out{margin-top:20px;padding:16px 18px;border-radius:16px;background:var(--card);font-size:15px;color:var(--sub)}.out b{color:var(--ink)}
+/* 역할 */
+.roles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:1000px){.roles{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.roles{grid-template-columns:minmax(0,1fr)}}
+.role{background:var(--card);border-radius:20px;padding:22px}
+.role .no{width:32px;height:32px;border-radius:50%;background:var(--blue);color:#fff;font-weight:700;display:grid;place-items:center;font-size:15px;margin-bottom:12px}
+.role .nm{font-size:14px;color:var(--mute);margin:4px 0 12px}.role .nm b{color:var(--ink)!important;font-size:16px}
+.role ul{margin:0;padding-left:18px;font-size:15px;color:var(--sub)}.role li{margin:5px 0}
+.role .ppt{margin:14px 0 0;font-size:13px;color:var(--blue);font-weight:600}
+/* 일정 */
+.sched td.d{white-space:nowrap;font-weight:700}.sched td.d small{display:block;font-weight:500;color:var(--mute)}
+.sched tr.mile td{background:var(--bluebg);color:var(--ink)}
+.sched tr.mile td:first-child{border-radius:12px 0 0 12px}.sched tr.mile td:last-child{border-radius:0 12px 12px 0}
+.note{font-size:14px;color:var(--mute);margin-top:14px}
+footer{font-size:13px;color:var(--mute);background:var(--card)}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:12px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;white-space:normal;color:var(--mute);font-weight:600;font-size:13px}.stack td:empty{display:none}.sched tr.mile td{border-radius:12px!important}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+
+<header class="band"><div class="wrap">
+  <p class="eyebrow">소원길 · 12/10 제출</p>
+  <h1>보완 기획안, 기능 목록, 일정</h1>
+  <p class="def"><b>내 사주에 비어 있는 기운</b>을 채워 줄 충청 명소를 <b>고민에 맞춰</b> 추천하고, 옛이야기 웹툰과 <b>맛집·여행코스</b>로 실제 방문까지 잇는 서비스</p>
+  <p class="meta">대전 1기 실전 AX 프로젝트 · 명당맵 기획안(12/8 발표)과 충청 기운길 v3를 하나로 합치고 12/8 멘토 피드백을 반영함</p>
+
+  <div class="flow" aria-label="사용자 흐름">
+    <div class="st"><span class="n">1</span><b>사주 입력</b><small>생년월일시 (선택)</small></div>
+    <div class="st"><span class="n">2</span><b>빈 기운 찾기</b><small>오행 다섯 중 비어 있는 기운</small></div>
+    <div class="st"><span class="n">3</span><b>고민 고르기</b><small>직장·금전·애정·관계·불안</small></div>
+    <div class="st"><span class="n">4</span><b>명소 3곳</b><small>61곳 중, 대전 가중치</small><span class="coin">₩ 유료 플랜</span></div>
+    <div class="st"><span class="n">5</span><b>맞춤 웹툰</b><small>윤·범이가 옛이야기로 이유 설명</small></div>
+    <div class="st new"><span class="n">6</span><b>맛집·여행코스</b><small>LLM이 실제 목록 안에서 짬</small><span class="coin">₩ 광고·쿠폰</span></div>
+    <div class="st new"><span class="n">7</span><b>공유·초대</b><small>친구의 다음 방문 계기</small></div>
+  </div>
+  <div class="branch">
+    <div class="st new"><span class="n">+</span><b>3D 소원 공간</b><small>가상 은행나무에 은행잎 걸기</small></div><span class="arrow">→</span>
+    <div class="st new"><span class="n">+</span><b>실물 은행잎 굿즈</b><small>유료 배송 상품</small><span class="coin">₩ 굿즈</span></div>
+  </div>
+  <div class="legend"><span><i style="background:var(--card);outline:1px solid var(--chip)"></i>지금 사이트에 있는 단계</span><span><i style="background:var(--bluebg)"></i>이번에 새로 넣는 단계</span><span><i style="background:var(--blue)"></i>₩ 돈이 생기는 지점</span></div>
+</div></header>
+
+<nav class="scroll" aria-label="문서 안 이동"><a href="#plan">1. 보완 기획안</a><a href="#money">수익모델</a><a href="#features">2. 기능 목록</a><a href="#roles">3. 담당</a><a href="#schedule">일정</a></nav>
+
+<section class="band" id="plan"><div class="wrap">
+  <h2>1. 바꾼 부분과 이유</h2>
+  <p class="lead">명당맵을 뼈대로 두고, 충청 기운길 v3의 이야기·여행 요소와 멘토 피드백을 더했어요. <b style="color:var(--blue)">멘토</b> 표시는 12/8 멘토 피드백에서 온 변경이에요.</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>영역</th><th>전 (명당맵)</th><th>지금 (소원길)</th><th>바꾼 이유</th></tr></thead>
+    <tbody id="chg"></tbody>
+  </table></div>
+  <p class="keep"><b style="color:var(--ink)">그대로 두는 것:</b> 사주는 재미로 고르는 입력이고 저장하지 않음 · 오늘의 운세 600개(일간 10 × 일진 60) · 금지 표현 자동 검사(반드시·무조건·100%·보장) · 보호수·종교시설 관람 예절 안내 · 윤·범이 안내 캐릭터</p>
+</div></section>
+
+<section class="band" id="money"><div class="wrap">
+  <h2>수익모델</h2>
+  <p class="lead">사용자, 지역 가게, 지자체가 각각 돈을 내는 구조예요. 금액은 아직 가설이고, 설문과 조사로 정해요.</p>
+  <div class="money" id="mny"></div>
+</div></section>
+
+<section class="band" id="features"><div class="wrap">
+  <h2>2. 기능 목록</h2>
+  <p class="lead">12/18 최종 발표까지 만들 핵심 기능과, 확장 계획으로 미루는 기능을 나눴어요.</p>
+  <div class="two">
+    <div>
+      <div class="colh"><h3>핵심 기능 · 12/18까지</h3><span><span class="tag t-done">완료</span> <span class="tag t-doing">진행 중</span> <span class="tag t-new">새로</span></span></div>
+      <div class="scroll"><table class="stack"><thead><tr><th>기능</th><th>내용</th><th>상태</th><th>담당</th></tr></thead><tbody id="core"></tbody></table></div>
+    </div>
+    <div>
+      <div class="colh"><h3>확장 계획 · 기간 이후</h3><span>발표에서는 화면 목업이나 계획 한 장으로</span></div>
+      <div class="scroll"><table class="stack"><thead><tr><th>기능</th><th>미루는 이유</th></tr></thead><tbody id="ext"></tbody></table></div>
+      <div class="out"><b>뺀 것:</b> 점집 안내, 동시 접속 자유 채팅, 영상 생성, 부적·장신구 추천, 후기 크롤링. 서비스 정체성과 맞지 않거나 분쟁·저작권·운영 부담이 커서 확장 계획에도 넣지 않아요.</div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="roles"><div class="wrap">
+  <h2>3. 팀원별 담당</h2>
+  <p class="lead">기획·조사는 이영은, 3D는 윤다정, LLM 여행코스와 사이트 고도화는 백가영·송가연이 맡아요. ③과 ④는 같은 파일을 동시에 고치지 않도록 맡는 파일을 나눠요.</p>
+  <div class="roles" id="rl"></div>
+</div></section>
+
+<section class="band" id="schedule"><div class="wrap">
+  <h2>단계별 제작 일정</h2>
+  <p class="lead">주말은 빼고 평일 6일이에요. 12/15 멘토링까지는 <b>시연 가능한 수준</b>, 그 뒤 사흘은 사용 확인과 수정이에요.</p>
+  <div class="scroll"><table class="stack sched"><thead><tr><th>날짜</th><th>① 이영은 · 기획·조사·수익</th><th>② 윤다정 · 3D</th><th>③ 백가영 · LLM·데이터</th><th>④ 송가연 · 화면·통합</th></tr></thead><tbody id="sc"></tbody></table></div>
+  <p class="note">12/11(금) 저녁에 진행 상황을 한 번 맞춰 보고, 늦어지는 쪽은 그때 범위를 줄여요. 12/16~18 계획은 멘토링 결과에 따라 바뀔 수 있는 가안이에요. ③과 ④는 12/10에 <b>LLM이 돌려줄 결과 형식</b>(코스 순서, 장소명, 이유 한 줄)부터 정해요.</p>
+</div></section>
+
+<footer class="band"><div class="wrap">근거: 수강생 인터뷰(명당 호감 9명 중 7명, 점집 선호 2명) · 충남 7운 명당기행 챌린지(충남문화관광재단, 2026.9.9~12.9) · 충남관광기업지원센터 공고 제2026-134호 · 한국관광공사 BETTER里 보도(2026.12.2) · 마이리얼트립 파트너 안내 · 행정안전부 인구감소지역 고시. 금액·가격은 모두 가설이며 설문으로 확인할 예정이에요.</div></footer>
+
+<script>{
+const $=id=>document.getElementById(id);
+const M='<em>멘토</em> ';
+const chg=[
+['서비스 이름','명당맵','소원길','‘풍수맵·명당이요’ 등 비슷한 이름이 많고, 고민·소원에서 출발하는 서비스라서'],
+['서비스 목적','들어가서 기운 받기 (방문 대신)','기운 채우러 충청에 실제로 가게 하기',M+'지역 활성화와의 연결이 더 보여야 한다'],
+['명소 수','충청 19곳 (대전 10곳)','61곳 (대전·세종·충남·충북), 전설·사실·출처·고민별 문구 포함',M+'명소 추천 부분 확대 · 세종 0곳 보강'],
+['추천 로직','채울 기운 + 소원 점수 상위 3곳','① 빈 기운의 장소 먼저 ② 그 안에서 고민 순 ③ 대전 가중치',M+'“로직이 어떻게 되나” 질문 · 기운이 안 맞는 곳이 뽑히던 오류도 고침'],
+['추천 이후','명당 소개·리포트에서 끝','LLM이 맛집·여행코스를 짜 줌 (실제 가게 목록 안에서만)',M+'소비할 수 있는 맛집·코스가 있어야 지역경제로 이어진다'],
+['문장 개인화','정해진 문장 틀에 값만 끼움','사주·고민을 넣어 LLM이 진단·연결 문장을 씀',M+'개인 맞춤이 템플릿 느낌이 강하다 (AI 활용성)'],
+['공유','인증샷 카드','결과 공유·초대 링크',M+'기능 추가 요청 · 친구 초대가 다음 방문 계기가 됨'],
+['3D','실제 명당 1곳 입장 + 4명 동시 접속 채팅','가상 소원 공간: 은행잎 걸기 → 유료 실물 굿즈',M+'채팅보다 과금으로 이어지는 요소 · 익명 채팅 관리 부담도 없어짐'],
+['웹툰','6컷 콘티','사주·고민 맞춤 한 화: 진단 → 장소 → 옛이야기 → 너한테 맞는 이유','v3 아이디어: 믿지 않아도 이야기가 있으면 가 보고 싶어진다'],
+['이야기 신뢰','명당 소개 문장','전해지는 이야기 / 확인된 사실 / 출처를 나눠 보여 줌','전설을 사실처럼 전하지 않기 · 광고·과장에 지친 사용자도 믿게'],
+['점집','원할 때만 보기','제외','인터뷰 수요 2명뿐이고, 고액 상담·후기 분쟁 위험'],
+['수익모델','없음','유료 플랜 · 맛집 광고 · 특산물 쿠폰 제휴 · 굿즈 · 공공 지원',M+'과금·광고·제휴로 사업 아이템이 되게'],
+['광고 노출','—','광고 가게는 ‘광고’로 표시하고, 기운·고민이 맞는 후보 안에서만 위로',M+'“광고비 낸 곳 우선”을 받되, 추천을 믿을 수 있게 조건을 붙임'],
+['검증 질문','생성물별 5점 설문','낼 수 있는 금액 고르기 · 실제 방문 의향 · 공유 의향',M+'근거 데이터가 나오는 질문으로']];
+$('chg').innerHTML=chg.map(r=>`<tr><td class="k">${r[0]}</td><td class="was">${r[1]}</td><td>${r[2]}</td><td class="why">${r[3]}</td></tr>`).join('');
+
+const mny=[
+['유료 플랜','로그인하면 무료로 오늘의 추천 3곳. 이번 주·이번 달 추천 명소와 더 많은 소원길은 유료. 부담 없는 월 몇천 원대를 가정하고, 설문의 금액 고르기로 정해요.','가설 · 설문으로 확인'],
+['맛집 광고','LLM 코스에 들어가는 맛집 자리를 가게에 판매. ‘광고’ 표시를 하고, 기운·고민이 맞는 후보 안에서만 우선 노출.','단가 근거 조사 중: 네이버 플레이스 광고 단가, 소상공인 실태조사'],
+['지역 제휴','코스 끝에 지역 특산물 할인 쿠폰·반값 세일을 연결 (예: 금산 인삼). 숙소·투어는 여행 플랫폼 제휴 링크.','마이리얼트립 파트너: 판매액 최대 7%'],
+['굿즈','3D 소원 공간에서 은행잎을 걸면, 유료로 실물 은행잎 굿즈를 보내 줌.','제작 단가·배송비 조사 필요'],
+['공공 지원','인구감소지역(충북 6, 충남 9) 명소 위주로 코스를 늘리면 관광 스타트업 지원사업에 낼 수 있어요.','충남관광기업지원센터 1천만~3천만 원 (2027 공모) · BETTER里 기업당 5천만 원 (2027 1분기 공모 예정)']];
+$('mny').innerHTML=mny.map(m=>`<div class="mc"><h3>${m[0]}</h3><p>${m[1]}</p><p class="src">${m[2]}</p></div>`).join('');
+
+const T={d:'<span class="tag t-done">완료</span>',i:'<span class="tag t-doing">진행 중</span>',n:'<span class="tag t-new">새로</span>'};
+const core=[
+['사주 → 빈 기운','생년월일시 → 만세력 → 오행 개수 → 비어 있는 기운','d','④'],
+['고민별 명소 3곳 추천','61곳 중 빈 기운 → 고민 순 정렬','d','④'],
+['대전 가중치','대전 명소에 점수를 더해 먼저 보이게','i','④'],
+['맞춤 웹툰 한 화','윤·범이가 진단 → 장소 → 옛이야기 → 이유','d','④'],
+['충청 게임 지도','확대·이동 지도와 명소 핀','d','④'],
+['이야기 카드','전해지는 이야기 / 확인된 사실 / 출처','d','①'],
+['LLM 맛집·여행코스','사주·고민·추천 장소 → 실제 목록 안에서 코스 생성','n','③'],
+['LLM 개인화 문장','템플릿 문장을 사주·고민 맞춤 문장으로','n','③'],
+['결과 공유·초대 링크','결과 카드와 초대 링크 보내기','n','④'],
+['3D 소원 공간 데모','가상 은행나무에 잎 걸기, 굿즈 결제는 화면 목업','n','②'],
+['수익 화면 목업','유료 플랜 안내, ‘광고’ 표시 맛집 자리','n','①④'],
+['측정·설문','Clarity 행동 기록 + 금액·방문·공유 의향 설문','n','①']];
+$('core').innerHTML=core.map(c=>`<tr><td class="k" style="white-space:normal">${c[0]}</td><td>${c[1]}</td><td>${T[c[2]]}</td><td>${c[3]}</td></tr>`).join('');
+
+const ext=[
+['실제 로그인·결제','결제 연동과 개인정보 처리 준비가 필요'],
+['맛집 광고 판매·쿠폰 제휴 실연동','가게·지자체와 협의가 먼저'],
+['실물 은행잎 굿즈 제작·배송','제작처·단가 확인 필요'],
+['방문 인증 도장 도감','위치 인증 기능 필요, 재방문 고리로 다음 단계에'],
+['계절 코스 알림','동지·정월대보름·수능 시즌 등, 알림 기능 필요'],
+['3D 소원 공간 추가','데모 1곳 반응을 보고 늘림']];
+$('ext').innerHTML=ext.map(e=>`<tr><td class="k" style="white-space:normal">${e[0]}</td><td>${e[1]}</td></tr>`).join('');
+
+const NM=['이영은','윤다정','백가영','송가연'];
+const rl=[
+['①','기획·조사·수익모델',['보완 기획안·발표 목차, 발표자료 초안 (②③④ 자료 합치기)','타사 사주 서비스 벤치마킹(사주아이 등)과 차별점','시장 규모·매출 근거 데이터, 출처 표기','수익모델과 주변 가게 광고비 자료','데이터가 나오는 설문 설계, 지역 활성화 이야기'],'멘토링 질문 정리'],
+['②','3D 가상 공간',['소원 올리기 공간: 은행나무에 은행잎 걸기','굿즈 결제는 화면 흐름(목업)만','사이트의 어느 화면에서 들어갈지 정하기'],'발표용: 3D 시연 1장'],
+['③','LLM·데이터',['사주·고민·추천 장소 → 맛집·여행코스 프롬프트와 호출 코드','맛집·코스 후보 데이터 (없는 가게를 지어내지 않게)','템플릿 문장을 LLM 문장으로 바꾸기'],'발표용: AI 활용 방식 1장'],
+['④','화면·통합',['코스 결과 화면, 공유·초대 링크','대전 가중치','②③ 결과를 사이트에 붙이고 웹툰·결과 화면 확인'],'발표용: 추천 로직 1장, 시연']];
+$('rl').innerHTML=rl.map((r,i)=>`<div class="role"><div class="no">${i+1}</div><h3>${r[1]}</h3><p class="nm">담당: <b style="color:var(--ink)">${NM[i]}</b></p><ul>${r[2].map(x=>`<li>${x}</li>`).join('')}</ul><p class="ppt">${r[3]}</p></div>`).join('');
+
+const sc=[
+['12/10','목',['보완 기획안·기능 목록·일정 제출, 발표 목차 공유','도구(Three.js)·장면 구성 결정','LLM 결과 형식 합의, 맛집·코스 데이터 모으기','결과 형식 합의, 대전 가중치 설계']],
+['12/11','금',['벤치마킹·시장 근거·광고 단가 자료 정리','기본 장면 (나무, 잎 걸기)','프롬프트 1차','코스 결과 화면, 공유·초대 링크']],
+['12/14','월',['오전 발표 초안 합치기 (②③④가 1장씩 전달)','데모 마무리','LLM을 사이트에 연결','대전 가중치 반영, 전체 통합'],'오후: 전원 리뷰, 빠진 부분 채우기, 시연 연습'],
+['12/15','화',null,'오전 마지막 수정 · 16:00 멘토링 (전원)',1],
+['12/16','수',['멘토링 피드백 정리, 설문 배포','사이트와 연결, 결제 목업','피드백 반영','피드백 반영, 측정 설정']],
+['12/17','목',['사용 확인 결과 정리, 최종 발표자료','이탈이 가장 큰 단계 1곳 수정 → 재측정','←','←']],
+['12/18','금',null,'최종 발표·시연 (전원)',1]];
+$('sc').innerHTML=sc.map(s=>{const d=`<td class="d">${s[0]}<small>${s[1]}</small></td>`;
+ if(!s[2])return `<tr class="mile">${d}<td colspan="4" data-l="전원"><b>${s[3]}</b></td></tr>`;
+ let h=`<tr>${d}${s[2].map(x=>`<td>${x}</td>`).join('')}</tr>`;
+ if(s[3])h+=`<tr class="mile"><td class="d">${s[0]}<small>오후</small></td><td colspan="4" data-l="전원">${s[3]}</td></tr>`;return h}).join('');
+}</script>
+</body>
+</html>
