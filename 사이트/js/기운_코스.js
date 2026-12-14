@@ -181,8 +181,8 @@ a.cs-leg{color:inherit;text-decoration:none}a.cs-leg:hover{text-decoration:under
 .seal-pop.on .seal{animation:sealDown .5s cubic-bezier(.3,1.6,.4,1) both}
 .seal-pop p{margin:22px 16px 0;font-family:'Gowun Batang',serif;font-size:18px;color:#3a2a18;text-align:center;animation:csIn .4s ease .45s both}
 @keyframes sealDown{0%{transform:rotate(-10deg) scale(2.2);opacity:0}70%{transform:rotate(-10deg) scale(.92);opacity:1}100%{transform:rotate(-10deg) scale(1)}}
-.sb{position:fixed;inset:0;z-index:15;display:none;overflow:auto;background:#efe3c8 url('img/story/한지_스크롤_배경.png');background-size:440px auto}
-.sb.on{display:block;animation:csIn .35s ease}
+#sb{position:fixed;inset:0;z-index:15;display:none;overflow:auto;background:#efe3c8 url('img/story/한지_스크롤_배경.png');background-size:440px auto}
+#sb.on{display:block;animation:csIn .35s ease}
 .sb-in{max-width:760px;margin:0 auto;padding:16px 16px 80px}
 .sb-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
 .sb-head h2{margin:0;font-family:'Nanum Brush Script','Gowun Batang',serif;font-size:clamp(40px,9vw,56px);line-height:1;color:#2a1d10}
@@ -289,7 +289,7 @@ const st=document.createElement('style');st.textContent=css;document.head.append
 const root=document.getElementById('course')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'course'}));
 root.innerHTML=`
   <div class="cs-top"><span style="font-size:22px">🖌️</span><b>기운 받는 코스</b><button class="cs-bookbtn" id="cs-bookbtn" type="button">📜 기운 도장첩 <span id="cs-bookn"></span></button><button class="close" onclick="closeCourse()" aria-label="닫기">×</button></div>
-  <div class="sb" id="sb" aria-label="기운 도장첩"><div class="sb-in" id="sb-in"></div></div>
+  <div class="cs-sb" id="sb" aria-label="기운 도장첩"><div class="sb-in" id="sb-in"></div></div>
   <div class="seal-pop" id="seal-pop"><div class="seal big" id="seal-big"></div><p id="seal-msg"></p></div>
   <div class="cs-intro" id="cs-intro">
     <div class="ci-stage">
