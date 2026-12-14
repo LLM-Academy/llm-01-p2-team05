@@ -35,6 +35,10 @@ const css=`
 .bmsg .inp .fd{flex:1;border:1px solid #d1d1d6;border-radius:18px;padding:5px 12px;font-size:clamp(11px,1.8vh,14px);color:#c7c7cc;display:flex;justify-content:space-between;align-items:center}
 .bmsg .inp .fd s{text-decoration:none;color:#8e8e93}
 .bmsg .home{position:absolute;bottom:1.6%;left:50%;transform:translateX(-50%);width:36%;height:5px;border-radius:3px;background:#111}
+/* 문자가 다 도착하면 휴대폰 아래에 '누르면 돌아가요' 안내 (휴대폰 화면에서는 아래 대사 창이 숨겨져 있어서) */
+.bmsg .bhint{position:absolute;left:50%;top:calc(100% + 14px);transform:translate(-50%,4px);white-space:nowrap;font-size:13px;letter-spacing:.02em;color:#e9dcc2;opacity:0;transition:opacity .6s,transform .6s;pointer-events:none}
+.bmsg .bhint.on{opacity:.85;transform:translate(-50%,0);animation:bhint 2.4s ease-in-out .6s infinite}
+@keyframes bhint{0%,100%{opacity:.85}50%{opacity:.45}}
 #ritual .rstage:has(.bmsg){top:7vh;transform:none!important}
 #ritual:has(.bmsg) .cap{visibility:hidden}`;
 const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
@@ -55,7 +59,7 @@ function phoneHTML(text){
    ${bubbles.map((b,k)=>`<div class="bmb${k===bubbles.length-1?' last':''}">${esc(b)}</div>`).join('')}
    <div class="typing"><i></i><i></i><i></i></div></div>
   <div class="inp"><span class="pl">+</span><span class="fd">문자 메시지<s>🎤</s></span></div>
-  <div class="home"></div></div></div>`}
+  <div class="home"></div></div><div class="bhint">화면을 누르면 돌아가요</div></div>`}
 
 const oStage=window.stageFor;
 if(typeof oStage==='function')window.stageFor=function(t){
@@ -70,6 +74,7 @@ function play(){timers.forEach(clearTimeout);timers=[];const box=document.getEle
  bs.forEach((b,k)=>{
   timers.push(setTimeout(()=>{ty.classList.add('on');body.insertBefore(ty,b)},t));t+=900+Math.min(900,b.textContent.length*18);
   timers.push(setTimeout(()=>{ty.classList.remove('on');b.classList.add('show');try{window.SWG&&SWG.sfx(k===0?'sfx_beomi_pop':'sfx_click',k===0?.55:.3)}catch(e){}},t));t+=350});
+ timers.push(setTimeout(()=>{const h=box.querySelector('.bhint');h&&h.classList.add('on')},t+500));
  if(typeof rLock!=='undefined')rLock=Date.now()+Math.min(t,4500)}
 const oShow=window.showRitual;
 if(typeof oShow==='function')window.showRitual=function(){const r=oShow.apply(this,arguments);try{if(document.getElementById('bmsg'))play();else{timers.forEach(clearTimeout);timers=[]}}catch(e){}return r};

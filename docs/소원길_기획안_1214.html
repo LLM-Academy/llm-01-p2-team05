@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>소원길 · 기획안</title>
+<meta name="claude:search" content="사주로 비어 있는 기운을 찾아 그 기운을 채워 줄 명소를 추천하고, 옛이야기 웹툰과 맛집·여행코스로 실제 방문까지 잇는 여행 에이전트 '소원길'의 기획안 슬라이드 18장이다. 화살표 키나 아래 버튼으로 한 장씩 넘겨 본다. 흰 슬라이드에 굵은 검정 고딕 제목, 노랑과 하늘색 포인트를 쓴 깔끔한 발표 자료다. 팀 프로젝트 기획서, 피치덱, 발표 슬라이드.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Nanum+Myeongjo:wght@700;800&family=Hahmlet:wght@800;900&family=Song+Myung&display=swap">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#1b1a33;font-family:-apple-system,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",sans-serif;color:#1d1d1f;overflow:hidden}
+.deck{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+.slide{display:none;width:min(96vw,calc(92vh*16/9));height:min(54vw,92vh);background:#fff;border-radius:18px;padding:4.2% 5%;overflow:auto;position:relative;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+.slide.on{display:flex;flex-direction:column}
+.slide h1{font-size:clamp(28px,4.2vw,60px);margin:0 0 .3em;color:#2b2a5a}
+.slide h2{font-size:clamp(20px,2.4vw,34px);margin:0 0 .7em;color:#2b2a5a;padding-bottom:.35em;border-bottom:3px solid #e7e3f5}
+.slide h3{font-size:clamp(15px,1.4vw,20px);margin:.6em 0 .3em;color:#4b3f8f}
+.slide p,.slide li{font-size:clamp(13px,1.25vw,19px);line-height:1.6}
+.slide ul{margin:.2em 0;padding-left:1.2em}
+.kicker{color:#7a68c9;font-weight:700;letter-spacing:.05em;font-size:clamp(12px,1.1vw,16px);margin-bottom:.6em}
+.cover{justify-content:center;background:linear-gradient(135deg,#2b2a5a,#5b4bb0)!important;color:#fff}
+.cover h1{color:#fff}.cover p{color:#dcd6f5;font-size:clamp(15px,1.6vw,24px)}
+table{border-collapse:collapse;width:100%;font-size:clamp(11px,1.05vw,16px)}
+th,td{border:1px solid #e4e2ea;padding:.45em .6em;vertical-align:top;text-align:left;line-height:1.45}
+th{background:#f1eef9;color:#2b2a5a}
+tbody tr:nth-child(even) td{background:#fbfaf8}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:2.2%;flex:1}
+.card{background:#f6f4fc;border-radius:12px;padding:1em 1.2em}
+.card h3{margin-top:0}
+.flow{display:flex;flex-wrap:wrap;gap:.4em;align-items:center;margin:.3em 0 .6em}
+.flow span{background:#f1eef9;border:1px solid #d9d2f2;border-radius:8px;padding:.3em .6em;font-size:clamp(12px,1.1vw,17px)}
+.flow b{color:#7a68c9}
+.big{font-size:clamp(18px,2vw,30px)!important;font-weight:700;color:#2b2a5a}
+.note{font-size:clamp(11px,.95vw,14px)!important;color:#666}
+.hl{background:#fff3c4;padding:0 .2em;border-radius:3px}
+.nav{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);display:flex;gap:12px;align-items:center;z-index:5}
+.nav button{width:46px;height:46px;border-radius:50%;border:0;background:rgba(255,255,255,.92);font-size:22px;cursor:pointer;color:#2b2a5a;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.nav button:disabled{opacity:.35;cursor:default}
+.nav .count{color:#fff;font-size:15px;min-width:64px;text-align:center}
+.bar{position:fixed;top:0;left:0;height:4px;background:#a594ff;transition:width .25s;z-index:5}
+@media print{html,body{overflow:visible;background:#fff}.deck{position:static;display:block}.slide{display:flex!important;flex-direction:column;page-break-after:always;box-shadow:none;width:100%;height:auto;min-height:95vh}.nav,.bar{display:none}}
+
+/* VOICE 신비롭고 고급스러운 밤의 운세 / IDEA 별이 쏟아지는 밤하늘 아래 금박 인쇄된 운세 카드 / PICTURE 별무리·금빛 해달 문장·바닥 안개 / COLOUR 짙은 청록 밤 #0c1716, 금 #e0b675, 보라 점 #6b2a8c / TYPE Gowun Batang 제목 + 시스템 고딕 본문 */
+html,body{background:#0b1514}
+#sky{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;display:block}
+.deck{z-index:1}
+.slide{background:rgba(10,22,21,.78);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#e9e2d0;border:1px solid rgba(224,182,117,.55);border-radius:10px;box-shadow:0 0 0 6px rgba(10,22,21,.5),0 0 0 7px rgba(224,182,117,.25),0 30px 70px rgba(0,0,0,.6)}
+.slide::before,.slide::after{content:"✦";position:absolute;color:#e0b675;font-size:14px;opacity:.85}
+.slide::before{top:12px;left:16px}.slide::after{bottom:12px;right:16px}
+.slide.on{animation:appear 1.1s ease both}
+@keyframes appear{from{opacity:0;filter:blur(8px) brightness(1.6)}to{opacity:1;filter:none}}
+.slide.on>*{animation:glow-in 1s ease both}
+.slide.on>*:nth-child(2){animation-delay:.15s}.slide.on>*:nth-child(3){animation-delay:.25s}.slide.on>*:nth-child(4){animation-delay:.35s}.slide.on>*:nth-child(n+5){animation-delay:.45s}
+@keyframes glow-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.slide h1,.slide h2,.slide h3,.big{font-family:"Gowun Batang",serif;color:#e0b675}
+.slide h2{border-bottom:1px solid rgba(224,182,117,.4)}
+.slide h3{color:#ecc98f}
+.slide p,.slide li{color:#e3ddcc}
+.kicker{color:#c9a06a}
+.note{color:#9fa9a4!important}
+th{background:rgba(224,182,117,.14);color:#ecc98f}
+td{color:#e3ddcc}
+tbody tr:nth-child(even) td{background:rgba(255,255,255,.03)}
+th,td{border-color:rgba(224,182,117,.25)}
+.card{background:rgba(255,255,255,.04);border:1px solid rgba(224,182,117,.3)}
+.flow span{background:rgba(224,182,117,.08);border-color:rgba(224,182,117,.45);color:#efe6d2}
+.flow b{color:#e0b675}
+.hl{background:rgba(107,42,140,.55);color:#fff}
+a{color:#ecc98f}
+.cover{background:transparent!important;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;align-items:center;text-align:center;justify-content:center}
+.cover::before,.cover::after{display:none}
+.cover h1{font-size:clamp(48px,7.5vw,112px);letter-spacing:.06em;margin:.1em 0;background:linear-gradient(180deg,#f3d39d,#c8955a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(224,182,117,.35))}
+.cover p{color:#e0b675!important;font-family:"Gowun Batang",serif}
+.cover .kicker{color:#d8b57e!important;font-family:"Gowun Batang",serif;font-size:clamp(14px,1.4vw,20px)}
+.swash{width:min(70%,620px);height:auto;margin:-.4em auto .8em;display:block}
+.emblem{width:clamp(110px,13vw,170px);margin:0 auto .8em;display:block}
+.emblem .ring{transform-origin:50% 50%;animation:spin 80s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.emblem .core{animation:pulse 4s ease-in-out infinite;transform-origin:50% 50%}
+@keyframes pulse{50%{opacity:.6}}
+.badge{display:inline-block;margin-top:1.2em;padding:.55em 2.4em;border:1px solid rgba(224,182,117,.7);border-radius:6px;color:#e0b675;font-family:"Gowun Batang",serif}
+.orbs{display:flex;gap:clamp(10px,1.6vw,22px);justify-content:center;margin-top:1em}
+.orbs span{width:clamp(30px,3vw,42px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-family:"Gowun Batang",serif;color:#e0b675;border:1px solid rgba(224,182,117,.7);font-size:clamp(13px,1.3vw,18px);animation:twk 3s ease-in-out infinite}
+.orbs span:nth-child(2){animation-delay:.6s}.orbs span:nth-child(3){animation-delay:1.2s}.orbs span:nth-child(4){animation-delay:1.8s}.orbs span:nth-child(5){animation-delay:2.4s}
+@keyframes twk{50%{box-shadow:0 0 14px rgba(224,182,117,.6)}}
+.nav button{background:rgba(10,22,21,.8);color:#e0b675;border:1px solid rgba(224,182,117,.6);box-shadow:none}
+.nav .count{color:#e0b675;font-family:"Gowun Batang",serif}
+.bar{background:linear-gradient(90deg,#c8955a,#f3d39d)}
+@media print{.slide{background:#fff!important;color:#000}.slide *{color:#000!important}#sky{display:none}}
+@media (prefers-reduced-motion:reduce){.slide.on,.slide.on>*,.emblem *,.orbs span{animation:none}}
+
+.slide h1,.slide h2,.big,.cover h1{font-family:"Nanum Myeongjo","Gowun Batang",serif;font-weight:800}
+.cover .kicker{letter-spacing:.12em}
+.cover h1{position:relative;display:inline-block;padding:0 .3em}
+.cover h1 i{position:absolute;font-style:normal}
+.cover h1 .sp{color:#7a3aa0;font-size:.22em;-webkit-text-fill-color:#7a3aa0;animation:twk2 2.6s ease-in-out infinite}
+.cover h1 .dots{width:.07em;height:.42em;background:radial-gradient(circle,#5a1f78 45%,transparent 50%) 0 0/100% .1em repeat-y}
+@keyframes twk2{50%{opacity:.3;transform:scale(.7)}}
+.cover .note{color:#b9a27a!important}
+.cover h1{font-family:"Hahmlet","Nanum Myeongjo",serif!important;font-weight:900!important;letter-spacing:.02em!important}
+
+.emblem{width:clamp(150px,17vw,230px)!important}
+.emblem,.emblem *{stroke:#e3b77a}
+.cover h1{font-family:"Song Myung","Hahmlet",serif!important;font-weight:400!important;font-size:clamp(64px,9.5vw,150px)!important;background:none!important;color:#e3b77a!important;-webkit-text-fill-color:#e3b77a;filter:none!important;text-shadow:0 0 1px #e3b77a,0 0 1px #e3b77a;-webkit-text-stroke:2px #e3b77a;line-height:1}
+.cover h1 .dots{background:radial-gradient(circle,#5b1d80 45%,transparent 52%) 0 0/100% .1em repeat-y;width:.08em}
+.swash{flex-shrink:0;width:min(70%,640px)!important;margin:-.55em auto .6em!important}
+.swash path{stroke:#e3b77a;stroke-width:2.4}
+.cover .kicker,.cover p{color:#e3b77a!important}
+.cover .note{color:#c9a46c!important}
+.badge{color:#e3b77a;border-color:#e3b77a}
+.cover.on>*{animation-name:glow-in!important}
+
+/* ── 리뷰 반영 ── */
+.deck{bottom:64px}
+.slide{height:min(54vw,calc(100vh - 96px));background:rgba(8,18,17,.42)!important;backdrop-filter:blur(3px)!important;-webkit-backdrop-filter:blur(3px)!important;border:1px solid rgba(227,183,122,.32)!important;box-shadow:none!important;border-radius:14px;justify-content:safe center}
+.slide::before,.slide::after{display:none!important}
+.slide,.slide p,.slide li,.slide td,.slide th,.flow span,.kicker,.note{font-family:"Gowun Batang",serif!important}
+.slide h1,.slide h2,.big{font-family:"Song Myung",serif!important;font-weight:400!important;letter-spacing:.01em}
+.slide h2{font-size:clamp(24px,2.8vw,40px);border-bottom:0!important;margin-bottom:.5em;padding-bottom:0}
+.kicker{font-weight:400!important;letter-spacing:.08em;color:#c9a46c!important}
+.slide p,.slide li{font-size:clamp(14px,1.35vw,20px)}
+.slide strong,.slide b{color:#f0cf98;font-weight:700}
+table{font-size:clamp(12px,1.15vw,17px)}
+th,td{border:0!important;border-bottom:1px solid rgba(227,183,122,.18)!important;padding:.65em .8em!important}
+th{background:none!important;color:#e3b77a!important;border-bottom:1px solid rgba(227,183,122,.6)!important;font-weight:700}
+tbody tr:nth-child(even) td{background:none!important}
+td:first-child{color:#e3b77a!important}
+.card{background:rgba(227,183,122,.05)!important;border:1px solid rgba(227,183,122,.2)!important;border-radius:10px}
+.flow span{border-radius:999px!important;background:none!important}
+.cover{border:0!important;background:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.cover h1{display:block;padding:0;letter-spacing:.04em!important;margin:.15em 0 0}
+.cover .kicker{font-size:clamp(15px,1.5vw,22px)!important;letter-spacing:.14em!important;color:#e3b77a!important;margin-bottom:.4em}
+.swash{width:clamp(260px,34vw,480px)!important;margin:-.1em auto 1.6em!important}
+.emblem{margin-bottom:1.6em!important}
+.meta{margin-top:2.2em;font-family:"Gowun Batang",serif;font-size:clamp(12px,1vw,15px);color:#9e8a66;letter-spacing:.06em}
+.nav{bottom:12px}
+.nav button{width:40px;height:40px;font-size:18px}
+.bar{height:2px;opacity:.8}
+.cols{flex:0 0 auto!important;align-items:start}
+.slide:not(.cover)>*{align-self:stretch;width:100%}
+
+/* ── GPT 생성 요소 ── */
+html,body{background:#050a0a!important}
+#sky{opacity:.35;mix-blend-mode:screen}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.emblem-img{width:clamp(130px,14vw,200px);flex-shrink:0;margin:0 auto 1.2em;display:block;animation:pulse2 5s ease-in-out infinite}
+@keyframes pulse2{50%{filter:brightness(1.25) drop-shadow(0 0 10px rgba(224,178,114,.5))}}
+.title-img{width:min(78%,760px);flex-shrink:0;display:block;margin:.2em auto 1.2em}
+.cover .kicker{font-size:clamp(16px,1.7vw,24px)!important;letter-spacing:.12em!important}
+.cover p{font-size:clamp(15px,1.5vw,22px)!important}
+@media (prefers-reduced-motion:reduce){.emblem-img{animation:none}}
+
+/* ── 표지: 화면 높이에 맞춤(스크롤 없음) ── */
+.cover{overflow:hidden!important;padding:3vh 6%!important;justify-content:center!important}
+.cover>*{margin-top:0!important;margin-bottom:0!important}
+.emblem-img{width:min(14vw,19vh)!important;margin-bottom:2.2vh!important}
+.cover .kicker{font-size:min(1.7vw,2.7vh)!important;margin-bottom:1.2vh!important}
+.title-img{width:min(78%,760px,82vh)!important;margin:.5vh auto 3vh!important}
+.cover h1:not(.sr){font-size:min(7.5vw,13vh)!important;margin:1vh 0 2vh!important}
+.cover p{font-size:min(1.5vw,2.5vh)!important;line-height:1.55}
+.cover .meta{font-size:min(1vw,1.8vh)!important;margin-top:3vh!important}
+
+/* ── 배경 흐름 ── */
+#sky{opacity:1!important;mix-blend-mode:normal!important;z-index:0}
+html{background:#050a0a!important}body{background:transparent!important}
+body::after{content:"";position:fixed;inset:-6%;z-index:-1;background:none;display:none}
+@keyframes drift{from{transform:scale(1.04) translate(0,0)}to{transform:scale(1.1) translate(-2.5%,-1%)}}
+@media (prefers-reduced-motion:reduce){body::after{animation:none}}
+
+/* ── 디자인 리뷰 2차 ── */
+.slide:not(.cover)>:first-child{margin-top:auto!important}
+.slide:not(.cover)>:last-child{margin-bottom:auto!important}
+.slide p,.slide li{font-size:clamp(15px,1.45vw,21px)!important;line-height:1.65}
+table{font-size:clamp(13px,1.22vw,18px)!important}
+th{font-size:.92em}
+.flow span{font-size:clamp(13px,1.15vw,17px)!important;padding:.35em .8em!important}
+.note{font-size:clamp(12px,1.05vw,15px)!important;color:#b3ab95!important}
+.kicker{font-size:clamp(13px,1.15vw,16px)!important;color:#d4ad72!important;margin-bottom:.5em}
+.slide h2{font-size:clamp(26px,3vw,44px)!important;letter-spacing:0!important;margin-bottom:.7em!important}
+.card{padding:1.1em 1.3em!important;border-color:rgba(227,183,122,.22)!important}
+.card h3{font-size:clamp(16px,1.5vw,22px)!important;margin-bottom:.5em}
+.warn{display:inline-block;font-size:.75em;padding:.05em .45em;border:1px solid #d98a6a;color:#f0b9a0;border-radius:4px;margin-left:.3em;vertical-align:.1em}
+.thanks{font-family:'Song Myung',serif!important;color:#e0b272!important;-webkit-text-fill-color:#e0b272!important;letter-spacing:.08em!important;font-size:min(7vw,12vh)!important;text-shadow:0 0 24px rgba(224,178,114,.25)}
+
+/* ── 안개 텍스처 흐름 ── */
+.fog{position:fixed;left:0;right:0;bottom:-2vh;z-index:0;pointer-events:none;background:none}
+.fog.f1{height:26vh;background-size:243vh 100%;opacity:.5;animation:fogA 420s linear infinite}
+.fog.f2{height:20vh;background-size:187vh 100%;opacity:.3;transform:scaleX(-1);animation:fogB 300s linear infinite}
+@keyframes fogA{to{background-position-x:-243vh}}
+@keyframes fogB{to{background-position-x:-187vh}}
+/* ── 타로 문장 ── */
+.emblem2{width:min(15vw,21vh);flex-shrink:0;display:block;margin:0 auto 2.2vh;overflow:visible}
+.emblem2 .fillg{fill:#e0b272}
+.emblem2 g{transform-origin:400px 400px;transform-box:view-box}
+.emblem2 .g-outer{animation:rot 160s linear infinite}
+.emblem2 .g-rings{animation:rot 240s linear infinite reverse}
+.emblem2 .g-dotted{animation:rot 90s linear infinite}
+.emblem2 .sun>g{animation:rot 60s linear infinite;transform-origin:400px 400px;transform-box:view-box}
+.emblem2 .g-card{animation:glow 6s ease-in-out infinite}
+.emblem2 .tw{transform-box:fill-box;transform-origin:center;animation:tw 4.5s ease-in-out infinite}
+.emblem2 .tw:nth-of-type(2n){animation-delay:1.6s}.emblem2 .tw:nth-of-type(3n){animation-delay:3s}
+@keyframes rot{to{transform:rotate(360deg)}}
+@keyframes glow{50%{filter:drop-shadow(0 0 10px rgba(224,178,114,.55))}}
+@keyframes tw{50%{opacity:.35;transform:scale(.6)}}
+@media (prefers-reduced-motion:reduce){.fog,.emblem2 *{animation:none!important}}
+.cover .meta{font-size:min(1.1vw,1.85vh)!important;color:#b89c6c!important;letter-spacing:.04em;margin-top:3.2vh!important}
+.cover .team{font-family:"Gowun Batang",serif;font-size:min(1vw,1.7vh);color:#a08a63;margin-top:1vh!important;letter-spacing:.06em}
+td.grp{background:transparent!important;color:#e0b272!important;font-family:"Song Myung",serif;letter-spacing:.08em;padding-top:1.1em!important;border-bottom:1px solid rgba(224,178,114,.35)!important}
+table.tight th,table.tight td{padding:.38em .8em!important}table.tight td.grp{padding-top:.7em!important}.v3{display:inline-block;font-size:.8em;font-weight:700;padding:.05em .5em;margin-left:.5em;border-radius:999px;background:#e5f4e4;color:#2f6f4a;letter-spacing:0;vertical-align:.1em}
+.cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:2.2%}
+.cols4{display:grid;grid-template-columns:repeat(2,1fr);gap:1em 2.2%}
+.todo{display:inline-block;font-size:.75em;font-weight:700;padding:.05em .5em;margin-left:.4em;border-radius:999px;background:#fbebeb;color:#b23a2e;letter-spacing:0;vertical-align:.1em}
+.title-text{font-family:"Song Myung",serif!important;color:#e0b272!important;-webkit-text-fill-color:#e0b272!important;letter-spacing:.12em!important;font-size:min(11vw,18vh)!important;margin:.15em 0 .35em!important;text-shadow:0 0 28px rgba(224,178,114,.35)}
+.cjm td,.cjm th{font-size:clamp(12px,1.1vw,16px)!important;padding:.45em .55em!important}.cjm td.hl{color:#f0a08a!important;font-weight:700}
+.emo-p{color:#8fd6a4!important;font-weight:800;text-align:center}.emo-n{color:#f0a08a!important;font-weight:800;text-align:center}.emo-z{color:#c9c3b3!important;font-weight:800;text-align:center}
+.steps5{display:grid;grid-template-columns:repeat(5,1fr);gap:1.2%}.steps5 .card{position:relative;padding-top:1.4em}.steps5 .no{position:absolute;top:-.7em;left:1em;width:1.7em;height:1.7em;border-radius:50%;background:#e0b272;color:#1a1830;font-weight:800;text-align:center;line-height:1.7em}
+.cjm{table-layout:fixed}.cjm td.curve{padding:.2em 0!important}
+.cv{position:relative;height:86px}.cv svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.cv .dot{position:absolute;transform:translate(-50%,-50%);min-width:2.3em;padding:.1em .4em;border-radius:999px;background:#17152a;border:1.5px solid #e0b272;color:#e0b272;font-weight:800;font-size:13px;text-align:center;line-height:1.4}
+.cv .dot.neg{border-color:#f0a08a;color:#f0a08a}.cv .dot.peak{background:#e0b272;color:#17152a}.cv .dot.drop{background:#f0a08a;color:#17152a;border-color:#f0a08a}
+.cv .lab{position:absolute;transform:translateX(-50%);font-size:11px;font-weight:700;white-space:nowrap}.cv .lab.p{color:#e0b272}.cv .lab.d{color:#f0a08a}
+.vflow{display:grid;grid-template-columns:1fr auto 1fr auto 3.4fr;gap:.8em;align-items:stretch}
+.vbox{border:1px solid rgba(224,178,114,.45);border-radius:12px;padding:.8em 1em;display:flex;flex-direction:column;gap:.3em;justify-content:center}
+.vbox small,.loop small{color:#e0b272;font-weight:700;letter-spacing:.04em}.vbox>b{font-size:1.15em}
+.vbox.two{display:grid;grid-template-columns:1.1fr 1fr;gap:1.2em;align-items:start}
+.varr{align-self:center;color:#e0b272;font-size:1.4em}
+.funnel{display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:.4em}
+.fb{display:flex;justify-content:space-between;padding:.25em .7em;border-radius:6px;background:rgba(224,178,114,.18);border:1px solid rgba(224,178,114,.5);font-size:clamp(11px,.95vw,14px)}
+.fb b{color:#e0b272}.sv{margin:.4em 0 0;padding-left:1.1em}.sv li{margin:.25em 0}
+.loop{margin-top:1em}
+
+/* ── 눈이 편한 밝은 종이 톤 ── */
+:root{--bg:#ece5d6;--paper:#faf6ec;--ink:#3b352d;--sub:#6e665a;--accent:#8a6a3c;--accent2:#5f7d6c;--line:#ddd2bd;--soft:#f3ecdd;--warn:#b0624a}
+html,body{background:var(--bg)!important}
+#sky,.fog{display:none!important}
+.slide{background:var(--paper)!important;color:var(--ink)!important;border:1px solid var(--line)!important;box-shadow:0 6px 24px rgba(80,60,30,.08)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.slide.on{animation:none!important}.slide.on>*{animation:none!important}
+.slide h1,.slide h2,.big{color:var(--accent)!important}
+.slide h2{color:#5a4526!important}
+.slide h3{color:var(--accent2)!important}
+.slide p,.slide li,td{color:var(--ink)!important}
+.kicker{color:var(--accent2)!important}
+.note{color:var(--sub)!important}
+.slide strong,.slide b{color:#5a4526!important}
+th{color:var(--accent)!important;border-bottom:1.5px solid var(--accent)!important}
+th,td{border-bottom-color:var(--line)!important}
+td:first-child{color:var(--accent)!important}
+.card{background:var(--soft)!important;border:1px solid var(--line)!important}
+.flow span{border-color:#cdbf9f!important;color:var(--ink)!important;background:#fff!important}
+.flow b{color:var(--accent)!important}
+.hl,td.hl{background:#f6ebc9!important;color:var(--ink)!important}
+.cjm td.hl{background:none!important;color:var(--warn)!important}
+.todo{background:#f6e1d9!important;color:var(--warn)!important}
+.cover{background:var(--paper)!important}
+.cover svg{stroke:var(--accent)!important}.cover svg .fillg{fill:var(--accent)!important}
+.cover .kicker,.cover p,.title-text,.thanks{color:var(--accent)!important;-webkit-text-fill-color:var(--accent)!important;text-shadow:none!important}
+.meta,.team{color:var(--sub)!important}
+.nav button{background:#fffaf0!important;color:var(--accent)!important;border:1px solid #cdbf9f!important}
+.nav .count{color:var(--accent)!important}
+.bar{background:var(--accent)!important}
+.steps5 .no{background:var(--accent)!important;color:#fff!important}
+.cv svg polyline{stroke:var(--accent)}.cv svg line{stroke:#c9bda5}
+.cv .dot{background:#fff!important;border-color:var(--accent)!important;color:var(--accent)!important}
+.cv .dot.neg{border-color:var(--warn)!important;color:var(--warn)!important}
+.cv .dot.peak{background:var(--accent)!important;color:#fff!important}
+.cv .dot.drop{background:var(--warn)!important;border-color:var(--warn)!important;color:#fff!important}
+.cv .lab.p{color:var(--accent)!important}.cv .lab.d{color:var(--warn)!important}
+.vbox{border-color:#cdbf9f!important;background:var(--soft)}
+.vbox small,.loop small,.varr{color:var(--accent2)!important}
+.fb{background:#efe3c8!important;border-color:#cdbf9f!important}.fb b{color:var(--accent)!important}
+
+/* ── 참고 스타일: 흰 슬라이드 + 노랑·하늘 포인트, 굵은 고딕 (가독성 우선) ── */
+:root{--ink:#111;--sub:#555;--yel:#fdf2a3;--blue:#a7c1f6;--blue-d:#3d63c9;--line:#111;--hair:#d9d9d9;--warn:#e8643c}
+html,body{background:var(--blue)!important}
+.slide,.slide *,.slide p,.slide li,.slide td,.slide th,.slide h1,.slide h2,.slide h3,.slide .flow span,.slide .kicker,.slide .note,.slide .big,.cover h1,.cover .kicker,.cover p{font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR",sans-serif!important;letter-spacing:-.01em}
+.slide{background:#fff!important;color:var(--ink)!important;border:0!important;border-radius:6px!important;box-shadow:0 8px 30px rgba(30,50,110,.18)!important;padding:3.6% 4.6%!important}
+.slide h1,.slide h2,.big{color:var(--ink)!important;font-weight:800!important;letter-spacing:-.025em!important}
+.slide h2{font-size:clamp(24px,2.7vw,40px)!important;line-height:1.25;margin-bottom:.55em!important}
+.slide h3{color:var(--ink)!important;font-weight:700!important;font-size:clamp(15px,1.4vw,21px)!important}
+.big{font-size:clamp(17px,1.7vw,26px)!important;font-weight:700!important}
+.kicker{display:inline-block;align-self:flex-start!important;width:auto!important;background:var(--yel);color:var(--ink)!important;font-weight:700!important;font-size:clamp(11px,.95vw,14px)!important;letter-spacing:.02em!important;padding:.25em .7em;border-radius:999px;margin-bottom:.9em!important}
+.slide p,.slide li,td{color:var(--ink)!important;line-height:1.55}
+.slide strong,.slide b{color:var(--ink)!important;font-weight:800!important}
+.note{color:var(--sub)!important}
+table{font-size:clamp(12px,1.1vw,16px)!important}
+th{color:var(--ink)!important;font-weight:800!important;border-bottom:2px solid var(--line)!important;background:none!important}
+th,td{border-bottom:1px solid var(--hair)!important}
+td:first-child{color:var(--ink)!important;font-weight:700}
+.card{background:#f7f7f4!important;border:0!important;border-top:3px solid var(--ink)!important;border-radius:0!important}
+.cols3 .card:nth-child(2),.steps5 .card:nth-child(even){border-top-color:var(--blue-d)!important}
+.flow span{background:#fff!important;border:1.5px solid var(--ink)!important;color:var(--ink)!important}
+.flow b{color:var(--ink)!important}
+.hl,td.hl{background:var(--yel)!important;color:var(--ink)!important}
+.cjm td.hl{background:var(--yel)!important;color:var(--ink)!important;font-weight:800}
+.todo{background:var(--warn)!important;color:#fff!important}
+.steps5 .no{background:var(--ink)!important;color:#fff!important}
+.cv svg polyline{stroke:var(--blue-d)!important}.cv svg line{stroke:#bbb!important}
+.cv .dot{background:#fff!important;border-color:var(--blue-d)!important;color:var(--blue-d)!important}
+.cv .dot.neg{border-color:var(--warn)!important;color:var(--warn)!important}
+.cv .dot.peak{background:var(--blue-d)!important;border-color:var(--blue-d)!important;color:#fff!important}
+.cv .dot.drop{background:var(--warn)!important;border-color:var(--warn)!important;color:#fff!important}
+.cv .lab.p{color:var(--blue-d)!important}.cv .lab.d{color:var(--warn)!important}
+.vbox{background:#f7f7f4!important;border:0!important;border-top:3px solid var(--ink)!important;border-radius:0!important}
+.vbox small,.loop small,.varr{color:var(--ink)!important;font-weight:800}
+.fb{background:#dbe6fc!important;border:0!important}.fb b{color:var(--ink)!important}
+.fb:nth-child(1){background:var(--blue)!important}
+/* 표지·끝: 노란 판 */
+.cover{background:var(--yel)!important;align-items:flex-start!important;text-align:left!important;justify-content:flex-end!important;padding:6% 6.5%!important}
+.cover svg.emblem2{display:none!important}
+.cover .kicker{background:#fff;font-size:clamp(13px,1.2vw,18px)!important;margin-bottom:1.2vh!important}
+.cover h1,.cover .title-text,.cover .thanks{font-size:clamp(64px,10vw,150px)!important;color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important;-webkit-text-stroke:0!important;text-shadow:none!important;font-weight:800!important;letter-spacing:-.04em!important;line-height:1!important;margin:.05em 0 .25em!important}
+.cover p{color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important;font-size:clamp(16px,1.6vw,24px)!important;font-weight:600}
+.cover .meta,.cover .team{color:#333!important;margin-top:.4em!important;font-size:clamp(12px,1.05vw,16px)!important}
+.cover .meta{margin-top:2.4em!important;padding-top:.8em;border-top:1.5px solid var(--ink);width:100%}
+.nav button{background:#fff!important;color:var(--ink)!important;border:0!important}
+.nav .count{color:var(--ink)!important;font-weight:700}
+.bar{background:var(--ink)!important}
+.stats4{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2%;margin:0 0 1em}
+.stats4>div{background:#f7f7f4;border-top:3px solid #111;padding:.6em .8em;display:flex;flex-direction:column;gap:.15em}
+.stats4>div:nth-child(even){border-top-color:#3d63c9}
+.stats4 b{font-size:clamp(20px,2.2vw,32px);font-weight:800;line-height:1.1}
+.stats4 span{font-size:clamp(12px,1.05vw,16px);font-weight:600}
+.stats4 em{font-style:normal;font-size:clamp(10px,.85vw,12px);color:#555}
+.tight-slide table td,.tight-slide table th{padding:.4em .6em!important}.tight-slide .card{padding:.7em 1em!important}.tight-slide .card p{font-size:clamp(13px,1.15vw,17px)!important}.tight-slide h3{margin:.5em 0 .2em!important}
+.slide p.note,.slide .note{font-size:clamp(11px,.95vw,14px)!important;line-height:1.5}
+.slide .did{display:block;margin-top:3px;color:#555;font-size:.88em;line-height:1.4}
+.slide .why-tag{display:block;color:#3d63c9;font-weight:700;font-size:clamp(12px,1vw,14px);margin-bottom:.2em}
+.slide p.hypo{margin:.9em 0 0;padding:.7em 1em;background:#fdf2a3;border-radius:8px;font-size:clamp(14px,1.3vw,19px)}
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas><div class="fog f1"></div><div class="fog f2"></div>
+<div class="bar" id="bar"></div>
+<div class="deck">
+
+<!-- 표지 -->
+<section class="slide cover">
+  <svg class="emblem2" viewBox="0 0 800 800" fill="none" stroke="#e0b272" aria-hidden="true"><g class="g-outer"><circle cx="400" cy="400" r="355" stroke-width="2"/><g class="fillg" stroke="none"><circle cx="733.6" cy="521.4" r="3.5"/><circle cx="603.6" cy="690.8" r="5"/><circle cx="196.4" cy="690.8" r="3.5"/><circle cx="66.4" cy="521.4" r="5"/><circle cx="66.4" cy="278.6" r="3.5"/><circle cx="196.4" cy="109.2" r="5"/><circle cx="603.6" cy="109.2" r="3.5"/><circle cx="733.6" cy="278.6" r="5"/></g><g class="fillg" stroke="none"><path class="tw" d="M400 29Q402.88 42.12 416 45Q402.88 47.88 400 61Q397.12 47.88 384 45Q397.12 42.12 400 29Z"/><path class="tw" d="M400 741Q402.52 752.48 414 755Q402.52 757.52 400 769Q397.48 757.52 386 755Q397.48 752.48 400 741Z"/><path class="tw" d="M45 387Q47.34 397.66 58 400Q47.34 402.34 45 413Q42.66 402.34 32 400Q42.66 397.66 45 387Z"/><path class="tw" d="M755 387Q757.34 397.66 768 400Q757.34 402.34 755 413Q752.66 402.34 742 400Q752.66 397.66 755 387Z"/></g></g><g class="g-rings"><circle cx="400" cy="400" r="305" stroke-width="1.6"/><circle cx="400" cy="400" r="290" stroke-width="1.2"/><circle cx="400" cy="400" r="252" stroke-width="2"/><g class="fillg" stroke="none"><circle cx="552.5" cy="135.9" r="4"/><circle cx="247.5" cy="135.9" r="4"/><circle cx="664.1" cy="552.5" r="4"/><circle cx="135.9" cy="552.5" r="4"/><circle cx="400.0" cy="705.0" r="4"/></g></g><g class="g-dotted"><circle cx="400" cy="400" r="272" stroke-width="2.4" stroke-dasharray="0.1 9" stroke-linecap="round"/></g><g class="g-card"><rect x="295" y="250" width="205" height="320" rx="18" stroke-width="3"/><rect x="306" y="261" width="183" height="298" rx="12" stroke-width="1.2" stroke-dasharray="0.1 6" stroke-linecap="round"/><g stroke="none"><path d="M318 270a14 14 0 0 0 14 22a12 12 0 0 1-14-22z" class="fillg"/><path d="M477 550a14 14 0 0 0-14-22a12 12 0 0 1 14 22z" class="fillg"/></g><g class="sun"><g stroke-width="2.2"><line x1="438.0" y1="400.0" x2="495.0" y2="400.0"/><line x1="436.7" y1="409.8" x2="467.6" y2="418.1"/><line x1="432.9" y1="419.0" x2="482.3" y2="447.5"/><line x1="426.9" y1="426.9" x2="449.5" y2="449.5"/><line x1="419.0" y1="432.9" x2="447.5" y2="482.3"/><line x1="409.8" y1="436.7" x2="418.1" y2="467.6"/><line x1="400.0" y1="438.0" x2="400.0" y2="495.0"/><line x1="390.2" y1="436.7" x2="381.9" y2="467.6"/><line x1="381.0" y1="432.9" x2="352.5" y2="482.3"/><line x1="373.1" y1="426.9" x2="350.5" y2="449.5"/><line x1="367.1" y1="419.0" x2="317.7" y2="447.5"/><line x1="363.3" y1="409.8" x2="332.4" y2="418.1"/><line x1="362.0" y1="400.0" x2="305.0" y2="400.0"/><line x1="363.3" y1="390.2" x2="332.4" y2="381.9"/><line x1="367.1" y1="381.0" x2="317.7" y2="352.5"/><line x1="373.1" y1="373.1" x2="350.5" y2="350.5"/><line x1="381.0" y1="367.1" x2="352.5" y2="317.7"/><line x1="390.2" y1="363.3" x2="381.9" y2="332.4"/><line x1="400.0" y1="362.0" x2="400.0" y2="305.0"/><line x1="409.8" y1="363.3" x2="418.1" y2="332.4"/><line x1="419.0" y1="367.1" x2="447.5" y2="317.7"/><line x1="426.9" y1="373.1" x2="449.5" y2="350.5"/><line x1="432.9" y1="381.0" x2="482.3" y2="352.5"/><line x1="436.7" y1="390.2" x2="467.6" y2="381.9"/></g><circle cx="400" cy="400" r="30" stroke-width="2.4"/><path d="M410 380a22 22 0 1 0 0 40a17 17 0 1 1 0-40z" class="fillg"/><circle cx="414" cy="392" r="3.5" class="fillg"/></g><g class="fillg" stroke="none"><path class="tw" d="M345 296Q346.62 303.38 354 305Q346.62 306.62 345 314Q343.38 306.62 336 305Q343.38 303.38 345 296Z"/><path class="tw" d="M445 306Q446.08 310.92 451 312Q446.08 313.08 445 318Q443.92 313.08 439 312Q443.92 310.92 445 306Z"/><path class="tw" d="M352 498Q353.26 503.74 359 505Q353.26 506.26 352 512Q350.74 506.26 345 505Q350.74 503.74 352 498Z"/><path class="tw" d="M452 491Q453.62 498.38 461 500Q453.62 501.62 452 509Q450.38 501.62 443 500Q450.38 498.38 452 491Z"/><path class="tw" d="M372 356Q372.72 359.28 376 360Q372.72 360.72 372 364Q371.28 360.72 368 360Q371.28 359.28 372 356Z"/><path class="tw" d="M430 451Q430.72 454.28 434 455Q430.72 455.72 430 459Q429.28 455.72 426 455Q429.28 454.28 430 451Z"/></g></g><g class="fillg" stroke="none"><path class="tw" d="M560 338Q562.16 347.84 572 350Q562.16 352.16 560 362Q557.84 352.16 548 350Q557.84 347.84 560 338Z"/><path class="tw" d="M235 453Q237.16 462.84 247 465Q237.16 467.16 235 477Q232.84 467.16 223 465Q232.84 462.84 235 453Z"/><path class="tw" d="M545 424Q546.08 428.92 551 430Q546.08 431.08 545 436Q543.92 431.08 539 430Q543.92 428.92 545 424Z"/><path class="tw" d="M225 350Q225.9 354.1 230 355Q225.9 355.9 225 360Q224.1 355.9 220 355Q224.1 354.1 225 350Z"/></g></svg>
+  <div class="kicker">내 사주에 비어 있는 기운을 채우러 가는 길</div>
+  <h1 class="title-text">소원길</h1>
+  <p>내 사주에 맞춘 충청 명소, 옛이야기를 따라 실제로 가는 여행</p>
+  <div class="meta">대전 1기 실전 AX · 크리에이티브 트랙 · 12/15 멘토링</div>
+  <div class="team">조장 이영은 · 백가영 · 송가연 · 윤다정</div>
+</section>
+
+<!-- 개요 -->
+<section class="slide">
+  <div class="kicker">개요 · 어떤 서비스, 어떤 에이전트인가</div>
+  <h2>소원길: 내 사주에 맞는 충청 명소를 골라<br>실제로 가게 해 주는 여행 에이전트</h2>
+  <p class="big">생년월일시와 고민 하나를 넣으면, 에이전트가 다섯 가지를 해 준다</p>
+  <div class="steps5">
+    <div class="card"><div class="no">1</div><h3>사주 읽기</h3><p>생년월일시로 오행을 계산해 나에게 <b>비어 있는 기운</b>을 찾는다</p></div>
+    <div class="card"><div class="no">2</div><h3>명소 고르기</h3><p>충청 61곳 중 빈 기운을 채우고 고민에 맞는 <b>3곳</b>을 고른다</p></div>
+    <div class="card"><div class="no">3</div><h3>이유 설명</h3><p>왜 이곳이 나에게 맞는지 맞춤 문장과 <b>웹툰 한 화</b>로 보여 준다</p></div>
+    <div class="card"><div class="no">4</div><h3>코스 짜기</h3><p>명소 주변 <b>실제 맛집</b>으로 반나절~하루 코스를 만든다</p></div>
+    <div class="card"><div class="no">5</div><h3>다시 짜기</h3><p>"2시간만", "비 와" 같은 말을 듣고 <b>코스를 고친다</b></p></div>
+  </div>
+  <p style="margin-top:1.2em"><b>누구를 위해</b>: 사주를 놀이처럼 즐기는 2030 — 주말에 갈 곳이 필요한 사람, 중요한 결정 앞에서 마음을 다잡고 싶은 사람 (5장)</p>
+</section>
+
+<!-- 문제 -->
+<section class="slide tight-slide">
+  <div class="kicker">WHY · 문제</div>
+  <h2>충청엔 많이 오지만, 다시 갈 이유가 약하다</h2>
+  <div class="cols3">
+    <div class="card"><small class="why-tag">현상</small><h3>많이 오는데, 다시 올 마음은 하위권</h3><p>2025년 방문은 충남 <b>1억 7,540만</b>, 충북 <b>1억 2,279만</b>, 대전 <b>9,095만 명</b>. 그런데 재방문 의향 하위 5곳에 <b>대전·세종·충북</b>이 든다</p></div>
+    <div class="card"><small class="why-tag">원인</small><h3>가던 곳만 가고, 덜 즐기고 떠난다</h3><p>대전은 <b>성심당·원도심</b>, 충북은 <b>제천·단양</b>에 몰린다. 충남은 문화·여가 소비가 <b>7.6%</b>로 전국(12.1%)보다 낮다</p></div>
+    <div class="card"><small class="why-tag">원하는 것</small><h3>골라 주는 코스와 숨은 명소</h3><p>받고 싶은 관광 정보는 <b>추천 코스(33.2%)</b>, <b>숨은 명소(20.4%)</b>, 맛집 순</p></div>
+  </div>
+  <table class="tight" style="margin-top:1em">
+    <thead><tr><th>근거</th><th>내용</th><th>출처</th></tr></thead>
+    <tbody>
+      <tr><td style="white-space:nowrap">현상</td><td>외지인 방문자 수 (연인원, 세종은 미확인) / 재방문 의향 하위 5곳: 서울·인천·대전·세종·충북</td><td>관광데이터랩 (2025) / 국민여행조사 (2025, 충청매일 2026.7)</td></tr>
+      <tr><td style="white-space:nowrap">원인 1</td><td>외지인 동선이 교통거점 → 성심당 → 원도심에서 끝남 / 충북 주요 관광지 입장객의 <b>52%</b>가 제천·단양</td><td>대전연구원 (2026.1) / 충북도 발표 (2024년 입장객, 비율은 직접 계산)</td></tr>
+      <tr><td style="white-space:nowrap">원인 2</td><td>충남 인구감소지역 9곳의 문화·여가 소비 비중 / 충북 1인당 지출 <b>9만 7천 원</b> (전국 13만 2천 원)</td><td>행안부·통계청 생활인구 (2024년 2분기) / 충북연구원 (2026.9)</td></tr>
+      <tr><td style="white-space:nowrap">원인 3</td><td>명당에 <b>9명 중 7명</b>이 호감을 보였지만, 평소에 일부러 찾아갈 계기는 없다는 의견이 나옴</td><td>수강생 인터뷰 (4장)</td></tr>
+      <tr><td style="white-space:nowrap">원하는 것</td><td>선호하는 관광 홍보 콘텐츠</td><td>충남도 설문 (홍보관 방문객 9,831명, 2026.12)</td></tr>
+    </tbody>
+  </table>
+  <p class="hypo"><span class="todo">가설</span> <b>사주로 '내가 갈 이유'를 만들어 주면 실제로 간다</b> → 설문의 추천 이유 납득도·방문 의향으로 확인 · 원인은 자료를 묶은 우리의 해석</p>
+</section>
+
+<!-- 왜 사주 -->
+<section class="slide">
+  <div class="kicker">WHY · 왜 사주이고, 왜 장소인가</div>
+  <h2>사주는 가볍게 즐기는 놀이 언어,<br>이야기가 있으면 간다</h2>
+  <div class="stats4">
+    <div><b>1.4조 원</b><span>국내 점술 시장 (추산)</span><em>혁신의숲 추산, 이코노미스트 2026.2</em></div>
+    <div><b>40.7%</b><span>운세를 AI 서비스로 봄 (앱 59.3%)</span><em>트렌드모니터 2026.1, 1,000명</em></div>
+    <div><b>20대 52.1%</b><span>AI 운세 이용률 · 30대 45.1%</span><em>같은 조사 · 갤럽은 20대 46%</em></div>
+    <div><b>100억 원</b><span>포스텔러 매출 · 점신 MAU 79만</span><em>매경이코노미 2024 · 모바일인덱스 2025.12</em></div>
+  </div>
+  <table>
+    <thead><tr><th>근거</th><th>내용</th><th>시사점</th></tr></thead>
+    <tbody>
+      <tr><td>가볍게 소비</td><td>"운세는 심리 테스트처럼 가볍게" <b>69.4%</b> · 위안을 위해 봄 81.1% (트렌드모니터 2026)</td><td>효능이 아니라 <b>놀이·나들이 명분</b></td></tr>
+      <tr><td>수강생 인터뷰 ① 호감</td><td>사주에 관심 있는 <b>9명 중 7명</b>이 명당에 호감 (10명 중 1명은 사주에 관심 없음). 그러나 평소에 일부러 찾아갈 계기는 없다는 의견이 나옴</td><td>가고 싶은데 <b>갈 이유</b>가 없다</td></tr>
+      <tr><td>수강생 인터뷰 ② 이용 의향</td><td>10명 중 <b>4명</b>이 "쓰겠다" (점집 2명) · "친구들이랑 바람 쐴 겸" · 풍수를 믿는 사람은 "무조건 쓴다"</td><td>믿음보다 <b>나들이 명분</b>으로 작동</td></tr>
+    </tbody>
+  </table>
+  <p class="note">AI 사주만 따로 잰 시장 규모 자료는 없어, 점술 시장 전체와 AI 이용 비율로 보여 줌 · 인터뷰는 수강생 10명 대상 정성 인터뷰 · ①은 사주에 관심 있는 9명에게 명소 호감을, ②는 10명 전체에게 서비스 이용 의향을 물은 결과</p>
+</section>
+
+<!-- 퍼소나 -->
+<section class="slide">
+  <div class="kicker">사용자 · 퍼소나</div>
+  <h2>믿어서보다 '갈 핑계'가 필요해서 쓴다</h2>
+  <table class="tight">
+    <thead><tr><th style="width:14%"></th><th>퍼소나 1 "주말 나들이 명분형"</th><th>퍼소나 2 "결정 앞 기운 충전형"</th></tr></thead>
+    <tbody>
+      <tr><td>누구 (가상)</td><td>김하린, 27 · 세종 직장인. 주말이면 친구와 대전에 놀러 옴</td><td>최유진, 34 · 경기 수원 직장인. 이직을 고민 중</td></tr>
+      <tr><td>사주는</td><td>놀이 (심리 테스트처럼)</td><td>믿는 편, 위안이 필요할 때 봄</td></tr>
+      <tr><td>상황</td><td>주말에 어디 갈지 고민 → 결국 성심당 들렀다가 바로 귀가</td><td>이직 결정을 앞두고 불안 → 주말에 바람 쐬러 갈 곳을 찾음 [추정]</td></tr>
+      <tr><td>속마음</td><td class="hl">"친구들이랑 바람 쐴 겸" <span class="note">(인터뷰)</span></td><td class="hl">"좋아 보이긴 한데, 굳이 찾아갈 일이 없었어" <span class="note">(인터뷰 바탕)</span></td></tr>
+      <tr><td>장벽</td><td>빵 말고 뭐가 있는지 모름 · 어디부터, 뭘 먹을지 정하기 번거로움</td><td>충청까지 일부러 갈 만한 이유를 못 찾음 [추정]</td></tr>
+      <tr><td>소원길이 주는 것</td><td>내 사주 결과 → 친구에게 공유 → <b>맛집·코스</b>, 조건 바꿔 다시 짜기</td><td>내 고민(직장)과 빈 기운에 맞는 <b>충청 명소</b>와 이유 (예: 단양 도담삼봉, 웹툰) · 가기 전 3D 공간에서 기운 먼저 체험</td></tr>
+      <tr><td>근거</td><td>인터뷰 10명 중 4명 "쓰겠다" · 운세는 가볍게 69.4% · 대전 방문의 <b>43.6%</b>가 2030 (관광데이터랩) · 대전 방문객 47%가 충남·충북·세종에서</td><td>AI 운세 이용 30대 <b>45.1%</b> (트렌드모니터) · 사주 유료 경험 여성 <b>58%</b>, 남성 22% (갤럽) · 충북 방문자 거주지 1위 경기 (관광데이터랩) · 위안 81.1%</td></tr>
+    </tbody>
+  </table>
+  <p class="note">비타깃: 점·사주·미신을 믿지 않는 사람 · 인물은 가상, [추정]은 설문의 추천 이유 납득도·방문 의향으로 확인</p>
+</section>
+
+<!-- 여정 1 -->
+<section class="slide">
+  <div class="kicker">사용자 · 고객여정 ① 주말 나들이 명분형</div>
+  <h2>가장 큰 이탈은 "가서 뭐 하지"에서 — 코스가 답한다</h2>
+  <table class="tight cjm">
+    <thead><tr><th style="width:9%">단계</th><th>1 계기</th><th>2 첫 사용</th><th>3 결과</th><th>4 같이 갈 사람</th><th>5 계획</th><th>6 방문</th><th>7 다시</th></tr></thead>
+    <tbody>
+      <tr><td><b>행동</b></td><td>금요일 저녁, 단톡에서 "주말에 대전 가자"</td><td>친구가 보낸 결과 링크로 접속, 사주 입력</td><td>빈 기운·명소 3곳·웹툰 확인</td><td>친구에게 결과 공유</td><td>코스 보고 일정 정하기</td><td>명소 + 맛집</td><td>다음 주말 다시 접속</td></tr>
+      <tr><td><b>속마음</b></td><td>"성심당 말고 또 뭐 하지?"</td><td>"나는 무슨 기운이래?"</td><td>"오, 나 물 기운이 비었대"</td><td>"너도 해 봐"</td><td>"거기 가서 뭐 먹지? 얼마나 걸려?"</td><td>"생각보다 좋은데?"</td><td>"다음엔 다른 기운 길"</td></tr>
+      <tr><td><b>감정</b><br><span class="note">[추정]</span></td><td colspan="7" class="curve"><div class="cv"><svg viewBox="0 0 700 100" preserveAspectRatio="none"><line x1="0" y1="50" x2="700" y2="50" stroke="#c9bda5" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/><polyline points="50,50.0 150,30.0 250,10.0 350,30.0 450,70.0 550,10.0 650,30.0" fill="none" stroke="#8a6a3c" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg><span class="dot" style="left:7.14%;top:50.0%">0</span><span class="dot" style="left:21.43%;top:30.0%">+1</span><span class="dot peak" style="left:35.71%;top:10.0%">+2</span><span class="lab p" style="left:35.71%;top:24.0%">최고</span><span class="dot" style="left:50.00%;top:30.0%">+1</span><span class="dot drop" style="left:64.29%;top:70.0%">−1</span><span class="lab d" style="left:64.29%;top:82.0%">최대 이탈</span><span class="dot peak" style="left:78.57%;top:10.0%">+2</span><span class="lab p" style="left:78.57%;top:24.0%">최고</span><span class="dot" style="left:92.86%;top:30.0%">+1</span></div></td></tr>
+      <tr><td><b>이탈 위험</b></td><td>늘 가던 곳으로</td><td>입력이 귀찮음</td><td>결과가 뻔하면 끝</td><td>친구 반응 없음</td><td class="hl">동선·먹을 곳이 막연</td><td>정보가 오래됨</td><td>한 번으로 끝</td></tr>
+      <tr><td><b>소원길 대응</b></td><td>공유·초대 링크</td><td>생년월일시 한 화면, 저장 안 함</td><td>웹툰으로 "왜 너한테 맞는지"</td><td>결과 카드·초대 링크</td><td><b>LLM 맛집·여행코스</b> (실제 가게) · "2시간만" 하면 다시 짜 줌</td><td>이야기 카드, "방문 전 확인"</td><td>매일 다른 운세 · [확장] 도장 도감</td></tr>
+    </tbody>
+  </table>
+  <p class="note">감정 −2~+2, 0 = 점선 [추정] · 최대 고점: 3 결과(공유하고 싶은 순간) · 최대 이탈: 5 계획 — 호감 9명 중 7명과 이용 의향 10명 중 4명의 차이가 여기서 생긴다는 가설 · 퍼널 지표: 접속 → 사주 입력 → 명소 클릭 → 웹툰 → 코스 → 공유</p>
+</section>
+
+<!-- 여정 2 -->
+<section class="slide">
+  <div class="kicker">사용자 · 고객여정 ② 결정 앞 기운 충전형</div>
+  <h2>가장 큰 이탈은 "거기까지 갈 만해?"에서 — 내 고민에 맞는 이유가 답한다</h2>
+  <table class="tight cjm">
+    <thead><tr><th style="width:9%">단계</th><th>1 계기</th><th>2 첫 사용</th><th>3 결과</th><th>4 갈지 결정</th><th>5 방문·소원</th><th>6 결정 이후</th><th>7 다시</th></tr></thead>
+    <tbody>
+      <tr><td><b>행동</b></td><td>이직 결정을 앞두고 주말에 갈 곳을 찾음</td><td>사주 + 고민(직장) 입력</td><td>빈 기운·명소·웹툰 확인</td><td>가 볼지 고민</td><td>충청 명소 방문, 이야기 보며 소원 빌기</td><td>이직 결과 확인</td><td>다음 결정 앞에서 다시</td></tr>
+      <tr><td><b>속마음</b></td><td>"할 건 다 했는데 불안해"</td><td>"내 사주로 봐 준다고?"</td><td>"나한테 ○ 기운이 부족했구나"</td><td>"좋아 보이는데, 거기까지 갈 만해?"</td><td>"든든하다"</td><td>"기운이 부족했을 뿐" / "덕분이다"</td><td>"이번 달 기운은?"</td></tr>
+      <tr><td><b>감정</b><br><span class="note">[추정]</span></td><td colspan="7" class="curve"><div class="cv"><svg viewBox="0 0 700 100" preserveAspectRatio="none"><line x1="0" y1="50" x2="700" y2="50" stroke="#c9bda5" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/><polyline points="50,90.0 150,50.0 250,10.0 350,70.0 450,10.0 550,30.0 650,30.0" fill="none" stroke="#8a6a3c" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg><span class="dot neg" style="left:7.14%;top:90.0%">−2</span><span class="dot" style="left:21.43%;top:50.0%">0</span><span class="dot peak" style="left:35.71%;top:10.0%">+2</span><span class="lab p" style="left:35.71%;top:24.0%">최고</span><span class="dot drop" style="left:50.00%;top:70.0%">−1</span><span class="lab d" style="left:50.00%;top:82.0%">최대 이탈</span><span class="dot peak" style="left:64.29%;top:10.0%">+2</span><span class="lab p" style="left:64.29%;top:24.0%">최고</span><span class="dot" style="left:78.57%;top:30.0%">+1</span><span class="dot" style="left:92.86%;top:30.0%">+1</span></div></td></tr>
+      <tr><td><b>이탈 위험</b></td><td>점집은 부담, 운세 앱은 뻔함</td><td>믿을 만한지 의심</td><td>단정·겁주는 문장에 반감</td><td class="hl">일부러 갈 이유가 약함</td><td>—</td><td>결과가 나쁘면 탓함</td><td>—</td></tr>
+      <tr><td><b>소원길 대응</b></td><td>"결정 전 기운 채우기" 문구</td><td>전설/사실/출처 구분</td><td>비단정 톤, 금지 표현 자동 검사</td><td><b>내 고민과 얽힌 이야기</b>로 갈 이유 · <b>3D 오행 공간</b>에서 미리 체험</td><td>이야기 카드 · 체험 기념품 → 굿즈</td><td>탓하지 않는 문장</td><td>이번 주·이번 달 추천 (유료 플랜)</td></tr>
+    </tbody>
+  </table>
+  <p class="note">감정 −2~+2, 0 = 점선 [추정] · 최대 고점: 3 결과 · 최대 이탈: 4 결정 · 두 여정은 맞물림: 기운 충전형이 공유한 결과가 나들이형 친구의 1 계기가 된다 · 유료 플랜 후보는 기운 충전형 [추정, 설문 금액으로 확인]</p>
+</section>
+
+<!-- 해결 목표 -->
+<section class="slide">
+  <div class="kicker">해결 목표 · 사용자에게 줄 도움과 결과</div>
+  <h2>"가 보고 싶다"를 "가 봤다"로</h2>
+  <table>
+    <thead><tr><th>문제</th><th>사용자에게 줄 도움</th><th>결과 (확인할 지표)</th></tr></thead>
+    <tbody>
+      <tr><td>명당에 호감은 있지만 갈 이유가 없다</td><td>내 사주의 빈 기운과 고민에 맞춘 <b>나만의 명소 3곳</b>과 그 이유</td><td>명소 클릭률, "실제로 가 보겠다" 비율</td></tr>
+      <tr><td>이야기는 흩어져 있고 믿을 만한지 모른다</td><td><b>전해지는 이야기 / 확인된 사실 / 출처</b>를 나눈 이야기 카드와 맞춤 웹툰</td><td>웹툰 끝까지 본 비율</td></tr>
+      <tr><td>장소를 알아도 일정 짜기가 번거롭다</td><td>실제 가게 목록 안에서 짠 <b>맛집·여행코스</b></td><td>코스 화면 도달률, 공유 수</td></tr>
+      <tr><td>가던 곳만 들르고 끝난다</td><td>그날 갈 명소와 맛집 코스로 동선과 소비를 넓힌다</td><td>방문 의향, 가게 광고 의향 (지역 소비)</td></tr>
+    </tbody>
+  </table>
+  <p class="note">트랙 목표: 조건 입력 → 생성 → 피드백 → 수정, 수정 전·후를 사용 확인으로 검증</p>
+</section>
+
+<!-- 이용 흐름 -->
+<section class="slide">
+  <div class="kicker">HOW · 이용 흐름과 추천 로직</div>
+  <h2>입력 → 처리 → 결과</h2>
+  <table class="tight">
+    <thead><tr><th style="width:12%">단계</th><th>내용</th></tr></thead>
+    <tbody>
+      <tr><td><b>입력</b></td><td>생년월일시 (사주, 저장하지 않음) · 고민 하나 (직장·금전·애정·관계·불안)</td></tr>
+      <tr><td><b>처리</b></td><td>만세력 → 오행 개수 → <b>비어 있는 기운</b> → 아래 기준으로 명소 3곳 → LLM이 맞춤 문장·웹툰·맛집·여행코스 생성 (실제 가게 목록 안에서)</td></tr>
+      <tr><td><b>결과</b></td><td>오늘의 운세 · <b>명소 3곳</b>과 추천 이유 · 이야기 카드 · 맞춤 웹툰 한 화 · 맛집·여행코스 · 공유·초대 링크</td></tr>
+      <tr><td><b>피드백 → 수정</b></td><td>"2시간만", "비 와", "부모님이랑", "더 가깝게" → LLM이 조건을 읽고 <b>코스를 다시 짜고 바뀐 점을 요약</b> · 수정 전·후 기록</td></tr>
+    </tbody>
+  </table>
+  <h3>추천 기준 — 명소 61곳 (대전·세종·충남·충북) 중</h3>
+  <div class="cols3" style="grid-template-columns:1fr 1fr">
+    <div class="card"><h3>① 빈 기운의 장소</h3><p>내 사주에서 비어 있는 오행을 채워 주는 장소만 후보로 (水→계곡·호수, 木→숲 …)</p></div>
+    <div class="card"><h3>② 고민 순</h3><p>후보 안에서 고민과 맞는 순서로 정렬, 추천 이유 함께</p></div>
+  </div>
+  <p class="note">고친 점: 기운이 안 맞는 곳이 추천되던 오류를 ①로 먼저 거르도록 바꿔 해결</p>
+</section>
+
+<!-- AI -->
+<section class="slide">
+  <div class="kicker">HOW · AI는 이렇게 쓴다</div>
+  <h2>템플릿 문장에서 내 사주·고민에 맞춘 문장으로</h2>
+  <div class="cols">
+    <div class="card"><h3>AI가 하는 일</h3><ul>
+      <li><b>LLM 개인화 문장</b>: 사주·고민을 넣어 진단·연결 문장을 쓴다</li>
+      <li><b>LLM 맛집·여행코스</b>: 추천 장소 + 사주·고민 → 코스. <b>실제 가게 목록 안에서만</b> 골라 지어내지 않는다</li>
+      <li><b>조건 바꿔 다시 짜기</b>: 사용자가 말한 조건(시간·날씨·동행·거리)을 읽고 코스를 고친 뒤 바뀐 점을 요약</li>
+      <li><b>맞춤 웹툰 한 화</b>: 진단 → 장소 → 옛이야기 → 너한테 맞는 이유 (안내 캐릭터 윤·범이)</li>
+      <li>오늘의 운세 600개는 미리 생성</li></ul></div>
+    <div class="card"><h3>사람이 확인할 부분</h3><ul>
+      <li>금지 표현 자동 검사 (반드시·무조건·100%·보장) → 통과분 나눠 검수</li>
+      <li>전설을 사실처럼 쓰지 않았는지, 출처 확인</li>
+      <li>코스 속 가게가 실제로 있는지, 광고 표시가 맞는지</li>
+      <li>보호수·종교시설 관람 예절 안내</li></ul></div>
+  </div>
+  <p class="note">템플릿 vs LLM 문장 전·후 예시 1~2개: ③ 송가연 자료 받아 넣기</p>
+</section>
+
+<!-- 기능 -->
+<section class="slide">
+  <div class="kicker">HOW · 구현 범위</div>
+  <h2>핵심은 하나의 흐름: 사주 → 명소 → 웹툰 → 코스 → 다시 짜기 → 공유</h2>
+  <table class="tight">
+    <thead><tr><th style="width:16%">구분</th><th>기능 (상태 · 담당)</th></tr></thead>
+    <tbody>
+      <tr><td><b>핵심</b><br><span class="note">12/18까지</span></td><td>사주 → 빈 기운, 고민별 명소 3곳 (완료 · ④) · 맞춤 웹툰 · 충청 지도 · 이야기 카드 (완료 · ④①) · <b>LLM 맛집·여행코스 + 개인화 문장</b> (새로 · ③) · <b>조건 바꿔 다시 짜기</b> (새로 · ③④) · 결과 공유·초대 링크 (새로 · ④) · 측정·설문 (새로 · ①④)</td></tr>
+      <tr><td><b>보조</b><br><span class="note">시연용 1장씩</span></td><td><b>3D 오행 가상 공간 5곳</b>: 기운별 체험 (②)</td></tr>
+      <tr><td><b>이후</b><br><span class="note">확장 계획</span></td><td>실제 로그인·결제 · 맛집 광고 판매·특산물 쿠폰 실연동 · 3D 공간 굿즈 제작·배송 · 방문 인증 도장 도감 · 계절 코스 알림 · 3D 공간 늘리기 (기운별 여러 곳)</td></tr>
+      <tr><td><b>뺀 것</b></td><td>점집 안내, 동시 접속 채팅, 영상 생성, 부적·장신구 추천, 후기 크롤링 (정체성과 맞지 않거나 분쟁·저작권·운영 부담)</td></tr>
+    </tbody>
+  </table>
+  <p class="note"><b>주요 위험</b>: 전설을 사실처럼 전달 → 라벨·출처 · 효능 단정 → 금지 표현 자동 검사 · 없는 가게를 지어냄 → 실제 목록 안에서만 · 광고가 추천을 흐림 → '광고' 표시, 맞는 후보 안에서만</p>
+</section>
+
+<!-- 3D -->
+<section class="slide">
+  <div class="kicker">3D 체험 · 오행 공간 5곳 (가상)</div>
+  <h2>내게 비어 있는 기운을, 가상 공간에서 먼저 채워 본다</h2>
+  <table class="tight">
+    <thead><tr><th style="width:9%">기운</th><th style="width:25%">가상 공간</th><th>3D에서 하는 체험</th><th style="width:22%">이어지는 실제 장소 (예)</th></tr></thead>
+    <tbody>
+      <tr><td>목 (나무)</td><td>천 년 은행나무 숲</td><td>숲길을 걷고, 소원을 적은 <b>은행잎</b>을 가지에 건다</td><td>금산 보석사 은행나무</td></tr>
+      <tr><td>화 (불)</td><td>노을 진 온천 마을</td><td>온천에 발을 담그고, 김 위로 소원 등을 띄운다</td><td>유성온천</td></tr>
+      <tr><td>토 (흙)</td><td>황토 흙길 언덕</td><td>맨발로 걸으며 발자국을 남긴다</td><td>계족산 황톳길</td></tr>
+      <tr><td>금 (쇠·돌)</td><td>돌탑이 선 바위 골짜기</td><td>내 돌 하나를 올려 탑을 쌓는다</td><td>상소동 산림욕장 돌탑</td></tr>
+      <tr><td>수 (물)</td><td>정자 아래 연못</td><td>연못에 소원 쪽지를 띄운다</td><td>우암사적공원</td></tr>
+    </tbody>
+  </table>
+  <div class="cols" style="margin-top:1em">
+    <div class="card"><h3>흐름</h3><p>사주 결과에서 <b>내 빈 기운의 가상 공간</b>으로 입장 → 체험 → "실제로 가 보기"로 추천 명소 코스 연결. 다른 4곳은 둘러보기만</p></div>
+    <div class="card"><h3>수익화 (예시)</h3><p>체험의 결과물을 <b>실물 굿즈</b>로: 목 공간의 소원 은행잎, 금 공간의 소원 돌 등 · 내 기운 밖 공간 열기는 유료 플랜</p></div>
+  </div>
+  <p class="note">실제 장소를 본뜨지 않은 가상 공간이라 저작권·초상 부담이 없고, 기운 상징을 마음대로 살릴 수 있음 · 실제 장소는 사주 추천 결과에 따라 바뀜 · 담당 ② 윤다정 · Three.js <span class="todo">12/18 범위 확인</span></p>
+</section>
+
+<!-- 데이터 -->
+<section class="slide">
+  <div class="kicker">HOW · 데이터와 출처</div>
+  <h2>지어낸 장소와 이야기는 없다</h2>
+  <table class="tight">
+    <thead><tr><th>자료</th><th>용도</th><th>출처·방식</th></tr></thead>
+    <tbody>
+      <tr><td>명소 61곳 (대전·세종·충남·충북)</td><td>추천 대상 · 전설/사실 소개 · 고민별 문구</td><td>국가유산포털, 한국민족문화대백과, 향토문화전자대전, 시·구·군 관광 자료</td></tr>
+      <tr><td>만세력</td><td>사주 오행 + 오늘 일진</td><td>계산 로직</td></tr>
+      <tr><td>기운 기준표 · 고민×기운 분포</td><td>빈 기운 → 장소, 고민 정렬</td><td>팀 작성 규칙표 (충청_장소DB_전체)</td></tr>
+      <tr><td>맛집·코스 후보</td><td>LLM 코스의 선택지 (이 목록 밖은 추천하지 않음)</td><td>명소마다 반경 1km 음식점을 카카오맵·네이버 플레이스에서 직접 수집: 가게명·주소·대표 메뉴·출처 링크 (③ 정리) <span class="todo">수집 범위 ③ 확인</span></td></tr>
+      <tr><td>장소 기본 정보·주변 음식점</td><td>운영시간·사진</td><td>한국관광공사 TourAPI <span class="todo">확인 필요</span></td></tr>
+      <tr><td>길찾기·거리</td><td>코스 동선</td><td>카카오맵 링크</td></tr>
+      <tr><td>관광·시장 통계</td><td>문제 근거, 성과 비교</td><td>한국관광데이터랩, 트렌드모니터, 한국갤럽 (조사_2)</td></tr>
+      <tr><td>인터뷰 / 행동 데이터 / 설문</td><td>문제 근거 / 퍼널 / 의향</td><td>수강생 인터뷰 / Microsoft Clarity / 설문</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- 비슷한 서비스 -->
+<section class="slide">
+  <div class="kicker">WHY US · 이미 있는 것과 무엇이 다른가</div>
+  <h2>'사주 → 장소'는 이미 있다.<br>모두 장소 이름에서 끝난다</h2>
+  <table class="tight">
+    <thead><tr><th>서비스</th><th>하는 일</th><th>가격</th><th>소원길이 다른 점</th></tr></thead>
+    <tbody>
+      <tr><td><b>풍수맵</b> (가장 가까운 경쟁자)</td><td>사주로 전국 명당 5곳, S·A·B 등급</td><td>5,900원 1회</td><td>충청 61곳 동네 명소 · 등급 단정 대신 <b>전설/사실/출처</b> · 코스·방문까지</td></tr>
+      <tr><td>사주산</td><td>부족한 오행 → 산 추천</td><td>무료 (쿠팡 파트너스)</td><td>산 한 곳 ↔ 웹툰·맛집·코스</td></tr>
+      <tr><td>마음결 · 사주여지도</td><td>여행지 유형·길지 추천</td><td>공개 가격 없음</td><td>유형·목적지 ↔ 실제 장소와 오늘 갈 코스</td></tr>
+      <tr><td>충남 7운 명당기행 챌린지</td><td>명당 7곳 GPS 인증</td><td>무료 (공공)</td><td>7곳·충남·기간 한정(12/9 종료) ↔ 상시, 대전·세종·충북 포함 (협업 대상)</td></tr>
+      <tr><td>점신 · 포스텔러</td><td>운세 앱 (MAU 79만 · 63만)</td><td>월 2,900원 · 3,300원~</td><td>결과를 읽고 끝 ↔ 가는 이유와 코스</td></tr>
+    </tbody>
+  </table>
+  <p class="note">"사주로 장소를 골라 주는 서비스는 이미 있어요. 하지만 모두 장소 이름에서 끝나요. 소원길은 충청 61곳의 이야기를 출처와 함께 보여 주고, 맛집·코스까지 이어서 실제로 가게 만들어요." (조사_1, 2026-12-11)</p>
+</section>
+
+<!-- 검증 1 -->
+<section class="slide">
+  <div class="kicker">사용 확인 · 누구에게, 어떻게, 무엇을</div>
+  <h2>끝까지 갔나, 가고 싶어졌나, 고쳤더니 나아졌나</h2>
+  <div class="vflow">
+    <div class="vbox"><small>누구에게</small><b>수강생 20명</b><span class="note">실사용자로 기록, 동료 테스트일 수 있음도 함께</span></div>
+    <div class="varr">→</div>
+    <div class="vbox"><small>어떻게</small><b>링크만 전달</b><span class="note">관찰하지 않음 · 12/14(월) 시작</span></div>
+    <div class="varr">→</div>
+    <div class="vbox two">
+      <div><small>① 행동 — Clarity 퍼널</small><div class="funnel"><div class="fb" style="width:100%"><span>접속</span><b>[ ]명</b></div><div class="fb" style="width:88%"><span>사주 입력</span><b>[ ]명</b></div><div class="fb" style="width:76%"><span>명소 클릭</span><b>[ ]명</b></div><div class="fb" style="width:64%"><span>웹툰</span><b>[ ]명</b></div><div class="fb" style="width:52%"><span>코스</span><b>[ ]명</b></div><div class="fb" style="width:40%"><span>공유</span><b>[ ]명</b></div></div></div>
+      <div><small>② 설문</small><ul class="sv"><li>추천 명소에 실제로 가 보겠다 <b>[ ]%</b></li><li>친구에게 공유하겠다 <b>[ ]%</b></li><li>낼 수 있는 금액 <b>[분포]</b><br><span class="note">건당 1,900 / 2,900 / 4,900 / 5,900원, 월 2,900원</span></li><li>가장 큰 걸림돌 <b>[ ]</b></li></ul></div>
+    </div>
+  </div>
+  <div class="loop">
+    <small>③ 개선 전·후</small>
+    <div class="flow"><span>12/14 측정</span><b>→</b><span>이탈이 가장 큰 단계 찾기 (12/16)</span><b>→</b><span>그 단계 <b>1곳만</b> 수정</span><b>→</b><span>12/17 재측정</span><b>→</b><span>전 [ ] → 후 [ ] 비교</span></div>
+    <p class="note">이미 고친 것: 기운이 안 맞는 곳이 추천되던 오류, 웹툰 흐름 · 반응이 없거나 개선 안 된 결과도 그대로 기록</p>
+  </div>
+</section>
+
+<!-- 수익 -->
+<section class="slide">
+  <div class="kicker">지역 · 수익</div>
+  <h2>돈과 사람이 지역으로 간다</h2>
+  <table class="tight">
+    <thead><tr><th>누가</th><th>무엇</th><th>근거·상태</th></tr></thead>
+    <tbody>
+      <tr><td>사용자 · 유료 플랜</td><td>오늘의 추천 3곳은 무료, 이번 주·이번 달 추천과 더 많은 소원길은 유료</td><td>가설 · 설문으로 금액 확인</td></tr>
+      <tr><td>가게 · 맛집 광고</td><td>LLM 코스의 맛집 자리. '광고' 표시, 기운·고민이 맞는 후보 안에서만<br><b>월 3만 원</b> 또는 <b>방문·쿠폰 사용 1건당 500원</b></td><td>가설 · 아래 광고비 기준선으로 책정</td></tr>
+      <tr><td>지역 · 제휴</td><td>코스 끝에 특산물 쿠폰 (예: 금산 인삼), 숙소·투어는 여행 플랫폼 제휴</td><td>마이리얼트립 파트너: 판매액 최대 7%</td></tr>
+      <tr><td>사용자 · 굿즈</td><td>3D 오행 공간 체험 → 실물 굿즈 (예: 목 공간의 소원 은행잎) · 공간 열기 유료</td><td>제작 단가·배송비 조사 필요</td></tr>
+      <tr><td>공공 지원</td><td>인구감소지역(충북 6, 충남 9) 명소로 코스를 늘려 관광 스타트업 지원사업에 지원</td><td>충남관광기업지원센터 1천만~3천만 원 · BETTER里 기업당 5천만 원 (2027 공모)</td></tr>
+    </tbody>
+  </table>
+  <p class="note">광고 가격 기준선: 음식점 배달앱 광고비 월 약 11만 원 (중기부·동반위, 2025) · 배달앱 입점 업체 플랫폼 비용 매출의 26.2% (중기중앙회, 2026.9) → 실제 방문에만 돈을 받는 광고로 부담을 덜어 준다</p>
+</section>
+
+<!-- 역할 일정 -->
+<section class="slide">
+  <div class="kicker">실행 계획</div>
+  <h2>팀원별 담당 · 일정</h2>
+  <div class="cols">
+    <table class="tight">
+      <thead><tr><th style="width:24%;white-space:nowrap">담당</th><th>맡는 일</th></tr></thead>
+      <tbody>
+        <tr><td style="white-space:nowrap">① 이영은</td><td>기획·조사·수익모델 · <b>검증 설계·분석</b> (설문, 퍼널, 전·후 비교) · 콘텐츠 검수 · 충청 장소 DB 61곳 · 추천·만화 흐름 설계 · 발표자료</td></tr>
+        <tr><td style="white-space:nowrap">② 윤다정</td><td><b>3D 오행 가상 공간 5곳</b> · 사이트 본체 (표지·프롤로그·대화창) · 만세력·운세 문구 · 명당별 고민 문구</td></tr>
+        <tr><td style="white-space:nowrap">③ 송가연</td><td><b>LLM 맛집·여행코스</b>, 개인화 문장 · 조건 바꿔 다시 짜기 · 맛집·좌표 데이터 · 웹툰·일러스트·사운드</td></tr>
+        <tr><td style="white-space:nowrap">④ 백가영</td><td><b>화면·통합</b>: 코스 결과, 다시 짜기 입력, 측정 설정 · 만화 첫 컷 그림</td></tr>
+      </tbody>
+    </table>
+    <table class="tight">
+      <thead><tr><th>날짜</th><th>목표</th></tr></thead>
+      <tbody>
+        <tr><td>12/10(목)</td><td>보완 기획안·기능·일정 제출, LLM 결과 형식 합의</td></tr>
+        <tr><td>12/11(금)</td><td>조사 자료 정리, 3D 기본 장면, 프롬프트 1차, 코스 결과 화면</td></tr>
+        <tr><td>12/14(월)</td><td>LLM 연결·전체 통합 · <b>설문 배포·측정 시작</b> (수강생 20명에게 링크) · 발표 초안 합치기</td></tr>
+        <tr><td>12/15(화)</td><td><b>16:00 멘토링</b></td></tr>
+        <tr><td>12/16(수)</td><td>피드백 반영 · 조건 바꿔 다시 짜기 연결 · <b>퍼널 분석 → 고칠 단계 1곳 결정</b></td></tr>
+        <tr><td>12/17(목)</td><td>그 단계 수정 → 재측정 → 전·후 비교, 발표에 넣기</td></tr>
+        <tr><td>12/18(금)</td><td><b>최종 발표·시연</b></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 끝 -->
+<section class="slide cover">
+  <svg class="emblem2" viewBox="0 0 800 800" fill="none" stroke="#e0b272" aria-hidden="true"><g class="g-outer"><circle cx="400" cy="400" r="355" stroke-width="2"/><g class="fillg" stroke="none"><circle cx="733.6" cy="521.4" r="3.5"/><circle cx="603.6" cy="690.8" r="5"/><circle cx="196.4" cy="690.8" r="3.5"/><circle cx="66.4" cy="521.4" r="5"/><circle cx="66.4" cy="278.6" r="3.5"/><circle cx="196.4" cy="109.2" r="5"/><circle cx="603.6" cy="109.2" r="3.5"/><circle cx="733.6" cy="278.6" r="5"/></g><g class="fillg" stroke="none"><path class="tw" d="M400 29Q402.88 42.12 416 45Q402.88 47.88 400 61Q397.12 47.88 384 45Q397.12 42.12 400 29Z"/><path class="tw" d="M400 741Q402.52 752.48 414 755Q402.52 757.52 400 769Q397.48 757.52 386 755Q397.48 752.48 400 741Z"/><path class="tw" d="M45 387Q47.34 397.66 58 400Q47.34 402.34 45 413Q42.66 402.34 32 400Q42.66 397.66 45 387Z"/><path class="tw" d="M755 387Q757.34 397.66 768 400Q757.34 402.34 755 413Q752.66 402.34 742 400Q752.66 397.66 755 387Z"/></g></g><g class="g-rings"><circle cx="400" cy="400" r="305" stroke-width="1.6"/><circle cx="400" cy="400" r="290" stroke-width="1.2"/><circle cx="400" cy="400" r="252" stroke-width="2"/><g class="fillg" stroke="none"><circle cx="552.5" cy="135.9" r="4"/><circle cx="247.5" cy="135.9" r="4"/><circle cx="664.1" cy="552.5" r="4"/><circle cx="135.9" cy="552.5" r="4"/><circle cx="400.0" cy="705.0" r="4"/></g></g><g class="g-dotted"><circle cx="400" cy="400" r="272" stroke-width="2.4" stroke-dasharray="0.1 9" stroke-linecap="round"/></g><g class="g-card"><rect x="295" y="250" width="205" height="320" rx="18" stroke-width="3"/><rect x="306" y="261" width="183" height="298" rx="12" stroke-width="1.2" stroke-dasharray="0.1 6" stroke-linecap="round"/><g stroke="none"><path d="M318 270a14 14 0 0 0 14 22a12 12 0 0 1-14-22z" class="fillg"/><path d="M477 550a14 14 0 0 0-14-22a12 12 0 0 1 14 22z" class="fillg"/></g><g class="sun"><g stroke-width="2.2"><line x1="438.0" y1="400.0" x2="495.0" y2="400.0"/><line x1="436.7" y1="409.8" x2="467.6" y2="418.1"/><line x1="432.9" y1="419.0" x2="482.3" y2="447.5"/><line x1="426.9" y1="426.9" x2="449.5" y2="449.5"/><line x1="419.0" y1="432.9" x2="447.5" y2="482.3"/><line x1="409.8" y1="436.7" x2="418.1" y2="467.6"/><line x1="400.0" y1="438.0" x2="400.0" y2="495.0"/><line x1="390.2" y1="436.7" x2="381.9" y2="467.6"/><line x1="381.0" y1="432.9" x2="352.5" y2="482.3"/><line x1="373.1" y1="426.9" x2="350.5" y2="449.5"/><line x1="367.1" y1="419.0" x2="317.7" y2="447.5"/><line x1="363.3" y1="409.8" x2="332.4" y2="418.1"/><line x1="362.0" y1="400.0" x2="305.0" y2="400.0"/><line x1="363.3" y1="390.2" x2="332.4" y2="381.9"/><line x1="367.1" y1="381.0" x2="317.7" y2="352.5"/><line x1="373.1" y1="373.1" x2="350.5" y2="350.5"/><line x1="381.0" y1="367.1" x2="352.5" y2="317.7"/><line x1="390.2" y1="363.3" x2="381.9" y2="332.4"/><line x1="400.0" y1="362.0" x2="400.0" y2="305.0"/><line x1="409.8" y1="363.3" x2="418.1" y2="332.4"/><line x1="419.0" y1="367.1" x2="447.5" y2="317.7"/><line x1="426.9" y1="373.1" x2="449.5" y2="350.5"/><line x1="432.9" y1="381.0" x2="482.3" y2="352.5"/><line x1="436.7" y1="390.2" x2="467.6" y2="381.9"/></g><circle cx="400" cy="400" r="30" stroke-width="2.4"/><path d="M410 380a22 22 0 1 0 0 40a17 17 0 1 1 0-40z" class="fillg"/><circle cx="414" cy="392" r="3.5" class="fillg"/></g><g class="fillg" stroke="none"><path class="tw" d="M345 296Q346.62 303.38 354 305Q346.62 306.62 345 314Q343.38 306.62 336 305Q343.38 303.38 345 296Z"/><path class="tw" d="M445 306Q446.08 310.92 451 312Q446.08 313.08 445 318Q443.92 313.08 439 312Q443.92 310.92 445 306Z"/><path class="tw" d="M352 498Q353.26 503.74 359 505Q353.26 506.26 352 512Q350.74 506.26 345 505Q350.74 503.74 352 498Z"/><path class="tw" d="M452 491Q453.62 498.38 461 500Q453.62 501.62 452 509Q450.38 501.62 443 500Q450.38 498.38 452 491Z"/><path class="tw" d="M372 356Q372.72 359.28 376 360Q372.72 360.72 372 364Q371.28 360.72 368 360Q371.28 359.28 372 356Z"/><path class="tw" d="M430 451Q430.72 454.28 434 455Q430.72 455.72 430 459Q429.28 455.72 426 455Q429.28 454.28 430 451Z"/></g></g><g class="fillg" stroke="none"><path class="tw" d="M560 338Q562.16 347.84 572 350Q562.16 352.16 560 362Q557.84 352.16 548 350Q557.84 347.84 560 338Z"/><path class="tw" d="M235 453Q237.16 462.84 247 465Q237.16 467.16 235 477Q232.84 467.16 223 465Q232.84 462.84 235 453Z"/><path class="tw" d="M545 424Q546.08 428.92 551 430Q546.08 431.08 545 436Q543.92 431.08 539 430Q543.92 428.92 545 424Z"/><path class="tw" d="M225 350Q225.9 354.1 230 355Q225.9 355.9 225 360Q224.1 355.9 220 355Q224.1 354.1 225 350Z"/></g></svg>
+  <h1 class="thanks">감사합니다</h1>
+  <p>소원길 — 내 사주에 비어 있는 기운, 충청에서 채우고 온다</p>
+</section>
+
+</div>
+
+<div class="nav">
+  <button id="prev" aria-label="이전">←</button>
+  <div class="count" id="count"></div>
+  <button id="next" aria-label="다음">→</button>
+</div>
+
+<script>
+const slides=[...document.querySelectorAll('.slide')];
+let i=Math.min(Math.max(parseInt(location.hash.slice(1))-1||0,0),slides.length-1);
+const prev=document.getElementById('prev'),next=document.getElementById('next'),count=document.getElementById('count'),bar=document.getElementById('bar');
+function show(n){
+  i=Math.min(Math.max(n,0),slides.length-1);
+  slides.forEach((s,k)=>s.classList.toggle('on',k===i));
+  slides[i].scrollTop=0;
+  count.textContent=(i+1)+' / '+slides.length;
+  prev.disabled=i===0; next.disabled=i===slides.length-1;
+  bar.style.width=((i+1)/slides.length*100)+'%';
+  history.replaceState(null,'','#'+(i+1));
+}
+prev.onclick=()=>show(i-1); next.onclick=()=>show(i+1);
+document.addEventListener('keydown',e=>{
+  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();show(i+1)}
+  else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();show(i-1)}
+  else if(e.key==='Home')show(0); else if(e.key==='End')show(slides.length-1);
+});
+let sx=null;document.addEventListener('touchstart',e=>sx=e.touches[0].clientX);
+document.addEventListener('touchend',e=>{if(sx===null)return;const d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>50)show(i+(d<0?1:-1));sx=null});
+show(i);
+</script>
+
+<script>
+{/* 별·안개 흐름 모션 */
+const c=document.getElementById('sky'),x=c.getContext('2d');let W,H,d,L=[],fog=[],shoot=null,last=0;
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function rs(){d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0);
+ // 원근 3겹: 멀수록 작고 느림
+ L=[[.3,.6,Math.round(W*H/260)],[.45,1.2,Math.round(W*H/1200)],[.7,2,Math.round(W*H/9000)]].map(([r,v,n])=>({v,st:Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,r:r*(.6+Math.random()*.6),p:Math.random()*6.28,s:.08+Math.random()*.25}))}));
+ fog=Array.from({length:0},(_,k)=>({x:(k/9)*W*1.6-W*.3,y:H*(.9+Math.random()*.12),rx:W*(.35+Math.random()*.25),ry:H*(.07+Math.random()*.06),v:(2+Math.random()*2.5)*(k%2?1:-1),a:.16+Math.random()*.1,ph:Math.random()*6.28}));}
+addEventListener('resize',rs);rs();
+function f(ms){const t=ms/1000,dt=Math.min(.05,(ms-last)/1000||0);last=ms;x.clearRect(0,0,W,H);
+ for(const l of L)for(const s of l.st){s.x-=l.v*dt;if(s.x<-2)s.x+=W+4;const a=.45+.55*Math.abs(Math.sin(t*s.s+s.p));x.globalAlpha=a;x.fillStyle='#f6f1e1';x.beginPath();x.arc(s.x,s.y,s.r,0,6.283);x.fill();}
+ x.globalAlpha=1;
+ // 별똥별: 6~12초에 한 번
+ if(false)shoot={x:W*(.3+Math.random()*.7),y:H*Math.random()*.4,l:0};
+ if(shoot){shoot.l+=dt;const k=shoot.l/1.1,len=160,sx=shoot.x-k*W*.35,sy=shoot.y+k*H*.18,g=x.createLinearGradient(sx,sy,sx+len,sy-len*.5);g.addColorStop(0,`rgba(255,240,210,${.9*(1-k)})`);g.addColorStop(1,'rgba(255,240,210,0)');x.strokeStyle=g;x.lineWidth=1.4;x.beginPath();x.moveTo(sx,sy);x.lineTo(sx+len,sy-len*.5);x.stroke();if(k>=1)shoot=null;}
+ // 바닥 안개: 좌우로 흐르며 숨쉬듯
+ for(const o of fog){o.x+=o.v*dt;if(o.x-o.rx>W)o.x=-o.rx;if(o.x+o.rx<0)o.x=W+o.rx;const yy=o.y+Math.sin(t*.05+o.ph)*H*.004;
+  x.save();x.translate(o.x,yy);x.scale(1,o.ry/o.rx);const g=x.createRadialGradient(0,0,0,0,0,o.rx);const a=o.a*1;g.addColorStop(0,`rgba(150,180,188,${a})`);g.addColorStop(.6,`rgba(120,155,165,${a*.45})`);g.addColorStop(1,'rgba(120,155,165,0)');x.fillStyle=g;x.beginPath();x.arc(0,0,o.rx,0,6.283);x.fill();x.restore();}
+ if(!still)requestAnimationFrame(f)}
+requestAnimationFrame(f)}
+</script>
+</body>
+</html>
