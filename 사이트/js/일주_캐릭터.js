@@ -6,7 +6,7 @@ const EN={子:'rat',丑:'ox',寅:'tiger',卯:'rabbit',辰:'dragon',巳:'snake',�
 const AR={sheep:.939,dragon:1.136,monkey:.967,ox:1.061,dog:.994,tiger:.827,horse:.788,rooster:.755,rat:.806,rabbit:.633,snake:.758,pig:.988};
 const IDX={甲:0,乙:0,丙:1,丁:1,戊:2,己:2,庚:3,辛:3,壬:4,癸:4};
 const KEY='mdm_ilju',LKEY='mdm_ilju_look';
-const COLS=['푸른','붉은','노란','흰','검은'],SW=['#b4e3a0','#eea6b8','#efdc8e','#d2cfc8','#aabfe6'];
+const COLS=['푸른','붉은','노란','흰','검은'],SW=['#3d78c9','#d2493b','#d9b23c','#c7cdd6','#2b3140'];
 const ANC={dog:.375,dragon:.389,horse:.281,monkey:.506,ox:.386,pig:.426,rabbit:.524,rat:.5,rooster:.281,sheep:.389,snake:.406,tiger:.405};
 const HEAD=[['','없음'],['🎀','리본'],['🌸','꽃'],['👑','왕관'],['🍀','네잎클로버'],['⭐','별']];
 const HAND=[['','없음'],['🏮','등불'],['🖌️','붓'],['🧧','복주머니'],['🌙','달'],['🍡','경단']];
@@ -23,14 +23,14 @@ const auraF=a=>AURA[a]&&AURA[a][1]?`drop-shadow(0 0 6px ${AURA[a][1]}) drop-shad
 const clamp=(x,a,b,d)=>typeof x==='number'&&isFinite(x)?Math.max(a,Math.min(b,x)):d;
 /* 픽셀 그림체용: 스프라이트 한 칸을 작게 줄였다 키운 그림 */
 /* 픽셀 그림체: 옛 휴대용 게임기 도트 캐릭터처럼
-   작게 줄이기(가로 84칸: 모자이크처럼 보이지 않게 잘게) → 파스텔 색은 그대로 두고 색을 16가지로 줄이기 → 혼자 튀는 점 지우기 → 가장자리 투명도 딱 끊기 → 바깥에 1칸 진한 테두리 → 크게 키울 때 각진 픽셀 그대로 */
+   작게 줄이기(가로 84칸: 모자이크처럼 보이지 않게 잘게) → 채도 올리고 색을 16가지로 줄이기 → 혼자 튀는 점 지우기 → 가장자리 투명도 딱 끊기 → 바깥에 1칸 진한 테두리 → 크게 키울 때 각진 픽셀 그대로 */
 const PXC={};function pixelURL(src,idx,cb,n){n=n||5;const k=src.slice(0,80)+'#'+idx+'#'+n;if(PXC[k])return void setTimeout(()=>cb(PXC[k]));const im=new Image();im.onload=()=>{
   const fw=im.width/n,fh=im.height,sw=84,sh=Math.max(8,Math.round(sw*fh/fw));
   const c=document.createElement('canvas');c.width=sw;c.height=sh;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(im,idx*fw,0,fw,fh,1,1,sw-2,sh-2);
   const D=g.getImageData(0,0,sw,sh),d=D.data,A=new Uint8Array(sw*sh),N=sw*sh;
-  /* 1) 투명도 딱 끊고, 대비만 아주 살짝 */
+  /* 1) 투명도 딱 끊고, 채도·대비 조금 올리기 */
   for(let i=0;i<N;i++){const o=i*4;if(d[o+3]<120){d[o+3]=0;continue}A[i]=1;d[o+3]=255;
-    const m=(d[o]+d[o+1]+d[o+2])/3;for(let c=0;c<3;c++)d[o+c]=Math.max(0,Math.min(255,((m+(d[o+c]-m)*1.05)-128)*1.04+130))}
+    const m=(d[o]+d[o+1]+d[o+2])/3;for(let c=0;c<3;c++)d[o+c]=Math.max(0,Math.min(255,((m+(d[o+c]-m)*1.3)-128)*1.08+132))}
   /* 2) 색을 16가지로 줄이기 (도트 게임처럼 넓고 평평한 색 면) */
   const K=16,P=[],ids=[];for(let i=0;i<N;i++)if(A[i])ids.push(i);
   for(let j=0;j<K&&ids.length;j++){const o=ids[Math.floor((j+.5)*ids.length/K)]*4;P.push([d[o],d[o+1],d[o+2]])}
