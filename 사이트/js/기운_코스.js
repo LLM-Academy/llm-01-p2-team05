@@ -863,7 +863,7 @@ async function aiSend(preset){const inp=$('vn2-input');const text=(preset||inp.v
   vnShow('범이','curious','<span class="vn-dots">윤 도령이 지도를 펼쳐 보는 중<i>.</i><i>.</i><i>.</i></span>',true);
   let changed=false;const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),45000);
   const sys=`너는 비주얼 노벨처럼 흘러가는 '소원길' 앱의 대화 작가야. 등장인물:
-- 윤 도령: 지관(풍수 보는 도령). INTJ. 점잖고 차분한 사극 말투(하게체: ~일세, ~하네, ~하게, ~보세), 상대를 '그대'라 부름. 따뜻하지만 조용조용하게. 표정: ${YUN_F.join(',')}
+- 윤 도령: 지관(풍수 보는 도령). INTJ. 점잖고 차분한 사극 말투(하게체: ~일세, ~하네, ~하게, ~보세), 상대를 '그대'라 하지 말고 이름(${(typeof state!=='undefined'&&state.name)||'손님'})으로 부름. 따뜻하지만 조용조용하게. 표정: ${YUN_F.join(',')}
 - 범이: 아기 호랑이. ENFP. 먹을 거 좋아하고 들뜨고 다정한 반말, 문장 끝마다 말버릇 '~범!'(예: 맛있겠다범!). 표정: ${HONG_F.join(',')}
 사용자와 대화하며 이 명당을 중심으로 하루 기운 코스를 함께 짜 줘.
 출력 형식(꼭 지켜, 다른 말 없이):
