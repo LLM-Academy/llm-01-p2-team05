@@ -22,8 +22,34 @@ const AURA={'':['없음',''],gold:['금빛','#ffd451'],pink:['분홍빛','#ff8fc
 const auraF=a=>AURA[a]&&AURA[a][1]?`drop-shadow(0 0 6px ${AURA[a][1]}) drop-shadow(0 0 14px ${AURA[a][1]})`:'';
 const clamp=(x,a,b,d)=>typeof x==='number'&&isFinite(x)?Math.max(a,Math.min(b,x)):d;
 /* 픽셀 그림체용: 스프라이트 한 칸을 작게 줄였다 키운 그림 */
-const PXC={};function pixelURL(src,idx,cb){const k=src+'#'+idx;if(PXC[k])return cb(PXC[k]);const im=new Image();im.onload=()=>{const fw=im.width/5,fh=im.height,sw=Math.max(18,Math.round(fw/9)),sh=Math.round(sw*fh/fw);
-  const c=document.createElement('canvas');c.width=sw;c.height=sh;c.getContext('2d').drawImage(im,idx*fw,0,fw,fh,0,0,sw,sh);PXC[k]=c.toDataURL();cb(PXC[k])};im.src=src}
+/* 픽셀 그림체: 옛 휴대용 게임기 도트 캐릭터처럼
+   작게 줄이기(가로 46칸) → 채도 올리고 색을 12가지로 줄이기 → 혼자 튀는 점 지우기 → 가장자리 투명도 딱 끊기 → 바깥에 1칸 진한 테두리 → 크게 키울 때 각진 픽셀 그대로 */
+const PXC={};function pixelURL(src,idx,cb,n){n=n||5;const k=src.slice(0,80)+'#'+idx+'#'+n;if(PXC[k])return void setTimeout(()=>cb(PXC[k]));const im=new Image();im.onload=()=>{
+  const fw=im.width/n,fh=im.height,sw=46,sh=Math.max(8,Math.round(sw*fh/fw));
+  const c=document.createElement('canvas');c.width=sw;c.height=sh;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(im,idx*fw,0,fw,fh,1,1,sw-2,sh-2);
+  const D=g.getImageData(0,0,sw,sh),d=D.data,A=new Uint8Array(sw*sh),N=sw*sh;
+  /* 1) 투명도 딱 끊고, 채도·대비 조금 올리기 */
+  for(let i=0;i<N;i++){const o=i*4;if(d[o+3]<120){d[o+3]=0;continue}A[i]=1;d[o+3]=255;
+    const m=(d[o]+d[o+1]+d[o+2])/3;for(let c=0;c<3;c++)d[o+c]=Math.max(0,Math.min(255,((m+(d[o+c]-m)*1.3)-128)*1.08+132))}
+  /* 2) 색을 12가지로 줄이기 (도트 게임처럼 넓고 평평한 색 면) */
+  const K=12,P=[],ids=[];for(let i=0;i<N;i++)if(A[i])ids.push(i);
+  for(let j=0;j<K&&ids.length;j++){const o=ids[Math.floor((j+.5)*ids.length/K)]*4;P.push([d[o],d[o+1],d[o+2]])}
+  const L=new Int16Array(N).fill(-1);
+  for(let it=0;it<8;it++){const S=P.map(()=>[0,0,0,0]);
+    for(const i of ids){const o=i*4;let b=0,bd=1e9;for(let j=0;j<P.length;j++){const e=d[o]-P[j][0],f=d[o+1]-P[j][1],h=d[o+2]-P[j][2],t=e*e*.3+f*f*.59+h*h*.11;if(t<bd){bd=t;b=j}}
+      L[i]=b;S[b][0]+=d[o];S[b][1]+=d[o+1];S[b][2]+=d[o+2];S[b][3]++}
+    P.forEach((c,j)=>{if(S[j][3])P[j]=[S[j][0]/S[j][3],S[j][1]/S[j][3],S[j][2]/S[j][3]]})}
+  /* 3) 혼자 튀는 점 지우기: 옆 네 칸과 색이 하나도 안 맞으면 옆에서 가장 많은 색으로 */
+  for(let pass=0;pass<2;pass++){const L2=L.slice();for(const i of ids){const x=i%sw,y=(i/sw)|0,cnt={};let same=0;
+    for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=sw||Y>=sh)continue;const l=L[Y*sw+X];if(l<0)continue;if(l===L[i])same++;cnt[l]=(cnt[l]||0)+1}
+    if(!same){let best=L[i],bc=0;for(const l in cnt)if(cnt[l]>bc){bc=cnt[l];best=+l}L2[i]=best}}L.set(L2)}
+  for(const i of ids){const o=i*4,c=P[L[i]];d[o]=c[0];d[o+1]=c[1];d[o+2]=c[2]}
+  /* 바깥 테두리: 투명한 칸인데 옆에 캐릭터가 있으면, 그 옆 색을 아주 어둡게 해서 칠함 */
+  const at=(x,y)=>x>=0&&y>=0&&x<sw&&y<sh&&A[y*sw+x];
+  for(let y=0;y<sh;y++)for(let x=0;x<sw;x++){if(A[y*sw+x])continue;let nb=-1;
+    for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]])if(at(x+dx,y+dy)){nb=(y+dy)*sw+x+dx;break}
+    if(nb<0)continue;const o=(y*sw+x)*4,p=nb*4;d[o]=d[p]*.28|0;d[o+1]=d[p+1]*.28|0;d[o+2]=d[p+2]*.32+8|0;d[o+3]=255}
+  g.putImageData(D,0,0);PXC[k]=c.toDataURL();cb(PXC[k])};im.src=src}
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=(x,d)=>typeof x==='number'&&isFinite(x)?Math.max(-.2,Math.min(1.2,x)):d;
 function look(){let o={};try{o=JSON.parse(localStorage.getItem(LKEY)||'{}')||{}}catch(e){}
@@ -104,8 +130,7 @@ window.ILJU={
     return new Promise(res=>{const img=new Image();img.onload=()=>{const fw=img.width/5,fh=img.height,w=h*fw/fh;
       ctx.save();ctx.translate(cx,by);ctx.rotate(lk.tl*Math.PI/180);ctx.scale(lk.fl?-lk.sz:lk.sz,lk.sz);
       const f=[STY[lk.st]&&STY[lk.st][1]||'',auraF(lk.au)].filter(Boolean).join(' ');try{ctx.filter=f||'none'}catch(e){}
-      if(lk.st==='pixel'){const sw=Math.max(18,Math.round(fw/9)),sh=Math.round(sw*fh/fw);const t=document.createElement('canvas');t.width=sw;t.height=sh;t.getContext('2d').drawImage(img,idx*fw,0,fw,fh,0,0,sw,sh);
-        ctx.imageSmoothingEnabled=false;ctx.drawImage(t,-w/2,-h,w,h);ctx.imageSmoothingEnabled=true}else ctx.drawImage(img,idx*fw,0,fw,fh,-w/2,-h,w,h);
+      if(lk.st==='pixel'&&img._px){ctx.imageSmoothingEnabled=false;ctx.drawImage(img._px,-w/2,-h,w,h);ctx.imageSmoothingEnabled=true}else ctx.drawImage(img,idx*fw,0,fw,fh,-w/2,-h,w,h);
       try{ctx.filter='none'}catch(e){}ctx.textAlign='center';ctx.textBaseline='middle';
       if(lk.head){ctx.font=`${Math.round(h*.3)}px ${EMO}`;ctx.fillText(lk.head,-w/2+w*q.hx,-h+h*(q.hy+.05))}
       if(lk.hand){ctx.font=`${Math.round(h*.26)}px ${EMO}`;ctx.fillText(lk.hand,-w/2+w*q.ax,-h+h*(q.ay+.06))}
@@ -113,7 +138,10 @@ window.ILJU={
       const DP=[[8,12],[92,10],[4,62],[96,58],[22,-4],[78,-6]];ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=`${Math.round(h*.16)}px ${EMO}`;
       [...(lk.deco||'')].forEach((e,i)=>ctx.fillText(e,cx-w/2+w*DP[i][0]/100,by-h+h*DP[i][1]/100));
       (lk.stk||[]).forEach(([e,x,y,s])=>{ctx.font=`${Math.round(h*.22*s)}px ${EMO}`;ctx.fillText(e,cx-w/2+w*x,by-h+h*y)});
-      res(true)};img.onerror=()=>res(false);img.src=src(v)})},
+      res(true)};img.onerror=()=>res(false);
+      /* 픽셀 그림체면 도트 그림을 먼저 만들어 두고 그림 */
+      if(lk.st==='pixel'){const run=img.onload;img.onload=()=>pixelURL(src(v),idx,u=>{const p=new Image();p.onload=()=>{img._px=p;run()};p.onerror=run;p.src=u})}
+      img.src=src(v)})},
   /* 꾸미기 창: 털 색 · 그림체 · 빛무리 · 스티커(직접 붙이고 끌어서 옮기기) · 이름 */
   edit(done){const v=cur();if(!v){alert('사주를 먼저 넣으면 내 일주 캐릭터가 생겨요!');return}
     let lk={...look()};const an=EN[v[1]];const old=document.getElementById('ilju-edit');if(old)old.remove();
