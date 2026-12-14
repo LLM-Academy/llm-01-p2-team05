@@ -14,6 +14,12 @@ const css = `
 .cs-top b{font-family:'Gowun Batang',serif;color:#5a3e1e;font-size:18px}
 .cs-top .close{margin-left:auto;width:40px;height:40px;border-radius:50%;background:rgba(30,20,8,.12);border:none;color:#3a2a18;font-size:22px;line-height:1;cursor:pointer}
 .cs-wrap{position:relative;max-width:620px;margin:0 auto;padding:0 16px 120px}
+/* 코스 전체를 족자 안에: 족자 그림을 테두리 그림으로 늘려 씀 */
+.cs-wrap{--s:.5;width:calc(100% - 48px);margin:18px auto 40px;padding:14px 16px 90px;border-style:solid;border-color:transparent;border-width:calc(130px*var(--s)) calc(13px*var(--s)) calc(70px*var(--s));
+  border-image-source:url('img/story/족자.webp');border-image-slice:130 128 70 128 fill;border-image-width:calc(130px*var(--s)) calc(128px*var(--s)) calc(70px*var(--s));border-image-outset:0 calc(115px*var(--s));border-image-repeat:stretch round}
+.cs-wrap.unroll{animation:csUnroll 1.4s cubic-bezier(.55,.05,.3,1) both}
+@keyframes csUnroll{from{clip-path:inset(0 -80px calc(100% - 90px) -80px)}to{clip-path:inset(0 -80px 0 -80px)}}
+@media (max-width:760px){.cs-wrap{--s:.34;width:calc(100% - 30px);padding:10px 10px 80px}}
 
 /* ===== 첫 인사: 명당 이름 + 오행 빛무리 + 윤(왼)·범이(오) 대화 ===== */
 .cs-greet{position:fixed;inset:0;z-index:13;display:flex;flex-direction:column;align-items:center;background:#1c140d;overflow:hidden;animation:csIn .4s ease}
@@ -670,7 +676,6 @@ function render(flash){const {id,steps}=S;const p=P[id];
   const wrap=$('cs-wrap');wrap.innerHTML=h;walk.cur=-1;
   const items=[...wrap.querySelectorAll('.rv')];
   const show=(gap,start)=>{items.forEach((el,i)=>setTimeout(()=>el.classList.add('in'),start+i*gap));setTimeout(()=>walkUpdate(true),start+items.length*gap+300)};
-  if(S.jk)jokjaOpen(true);
   S.showCards=()=>show(140,200);
   if(S.introDone)show(70,0);else S.reveal=()=>greetPlay()}
 
@@ -682,8 +687,9 @@ function greetPlay(){const p=P[S.id];
   vnSay([['윤','smile',`${p.name}까지 잘 왔어. 여기는 ${ELNAME[p.el]} 기운이 모이는 자리야.`],
          ['범이','excited','오늘 하루 코스, 내가 벌써 다 짜 놨지롱! 바로 볼래? 아니면 우리랑 하나씩 골라 볼래?']],
     ()=>vnChoices([
-      {label:'📜 코스 먼저 볼래',fn:()=>vnSay([['범이','excited','짠! 족자 펼친다~']],()=>{vnClose();jokjaOpen()})},
+      {label:'📜 코스 먼저 볼래',fn:()=>vnSay([['범이','excited','짠! 족자 펼친다~']],()=>{vnClose();unrollCourse()})},
       {label:'💬 하나씩 같이 짤래',fn:()=>vnSay([['윤','smile','좋아, 천천히 물어볼게']],()=>askQ(0))}]))}
+function unrollCourse(){const w=$('cs-wrap');root.scrollTop=0;w.classList.remove('unroll');void w.offsetWidth;w.classList.add('unroll');setTimeout(()=>w.classList.remove('unroll'),1500)}
 function jokjaOpen(still){const p=P[S.id];const st=S.steps||[];const old=root.querySelector('.cs-jokja');if(old)old.remove();S.jk=true;
   const legs=st.map((s,i)=>i?legMin(st[i-1],s):null);const known=legs.slice(1).filter(l=>l&&l.m!=null);
   const mv=legs.slice(1).reduce((a,l)=>a+((l&&l.m)||0),0);const stay=st.reduce((a,s)=>a+(STAY[s.type]||50),0);
