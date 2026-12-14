@@ -934,7 +934,7 @@ function submitSaju(){
   // 지역을 고르지 않았으면 이야기에서 말하는 세 곳을 그대로 앞에 둔다. 골랐으면 그 지역 안의 곳만 앞으로.
   const hasNeed=scored.some(x=>x.p.el===need);
   const lead=eTop.map(id=>scored.find(t=>t.p.id===id)).filter(t=>t&&(!area||t.inArea)&&(t.p.el===need||!hasNeed)&&(!sfs.length||t.sr<2||!scored.some(x=>x.sr<2&&(x.p.el===need||!hasNeed))));
-  const ranked=[...lead,...scored.filter(t=>!lead.includes(t))];state.result={need,avoid,wishes,top:ranked.slice(0,3),ranked,saju,area};closeSaju();renderResult();showAll=false;renderFilters();renderMap();go('home');startRitual();document.getElementById('sajuBtn').textContent='내 사주 보기'}
+  const ranked=[...lead,...scored.filter(t=>!lead.includes(t))];state.result={need,avoid,wishes,top:ranked.slice(0,3),ranked,saju,area};window.ILJU&&ILJU.apply();closeSaju();renderResult();showAll=false;renderFilters();renderMap();go('home');startRitual();document.getElementById('sajuBtn').textContent='내 사주 보기'}
 function renderResult(){const r=state.result,[cn,cc]=COLOR[r.need];
   const S=r.saju,cols=[['hour','시'],['day','일'],['month','월'],['year','연']];
   document.getElementById('r-saju').innerHTML=`<div class="tiny" style="margin-bottom:8px">나의 사주 여덟 글자 · 오늘 일진 ${Manse.today().stem+Manse.today().branch}</div>
@@ -1300,6 +1300,7 @@ addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const t=
 <script src="js/대전의_맛_책.js"></script>
 <script src="js/명당_동네카페.js"></script>
 <script src="js/충남_큐레이션.js"></script>
+<script src="js/일주_캐릭터.js"></script>
 <script src="js/코스지도.js"></script>
 <script src="js/기운_코스.js"></script>
 <script>
