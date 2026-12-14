@@ -102,10 +102,10 @@ const css = `
 @keyframes ciBg{to{transform:scale(1)}}
 .ci-yun{position:absolute;right:max(3vw,calc(50% - 640px));bottom:-2vh;height:min(92vh,980px);width:auto;opacity:0;transform:translateX(30px);filter:drop-shadow(0 0 18px rgba(170,200,225,.35)) brightness(.92)}
 .cs-intro.play .ci-yun{animation:ciYun 1s cubic-bezier(.3,.8,.3,1) .3s forwards}
-.ci-ttl{position:absolute;left:max(5vw,calc(50% - 620px));top:16vh;max-width:58vw;color:#eef3f6}
+.ci-ttl{position:absolute;right:calc(max(3vw,50% - 640px) + min(92vh,980px)*.56 + 12px);top:21vh;max-width:calc(100vw - (max(3vw,50% - 640px) + min(92vh,980px)*.56) - 4vw);color:#eef3f6}
 .ci-ttl small{display:block;font-size:14px;font-weight:700;letter-spacing:.12em;color:#d9e4ea;opacity:0;text-shadow:0 1px 6px rgba(0,0,0,.6)}
 .cs-intro.play .ci-ttl small{animation:ciFade .6s ease .5s forwards}
-.ci-name{position:relative;margin:6px 0 0;font-family:'East Sea Dokdo','Nanum Brush Script','Gowun Batang',serif;font-weight:400;line-height:.86;--fs:clamp(78px,11vw,150px);font-size:var(--fs);color:#0c0a08;filter:url(#ci-ink)}
+.ci-name{position:relative;margin:6px 0 0;font-family:'East Sea Dokdo','Nanum Brush Script','Gowun Batang',serif;font-weight:400;line-height:.86;--fs:clamp(88px,12.5vw,172px);font-size:var(--fs);color:#0c0a08;filter:url(#ci-ink)}
 .ci-name .ci-ln{display:block;white-space:nowrap}
 .ci-name .ci-ln:nth-child(2){margin-left:.9em}.ci-name .ci-ln:nth-child(3){margin-left:.35em}
 .ci-name i{display:inline-block;font-style:normal;opacity:0;clip-path:inset(0 0 100% 0);text-shadow:0 0 2px #fff,0 0 3px #fff,0 0 14px rgba(255,255,255,.75),0 0 30px rgba(190,215,235,.55)}
@@ -675,7 +675,8 @@ function render(flash){const {id,steps}=S;const p=P[id];
   steps.forEach((s,i)=>{const side=i%2===0?'cs-l':'cs-r';
     if(i>0)h+=`<div class="rv cs-conn${i%2===0?' flip':''}"><img src="img/story/붓길.png" alt="">${(()=>{const u=legURL(steps[i-1],s);const t=esc(legText(steps[i-1],s));return u?`<a class="cs-leg" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${t} ›</a>`:`<span class="cs-leg">${t}</span>`})()}</div>`;
     else h+=`<div class="rv cs-conn flip"><img src="img/story/붓길.png" alt=""></div>`;
-    const fig=s.type==='place'?`<img class="cs-char" src="img/story/윤_가리키는_포즈_s.png" alt="">`:`<span class="cs-slot"></span>`;
+    /* 윤 도령은 오늘의 명당(첫 카드) 옆에만. 근처 명당을 더 넣어도 그 카드 옆에는 안 나옴 */
+    const fig=s.type==='place'&&s.pid===id?`<img class="cs-char" src="img/story/윤_가리키는_포즈_s.png" alt="">`:`<span class="cs-slot"></span>`;
     const ph=s.type==='place'&&s.pid!==id?`<img class="cs-ph" src="img/sticker/${s.pid}.webp" alt="" onerror="this.remove()">`:'';
     const link=s.link||(s.type==='place'&&window.mapGo?mapGo.kakaoURL(P[s.pid]):'');
     const nv=naverOf(link,s);const kk=kakaoOf(link,s);
@@ -759,7 +760,7 @@ addEventListener('resize',()=>{if(S)walkUpdate(true)});
 function introPlay(){const p=P[S.id];const it=$('cs-intro');
   /* 이름을 붓으로 한 글자씩: 낱말마다 줄을 바꾸고 첫 글자는 크게, 마지막에 붉은 낙관 */
   const words=String(p.name).replace(/[()]/g,' ').split(/\s+/).filter(Boolean);let d=0;const tot=words.join('').length;
-  const nm=$('ci-name');nm.style.setProperty('--fs',tot>8?'clamp(54px,7.5vw,104px)':tot>5?'clamp(64px,9vw,126px)':'');
+  const nm=$('ci-name');nm.style.setProperty('--fs',tot>8?'clamp(60px,8.4vw,118px)':tot>5?'clamp(72px,10.3vw,144px)':'');
   if(innerWidth<=760&&tot>5)nm.style.setProperty('--fs',tot>8?'clamp(44px,12vw,70px)':'clamp(50px,14vw,84px)');
   const sd=(.95+tot*.13+.25).toFixed(2)+'s';it.style.setProperty('--sd',sd);
   nm.innerHTML=words.map((w,k)=>`<span class="ci-ln">${[...w].map((c,j)=>`<i class="${j===0?'big':''}" style="--d:${d++}">${esc(c)}</i>`).join('')}${k===words.length-1?`<span class="ci-seal"><b>${esc(String(p.region).slice(0,2))}</b>${esc(p.el)}</span>`:''}</span>`).join('');$('ci-sub').textContent=`${p.region} · ${ELNAME[p.el]} 기운`;
