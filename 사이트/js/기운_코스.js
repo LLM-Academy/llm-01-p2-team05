@@ -941,20 +941,49 @@ window.sbGo=function(id){$('sb').classList.remove('on');if(S&&S.id===id){root.sc
 $('cs-bookbtn').onclick=()=>openStampBook();
 
 /* ================= 공유카드 ================= */
-window.shareCourseCard=function(id){const p=P[id];const cv=$('cs-card-canvas');const ctx=cv.getContext('2d');
-  const bg=new Image(),fig=new Image();let n=0;const done=()=>{if(++n<2)return;
-   ctx.clearRect(0,0,cv.width,cv.height);ctx.drawImage(bg,0,0,cv.width,cv.height);ctx.drawImage(fig,cv.width/2-130,cv.height-470,260,260);
-   ctx.textAlign='center';ctx.fillStyle='#5a3e1e';
-   ctx.font='700 40px "Gowun Batang",serif';ctx.fillText('소원길 · 기운 코스',cv.width/2,130);
-   ctx.font='700 52px "Gowun Batang",serif';ctx.fillText(p.name,cv.width/2,236);
-   ctx.font='28px -apple-system,"Noto Sans KR",sans-serif';ctx.fillText(`${ELNAME[p.el]} 기운 받고 코스 완주!`,cv.width/2,290);
-   ctx.font='24px -apple-system,"Noto Sans KR",sans-serif';ctx.fillStyle='#7a6346';
-   (S&&S.id===id?S.steps:[]).slice(0,5).forEach((s,i)=>ctx.fillText(`${i+1}. ${s.h}`.slice(0,26),cv.width/2,370+i*44));
-   ctx.fillText(todayStr(),cv.width/2,cv.height-60);
-   const url=cv.toDataURL('image/png');
-   $('cs-dl').innerHTML=`<img src="${url}" alt="공유카드" style="width:100%;border-radius:12px;margin-bottom:10px"><button id="cs-save-btn">이미지로 저장</button>`;
-   $('cs-save-btn').onclick=async()=>{const name=`소원길_${p.name.replace(/\s/g,'')}_공유카드.png`;
-     try{const dl=window.claude&&window.claude.use?await window.claude.use('downloads'):null;if(dl){const blob=await (await fetch(url)).blob();await dl.save({filename:name,data:blob});return}}catch(e){}
-     const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove()}};
-  bg.onload=done;fig.onload=done;bg.src='img/story/한지_공유카드_배경.png';fig.src='img/story/범이_숙제_쪽지_s.png'};
+/* 인스타 스토리(9:16) 공유카드: 위에 꾸민 일주 캐릭터, 아래에 오늘 코스 */
+const STEP_EMO={place:'⭐',spot:'📍',walk:'🌿',eat:'🍚',cafe:'☕'};
+function cardFonts(){try{return Promise.race([Promise.all(["400 80px 'East Sea Dokdo'","700 40px 'Gowun Batang'","400 30px 'Gowun Batang'"].map(f=>document.fonts.load(f))),new Promise(r=>setTimeout(r,1500))])}catch(e){return Promise.resolve()}}
+const loadImg=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
+async function drawStoryCard(id){const p=P[id];const W=1080,H=1920;const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+  await cardFonts();const bg=await loadImg('img/story/표지_달밤.webp');
+  /* 배경: 달밤 수묵을 세로로 꽉 채우고 아래로 갈수록 어둡게 */
+  if(bg){const s=Math.max(W/bg.width,H/bg.height),bw=bg.width*s,bh=bg.height*s;x.drawImage(bg,(W-bw)*.3,(H-bh)/2,bw,bh)}else{x.fillStyle='#1d2a33';x.fillRect(0,0,W,H)}
+  let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(10,16,22,.25)');g.addColorStop(.45,'rgba(10,16,22,.35)');g.addColorStop(1,'rgba(8,12,16,.88)');x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.textAlign='center';x.textBaseline='alphabetic';
+  x.fillStyle='#e9d29a';x.font="700 34px 'Gowun Batang',serif";x.fillText('소원길 · 나의 기운 코스',W/2,120);
+  /* 캐릭터 */
+  const v=window.ILJU&&ILJU.get();const cy=860;
+  g=x.createRadialGradient(W/2,cy-260,40,W/2,cy-260,420);g.addColorStop(0,'rgba(255,244,210,.55)');g.addColorStop(1,'rgba(255,244,210,0)');x.fillStyle=g;x.beginPath();x.arc(W/2,cy-260,420,0,Math.PI*2);x.fill();
+  let drew=false;if(v)drew=await ILJU.draw(x,W/2,cy,560,v);
+  if(!drew){const hong=await loadImg('img/story/범이_숙제_쪽지_s.png');if(hong){const h=520,w=h*hong.width/hong.height;x.drawImage(hong,W/2-w/2,cy-h,w,h)}}
+  x.textAlign='center';
+  if(v){const nm=ILJU.name(v),nk=ILJU.nick();x.fillStyle='#fff6e2';x.font="400 112px 'East Sea Dokdo','Gowun Batang',serif";x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=14;
+    x.fillText(nk?`${nm} '${nk}'`:nm,W/2,cy+110);x.shadowBlur=0;x.fillStyle='#d9c79b';x.font="400 32px 'Gowun Batang',serif";x.fillText(`${v}일에 태어난 내 일주 캐릭터`,W/2,cy+182)}
+  else{x.fillStyle='#fff6e2';x.font="700 44px 'Gowun Batang',serif";x.fillText('범이랑 다녀온 기운 코스',W/2,cy+100)}
+  /* 오늘의 명당 */
+  let y=cy+270;x.fillStyle='#e9d29a';x.font="700 30px 'Gowun Batang',serif";x.fillText(`${p.region} · ${ELNAME[p.el]} 기운 명당`,W/2,y);
+  y+=96;x.fillStyle='#ffffff';x.font="400 108px 'East Sea Dokdo','Gowun Batang',serif";x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=12;x.fillText(p.name,W/2,y);x.shadowBlur=0;
+  /* 코스 순서 */
+  const st=(S&&S.id===id?S.steps:[]).slice(0,6);y+=70;const L=170,R=W-170;
+  st.forEach((s,i)=>{const yy=y+i*74;x.fillStyle=i?'rgba(255,246,226,.92)':'#c0392b';x.beginPath();x.arc(L+22,yy-12,24,0,Math.PI*2);x.fill();
+    x.fillStyle=i?'#3a2a18':'#fff';x.font="700 24px -apple-system,'Noto Sans KR',sans-serif";x.textAlign='center';x.fillText(i?String(i+1):'★',L+22,yy-3);
+    x.textAlign='left';x.fillStyle='#fff6e2';x.font="700 36px 'Gowun Batang',serif";let t=String(s.h).replace(/\s*\(.*?\)\s*/g,' ').trim();while(x.measureText(t).width>R-L-150&&t.length>2)t=t.slice(0,-2)+'…';
+    x.fillText(t,L+64,yy);x.textAlign='right';x.font="30px 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif";x.fillText(STEP_EMO[s.type]||'📍',R,yy)});
+  x.textAlign='center';x.fillStyle='rgba(233,210,154,.9)';x.font="400 28px 'Gowun Batang',serif";
+  x.fillText('AI 에이전트 윤 도령 · 범이가 사주에 맞춰 짜 준 코스',W/2,H-110);x.fillStyle='rgba(255,246,226,.6)';x.font="400 26px 'Gowun Batang',serif";x.fillText(todayStr(),W/2,H-66);
+  return cv}
+window.shareCourseCard=async function(id){const p=P[id];const box=$('cs-dl');box.innerHTML='<p style="text-align:center;color:#8a6a44">카드를 만드는 중…</p>';
+  const cv=await drawStoryCard(id);const url=cv.toDataURL('image/png');const name=`소원길_${p.name.replace(/\s/g,'')}_스토리카드.png`;
+  box.innerHTML=`<img src="${url}" alt="인스타 스토리 공유카드" style="display:block;width:min(300px,80%);margin:0 auto 12px;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.25)">
+    <div class="cs-hwbtns"><button id="cs-ed-btn">🎨 내 캐릭터 꾸미기</button><button id="cs-sh-btn">📤 SNS에 공유하기</button><button id="cs-save-btn">이미지로 저장</button></div><p id="cs-sh-msg" style="text-align:center;font-size:12.5px;color:#8a6a44;margin:8px 0 0"></p>`;
+  $('cs-ed-btn').onclick=()=>{if(window.ILJU)ILJU.edit(()=>shareCourseCard(id))};
+  const blob=()=>fetch(url).then(r=>r.blob());
+  const save=async()=>{try{const dl=window.claude&&window.claude.use?await window.claude.use('downloads'):null;if(dl){await dl.save({filename:name,data:await blob()});return true}}catch(e){}
+    const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();return true};
+  $('cs-save-btn').onclick=save;
+  $('cs-sh-btn').onclick=async()=>{const msg=$('cs-sh-msg');try{const f=new File([await blob()],name,{type:'image/png'});
+      if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'소원길 · 나의 기운 코스',text:`${p.name} 기운 코스 다녀왔어! #소원길`});return}}catch(e){if(e&&e.name==='AbortError')return}
+    await save();msg.textContent='이 화면에서는 바로 공유가 안 돼서 이미지로 저장했어. 인스타 스토리에서 사진으로 올려 줘!'};
+  box.scrollIntoView({behavior:'smooth',block:'center'})};
 })();
