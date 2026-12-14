@@ -89,7 +89,7 @@ window.CourseMap={
  async draw(key,id,pts,p){const el=document.getElementById(key);if(!el)return;
   try{await loadLeaflet()}catch(e){const w=el.closest('.cm-wrap');if(w&&window.CourseMap.fallback){w.outerHTML=window.CourseMap.fallback();return}el.innerHTML='<div class="cm-note" style="padding:20px">지도를 불러오지 못했어. 인터넷 연결을 확인해 줘.</div>';return}
   const mb=MB[id];const bounds=L.latLngBounds(mb.b);
-  const map=L.map(el,{zoomSnap:.25,zoomControl:true,attributionControl:true,maxBounds:bounds.pad(.05),maxBoundsViscosity:1,scrollWheelZoom:false,tap:true});
+  const map=L.map(el,{zoomSnap:.25,zoomControl:true,attributionControl:true,maxBounds:bounds,maxBoundsViscosity:1,scrollWheelZoom:false,tap:true});
   L.imageOverlay((window.CM_IMG&&CM_IMG[id])||'img/coursemap/'+id+'.jpg',bounds).addTo(map);
   map.attributionControl.setPrefix(false);map.attributionControl.addAttribution('© OpenStreetMap · OpenFreeMap');
   const ok=pts.filter(s=>s.c);const ll=ok.map(s=>[s.c[0],s.c[1]]);
@@ -107,7 +107,10 @@ window.CourseMap={
     if(r.top<m.top+4){dy=r.height+42;c.classList.add('cm-dn')}
     if(r.left<m.left+6)dx=m.left+6-r.left;else if(r.right>m.right-6)dx=m.right-6-r.right;
     if(dx||dy){pp.options.offset=L.point(dx,7+dy);pp.update()}})});
-  map.fitBounds(ll.length>1?L.latLngBounds(ll).pad(.25):bounds,{maxZoom:mb.z+1.5});map.setMinZoom(Math.max(map.getBoundsZoom(bounds,true)-.25,0));map.setMaxZoom(mb.z+2);
+  /* 지도 그림이 늘 화면을 꽉 채우게: 그보다 더 멀리 축소하지 못하게 하고 옆으로 끌어 보기 */
+  const cover=()=>Math.ceil(map.getBoundsZoom(bounds,true)*4)/4;map.setMaxZoom(Math.max(mb.z+2,cover()+1));map.setMinZoom(cover());
+  map.fitBounds(ll.length>1?L.latLngBounds(ll).pad(.25):bounds,{maxZoom:mb.z+1.5});if(map.getZoom()<cover())map.setZoom(cover());
+  map.on('resize',()=>{map.setMinZoom(cover());if(map.getZoom()<cover())map.setZoom(cover())});
   document.querySelectorAll('#'+key+'-c .cm-chip').forEach(c=>c.onclick=()=>{const i=+c.dataset.i;document.querySelectorAll('#'+key+'-c .cm-chip').forEach(x=>x.classList.toggle('on',x===c));
    if(mk[i]){map.flyTo(mk[i].getLatLng(),Math.max(map.getZoom(),mb.z+.75),{duration:.6});mk[i].openPopup()}});
   setTimeout(()=>map.invalidateSize(),300)}

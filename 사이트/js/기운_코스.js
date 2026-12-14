@@ -15,11 +15,11 @@ const css = `
 .cs-top .close{margin-left:auto;width:40px;height:40px;border-radius:50%;background:rgba(30,20,8,.12);border:none;color:#3a2a18;font-size:22px;line-height:1;cursor:pointer}
 .cs-wrap{position:relative;max-width:620px;margin:0 auto;padding:0 16px 120px}
 /* 코스 전체를 족자 안에: 족자 그림을 테두리 그림으로 늘려 씀 */
-.cs-wrap{--s:.5;width:calc(100% - 48px);margin:18px auto 40px;padding:14px 16px 90px;border-style:solid;border-color:transparent;border-width:calc(130px*var(--s)) calc(13px*var(--s)) calc(70px*var(--s));
+.cs-wrap{--s:.5;width:calc(100% - 48px);max-width:700px;margin:18px auto 40px;padding:20px 44px 90px;border-style:solid;border-color:transparent;border-width:calc(130px*var(--s)) calc(13px*var(--s)) calc(70px*var(--s));
   border-image-source:url('img/story/족자.webp');border-image-slice:130 128 70 128 fill;border-image-width:calc(130px*var(--s)) calc(128px*var(--s)) calc(70px*var(--s));border-image-outset:0 calc(115px*var(--s));border-image-repeat:stretch round}
 .cs-wrap.unroll{animation:csUnroll 1.4s cubic-bezier(.55,.05,.3,1) both}
 @keyframes csUnroll{from{clip-path:inset(0 -80px calc(100% - 90px) -80px)}to{clip-path:inset(0 -80px 0 -80px)}}
-@media (max-width:760px){.cs-wrap{--s:.34;width:calc(100% - 30px);padding:10px 10px 80px}}
+@media (max-width:760px){.cs-wrap{--s:.34;width:calc(100% - 30px);padding:12px 18px 80px}}
 
 /* ===== 첫 인사: 명당 이름 + 오행 빛무리 + 윤(왼)·범이(오) 대화 ===== */
 .cs-greet{position:fixed;inset:0;z-index:13;display:flex;flex-direction:column;align-items:center;background:#1c140d;overflow:hidden;animation:csIn .4s ease}
@@ -112,7 +112,7 @@ const css = `
 .cs-intro.play .ci-ttl{animation:ciDraw .9s steps(9,end) 1.55s forwards}
 @media (max-width:760px){.cs-intro{--yw:118vw;--yl:-26vw}.ci-s1{height:46vh;transform:translateX(-50%) rotate(-163deg)}.ci-s2{height:30vh;transform:translateX(-50%) rotate(-140deg)}.ci-ttl{left:6vw;right:6vw;top:13vh;bottom:auto;text-align:center}}
 .ci-ttl small{display:block;font-size:13px;color:#9a6a2e;font-weight:700;letter-spacing:.08em}
-.ci-ttl b{display:block;font-family:'Nanum Brush Script','Gowun Batang',serif;font-size:clamp(46px,8vw,84px);word-break:keep-all;line-height:1.05;color:#1e160e}
+.ci-ttl b{display:block;font-family:'East Sea Dokdo','Nanum Brush Script','Gowun Batang',serif;font-weight:400;font-size:clamp(64px,11vw,124px);word-break:keep-all;line-height:.95;color:#14100b;filter:url(#ci-ink);text-shadow:0 0 1px rgba(20,16,11,.6),1px 1px 0 rgba(20,16,11,.25)}
 .ci-ttl span{display:block;font-family:'Gowun Batang',serif;color:#5a3e1e;font-size:17px}
 .ci-skip{position:absolute;bottom:22px;left:0;right:0;text-align:center;color:#9a6a2e;font-size:12.5px;opacity:.75}
 @keyframes ciYun{to{opacity:1;transform:none}}
@@ -350,7 +350,7 @@ root.innerHTML=`
     <div class="ci-stage">
       <img class="ci-yun" src="img/story/윤_붓_포즈_s.png" alt="">
       <div class="ci-strokes"><img class="ci-s1" src="img/story/붓길.png" alt=""><img class="ci-s2" src="img/story/붓길.png" alt=""></div>
-      <div class="ci-ttl"><small id="ci-sub"></small><b id="ci-name"></b><span>기운 받는 하루 코스</span></div>
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="ci-ink"><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="3" seed="7"/><feDisplacementMap in="SourceGraphic" scale="4"/></filter></svg><div class="ci-ttl"><small id="ci-sub"></small><b id="ci-name"></b><span>기운 받는 하루 코스</span></div>
     </div>
     <p class="ci-skip">눌러서 건너뛰기</p>
   </div>
@@ -740,6 +740,7 @@ root.addEventListener('scroll',()=>{cancelAnimationFrame(walk.raf);walk.raf=requ
 addEventListener('resize',()=>{if(S)walkUpdate(true)});
 
 /* ================= 오프닝 ================= */
+(function(){if(document.getElementById('ci-font'))return;const l=document.createElement('link');l.id='ci-font';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=East+Sea+Dokdo&display=swap';document.head.appendChild(l)})();
 function introPlay(){const p=P[S.id];const it=$('cs-intro');$('ci-name').textContent=p.name;$('ci-sub').textContent=`${p.region} · ${ELNAME[p.el]} 기운`;
   it.style.display='';it.classList.remove('play');void it.offsetWidth;it.classList.add('play');clearTimeout(S.introT);S.introT=setTimeout(introEnd,3600)}
 function introEnd(){if(!S||S.introDone)return;S.introDone=true;clearTimeout(S.introT);const it=$('cs-intro');it.classList.remove('play');it.style.display='none';
