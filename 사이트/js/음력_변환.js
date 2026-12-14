@@ -87,7 +87,8 @@ if(typeof module!=='undefined')module.exports=Lunar;
 .lunar-pick input[type=checkbox]{width:16px;height:16px;min-height:0;margin:0;padding:0;flex:none;accent-color:#e3b77a}
 .lunar-pick .lnote{flex-basis:100%;text-align:left;font-size:12px;opacity:.8}
 .lunar-pick .lnote:empty{display:none}
-.sin .lunar-pick{margin-top:8px}`;document.head.appendChild(css);
+.sin .lunar-pick{margin:10px auto 4px;justify-content:center}
+.sin .lunar-pick .lnote{text-align:center}`;document.head.appendChild(css);
   function attach(el){if(!el||el.dataset.lunar)return;el.dataset.lunar='solar';
     const box=document.createElement('div');box.className='lunar-pick';
     box.innerHTML='<button type="button" data-c="solar" class="on">양력</button><button type="button" data-c="lunar">음력</button><label hidden><input type="checkbox"> 윤달</label><span class="lnote"></span>';

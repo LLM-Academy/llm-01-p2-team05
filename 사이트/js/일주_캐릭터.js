@@ -11,7 +11,8 @@ const ANK={子:'쥐',丑:'소',寅:'호랑이',卯:'토끼',辰:'용',巳:'뱀',
 const fine=()=>{try{return matchMedia('(any-pointer:fine)').matches||matchMedia('(hover:hover)').matches}catch(e){return false}};
 const ok=v=>typeof v==='string'&&v.length===2&&IDX[v[0]]!=null&&EN[v[1]];
 function cur(){let v=null;
-  try{const d=window.state&&state.result&&state.result.saju&&state.result.saju.pillars&&state.result.saju.pillars.day;if(d)v=d.stem+d.branch}catch(e){}
+  /* index.html의 state는 let/const라 window에 붙지 않아서 이름으로 직접 읽음 */
+  try{const S=typeof state!=='undefined'?state:window.state;const d=S&&S.result&&S.result.saju&&S.result.saju.pillars&&S.result.saju.pillars.day;if(d)v=d.stem+d.branch}catch(e){}
   if(ok(v)){try{localStorage.setItem(KEY,v)}catch(e){}return v}
   try{v=localStorage.getItem(KEY)}catch(e){}return ok(v)?v:null}
 const src=v=>'img/zodiac/'+EN[v[1]]+'.webp';
