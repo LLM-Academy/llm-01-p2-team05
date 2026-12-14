@@ -445,7 +445,7 @@ window.openToon=function(id,wo){after.hidden=true;
   H.push(`<div class="tend"><button class="go" onclick="toonNext()">다음 추천 장소 볼래</button><button onclick="toonInfo()">장소 정보 자세히 보기</button></div><p class="tnote">전해지는 이야기와 사주 풀이는 재미와 참고를 위한 거예요.</p>`);
   if(!document.getElementById('boost-css')){const st=document.createElement('style');st.id='boost-css';st.textContent='#toon .boost{margin:0 auto;max-width:440px;padding:18px 20px;border-radius:14px;background:#1f1a14;border:1px solid #6b5636;color:#eadfc8;font-size:15px;line-height:1.7;text-align:left}#toon .boost .bt{font-weight:700;color:#f2c98a;margin-bottom:6px;font-size:16px}#toon .boost p{margin:6px 0}#toon .boost b{color:#f6dcae}#toon .boost .bo{color:#b9ad95;font-size:13px}';document.head.appendChild(st)}
   const strip=document.getElementById('toon-strip');strip.innerHTML=H.join('');
-  root.classList.add('on');root.scrollTop=0;document.body.style.overflow='hidden';try{fitBubbles(root)}catch(e){}
+  root.classList.add('on');root.scrollTop=0;document.body.style.overflow='hidden';/* 만화를 연 버튼에 포커스가 남으면 스페이스바가 안 먹어서, 만화 자체로 포커스 옮김 */root.tabIndex=-1;try{root.focus({preventScroll:true})}catch(e){};try{fitBubbles(root)}catch(e){}
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{root,threshold:.3});
   strip.querySelectorAll('.sc,.ln:not(.ov)').forEach(c=>io.observe(c));
 };
@@ -463,7 +463,7 @@ window.toonNext=function(){closeToon();gi++;startGuideAt()};
 addEventListener('keydown',e=>{if(!root.classList.contains('on')||e.metaKey||e.ctrlKey||e.altKey)return;
  const t=e.target||{},tag=t.tagName||'';if(/INPUT|SELECT|TEXTAREA/.test(tag)||t.isContentEditable)return;
  const d={ArrowDown:1,PageDown:1,' ':1,ArrowUp:-1,PageUp:-1}[e.key];if(!d)return;
- if(e.key===' '&&/BUTTON|A/.test(tag))return;
+ /* 스페이스: 만화 안에서 보이는 버튼에 포커스가 있을 때만 버튼 누르기로 두고, 그 밖(만화를 연 버튼 등)은 스크롤 */if(e.key===' '&&/BUTTON|A/.test(tag)&&root.contains(t)&&t.offsetParent)return;
  e.preventDefault();e.stopImmediatePropagation();
  root.scrollBy({top:d*Math.round(root.clientHeight*.7),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})},true);
 })();
