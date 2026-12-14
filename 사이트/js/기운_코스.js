@@ -14,7 +14,55 @@ const css = `
 .cs-top b{font-family:'Gowun Batang',serif;color:#5a3e1e;font-size:18px}
 .cs-top .close{margin-left:auto;width:40px;height:40px;border-radius:50%;background:rgba(30,20,8,.12);border:none;color:#3a2a18;font-size:22px;line-height:1;cursor:pointer}
 .cs-wrap{position:relative;max-width:620px;margin:0 auto;padding:0 16px 120px}
-/* 족자 펼치기: 위 족자봉에서 아래 족자봉이 촤악 내려가며 코스가 드러남 */
+
+/* ===== 첫 인사: 명당 이름 + 오행 빛무리 + 윤(왼)·범이(오) 대화 ===== */
+.cs-greet{position:fixed;inset:0;z-index:13;display:flex;flex-direction:column;align-items:center;background:#1c140d;overflow:hidden;animation:csIn .4s ease}
+.cs-greet .gl{position:absolute;left:50%;top:38%;width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;background:radial-gradient(circle,var(--elc) 0,rgba(0,0,0,0) 42%);opacity:.0;animation:glIn 1.6s ease .2s forwards,glPulse 4s ease-in-out 1.8s infinite}
+@keyframes glIn{to{opacity:.75}}@keyframes glPulse{50%{transform:scale(1.06);opacity:.6}}
+.cs-greet .gn{position:relative;margin-top:max(56px,7vh);text-align:center;color:#fff6e2}
+.cs-greet .gn small{display:block;font-size:13px;letter-spacing:.12em;color:var(--elc);font-weight:700;filter:brightness(1.4)}
+.cs-greet .gn b{display:block;font-family:'Nanum Brush Script','Gowun Batang',serif;font-size:clamp(48px,10vw,86px);line-height:1.05;text-shadow:0 0 24px var(--elc)}
+.cs-greet .ch{position:absolute;bottom:0;height:min(58vh,520px);width:auto;transition:filter .35s,transform .35s;filter:brightness(.45) saturate(.7);pointer-events:none}
+.cs-greet .ch.yun{left:max(-4vw,calc(50% - 560px))}
+.cs-greet .ch.hong{right:max(-2vw,calc(50% - 540px));height:min(44vh,400px)}
+.cs-greet .ch.on{filter:none;transform:translateY(-6px)}
+.cs-greet .talk-area{position:relative;z-index:2;margin-top:auto;margin-bottom:max(28px,5vh);width:min(560px,92vw);display:flex;flex-direction:column;gap:10px}
+.cs-greet .gb{max-width:78%;padding:12px 16px;border-radius:20px;background:#fffaf0;color:#2a1d10;font-size:16px;line-height:1.55;box-shadow:0 6px 18px rgba(0,0,0,.35);animation:gbIn .35s cubic-bezier(.3,1.4,.5,1)}
+.cs-greet .gb i{display:block;font-style:normal;font-size:12px;font-weight:800;margin-bottom:2px;color:#8a5a1e}
+.cs-greet .gb.y{align-self:flex-start;border-bottom-left-radius:6px}
+.cs-greet .gb.h{align-self:flex-end;border-bottom-right-radius:6px;background:#fff1d6}
+.cs-greet .gb.dots{padding:12px 18px;letter-spacing:4px;font-weight:900;color:#8a6a44}
+.cs-greet .gb.dots span{animation:dotB 1s infinite}.cs-greet .gb.dots span:nth-child(2){animation-delay:.15s}.cs-greet .gb.dots span:nth-child(3){animation-delay:.3s}
+@keyframes dotB{50%{opacity:.25}}@keyframes gbIn{from{opacity:0;transform:translateY(10px) scale(.95)}}
+.cs-greet .gbtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;animation:gbIn .4s ease}
+.cs-greet .gbtns button{border:0;border-radius:999px;padding:13px 20px;font:inherit;font-size:16px;font-weight:800;cursor:pointer;background:#fff6e2;color:#3a2a18;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.cs-greet .gbtns button.p{background:linear-gradient(#c0392b,#8e1f16);color:#fff6e2}
+@media (max-width:760px){.cs-greet .ch{height:42vh}.cs-greet .ch.hong{height:30vh}.cs-greet .gb{font-size:15px}.cs-greet .talk-area{margin-bottom:24px}}
+/* ===== 족자 ===== */
+.cs-jokja{position:fixed;inset:0;z-index:14;display:flex;align-items:center;justify-content:center;background:rgba(20,13,6,.72);animation:csIn .3s ease}
+.jk{position:relative;height:min(94vh,1180px);aspect-ratio:600/1200;max-width:96vw;background:url('img/story/족자.webp') center/100% 100% no-repeat;clip-path:inset(0 0 89% 0);animation:jkOpen 1s cubic-bezier(.55,.05,.3,1) .15s forwards;filter:drop-shadow(0 14px 30px rgba(0,0,0,.5))}
+@keyframes jkOpen{to{clip-path:inset(0 0 0 0)}}
+.jk-rod{position:absolute;left:12%;right:12%;height:2.4%;top:9%;border-radius:99px;background:linear-gradient(#a06a3a,#6a3e1c 50%,#4a2a10);box-shadow:0 4px 8px rgba(0,0,0,.4);animation:jkRod 1s cubic-bezier(.55,.05,.3,1) .15s forwards}
+@keyframes jkRod{80%{opacity:1}to{top:95%;opacity:0}}
+.jk.shake{animation:jkOpen 0s forwards,jkShake .5s ease}
+@keyframes jkShake{0%,100%{transform:rotate(0)}25%{transform:rotate(-1.4deg)}55%{transform:rotate(1deg)}80%{transform:rotate(-.4deg)}}
+.jk-in{position:absolute;left:23.5%;right:23.5%;top:12%;bottom:9%;display:flex;flex-direction:column;align-items:center;text-align:center;color:#2a1d10;overflow:hidden}
+.jk-in .nm{font-family:'Nanum Brush Script','Gowun Batang',serif;font-size:clamp(28px,5.4vh,58px);line-height:1.05;margin-top:2%}
+.jk-in .lg{font-family:'Gowun Batang',serif;font-size:clamp(11px,1.6vh,15px);line-height:1.55;color:#5a3e1e;margin:6px 0 8px}
+.jk-in .sm{font-size:clamp(10px,1.4vh,13px);font-weight:800;color:#7a1e1e;padding:5px 10px;border-top:1px solid rgba(122,30,30,.35);border-bottom:1px solid rgba(122,30,30,.35)}
+.jk-in ol{list-style:none;margin:10px 0 0;padding:0;width:100%;flex:1;display:flex;flex-direction:column;justify-content:flex-start;gap:0;margin-top:14px}
+.jk-in li{display:flex;align-items:center;gap:7px;text-align:left;font-family:'Gowun Batang',serif;font-size:clamp(11px,1.65vh,15px);font-weight:700;line-height:1.3}
+.jk-in li i{flex:none;width:2.1em;height:2.1em;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:.82em;color:#fff6e2;background:#5a3e1e}
+.jk-in li.st i{background:#a52a2a}
+.jk-in .lgx{padding:3px 0 3px 2.6em;text-align:left;font-size:clamp(10px,1.4vh,12.5px);color:#8a6a44;font-weight:600}
+.jk-in .go{margin-top:8px;border:0;border-radius:999px;padding:10px 18px;font:inherit;font-weight:800;font-size:clamp(13px,1.8vh,16px);background:#3a2a18;color:#fff3dd;cursor:pointer;opacity:0;transition:opacity .4s}
+.jk-in .go.on{opacity:1}
+.jk-seal{position:absolute;right:24%;bottom:15%;width:clamp(44px,7vh,70px);height:clamp(44px,7vh,70px);border:3px solid #b3261e;border-radius:10px;color:#b3261e;background:rgba(179,38,30,.08);display:grid;place-items:center;font-family:'Gowun Batang',serif;font-size:clamp(26px,4.2vh,44px);font-weight:900;transform:rotate(-8deg) scale(2.6);opacity:0}
+.jk-seal.on{animation:sealIn .32s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes sealIn{to{opacity:.92;transform:rotate(-8deg) scale(1)}}
+@media (prefers-reduced-motion:reduce){.jk{animation:none;clip-path:none}.jk-rod{display:none}}
+
+/* (이전) 족자 펼치기: 위 족자봉에서 아래 족자봉이 촤악 내려가며 코스가 드러남 */
 .cs-scroll{position:fixed;inset:0;z-index:11;pointer-events:none}
 .cs-scroll .sc-cover{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,#4a3624,#241810 75%);clip-path:inset(83px 0 0 0);animation:scCover 1.5s cubic-bezier(.5,.05,.25,1) .35s forwards}
 .cs-scroll .sc-rod{position:absolute;left:50%;width:min(700px,96vw);height:26px;margin-left:calc(min(700px,96vw) / -2);border-radius:13px;
@@ -601,7 +649,7 @@ function render(flash){const {id,steps}=S;const p=P[id];
   const mt=moveTip(id,S.prefs);
   const busLink=window.mapGo?mapGo.kakaoURL(p):'';
   h+=`<div class="rv cs-move"><span class="ic">${mt.ic}</span><b>이렇게 다니면 편해</b>${mt.bus?`<p class="bus">🚌 <b>${esc(p.name)} 가는 버스</b> ${esc(mt.bus)}</p>`:`<p class="bus">🚌 <b>${esc(p.name)} 가는 버스</b> 노선 번호는 아직 못 모았어. <a href="${esc(window.mapGo?mapGo.naverURL(p):'')}" target="_blank" rel="noopener noreferrer">네이버 지도</a>나 <a href="${esc(busLink)}" target="_blank" rel="noopener noreferrer">카카오맵</a> 대중교통 길찾기에서 바로 확인해 줘.</p>`}<p>${esc(mt.t)}</p>${mt.bus?'<p class="src">※ 버스 노선·정류장 목록 기준이야. 정류장·배차는 바뀔 수 있으니 타기 전에 길찾기로 확인해 줘.</p>':''}</div>`;
-  h+=(window.CourseMap&&CourseMap.has(id))?CourseMap.slot(id,steps.map((s,i)=>({h:s.h,type:s.type,pid:s.pid,lat:s.lat,lon:s.lon,leg:i?legText(steps[i-1],s):''})),P):distMap();
+  h+=(window.CourseMap&&CourseMap.has(id))?CourseMap.slot(id,steps.map((s,i)=>({h:s.h,type:s.type,pid:s.pid,lat:s.lat,lon:s.lon,k:s.k,area:s.area||areaOf(s.h)||'',url:i?legURL(steps[i-1],s):'',leg:i?legText(steps[i-1],s):''})),P):distMap();
   steps.forEach((s,i)=>{const side=i%2===0?'cs-l':'cs-r';
     if(i>0)h+=`<div class="rv cs-conn${i%2===0?' flip':''}"><img src="img/story/붓길.png" alt="">${(()=>{const u=legURL(steps[i-1],s);const t=esc(legText(steps[i-1],s));return u?`<a class="cs-leg" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${t} ›</a>`:`<span class="cs-leg">${t}</span>`})()}</div>`;
     else h+=`<div class="rv cs-conn flip"><img src="img/story/붓길.png" alt=""></div>`;
@@ -621,7 +669,46 @@ function render(flash){const {id,steps}=S;const p=P[id];
   const wrap=$('cs-wrap');wrap.innerHTML=h;walk.cur=-1;
   const items=[...wrap.querySelectorAll('.rv')];
   const show=(gap,start)=>{items.forEach((el,i)=>setTimeout(()=>el.classList.add('in'),start+i*gap));setTimeout(()=>walkUpdate(true),start+items.length*gap+300)};
-  if(S.introDone)show(70,0);else S.reveal=()=>{unrollScroll();show(140,420)}}
+  S.showCards=()=>show(140,200);
+  if(S.introDone)show(70,0);else S.reveal=()=>greetPlay()}
+
+/* ===== 첫 인사 → [코스 먼저 볼래 | 하나씩 같이 짤래] ===== */
+const EL_COL={木:'#4fb06a',火:'#e8573c',土:'#e0a93c',金:'#e9e2cf',水:'#3f7fd0'};
+function greetPlay(){const p=P[S.id];const old=root.querySelector('.cs-greet');if(old)old.remove();
+  const g=document.createElement('div');g.className='cs-greet';g.style.setProperty('--elc',EL_COL[p.el]||'#e0a93c');
+  g.innerHTML=`<div class="gl"></div><div class="gn"><small>${esc(p.region)} · ${ELNAME[p.el]} 기운</small><b>${esc(p.name)}</b></div>
+    <img class="ch yun" src="img/yun_smile.webp" alt="윤 도령"><img class="ch hong" src="img/hong_excited.webp" alt="범이"><div class="talk-area"></div>`;
+  root.appendChild(g);const ta=g.querySelector('.talk-area');const yun=g.querySelector('.ch.yun'),hong=g.querySelector('.ch.hong');
+  const say=(who,txt,then)=>{yun.classList.toggle('on',who==='y');hong.classList.toggle('on',who==='h');
+    const d=document.createElement('div');d.className='gb dots '+who;d.innerHTML='<span>·</span><span>·</span><span>·</span>';ta.appendChild(d);
+    setTimeout(()=>{d.className='gb '+who;d.innerHTML=`<i>${who==='y'?'윤 도령':'범이'}</i>${esc(txt)}`;setTimeout(then,Math.max(1500,txt.length*55))},850)};
+  S.greetSay=say;
+  say('y',`${p.name}까지 잘 왔어. 여기는 ${ELNAME[p.el]} 기운이 모이는 자리야.`,()=>
+    say('h','오늘 하루 코스, 내가 벌써 다 짜 놨지롱! 바로 볼래? 아니면 우리랑 하나씩 골라 볼래?',()=>{
+      const b=document.createElement('div');b.className='gbtns';
+      b.innerHTML='<button type="button" class="p">📜 코스 먼저 볼래</button><button type="button">💬 하나씩 같이 짤래</button>';ta.appendChild(b);
+      const [b1,b2]=b.querySelectorAll('button');
+      b1.onclick=()=>{b.remove();say('h','짠! 족자 펼친다~',()=>jokjaOpen())};
+      b2.onclick=()=>{b.remove();say('y','좋아, 천천히 물어볼게',()=>{g.remove();S.showCards&&S.showCards();if(!V.log)V.log=[];S.vn=true;vnOpen();askQ(0)})}}))}
+function jokjaOpen(){const p=P[S.id];const st=S.steps||[];const old=root.querySelector('.cs-jokja');if(old)old.remove();
+  const legs=st.map((s,i)=>i?legMin(st[i-1],s):null);const known=legs.slice(1).filter(l=>l&&l.m!=null);
+  const mv=legs.slice(1).reduce((a,l)=>a+((l&&l.m)||0),0);const stay=st.reduce((a,s)=>a+(STAY[s.type]||50),0);
+  const tot=Math.round((mv+stay)/30)/2;const m=(S.prefs&&S.prefs.move)||'';
+  const mvIc=m==='대중교통'?'🚌 대중교통':m==='걸어서'?'🚶 걸어서':'🚗 차로 이동';
+  const allKnown=known.length===st.length-1;
+  const sum=`${st.length}곳 · 약 ${tot}시간 · ${mvIc} · 이동 약 ${mv}분${allKnown?'':' 이상'}`;
+  const lg=(String(p.say||p.title||'').split(/(?<=[.!?。])\s/)[0]||'').slice(0,70);
+  const rows=st.map((s,i)=>{const nm=String(s.h).replace(/\s*\(.*?\)\s*/g,' ').trim();
+    const leg=i?(legs[i]&&legs[i].m!=null?`<div class="lgx">↓ ${legs[i].w?'🚶':'🚗'} 약 ${legs[i].m}분 (어림)</div>`:`<div class="lgx">↓ 길찾기로 확인</div>`):'';
+    return `${leg}<li class="${i?'':'st'}"><i>${i?i+1:'★'}</i><span>${esc(nm)}</span></li>`}).join('');
+  const w=document.createElement('div');w.className='cs-jokja';
+  w.innerHTML=`<div class="jk"><div class="jk-rod"></div><div class="jk-in"><div class="nm">${esc(p.name)}</div><div class="lg">${esc(lg)}</div><div class="sm">${esc(sum)}</div><ol>${rows}</ol>
+    <button type="button" class="go">족자 속 길 따라가기 →</button></div><div class="jk-seal">${esc(p.el)}</div></div>`;
+  root.appendChild(w);const jk=w.querySelector('.jk');
+  setTimeout(()=>{w.querySelector('.jk-seal').classList.add('on');setTimeout(()=>{jk.classList.add('shake');try{navigator.vibrate&&navigator.vibrate([40,30,60])}catch(e){}},260);
+    w.querySelector('.go').classList.add('on')},1300);
+  w.querySelector('.go').onclick=()=>{w.remove();const g=root.querySelector('.cs-greet');if(g)g.remove();root.scrollTop=0;S.showCards&&S.showCards()}}
+
 function unrollScroll(){const old=root.querySelector('.cs-scroll');if(old)old.remove();
   const sc=document.createElement('div');sc.className='cs-scroll';sc.setAttribute('aria-hidden','true');
   sc.innerHTML='<div class="sc-cover"></div><div class="sc-rod sc-top"><i></i></div><div class="sc-rod sc-bot"><b></b></div>';
@@ -658,7 +745,7 @@ $('cs-intro').onclick=introEnd;
 window.openCourse=function(id){window.curCourseId=id;try{document.getElementById('toon').classList.remove('on')}catch(e){}
   S={id,prefs:{},steps:buildCourse(id,{}),msgs:[],busy:false,introDone:false,vn:false};
   render();root.classList.add('on');root.scrollTop=0;vnReset();introPlay();paintBookBtn()};
-window.closeCourse=function(){root.classList.remove('on');$('vn2').classList.remove('on')};
+window.closeCourse=function(){root.classList.remove('on');$('vn2').classList.remove('on');root.querySelectorAll('.cs-greet,.cs-jokja').forEach(e=>e.remove())};
 window.csSwap=function(i,k){const s=S.steps[i];if(!s||!s.alts||!s.alts[k])return;const pick=s.alts[k];
   const me=(AR(S.id).eats||[]).find(e=>e.n===s.h);const rest=s.alts.filter((_,j)=>j!==k);if(me)rest.unshift(me);
   S.steps[i]=eatStop(S.id,pick,s.k,rest.slice(0,4));const y=root.scrollTop;render([i]);root.scrollTop=y};

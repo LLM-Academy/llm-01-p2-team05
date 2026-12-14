@@ -30,6 +30,19 @@ const css=`.cm-wrap{margin:14px 0;border-radius:16px;overflow:hidden;background:
 .cm-pop a{display:inline-block;margin:6px 6px 0 0;padding:5px 10px;border-radius:8px;background:#fee500;color:#191919;text-decoration:none;font-weight:700;font-size:12px}
 .cm-pop a.n{background:#03c75a;color:#fff}
 .cm-note{padding:0 14px 10px;font:12px -apple-system,sans-serif;color:#8a7a62}
+.cm-wrap.tp{border-radius:18px}
+.cm-dot{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font:800 13px -apple-system,sans-serif;border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.cm-dot.main{width:38px;height:38px;font-size:15px}.cm-dot.ap{border-style:dashed}
+.cm-day{display:flex;align-items:baseline;gap:8px;padding:14px 16px 6px;font:700 17px -apple-system,"Noto Sans KR",sans-serif;color:#2b1d0c}
+.cm-day small{font-weight:500;color:#9a8a72;font-size:13px}.cm-day span{margin-left:auto;font-size:13px;color:#d4572a}
+.cm-list{padding:4px 12px 14px}
+.cm-row{display:flex;align-items:center;gap:12px;padding:12px 14px;margin:6px 0;border-radius:14px;background:#fff;border:1px solid #eee4d2;box-shadow:0 2px 8px rgba(60,40,10,.07);cursor:pointer;font:14px/1.35 -apple-system,"Noto Sans KR",sans-serif;color:#2b1d0c}
+.cm-row.on{border-color:#d4572a;box-shadow:0 0 0 2px rgba(212,87,42,.25)}
+.cm-row i{flex:none;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-style:normal;font-weight:800;font-size:12px}
+.cm-row div{flex:1;min-width:0}.cm-row b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cm-row small{color:#9a8a72;font-size:12px}.cm-row .hd{color:#c9bca5;font-size:18px}
+.cm-legrow{padding:0 0 0 26px;font:12px -apple-system,"Noto Sans KR",sans-serif;color:#8a7a62;border-left:2px dashed #d9ccb4;margin-left:26px}
+.cm-legrow a{color:#8a5a1e;text-decoration:none}.cm-legrow a:hover{text-decoration:underline}
 .cm-route{stroke-dasharray:10 8;animation:cmdash 1.2s linear infinite}@keyframes cmdash{to{stroke-dashoffset:-18}}`;
 function loadLeaflet(){if(window.L&&L.map)return Promise.resolve();if(window.__cmL)return window.__cmL;
  const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
@@ -50,8 +63,11 @@ window.CourseMap={
   const pts=stops.map((s,i)=>({...s,i,c:xy(id,s,P)}));
   setTimeout(()=>this.draw(key,id,pts,p),0);
   const miss=pts.filter(s=>!s.c);
-  return `<div class="rv cm-wrap"><div class="cm-head"><span>🗺️ 내 코스 지도</span><small>핀을 누르면 길찾기</small></div><div class="cm-map" id="${key}"></div>
-   <div class="cm-chips" id="${key}-c">${pts.map(s=>`<div class="cm-chip" data-i="${s.i}"><i style="background:${COL[s.type]||COL.place}">${s.i+1}</i><span><b>${esc(String(s.h).replace(/\s*\(.*?\)\s*/g,''))}</b><small>${KIND[s.type]||''}${s.i?' · '+esc(String(s.leg||'').replace(/^[^ ]+ /,'').split('·')[0]):' · 출발'}</small></span></div>`).join('')}</div>
+  const d=new Date();const day=`${d.getMonth()+1}.${d.getDate()}/${'일월화수목금토'[d.getDay()]}`;
+  const nm=s=>esc(String(s.h).replace(/\s*\(.*?\)\s*/g,' ').trim());
+  return `<div class="rv cm-wrap tp"><div class="cm-map" id="${key}"></div>
+   <div class="cm-day"><b>day 1</b><small>${day}</small><span>${pts.length}곳</span></div>
+   <div class="cm-list" id="${key}-c">${pts.map(s=>`${s.i&&s.leg?`<div class="cm-legrow">${s.url?`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.leg)} ›</a>`:esc(s.leg)}</div>`:''}<div class="cm-row cm-chip" data-i="${s.i}"><i style="background:${COL[s.type]||COL.place}">${s.i?s.i+1:'★'}</i><div><b>${nm(s)}</b><small>${esc(s.k||KIND[s.type]||'')} · ${esc(s.area||(p&&p.region)||'')}</small></div><span class="hd" aria-hidden="true">≡</span></div>`).join('')}</div>
    ${miss.length?`<div class="cm-note">지도에 못 찍은 곳: ${miss.map(s=>esc(s.h)).join(', ')} (정확한 위치를 못 찾았어)</div>`:''}</div>`},
  async draw(key,id,pts,p){const el=document.getElementById(key);if(!el)return;
   try{await loadLeaflet()}catch(e){const w=el.closest('.cm-wrap');if(w&&window.CourseMap.fallback){w.outerHTML=window.CourseMap.fallback();return}el.innerHTML='<div class="cm-note" style="padding:20px">지도를 불러오지 못했어. 인터넷 연결을 확인해 줘.</div>';return}
@@ -60,14 +76,14 @@ window.CourseMap={
   L.imageOverlay((window.CM_IMG&&CM_IMG[id])||'img/coursemap/'+id+'.jpg',bounds).addTo(map);
   map.attributionControl.setPrefix(false);map.attributionControl.addAttribution('© OpenStreetMap · OpenFreeMap');
   const ok=pts.filter(s=>s.c);const ll=ok.map(s=>[s.c[0],s.c[1]]);
-  if(ll.length>1){L.polyline(ll,{color:'#fff',weight:9,opacity:.9}).addTo(map);L.polyline(ll,{color:'#d4572a',weight:5,className:'cm-route'}).addTo(map);
+  if(ll.length>1){L.polyline(ll,{color:'#fff',weight:6,opacity:.8}).addTo(map);L.polyline(ll,{color:'#4a4a52',weight:3,dashArray:'7 7'}).addTo(map);
    for(let k=1;k<ok.length;k++){const a=ok[k-1].c,b=ok[k].c;const t=String(ok[k].leg||'').match(/(🚶|🥾|🚗).*?(\d+(?:~\d+)?분)/);if(t)L.marker([(a[0]+b[0])/2,(a[1]+b[1])/2],{interactive:false,icon:L.divIcon({className:'',html:`<span class="cm-leg">${t[1]} ${t[2]}</span>`,iconSize:null})}).addTo(map)}}
   const mk={};
-  ok.forEach(s=>{const main=s.i===0;const ic=L.divIcon({className:'',html:`<div class="cm-pin${main?' main':''}${s.c[2]?' ap':''}" style="background:${COL[s.type]||COL.place}"><span>${main?'★':s.i+1}</span></div>`,iconSize:main?[42,42]:[34,34],iconAnchor:main?[21,42]:[17,34],popupAnchor:[0,-34]});
+  ok.forEach(s=>{const main=s.i===0;const ic=L.divIcon({className:'',html:`<div class="cm-dot${main?' main':''}${s.c[2]?' ap':''}" style="background:${COL[s.type]||COL.place}">${main?'★':s.i+1}</div>`,iconSize:main?[38,38]:[30,30],iconAnchor:main?[19,19]:[15,15],popupAnchor:[0,-16]});
    const nm=String(s.h).replace(/\s*\(.*?\)\s*/g,' ').trim();
    const pop=`<div class="cm-pop"><span class="k" style="background:${COL[s.type]||COL.place}">${s.i+1}. ${KIND[s.type]||''}</span><br><b>${esc(s.h)}</b>${s.c[2]?'<br><small>📍 대략 위치예요</small>':''}${s.i?`<br><small>${esc(s.leg||'')}</small>`:''}<br>
     <a href="https://map.kakao.com/link/to/${encodeURIComponent(nm)},${s.c[0]},${s.c[1]}" target="_blank" rel="noopener">카카오 길찾기</a><a class="n" href="https://map.naver.com/p/search/${encodeURIComponent(nm+' '+(p.region||''))}" target="_blank" rel="noopener">네이버지도</a></div>`;
-   mk[s.i]=L.marker([s.c[0],s.c[1]],{icon:ic,zIndexOffset:main?1000:0}).addTo(map).bindPopup(pop).bindTooltip(esc(nm.length>12?nm.slice(0,12)+'…':nm),{permanent:true,direction:'right',offset:[main?14:10,main?-24:-18],className:'cm-lbl'})});
+   mk[s.i]=L.marker([s.c[0],s.c[1]],{icon:ic,zIndexOffset:main?1000:0}).addTo(map).bindPopup(pop).bindTooltip(esc(nm.length>12?nm.slice(0,12)+'…':nm),{permanent:true,direction:'right',offset:[main?18:14,0],className:'cm-lbl'})});
   map.fitBounds(ll.length>1?L.latLngBounds(ll).pad(.25):bounds,{maxZoom:mb.z+1.5});map.setMinZoom(Math.max(map.getBoundsZoom(bounds,true)-.25,0));map.setMaxZoom(mb.z+2);
   document.querySelectorAll('#'+key+'-c .cm-chip').forEach(c=>c.onclick=()=>{const i=+c.dataset.i;document.querySelectorAll('#'+key+'-c .cm-chip').forEach(x=>x.classList.toggle('on',x===c));
    if(mk[i]){map.flyTo(mk[i].getLatLng(),Math.max(map.getZoom(),mb.z+.75),{duration:.6});mk[i].openPopup()}});
