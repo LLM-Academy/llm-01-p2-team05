@@ -140,7 +140,7 @@ window.ILJU={
       msg.textContent='범이가 생각하는 중…';let r=null;
       try{const sample=window.claude&&window.claude.use?await Promise.race([window.claude.use('sample'),new Promise(x=>setTimeout(()=>x(null),6000))]):null;
         if(sample){const now={털색:lk.c!=null?COLS[lk.c]:COLS[IDX[v[0]]],머리:lk.head,손:lk.hand,이름:lk.name,그림체:lk.st,빛무리:lk.au,크기:lk.sz,좌우반전:lk.fl,기울기:lk.tl,주변장식:lk.deco};
-          const res=await sample([{role:'user',content:`너는 '소원길' 앱의 캐릭터 꾸미기 AI 에이전트 '범이'야. 사용자의 일주 캐릭터는 ${ANK[v[1]]}야. 사용자의 말을 듣고 캐릭터 설정을 바꿔 줘.
+          const res=await sample([{role:'user',content:`너는 '소원길' 앱의 캐릭터 꾸미기 AI 에이전트 '범이'야. 성격은 ENFP 아기 호랑이, 들뜨고 다정한 반말에 문장 끝 말버릇 '~범!'. 사용자의 일주 캐릭터는 ${ANK[v[1]]}야. 사용자의 말을 듣고 캐릭터 설정을 바꿔 줘.
 지금 상태: ${JSON.stringify(now)}
 바꿀 수 있는 것(키: 값):
 - c: 털 색 0=푸른 1=붉은 2=노란 3=흰(연회색) 4=검은
@@ -164,7 +164,7 @@ window.ILJU={
       if(typeof r.head==='string'&&[...r.head].length<=4){lk.head=r.head;lk.hx=null;lk.hy=null}
       if(typeof r.hand==='string'&&[...r.hand].length<=4){lk.hand=r.hand;lk.ax=null;lk.ay=null}
       if(typeof r.name==='string'&&r.name.trim())lk.name=r.name.trim().slice(0,8);
-      paint();keepName();w.querySelector('#ie-ai-msg').textContent='🐯 '+(r.say||'이렇게 꾸며 봤어! 마음에 들면 "이대로 할래"를 눌러 줘.')}
+      paint();keepName();{const m0=r.say||'이렇게 꾸며 봤어! 마음에 들면 "이대로 할래"를 눌러 줘.';w.querySelector('#ie-ai-msg').textContent='🐯 '+(window.VOICE?VOICE.hong(m0):m0)}}
     function guess(t){const r={};const C=[[/파랑|파란|푸른|청/,0],[/빨강|빨간|붉은|적/,1],[/노랑|노란|황금|금색/,2],[/흰|하얀|회색|은색|백/,3],[/검정|검은|까만|흑/,4]];
       for(const [re,i] of C)if(re.test(t)){r.c=i;break}
       for(const [e,l] of HEAD)if(e&&t.includes(l))r.head=e;for(const [e,l] of HAND)if(e&&t.includes(l))r.hand=e;

@@ -144,7 +144,7 @@ const css = `
 .cs-nb .nb-lb small{display:block;font-weight:400;color:#8a6a44;font-size:11px}
 .cs-nb.n1{left:-2%;bottom:2%;transform:rotate(-7deg)}.cs-nb.n1 .nb-lb{left:4%;top:-30px}
 .cs-nb.n2{right:-3%;top:-8%;width:26%;transform:rotate(8deg)}.cs-nb.n2 .nb-lb{right:0;bottom:-34px}
-.cs-nb.n3{right:-2%;bottom:0;width:36%;transform:rotate(6deg)}.cs-nb.n3 .nb-lb{right:4%;top:-30px}
+.cs-nb.n3{right:-2%;bottom:0;width:36%;transform:rotate(6deg)}.cs-nb.n3 .nb-lb{left:4%;top:8%}  /* 위쪽 n2 이름표와 겹치지 않게 사진 왼쪽 위 안에 */
 .cs-col .tape{position:absolute;z-index:4;width:78px;height:22px;background:rgba(232,207,157,.85);box-shadow:0 1px 2px rgba(0,0,0,.12)}
 .cs-col .t1{left:10%;top:-8px;transform:rotate(-14deg)}
 .cs-col .t2{right:30%;bottom:22%;transform:rotate(22deg);background:rgba(186,214,190,.85)}
@@ -664,7 +664,7 @@ function render(flash){const {id,steps}=S;const p=P[id];
     <div class="cs-col">
       <img class="cs-ph1" src="img/sticker/${id}.webp" alt="${esc(p.name)} 사진" onerror="this.src='img/places/${id}.jpg'">
       ${nb.map((x,k)=>`<div class="cs-nb n${k+1}"><img src="img/sticker/${x.q.id}.webp" alt="" onerror="this.parentNode.remove()"><span class="nb-lb">${esc(x.q.name)}<small>근처 명당 · ${x.d.toFixed(1)}km</small></span></div>`).join('')}
-      <i class="tape t1"></i><i class="tape t2"></i><span class="cs-tag">📍 ${esc(p.name)}</span>
+      <i class="tape t1"></i><i class="tape t2"></i>
       <span class="deco d1">✦</span><span class="deco d2">✦</span><span class="deco d3">✧</span>
     </div></div>`;
   h+=picksHTML(S.prefs);const tms=courseTimes(steps,S.prefs);
@@ -795,7 +795,7 @@ function finishLine(){clearInterval(V.timer);$('vn2-text').textContent=V.full;V.
   if(!V.q.length&&V.after){if(V.wait){clearTimeout(V.afterT);V.afterT=setTimeout(fireAfter,2600)}else fireAfter()}}
 function fireAfter(){clearTimeout(V.afterT);if(V.after){const f=V.after;V.after=null;f()}}
 function vnSay(lines,after,wait){clearTimeout(V.afterT);vnChoices([]);V.q=lines.slice();V.after=after||null;V.wait=!!wait;V.done=true;vnNext()}
-function vnNext(){if(!V.done){finishLine();return}const l=V.q.shift();if(l)vnShow(l[0],l[1],l[2]);else fireAfter()}
+function vnNext(){if(!V.done){finishLine();return}const l=V.q.shift();if(l)vnShow(l[0],l[1],window.VOICE?VOICE.say(l[0],l[2]):l[2]);else fireAfter()}
 function vnChoices(list){const c=$('vn2-choices');c.innerHTML='';
   list.forEach((x,i)=>{const b=document.createElement('button');b.type='button';b.textContent=x.label;if(x.sub)b.className='vc-sub';b.style.animationDelay=(i*.06)+'s';
     b.onclick=e=>{e.stopPropagation();c.innerHTML='';x.fn()};c.appendChild(b)})}
@@ -863,8 +863,8 @@ async function aiSend(preset){const inp=$('vn2-input');const text=(preset||inp.v
   vnShow('범이','curious','<span class="vn-dots">윤 도령이 지도를 펼쳐 보는 중<i>.</i><i>.</i><i>.</i></span>',true);
   let changed=false;const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),45000);
   const sys=`너는 비주얼 노벨처럼 흘러가는 '소원길' 앱의 대화 작가야. 등장인물:
-- 윤 도령: 지관(풍수 보는 도령), 다정하고 차분한 반말. 표정: ${YUN_F.join(',')}
-- 범이: 아기 호랑이, 먹을 거 좋아하고 들뜬 반말. 표정: ${HONG_F.join(',')}
+- 윤 도령: 지관(풍수 보는 도령). INTJ. 점잖고 차분한 사극 말투(하게체: ~일세, ~하네, ~하게, ~보세), 상대를 '그대'라 부름. 따뜻하지만 조용조용하게. 표정: ${YUN_F.join(',')}
+- 범이: 아기 호랑이. ENFP. 먹을 거 좋아하고 들뜨고 다정한 반말, 문장 끝마다 말버릇 '~범!'(예: 맛있겠다범!). 표정: ${HONG_F.join(',')}
 사용자와 대화하며 이 명당을 중심으로 하루 기운 코스를 함께 짜 줘.
 출력 형식(꼭 지켜, 다른 말 없이):
 윤(표정): 대사

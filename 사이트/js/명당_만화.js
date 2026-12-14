@@ -299,7 +299,7 @@ const WKEY={직장:'job',학업:'study',금전:'money',애정:'love',관계:'peo
 const EKEY={木:'wood',火:'fire',土:'earth',金:'metal',水:'water'};
 const plain=t=>String(t).replace(/<[^>]+>/g,'');
 /* 한 말풍선 = 한 캐릭터. 글이 길면 둥근 사각, 짧으면 동그라미 */
-const bb=(who,t,pos,d)=>{const n=plain(t).length,k=n>58?'xl':n>26?'wide':'';return `<div class="bb ${k} ${/left/.test(pos)?'L':''} ${d||''}" style="${pos}"><span class="nm">${who}</span><span>${t}</span></div>`};
+const bb=(who,t,pos,d)=>{if(window.VOICE)t=VOICE.say(who,t);const n=plain(t).length,k=n>58?'xl':n>26?'wide':'';return `<div class="bb ${k} ${/left/.test(pos)?'L':''} ${d||''}" style="${pos}"><span class="nm">${who}</span><span>${t}</span></div>`};
 const sc=(inner,glow)=>`<section class="sc">${inner}${glow?`<div class="glow" style="${glow}"></div>`:''}</section>`;
 const ln=(inner,cls)=>`<div class="ln ${cls||''}">${inner}</div>`;
 

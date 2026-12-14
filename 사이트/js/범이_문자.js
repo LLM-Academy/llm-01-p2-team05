@@ -47,7 +47,7 @@ function split(t){
  return out}
 function now(){const d=new Date(),h=d.getHours(),m=String(d.getMinutes()).padStart(2,'0');return (h%12||12)+':'+m}
 function phoneHTML(text){
- const bubbles=split(text);
+ const bubbles=split(text).map(b=>window.VOICE?VOICE.hong(b):b);
  return `<div class="bmsg" id="bmsg"><img class="frame" src="img/phone_frame.png" alt="">
  <div class="scr"><div class="sb"><span>8:00</span><i>▂▄▆ ᯤ ▭</i></div>
   <div class="hd"><span class="bk">‹</span><img src="img/hong_smile.webp" alt="범이"><b>범이</b></div>
