@@ -92,29 +92,37 @@ const css = `
 .rv{opacity:0;transform:translateY(26px);transition:opacity .6s ease,transform .6s ease}
 .rv.in{opacity:1;transform:none}
 
-/* 오프닝 */
-.cs-intro{position:fixed;inset:0;z-index:12;display:none;cursor:pointer;--yw:min(640px,78vw);--yl:max(0px,calc(50% - 560px));
-  background:radial-gradient(ellipse 60% 45% at 20% 100%,rgba(40,26,12,.16),rgba(40,26,12,0) 70%),#efe3c8 url('img/story/한지_스크롤_배경.png');background-size:auto,440px auto}
-.cs-intro.play{display:block;animation:ciOut .5s ease 3.1s forwards}
+/* 오프닝 — 달밤 수묵 표지 */
+.cs-intro{position:fixed;inset:0;z-index:12;display:none;cursor:pointer;overflow:hidden;background:#1d2a33}
+.cs-intro.play{display:block;animation:ciOut .5s ease 3.9s forwards}
 .ci-stage{position:absolute;inset:0}
-/* 윤: 화면 맨 아래에 붙이고, 잘린 허리는 한지에 먹이 스미듯 흐리게 */
-.ci-yun{position:absolute;left:var(--yl);bottom:0;width:var(--yw);height:auto;opacity:0;transform:translateX(-40px);
-  -webkit-mask-image:linear-gradient(to top,transparent 0,#000 18%);mask-image:linear-gradient(to top,transparent 0,#000 18%)}
-.cs-intro.play .ci-yun{animation:ciYun .7s cubic-bezier(.3,.8,.3,1) .1s forwards}
-/* 붓질: 윤의 붓 끝에서 시작해 오른쪽으로 */
-.ci-strokes img{position:absolute;width:auto;transform-origin:50% 0;clip-path:inset(0 0 100% 0)}
-.ci-s1{height:min(760px,70vw);left:calc(var(--yl) + var(--yw)*.756);top:calc(100% - var(--yw)*.158);transform:translateX(-50%) rotate(-76deg)}
-.ci-s2{height:min(520px,50vw);left:calc(var(--yl) + var(--yw)*.756 + 8px);top:calc(100% - var(--yw)*.158 + 14px);transform:translateX(-50%) rotate(-97deg);opacity:.8}
-.cs-intro.play .ci-s1{animation:ciDraw .7s cubic-bezier(.5,0,.3,1) .75s forwards}
-.cs-intro.play .ci-s2{animation:ciDraw .55s cubic-bezier(.5,0,.3,1) 1.25s forwards}
-/* 이름: 붓질 위에 써지듯 */
-.ci-ttl{position:absolute;left:calc(var(--yl) + var(--yw)*.78);right:4vw;bottom:calc(var(--yw)*.158 + min(170px,15vw));text-align:left;clip-path:inset(0 100% 0 0)}
-.cs-intro.play .ci-ttl{animation:ciDraw .9s steps(9,end) 1.55s forwards}
-@media (max-width:760px){.cs-intro{--yw:118vw;--yl:-26vw}.ci-s1{height:46vh;transform:translateX(-50%) rotate(-163deg)}.ci-s2{height:30vh;transform:translateX(-50%) rotate(-140deg)}.ci-ttl{left:6vw;right:6vw;top:13vh;bottom:auto;text-align:center}}
-.ci-ttl small{display:block;font-size:13px;color:#9a6a2e;font-weight:700;letter-spacing:.08em}
-.ci-ttl b{display:block;font-family:'East Sea Dokdo','Nanum Brush Script','Gowun Batang',serif;font-weight:400;font-size:clamp(64px,11vw,124px);word-break:keep-all;line-height:.95;color:#14100b;filter:url(#ci-ink);text-shadow:0 0 1px rgba(20,16,11,.6),1px 1px 0 rgba(20,16,11,.25)}
-.ci-ttl span{display:block;font-family:'Gowun Batang',serif;color:#5a3e1e;font-size:17px}
-.ci-skip{position:absolute;bottom:22px;left:0;right:0;text-align:center;color:#9a6a2e;font-size:12.5px;opacity:.75}
+.ci-bg{position:absolute;inset:0;background:url('img/story/표지_달밤.webp') center/cover no-repeat;transform:scale(1.08)}
+.ci-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,18,24,.35),rgba(10,18,24,0) 55%),linear-gradient(0deg,rgba(10,18,24,.45),rgba(10,18,24,0) 35%)}
+.cs-intro.play .ci-bg{animation:ciBg 4.4s ease-out forwards}
+@keyframes ciBg{to{transform:scale(1)}}
+.ci-yun{position:absolute;right:max(3vw,calc(50% - 640px));bottom:-2vh;height:min(92vh,980px);width:auto;opacity:0;transform:translateX(30px);filter:drop-shadow(0 0 18px rgba(170,200,225,.35)) brightness(.92)}
+.cs-intro.play .ci-yun{animation:ciYun 1s cubic-bezier(.3,.8,.3,1) .3s forwards}
+.ci-ttl{position:absolute;left:max(5vw,calc(50% - 620px));top:16vh;max-width:58vw;color:#eef3f6}
+.ci-ttl small{display:block;font-size:14px;font-weight:700;letter-spacing:.12em;color:#d9e4ea;opacity:0;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.cs-intro.play .ci-ttl small{animation:ciFade .6s ease .5s forwards}
+.ci-name{position:relative;margin:6px 0 0;font-family:'East Sea Dokdo','Nanum Brush Script','Gowun Batang',serif;font-weight:400;line-height:.86;--fs:clamp(78px,11vw,150px);font-size:var(--fs);color:#0c0a08;filter:url(#ci-ink)}
+.ci-name .ci-ln{display:block;white-space:nowrap}
+.ci-name .ci-ln:nth-child(2){margin-left:.9em}.ci-name .ci-ln:nth-child(3){margin-left:.35em}
+.ci-name i{display:inline-block;font-style:normal;opacity:0;clip-path:inset(0 0 100% 0);text-shadow:0 0 2px #fff,0 0 3px #fff,0 0 14px rgba(255,255,255,.75),0 0 30px rgba(190,215,235,.55)}
+.ci-name i.big{font-size:1.28em}
+.cs-intro.play .ci-name i{animation:ciChar .38s cubic-bezier(.5,0,.3,1) calc(.95s + var(--d)*.13s) forwards}
+@keyframes ciChar{0%{opacity:1;clip-path:inset(0 0 100% 0);transform:translateY(-4px)}100%{opacity:1;clip-path:inset(-20% -20% -20% -20%);transform:none}}
+.ci-seal{display:inline-grid;grid-auto-flow:column;gap:.05em;place-items:center;vertical-align:top;margin:.2em 0 0 .25em;width:1.5em;height:1.5em;font-size:calc(var(--fs)*.42);line-height:1;border:3px solid #c0281e;border-radius:8px;color:#c0281e;background:rgba(192,40,30,.12);font-family:'Gowun Batang',serif;font-weight:900;filter:none;transform:rotate(-8deg) scale(2.4);opacity:0}
+.ci-seal b{font-size:.42em;letter-spacing:.05em;writing-mode:vertical-rl}
+.cs-intro.play .ci-seal{animation:ciSeal .3s cubic-bezier(.2,1.6,.4,1) var(--sd) forwards}
+@keyframes ciSeal{to{transform:rotate(-8deg) scale(1);opacity:1}}
+.cs-intro.play .ci-stage{animation:ciShake .45s ease calc(var(--sd) + .25s)}
+@keyframes ciShake{0%,100%{transform:none}25%{transform:translate(-3px,2px)}55%{transform:translate(3px,-1px)}80%{transform:translate(-1px,1px)}}
+.ci-ttl>span{display:block;margin-top:14px;font-family:'Gowun Batang',serif;color:#e4ecf0;font-size:18px;opacity:0;text-shadow:0 1px 6px rgba(0,0,0,.7)}
+.cs-intro.play .ci-ttl>span{animation:ciFade .6s ease var(--sd) forwards}
+@keyframes ciFade{to{opacity:1}}
+@media (max-width:760px){.ci-bg{background-position:58% center}.ci-yun{right:-10vw;height:62vh;bottom:-1vh}.ci-ttl{left:6vw;right:6vw;top:10vh;max-width:none}.ci-name{--fs:clamp(56px,17vw,96px)}}
+.ci-skip{position:absolute;bottom:22px;left:0;right:0;text-align:center;color:#d9e4ea;font-size:12.5px;opacity:.75}
 @keyframes ciYun{to{opacity:1;transform:none}}
 @keyframes ciDraw{to{clip-path:inset(0 0 0 0)}}
 @keyframes ciOut{to{opacity:0;visibility:hidden}}
@@ -348,9 +356,10 @@ root.innerHTML=`
   <div class="seal-pop" id="seal-pop"><div class="seal big" id="seal-big"></div><p id="seal-msg"></p></div>
   <div class="cs-intro" id="cs-intro">
     <div class="ci-stage">
-      <img class="ci-yun" src="img/story/윤_붓_포즈_s.png" alt="">
-      <div class="ci-strokes"><img class="ci-s1" src="img/story/붓길.png" alt=""><img class="ci-s2" src="img/story/붓길.png" alt=""></div>
-      <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="ci-ink"><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="3" seed="7"/><feDisplacementMap in="SourceGraphic" scale="4"/></filter></svg><div class="ci-ttl"><small id="ci-sub"></small><b id="ci-name"></b><span>기운 받는 하루 코스</span></div>
+      <div class="ci-bg"></div>
+      <img class="ci-yun" src="img/story/윤_뒷모습.webp" alt="">
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="ci-ink"><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="3" seed="7"/><feDisplacementMap in="SourceGraphic" scale="4"/></filter></svg>
+      <div class="ci-ttl"><small id="ci-sub"></small><div class="ci-name" id="ci-name"></div><span>기운 받는 하루 코스</span></div>
     </div>
     <p class="ci-skip">눌러서 건너뛰기</p>
   </div>
@@ -741,8 +750,14 @@ addEventListener('resize',()=>{if(S)walkUpdate(true)});
 
 /* ================= 오프닝 ================= */
 (function(){if(document.getElementById('ci-font'))return;const l=document.createElement('link');l.id='ci-font';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=East+Sea+Dokdo&display=swap';document.head.appendChild(l)})();
-function introPlay(){const p=P[S.id];const it=$('cs-intro');$('ci-name').textContent=p.name;$('ci-sub').textContent=`${p.region} · ${ELNAME[p.el]} 기운`;
-  it.style.display='';it.classList.remove('play');void it.offsetWidth;it.classList.add('play');clearTimeout(S.introT);S.introT=setTimeout(introEnd,3600)}
+function introPlay(){const p=P[S.id];const it=$('cs-intro');
+  /* 이름을 붓으로 한 글자씩: 낱말마다 줄을 바꾸고 첫 글자는 크게, 마지막에 붉은 낙관 */
+  const words=String(p.name).replace(/[()]/g,' ').split(/\s+/).filter(Boolean);let d=0;const tot=words.join('').length;
+  const nm=$('ci-name');nm.style.setProperty('--fs',tot>8?'clamp(54px,7.5vw,104px)':tot>5?'clamp(64px,9vw,126px)':'');
+  if(innerWidth<=760&&tot>5)nm.style.setProperty('--fs',tot>8?'clamp(44px,12vw,70px)':'clamp(50px,14vw,84px)');
+  const sd=(.95+tot*.13+.25).toFixed(2)+'s';it.style.setProperty('--sd',sd);
+  nm.innerHTML=words.map((w,k)=>`<span class="ci-ln">${[...w].map((c,j)=>`<i class="${j===0?'big':''}" style="--d:${d++}">${esc(c)}</i>`).join('')}${k===words.length-1?`<span class="ci-seal"><b>${esc(String(p.region).slice(0,2))}</b>${esc(p.el)}</span>`:''}</span>`).join('');$('ci-sub').textContent=`${p.region} · ${ELNAME[p.el]} 기운`;
+  it.style.display='';it.classList.remove('play');void it.offsetWidth;it.classList.add('play');clearTimeout(S.introT);S.introT=setTimeout(introEnd,4400)}
 function introEnd(){if(!S||S.introDone)return;S.introDone=true;clearTimeout(S.introT);const it=$('cs-intro');it.classList.remove('play');it.style.display='none';
   if(S.reveal){S.reveal();S.reveal=null}}
 $('cs-intro').onclick=introEnd;
