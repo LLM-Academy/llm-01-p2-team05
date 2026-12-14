@@ -330,10 +330,13 @@ function searchQuery(name,menu,area){let q=String(name).replace(/\s*\(.*\)\s*/,'
 function kakaoSearch(name,region,menu){const a=(String(name).match(/\(([^)]*?(동|읍|면|리|가|로|길))\)/)||[])[1]||'';
   const q=searchQuery(name,menu,a||'');const city=/대전|세종|충남|충북/.test(region)?'':region;return 'https://map.kakao.com/link/search/'+encodeURIComponent((q+(city&&!q.includes(city)?' '+city:'')).trim())}
 /* 카카오맵이 안 열릴 때를 대비해 같은 검색어로 네이버 지도도 같이 */
-function naverOf(link,s){if(s&&s.nq)return 'https://map.naver.com/p/search/'+encodeURIComponent(s.nq);if(s&&s.type==='place'&&s.pid!=null&&window.mapGo)return mapGo.naverURL(P[s.pid]);
-  if(s&&(s.type==='eat'||s.type==='cafe')&&!s.gen&&s.menu!=null){const nm=String(s.h).replace(/\s*\(.*?\)\s*/g,' ').trim();const ar=areaOf(s.h);
-    return 'https://map.naver.com/p/search/'+encodeURIComponent(nm.includes(' ')||!ar?nm:nm+' '+ar)}
-  const k='https://map.kakao.com/link/search/';return link&&link.startsWith(k)?'https://map.naver.com/p/search/'+link.slice(k.length):''}
+/* 지도 검색어 하나로 네이버 지도·카카오맵 둘 다 (카카오도 길찾기 대신 검색 결과 화면으로) */
+function mapQuery(link,s){if(s&&s.nq)return s.nq;
+  if(s&&s.type==='place'&&s.pid!=null){const q=P[s.pid];const nm=String(q.name).replace(/\s*\(.*?\)\s*/g,' ').trim();const r=String(q.region||'');return nm.startsWith(r)||nm.includes(' ')?nm:(r+' '+nm).trim()}
+  if(s&&(s.type==='eat'||s.type==='cafe')&&!s.gen&&s.menu!=null){const nm=String(s.h).replace(/\s*\(.*?\)\s*/g,' ').trim();const ar=areaOf(s.h);return nm.includes(' ')||!ar?nm:nm+' '+ar}
+  const k='https://map.kakao.com/link/search/';if(link&&link.startsWith(k)){try{return decodeURIComponent(link.slice(k.length))}catch(e){return ''}}return ''}
+function naverOf(link,s){const q=mapQuery(link,s);return q?'https://map.naver.com/p/search/'+encodeURIComponent(q):''}
+function kakaoOf(link,s){const q=mapQuery(link,s);return q?'https://map.kakao.com/?q='+encodeURIComponent(q):link}
 function hashN(t){let h=0;for(const c of String(t))h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)}
 const EAT_T=[(m,e)=>`${m}로 ${e} 기운까지 든든하게 채워 가자.`,(m,e)=>`${m} 한 그릇이면 오후 길도 거뜬해. ${e} 기운 보충!`,(m,e)=>`범이 픽! ${m} 먹으면서 받은 기운을 몸에 붙여 두자.`,(m,e)=>`걷느라 배고플 때쯤 ${m}. ${e} 기운이 차오를 거야.`];
 const CAFE_T=[m=>`${m} 한 잔 하면서 오늘 받은 기운을 정리해 보자.`,m=>`다리 쉬어 갈 겸 ${m}. 오늘 빈 소원을 한 줄 적어 봐.`,m=>`${m} 앞에 앉아서 기운이 가라앉을 시간을 주자.`];
@@ -601,8 +604,8 @@ function render(flash){const {id,steps}=S;const p=P[id];
     const fig=s.type==='place'?`<img class="cs-char" src="img/story/윤_가리키는_포즈_s.png" alt="">`:`<span class="cs-slot"></span>`;
     const ph=s.type==='place'&&s.pid!==id?`<img class="cs-ph" src="img/sticker/${s.pid}.webp" alt="" onerror="this.remove()">`:'';
     const link=s.link||(s.type==='place'&&window.mapGo?mapGo.kakaoURL(P[s.pid]):'');
-    const nv=naverOf(link,s);
-    const meta=[nv?`<a href="${esc(nv)}" target="_blank" rel="noopener noreferrer">🗺️ 네이버 지도</a>`:'',link?`<a href="${esc(link)}" target="_blank" rel="noopener noreferrer">📍 카카오맵</a>`:'',s.o?`<span>🕘 ${esc(s.o)}</span>`:'',s.c?`<span>휴무 ${esc(s.c)}</span>`:'',s.tel?`<span>☎ ${esc(s.tel)}</span>`:''].join('');
+    const nv=naverOf(link,s);const kk=kakaoOf(link,s);
+    const meta=[nv?`<a href="${esc(nv)}" target="_blank" rel="noopener noreferrer">🗺️ 네이버 지도</a>`:'',kk?`<a href="${esc(kk)}" target="_blank" rel="noopener noreferrer">📍 카카오맵</a>`:'',s.o?`<span>🕘 ${esc(s.o)}</span>`:'',s.c?`<span>휴무 ${esc(s.c)}</span>`:'',s.tel?`<span>☎ ${esc(s.tel)}</span>`:''].join('');
     const alts=(s.alts||[]).length?`<div class="cs-alt"><b>추천 후보지!</b><div>${s.alts.map((e,k)=>`<button type="button" onclick="csSwap(${i},${k})">${foodEmo(e.m)} ${esc(e.n.replace(/\s*\(.*?\)\s*/g,''))}<small>${esc(e.m)}</small></button>`).join('')}</div></div>`:'';
     h+=`<div class="rv cs-stop ${side}${flash&&flash.includes(i)?' flash':''}" data-i="${i}">${fig}
       <div class="cs-card"><div class="cs-pin">${i+1}</div><span class="cs-emo">${stopEmo(s)}</span><div class="cs-k">${tms?`<span class="cs-tm">${tms[i]}</span>`:''}${esc(s.k||TYPE_K[s.type]||'')}</div><h4>${esc(s.h)}</h4>${s.why?`<div class="cs-why">${esc(s.why)}</div>`:''}<p>${esc(s.t||'')}</p>${ph}${meta?`<div class="cs-meta">${meta}</div>`:''}${alts}</div></div>`});
