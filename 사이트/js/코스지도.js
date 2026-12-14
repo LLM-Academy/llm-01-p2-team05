@@ -25,7 +25,8 @@ const css=`.cm-wrap{margin:14px 0;border-radius:16px;overflow:hidden;background:
 .cm-lbl{background:rgba(255,255,255,.95);border:0;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,.25);font:700 12px -apple-system,"Noto Sans KR",sans-serif;color:#2b1d0c;padding:3px 7px}
 .cm-lbl:before{display:none}
 .cm-leg{background:#fff;border-radius:99px;padding:2px 8px;font:600 11px -apple-system,sans-serif;color:#5a3e1e;box-shadow:0 1px 4px rgba(0,0,0,.25);white-space:nowrap}
-.cm-pop{font:13px/1.5 -apple-system,"Noto Sans KR",sans-serif;min-width:180px}
+.cm-pop{font:13px/1.5 -apple-system,"Noto Sans KR",sans-serif;min-width:180px;text-align:center}
+.leaflet-popup.cm-dn .leaflet-popup-tip-container{top:-20px;transform:rotate(180deg)}
 .cm-pop b{font-size:14px}.cm-pop .k{display:inline-block;font-size:11px;color:#fff;border-radius:6px;padding:1px 6px;margin-bottom:4px}
 .cm-pop a{display:inline-block;margin:6px 6px 0 0;padding:5px 10px;border-radius:8px;background:#fee500;color:#191919;text-decoration:none;font-weight:700;font-size:12px}
 .cm-pop a.n{background:#03c75a;color:#fff}
@@ -40,7 +41,8 @@ const css=`.cm-wrap{margin:14px 0;border-radius:16px;overflow:hidden;background:
 .cm-row.on{border-color:#d4572a;box-shadow:0 0 0 2px rgba(212,87,42,.25)}
 .cm-row i{flex:none;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-style:normal;font-weight:800;font-size:12px}
 .cm-row div{flex:1;min-width:0}.cm-row b{display:block;max-width:none;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cm-row small{color:#9a8a72;font-size:13px}.cm-row .hd{color:#c9bca5;font-size:18px}
+.cm-row small{color:#9a8a72;font-size:13px}.cm-row .hd{color:#c9bca5;font-size:18px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.cm-list.drag .cm-legrow{visibility:hidden}.cm-row.lift{position:relative;z-index:5}
 .cm-legrow{padding:0 0 0 26px;font:12px -apple-system,"Noto Sans KR",sans-serif;color:#8a7a62;border-left:2px dashed #d9ccb4;margin-left:26px}
 .cm-legrow a{color:#8a5a1e;text-decoration:none}.cm-legrow a:hover{text-decoration:underline}
 .cm-route{stroke-dasharray:10 8;animation:cmdash 1.2s linear infinite}@keyframes cmdash{to{stroke-dashoffset:-18}}`;
@@ -56,18 +58,33 @@ function loadLeaflet(){if(window.L&&L.map)return Promise.resolve();if(window.__c
  window.__cmL.catch(()=>{window.__cmL=null});return window.__cmL}
 function xy(id,s,P){if(s.lat!=null&&s.lon!=null)return [s.lat,s.lon,0];if(s.pid!=null&&P[s.pid]&&P[s.pid].lat!=null)return [P[s.pid].lat,P[s.pid].lon,0];return XY[id+'|'+s.h]||XY['DJ|'+s.h]||null}
 let seq=0;
+/* ≡ 손잡이를 끌어 코스 순서 바꾸기 (마우스·터치) */
+function dragList(key){const list=document.getElementById(key+'-c');if(!list||list.__dg)return;list.__dg=1;
+ list.addEventListener('pointerdown',e=>{const hd=e.target.closest('.hd');if(!hd)return;e.preventDefault();e.stopPropagation();
+  const row=hd.closest('.cm-row');const before=[...list.querySelectorAll('.cm-row')].map(r=>r.dataset.i).join();
+  let y0=e.clientY;list.classList.add('drag');row.classList.add('lift');try{hd.setPointerCapture(e.pointerId)}catch(x){}
+  const mv=ev=>{let dy=ev.clientY-y0;const rows=[...list.querySelectorAll('.cm-row')];const k=rows.indexOf(row);const pr=rows[k-1],nx=rows[k+1];
+    const t0=row.offsetTop;
+    if(nx&&dy>nx.offsetHeight/2)list.insertBefore(row,nx.nextSibling);else if(pr&&dy<-pr.offsetHeight/2)list.insertBefore(row,pr);
+    y0+=row.offsetTop-t0;dy=ev.clientY-y0;row.style.transform=`translateY(${dy}px)`};
+  const up=()=>{hd.removeEventListener('pointermove',mv);hd.removeEventListener('pointerup',up);hd.removeEventListener('pointercancel',up);
+    row.style.transform='';row.classList.remove('lift');list.classList.remove('drag');
+    const order=[...list.querySelectorAll('.cm-row')].map(r=>+r.dataset.i);
+    if(order.join()!==before&&window.CourseMap.onReorder)window.CourseMap.onReorder(order)};
+  hd.addEventListener('pointermove',mv);hd.addEventListener('pointerup',up);hd.addEventListener('pointercancel',up)});
+ list.addEventListener('click',e=>{if(e.target.closest('.hd'))e.stopPropagation()},true)}
 window.CourseMap={
  has:id=>!!MB[id],
  coord:(id,name)=>XY[id+'|'+name]||XY['DJ|'+name]||null,
  slot(id,stops,P){const key='cm'+(++seq);const p=P[id];
   const pts=stops.map((s,i)=>({...s,i,c:xy(id,s,P)}));
-  setTimeout(()=>this.draw(key,id,pts,p),0);
+  setTimeout(()=>{this.draw(key,id,pts,p);dragList(key)},0);
   const miss=pts.filter(s=>!s.c);
   const d=new Date();const day=`${d.getMonth()+1}.${d.getDate()}/${'일월화수목금토'[d.getDay()]}`;
   const nm=s=>esc(String(s.h).replace(/\s*\(.*?\)\s*/g,' ').trim());
   return `<div class="rv cm-wrap tp"><div class="cm-map" id="${key}"></div>
    <div class="cm-day"><b>day 1</b><small>${day}</small><span>${pts.length}곳</span></div>
-   <div class="cm-list" id="${key}-c">${pts.map(s=>`${s.i&&s.leg?`<div class="cm-legrow">${s.url?`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.leg)} ›</a>`:esc(s.leg)}</div>`:''}<div class="cm-row cm-chip" data-i="${s.i}"><i style="background:${COL[s.type]||COL.place}">${s.i?s.i+1:'★'}</i><div><b>${nm(s)}</b><small>${esc(s.k||KIND[s.type]||'')} · ${esc(s.area||(p&&p.region)||'')}</small></div><span class="hd" aria-hidden="true">≡</span></div>`).join('')}</div>
+   <div class="cm-list" id="${key}-c">${pts.map(s=>`${s.i&&s.leg?`<div class="cm-legrow">${s.url?`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.leg)} ›</a>`:esc(s.leg)}</div>`:''}<div class="cm-row cm-chip" data-i="${s.i}"><i style="background:${COL[s.type]||COL.place}">${s.i?s.i+1:'★'}</i><div><b>${nm(s)}</b><small>${esc(s.k||KIND[s.type]||'')} · ${esc(s.area||(p&&p.region)||'')}</small></div><span class="hd" title="끌어서 순서 바꾸기" aria-label="끌어서 순서 바꾸기">≡</span></div>`).join('')}</div>
    ${miss.length?`<div class="cm-note">지도에 못 찍은 곳: ${miss.map(s=>esc(s.h)).join(', ')} (정확한 위치를 못 찾았어)</div>`:''}</div>`},
  async draw(key,id,pts,p){const el=document.getElementById(key);if(!el)return;
   try{await loadLeaflet()}catch(e){const w=el.closest('.cm-wrap');if(w&&window.CourseMap.fallback){w.outerHTML=window.CourseMap.fallback();return}el.innerHTML='<div class="cm-note" style="padding:20px">지도를 불러오지 못했어. 인터넷 연결을 확인해 줘.</div>';return}
@@ -83,7 +100,13 @@ window.CourseMap={
    const nm=String(s.h).replace(/\s*\(.*?\)\s*/g,' ').trim();
    const pop=`<div class="cm-pop"><span class="k" style="background:${COL[s.type]||COL.place}">${s.i+1}. ${KIND[s.type]||''}</span><br><b>${esc(s.h)}</b>${s.c[2]?'<br><small>📍 대략 위치예요</small>':''}${s.i?`<br><small>${esc(s.leg||'')}</small>`:''}<br>
     <a href="https://map.kakao.com/link/to/${encodeURIComponent(nm)},${s.c[0]},${s.c[1]}" target="_blank" rel="noopener">카카오 길찾기</a><a class="n" href="https://map.naver.com/p/search/${encodeURIComponent(nm+' '+(p.region||''))}" target="_blank" rel="noopener">네이버지도</a></div>`;
-   mk[s.i]=L.marker([s.c[0],s.c[1]],{icon:ic,zIndexOffset:main?1000:0}).addTo(map).bindPopup(pop).bindTooltip(esc(nm.length>12?nm.slice(0,12)+'…':nm),{permanent:true,direction:'right',offset:[main?18:14,0],className:'cm-lbl'})});
+   mk[s.i]=L.marker([s.c[0],s.c[1]],{icon:ic,zIndexOffset:main?1000:0}).addTo(map).bindPopup(pop,{autoPan:false}).bindTooltip(esc(nm.length>12?nm.slice(0,12)+'…':nm),{permanent:true,direction:'right',offset:[main?18:14,0],className:'cm-lbl'})});
+  /* 지도 위쪽·옆쪽에서 말풍선이 잘리지 않게: 넘치면 마커 아래로 내리거나 옆으로 밀기 */
+  map.on('popupopen',ev=>{const pp=ev.popup,c=pp.getElement();if(!c)return;pp.options.offset=L.point(0,7);c.classList.remove('cm-dn');pp.update();
+   requestAnimationFrame(()=>{const r=c.getBoundingClientRect(),m=el.getBoundingClientRect();let dx=0,dy=0;
+    if(r.top<m.top+4){dy=r.height+42;c.classList.add('cm-dn')}
+    if(r.left<m.left+6)dx=m.left+6-r.left;else if(r.right>m.right-6)dx=m.right-6-r.right;
+    if(dx||dy){pp.options.offset=L.point(dx,7+dy);pp.update()}})});
   map.fitBounds(ll.length>1?L.latLngBounds(ll).pad(.25):bounds,{maxZoom:mb.z+1.5});map.setMinZoom(Math.max(map.getBoundsZoom(bounds,true)-.25,0));map.setMaxZoom(mb.z+2);
   document.querySelectorAll('#'+key+'-c .cm-chip').forEach(c=>c.onclick=()=>{const i=+c.dataset.i;document.querySelectorAll('#'+key+'-c .cm-chip').forEach(x=>x.classList.toggle('on',x===c));
    if(mk[i]){map.flyTo(mk[i].getLatLng(),Math.max(map.getZoom(),mb.z+.75),{duration:.6});mk[i].openPopup()}});

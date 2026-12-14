@@ -39,7 +39,8 @@ const css = `
 .cs-greet .gbtns button.p{background:linear-gradient(#c0392b,#8e1f16);color:#fff6e2}
 @media (max-width:760px){.cs-greet .ch{height:42vh}.cs-greet .ch.hong{height:30vh}.cs-greet .gb{font-size:15px}.cs-greet .talk-area{margin-bottom:24px}}
 /* ===== 족자 ===== */
-.cs-jokja{position:fixed;inset:0;z-index:14;display:flex;align-items:center;justify-content:center;background:rgba(20,13,6,.72);animation:csIn .3s ease}
+.cs-jokja{position:relative;display:flex;justify-content:center;padding:6px 0 18px}
+.jk.still{animation:none;clip-path:none}.jk.still .jk-rod{display:none}.jk.still .jk-seal{animation:none;opacity:1;transform:rotate(-8deg) scale(1)}
 .jk{position:relative;height:min(94vh,1180px);aspect-ratio:600/1200;max-width:96vw;background:url('img/story/족자.webp') center/100% 100% no-repeat;clip-path:inset(0 0 89% 0);animation:jkOpen 1s cubic-bezier(.55,.05,.3,1) .15s forwards;filter:drop-shadow(0 14px 30px rgba(0,0,0,.5))}
 @keyframes jkOpen{to{clip-path:inset(0 0 0 0)}}
 .jk-rod{position:absolute;left:12%;right:12%;height:2.4%;top:9%;border-radius:99px;background:linear-gradient(#a06a3a,#6a3e1c 50%,#4a2a10);box-shadow:0 4px 8px rgba(0,0,0,.4);animation:jkRod 1s cubic-bezier(.55,.05,.3,1) .15s forwards}
@@ -280,7 +281,7 @@ a.cs-leg{color:inherit;text-decoration:none}a.cs-leg:hover{text-decoration:under
 .vn2-step i{padding:4px 10px;border-radius:6px;font-style:normal;font-size:12px;font-weight:700;background:rgba(58,22,14,.75);color:rgba(246,227,180,.6);border:1px solid rgba(201,163,95,.5)}
 .vn2-step i.on{background:#c9a35f;color:#2a1208}
 /* 액자 */
-.pm-win{position:absolute;z-index:2;left:50%;top:54px;transform:translateX(-50%);width:min(780px,calc((100vh - 270px)*16/9),94vw);aspect-ratio:16/9;padding:12px;box-sizing:border-box;border-radius:10px;
+.pm-win{--pw:min(1000px,calc((100vh - 270px)*16/9),94vw);position:absolute;z-index:2;left:50%;top:max(54px,calc((100vh - 226px - var(--pw)*9/16)/2));transform:translateX(-50%);width:var(--pw);aspect-ratio:16/9;padding:12px;box-sizing:border-box;border-radius:10px;
   background:linear-gradient(135deg,#f0d9a0,#b5843f 45%,#e8c98a 55%,#9a6a2e);box-shadow:0 12px 40px rgba(0,0,0,.55),inset 0 0 0 2px #5a3e1e,inset 0 0 0 5px rgba(255,240,200,.5)}
 .pm-win::before,.pm-win::after{content:"❖";position:absolute;color:#5a3e1e;font-size:20px;line-height:1;text-shadow:0 1px 0 #f6e3b4}
 .pm-win::before{left:4px;top:2px}.pm-win::after{right:4px;bottom:2px}
@@ -669,6 +670,7 @@ function render(flash){const {id,steps}=S;const p=P[id];
   const wrap=$('cs-wrap');wrap.innerHTML=h;walk.cur=-1;
   const items=[...wrap.querySelectorAll('.rv')];
   const show=(gap,start)=>{items.forEach((el,i)=>setTimeout(()=>el.classList.add('in'),start+i*gap));setTimeout(()=>walkUpdate(true),start+items.length*gap+300)};
+  if(S.jk)jokjaOpen(true);
   S.showCards=()=>show(140,200);
   if(S.introDone)show(70,0);else S.reveal=()=>greetPlay()}
 
@@ -682,7 +684,7 @@ function greetPlay(){const p=P[S.id];
     ()=>vnChoices([
       {label:'📜 코스 먼저 볼래',fn:()=>vnSay([['범이','excited','짠! 족자 펼친다~']],()=>{vnClose();jokjaOpen()})},
       {label:'💬 하나씩 같이 짤래',fn:()=>vnSay([['윤','smile','좋아, 천천히 물어볼게']],()=>askQ(0))}]))}
-function jokjaOpen(){const p=P[S.id];const st=S.steps||[];const old=root.querySelector('.cs-jokja');if(old)old.remove();
+function jokjaOpen(still){const p=P[S.id];const st=S.steps||[];const old=root.querySelector('.cs-jokja');if(old)old.remove();S.jk=true;
   const legs=st.map((s,i)=>i?legMin(st[i-1],s):null);const known=legs.slice(1).filter(l=>l&&l.m!=null);
   const mv=legs.slice(1).reduce((a,l)=>a+((l&&l.m)||0),0);const stay=st.reduce((a,s)=>a+(STAY[s.type]||50),0);
   const tot=Math.round((mv+stay)/30)/2;const m=(S.prefs&&S.prefs.move)||'';
@@ -696,10 +698,15 @@ function jokjaOpen(){const p=P[S.id];const st=S.steps||[];const old=root.querySe
   const w=document.createElement('div');w.className='cs-jokja';
   w.innerHTML=`<div class="jk"><div class="jk-rod"></div><div class="jk-in"><div class="nm">${esc(p.name)}</div><div class="lg">${esc(lg)}</div><div class="sm">${esc(sum)}</div><ol>${rows}</ol>
     <button type="button" class="go">족자 속 길 따라가기 →</button></div><div class="jk-seal">${esc(p.el)}</div></div>`;
-  root.appendChild(w);const jk=w.querySelector('.jk');
-  setTimeout(()=>{w.querySelector('.jk-seal').classList.add('on');setTimeout(()=>{jk.classList.add('shake');try{navigator.vibrate&&navigator.vibrate([40,30,60])}catch(e){}},260);
-    w.querySelector('.go').classList.add('on')},1300);
-  w.querySelector('.go').onclick=()=>{w.remove();root.scrollTop=0;S.showCards&&S.showCards()}}
+  /* 따로 띄우지 않고 코스 화면 맨 위에서 펼침 */
+  const wrap=$('cs-wrap');wrap.insertBefore(w,wrap.firstChild);const jk=w.querySelector('.jk');
+  if(still){jk.classList.add('still');w.querySelector('.jk-seal').classList.add('on');w.querySelector('.go').classList.add('on')}
+  else{root.scrollTop=0;setTimeout(()=>{w.querySelector('.jk-seal').classList.add('on');setTimeout(()=>{jk.classList.add('shake');try{navigator.vibrate&&navigator.vibrate([40,30,60])}catch(e){}},260);
+    w.querySelector('.go').classList.add('on')},1300)}
+  w.querySelector('.go').onclick=()=>{const nx=w.nextElementSibling;if(nx)root.scrollTo({top:root.scrollTop+nx.getBoundingClientRect().top-root.getBoundingClientRect().top-8,behavior:'smooth'})}}
+/* 지도 목록에서 ≡ 끌어 순서 바꾸면 코스 전체를 그 순서로 다시 그림 */
+if(window.CourseMap)CourseMap.onReorder=order=>{if(!S||order.length!==S.steps.length)return;const y=root.scrollTop;
+  S.steps=order.map(i=>S.steps[i]);render(order.map((o,i)=>o!==i?i:-1).filter(i=>i>=0));root.scrollTop=y};
 
 function unrollScroll(){const old=root.querySelector('.cs-scroll');if(old)old.remove();
   const sc=document.createElement('div');sc.className='cs-scroll';sc.setAttribute('aria-hidden','true');
