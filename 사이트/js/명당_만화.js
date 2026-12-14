@@ -143,6 +143,7 @@ const css=`
 .tend{display:grid;gap:8px;padding:10px 20px 0}
 .tend button{min-height:48px;border-radius:99px;font-weight:700;font-size:15px;cursor:pointer;border:1px solid #e0b272;background:transparent;color:#e0b272}
 .tend button.go{background:#e0b272;color:#1b1408}
+.tend button.course-cta{background:linear-gradient(#f3e3bf,#e8cf9d);border-color:#caa05a;color:#5a3e1e;box-shadow:0 2px 10px rgba(224,178,114,.25)}
 .tnote{margin:16px 16px 0;padding-bottom:40px;color:#8f8a7c;font-size:12px;text-align:center}
 @media (prefers-reduced-motion:reduce){.sc .pic img,.bb,.ln,.sfx,.glow{transition:none!important}.palm{animation:none!important}}
 `;
@@ -311,7 +312,7 @@ const WKEY={직장:'job',학업:'study',금전:'money',애정:'love',관계:'peo
 const EKEY={木:'wood',火:'fire',土:'earth',金:'metal',水:'water'};
 const plain=t=>String(t).replace(/<[^>]+>/g,'');
 /* 한 말풍선 = 한 캐릭터. 글이 길면 둥근 사각, 짧으면 동그라미 */
-const bb=(who,t,pos,d)=>{const n=plain(t).length,k=n>58?'xl':n>26?'wide':'';return `<div class="bb ${k} ${/left/.test(pos)?'L':''} ${d||''}" style="${pos}"><span class="nm">${who}</span><span>${t}</span></div>`};
+const bb=(who,t,pos,d)=>{if(window.VOICE)t=VOICE.say(who,t);const n=plain(t).length,k=n>58?'xl':n>26?'wide':'';return `<div class="bb ${k} ${/left/.test(pos)?'L':''} ${d||''}" style="${pos}"><span class="nm">${who}</span><span>${t}</span></div>`};
 const sc=(inner,glow)=>`<section class="sc">${inner}${glow?`<div class="glow" style="${glow}"></div>`:''}</section>`;
 const ln=(inner,cls)=>`<div class="ln ${cls||''}">${inner}</div>`;
 
@@ -462,7 +463,7 @@ window.openToon=function(id,wo){after.hidden=true;
    <div class="row2"><b>관람 주의</b><span style="color:#b9ad95">${esc(p.care||'보호수·종교시설은 관람 예절을 지켜 주세요.')}</span></div></div>`);
   /* 8. 마무리 */
   H.push(sc(`${photo('end','sq')}${bb('범이','오늘 기운,<br>충전 완료!','right:6%;top:12%;--w:130px')}`,'--gx:50%;--gy:55%'));
-  H.push(`<div class="tend"><button class="go" onclick="toonNext()">다음 추천 장소 볼래</button><button onclick="toonInfo()">장소 정보 자세히 보기</button></div><p class="tnote">전해지는 이야기와 사주 풀이는 재미와 참고를 위한 거예요.</p>`);
+  H.push(`<div class="tend"><button class="go" onclick="toonNext()">다음 추천 장소 볼래</button><button onclick="toonInfo()">장소 정보 자세히 보기</button><button class="course-cta" onclick="closeToon();openCourse(${p.id})">🖌️ 이 근처 기운 코스 보기</button></div><p class="tnote">전해지는 이야기와 사주 풀이는 재미와 참고를 위한 거예요.</p>`);
   if(!document.getElementById('boost-css')){const st=document.createElement('style');st.id='boost-css';st.textContent='#toon .boost{margin:0 auto;max-width:440px;padding:18px 20px;border-radius:14px;background:#1f1a14;border:1px solid #6b5636;color:#eadfc8;font-size:15px;line-height:1.7;text-align:left}#toon .boost .bt{font-weight:700;color:#f2c98a;margin-bottom:6px;font-size:16px}#toon .boost p{margin:6px 0}#toon .boost b{color:#f6dcae}#toon .boost .bo{color:#b9ad95;font-size:13px}';document.head.appendChild(st)}
   const strip=document.getElementById('toon-strip');strip.innerHTML=H.join('');
   root.classList.add('on');root.scrollTop=0;document.body.style.overflow='hidden';/* 만화를 연 버튼에 포커스가 남으면 스페이스바가 안 먹어서, 만화 자체로 포커스 옮김 */root.tabIndex=-1;try{root.focus({preventScroll:true})}catch(e){};try{fitBubbles(root)}catch(e){}

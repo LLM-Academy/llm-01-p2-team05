@@ -79,15 +79,16 @@ if(typeof module!=='undefined')module.exports=Lunar;
 /* 생년월일 칸에 '양력/음력·윤달' 붙이기 */
 (function(){if(typeof document==='undefined')return;
   const proto=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
-  const css=document.createElement('style');css.textContent=`.lunar-pick{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 auto 8px;max-width:320px;font-size:13px;color:inherit;opacity:.9;flex-wrap:wrap}
+  const css=document.createElement('style');css.textContent=`.lunar-pick{display:flex;align-items:center;justify-content:flex-start;gap:8px;margin:6px 0 10px;max-width:none;font-size:13px;color:inherit;opacity:.9;flex-wrap:wrap}
 .lunar-pick button{padding:4px 12px;border-radius:999px;border:1px solid currentColor;background:transparent;color:inherit;font:inherit;cursor:pointer;opacity:.6}
 .lunar-pick button.on{opacity:1;font-weight:700;background:rgba(242,201,138,.18)}
 .lunar-pick label{display:flex;align-items:center;gap:4px;cursor:pointer}
 .lunar-pick label[hidden]{display:none}
 .lunar-pick input[type=checkbox]{width:16px;height:16px;min-height:0;margin:0;padding:0;flex:none;accent-color:#e3b77a}
-.lunar-pick .lnote{flex-basis:100%;text-align:center;font-size:12px;opacity:.8}
+.lunar-pick .lnote{flex-basis:100%;text-align:left;font-size:12px;opacity:.8}
 .lunar-pick .lnote:empty{display:none}
-.sin .lunar-pick{margin-top:8px}`;document.head.appendChild(css);
+.sin .lunar-pick{margin:10px auto 4px;justify-content:center}
+.sin .lunar-pick .lnote{text-align:center}`;document.head.appendChild(css);
   function attach(el){if(!el||el.dataset.lunar)return;el.dataset.lunar='solar';
     const box=document.createElement('div');box.className='lunar-pick';
     box.innerHTML='<button type="button" data-c="solar" class="on">양력</button><button type="button" data-c="lunar">음력</button><label hidden><input type="checkbox"> 윤달</label><span class="lnote"></span>';

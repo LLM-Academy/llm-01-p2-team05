@@ -129,6 +129,7 @@ input[type=date],select{width:100%;background:#0f161b;border:1px solid var(--lin
 .wishes button{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 4px;font-size:14px}
 .wishes .rk{position:absolute;top:-7px;left:-7px;width:20px;height:20px;border-radius:50%;background:var(--gold);color:#1b1408;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center}
 .wishes button.on{border-color:var(--gold);color:var(--gold);background:#2a2416}
+.wishes button.pq,.wishes button.pq.on{background:none;border:0;border-radius:0;padding:0;color:inherit}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.grow{flex:1}
 /* result */
 .talk{display:flex;gap:12px;align-items:flex-start;margin:10px 0}
@@ -387,6 +388,9 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 20px;bor
 /* 만세력·나침반 의식 */
 #ritual{position:fixed;inset:0;z-index:180;display:none;align-items:center;justify-content:flex-end;flex-direction:column;padding:0 18px 7vh;background:radial-gradient(ellipse at 50% 30%,#1b2440 0%,#0b0f1c 60%,#05070d 100%);cursor:pointer}
 #ritual.on{display:flex}
+select option{color:#1c1410;background:#fffaf0}  /* 시간 고르기 목록 글씨가 흐리게 보이던 것: 검정으로 */
+#ritual .r-exit{position:absolute;top:14px;right:14px;z-index:5;border:1px solid #c9a35f;background:rgba(28,20,16,.85);color:#f0d9a8;border-radius:8px;padding:7px 14px;font:inherit;font-size:13.5px;cursor:pointer}
+#ritual .r-exit:hover{background:#c9a35f;color:#1c1410}
 #ritual .rstage{position:absolute;top:8vh;left:0;right:0;display:flex;justify-content:center}
 .hanji{background:#efe4c8;color:#1d140b;border-radius:6px;padding:18px 22px;display:flex;gap:18px;box-shadow:0 8px 30px rgba(0,0,0,.6);font-family:'Nanum Myeongjo',serif}
 .hanji div{text-align:center;font-size:30px;line-height:1.25;opacity:0;transition:opacity .6s}
@@ -594,6 +598,7 @@ mark{background:linear-gradient(transparent 56%,rgba(190,140,70,.34) 56%,rgba(19
 .keyhint{position:fixed;left:50%;top:26px;transform:translateX(-50%);z-index:260;display:none;font-size:12px;color:rgba(243,236,217,.55);pointer-events:none;white-space:nowrap}
 .keyhint.on{display:block}
 @media (hover:none){.keyhint{display:none!important}}
+
 </style>
 <!-- 지도(카카오·네이버)에서 뒤로 가기로 돌아올 때 표지가 잠깐 보이지 않게, 그려지기 전에 표지를 숨김 (js/길찾기.js 와 짝) -->
 <style>.map-return #intro{display:none!important}</style>
@@ -772,6 +777,9 @@ mark{background:linear-gradient(transparent 56%,rgba(190,140,70,.34) 56%,rgba(19
   </div>
 </div>
 
+<div id="course"></div>
+
+<script src="js/말투.js"></script>
 <script src="js/만세력_계산.js"></script>
 <script src="js/오늘의운세_문구.js"></script>
 <script src="js/게임지도_데이터.js"></script>
@@ -874,6 +882,7 @@ function openPlace(id,why){const p=P[id];const myW=state.result?state.result.wis
    ${fromGuide?`<div class="row" style="margin-top:14px"><button class="btn gold grow" onclick="closeSheet();gi++;startGuideAt()">다른 소원길 볼래</button><button class="btn grow" onclick="closeSheet();go('result')">전체 리포트 보기</button></div>`:''}
    ${state.result?`<button class="btn block" style="margin-top:${fromGuide?8:14}px" onclick="closeSheet();openToon(${p.id})">장소 만화 보기</button>`:''}
    <button class="btn ${fromGuide?'':'gold '}block" style="margin-top:8px" onclick="enter(${p.id})">가상공간으로 입장해 기운 받기</button>
+   <button class="btn block" style="margin-top:8px" onclick="closeSheet();openCourse(${p.id})">🖌️ 이 근처 기운 코스 보기</button>
    ${state.result?'':`<button class="btn block" style="margin-top:8px" onclick="closeSheet();openSaju()">내 사주로 맞는지 확인하기</button>`}`;
   document.getElementById('sheet').classList.add('on');document.getElementById('scrim').classList.add('on');
   document.querySelectorAll('.pin').forEach((b,i)=>b.classList.toggle('on',i===id))}
@@ -929,7 +938,7 @@ function submitSaju(){
   // 지역을 고르지 않았으면 이야기에서 말하는 세 곳을 그대로 앞에 둔다. 골랐으면 그 지역 안의 곳만 앞으로.
   const hasNeed=scored.some(x=>x.p.el===need);
   const lead=eTop.map(id=>scored.find(t=>t.p.id===id)).filter(t=>t&&(!area||t.inArea)&&(t.p.el===need||!hasNeed)&&(!sfs.length||t.sr<2||!scored.some(x=>x.sr<2&&(x.p.el===need||!hasNeed))));
-  const ranked=[...lead,...scored.filter(t=>!lead.includes(t))];state.result={need,avoid,wishes,top:ranked.slice(0,3),ranked,saju,area};closeSaju();renderResult();showAll=false;renderFilters();renderMap();go('home');startRitual();document.getElementById('sajuBtn').textContent='내 사주 보기'}
+  const ranked=[...lead,...scored.filter(t=>!lead.includes(t))];state.result={need,avoid,wishes,top:ranked.slice(0,3),ranked,saju,area};window.ILJU&&ILJU.apply();closeSaju();renderResult();showAll=false;renderFilters();renderMap();go('home');startRitual();document.getElementById('sajuBtn').textContent='내 사주 보기'}
 function renderResult(){const r=state.result,[cn,cc]=COLOR[r.need];
   const S=r.saju,cols=[['hour','시'],['day','일'],['month','월'],['year','연']];
   document.getElementById('r-saju').innerHTML=`<div class="tiny" style="margin-bottom:8px">나의 사주 여덟 글자 · 오늘 일진 ${Manse.today().stem+Manse.today().branch}</div>
@@ -1085,7 +1094,7 @@ const HONG_FACE={놀람:'wow',울먹:'cry',웃음:'smile',윙크:'wink',뿌듯:'
 function hongFace(t,e){if(e&&HONG_FACE[e])return HONG_FACE[e];if(/잠깐|어\?|우와/.test(t))return 'wow';if(/…|구나~|겠다/.test(t))return 'cry';if(/출발|가자|알아!/.test(t))return 'excited';if(/좋다|~$|~!/.test(t))return 'smile';if(/\?\s*$/.test(t))return 'curious';return 'base'}
 function yunFace(t){if(/^…어\?|어\?$/.test(t))return 'wow';if(/비었|새고|모자라|없어|힘을 못/.test(t))return 'worry';if(/따라와|다 썼다|불이 붙었/.test(t))return 'smile';if(/안 돼|가야지|봐야|기억해/.test(t))return 'firm';if(/방법이야|뜻이야|라고 해|라고 불러|거야\.?$/.test(t))return 'think';return 'base'}
 function splitLong(t,max=58){t=String(t);if(t.replace(/<[^>]+>/g,'').length<=max)return [t];const out=[];t.split(/(?<=[.!?。…])\s+/).forEach(x=>{const L=out.length-1;if(L>=0&&(out[L]+' '+x).replace(/<[^>]+>/g,'').length<=max)out[L]+=' '+x;else out.push(x)});return out}
-function vnBeats(nar,talks){talks=talks.flatMap(([w,t,e])=>splitLong(t).map(x=>[w,x,e]));const port=(who,side,dim,t,e)=>`<div class="vn-p ${side} ${who==='윤'?'yun':'hong'} ${dim?'dim':''}"><img src="img/${who==='윤'?'yun_'+(dim?'base':yunFace(t)):'hong_'+(dim?'base':hongFace(t,e))}.webp" alt=""><i>${who}</i></div>`;
+function vnBeats(nar,talks){talks=talks.flatMap(([w,t,e])=>splitLong(window.VOICE?VOICE.say(w,t):t).map(x=>[w,x,e]));const port=(who,side,dim,t,e)=>`<div class="vn-p ${side} ${who==='윤'?'yun':'hong'} ${dim?'dim':''}"><img src="img/${who==='윤'?'yun_'+(dim?'base':yunFace(t)):'hong_'+(dim?'base':hongFace(t,e))}.webp" alt=""><i>${who}</i></div>`;
  return (nar?[].concat(nar).map(x=>`<div class="vnb narb"><div class="vn-bub"><span>${x}</span></div></div>`).join(''):'')+talks.map(([w,t,e])=>{const o=w==='윤'?'범이':'윤';return `<div class="vnb">${port(w,'L',false,t,e)}<div class="vn-bub"><span>${t}</span></div></div>`}).join('')}
 function vnShow(cap,idx){const B=[...cap.querySelectorAll('.vnb')];if(!B.length)return;if(idx<0)idx=B.length-1;B.forEach((b,k)=>b.classList.toggle('show',k===idx));cap.dataset.vi=idx;
  const du=document.querySelector('#prolog .duo');if(du&&cap.id==='cap')du.classList.toggle('in',sc===2&&idx>=2&&idx<=3);
@@ -1170,7 +1179,7 @@ function showGuide(){gTimers.forEach(clearTimeout);gTimers=[];
  vnShow(cap,0)}
 function guideNext(){vnAdvance(document.getElementById('gcap'))}
 </script>
-<div id="ritual" onclick="ritualNext()"><div class="rstage" id="rstage"></div><div class="cap" id="rcap"></div></div>
+<div id="ritual" onclick="ritualNext()"><button type="button" class="r-exit" onclick="event.stopPropagation();exitRitual()" aria-label="사주 이야기 그만 보고 나가기">나가기 ✕</button><div class="rstage" id="rstage"></div><div class="cap" id="rcap"></div></div>
 <script>
 const ELK={木:'나무',火:'불',土:'흙',金:'쇠',水:'물'};
 /* 오행 다섯 방향: 위(火)부터 시계방향으로 상생 순서 火→土→金→水→木, 72°씩 */
@@ -1208,6 +1217,8 @@ function buildSteps(lines){const out=[];let cur=null;const flush=()=>{if(cur&&(c
  return m}
 function playSteps(steps,onEnd){rSteps=steps;ri=0;rEnd=onEnd;document.getElementById('ritual').classList.add('on');showRitual()}
 function startRitual(){storyR=StoryEngine.analyze(storyInp());storyS=StoryEngine.script(storyInp(),storyR);const G=id=>storyS.find(s=>s.id===id);
+ // 생년월일을 넣자마자 범이가 일주 캐릭터를 알려 줌 (너는 푸른 소야!)
+ let I=[];try{const st=window.ILJU&&ILJU.introStep();if(st)I=[st]}catch(e){}
  // 짧은 버전: 여덟 글자 → 나는 어떤 사람 → 나침반 → 채울 기운, 화면 두 번만 넘기면 바로 추천 명당
  const one=(id,re)=>G(id).lines.find(l=>re.test(l[2]));
  const a=[one('sMs',/^\[화면: 한지/),one('sMs',/^다 썼다/),one('s6',/자연으로 치면/)],
@@ -1216,8 +1227,8 @@ function startRitual(){storyR=StoryEngine.analyze(storyInp());storyS=StoryEngine
  if([...a,...b,...c].every(Boolean)){
   // ① 여덟 글자·나는 어떤 사람 ② 한지를 나침반에 올림(바늘 돎) ③ 바늘이 멈춘 뒤: 어? → 비었네 → 채울 기운
   const C=buildSteps(c).map(x=>({...x,keep:true}));
-  playSteps([...buildSteps(a),...buildSteps(b),...C],()=>startGuide());return}
- playSteps(buildSteps([...G('sMs').lines,...G('s6').lines,...G('s7').lines]),()=>startGuide())}
+  playSteps([...I,...buildSteps(a),...buildSteps(b),...C],()=>startGuide());return}
+ playSteps([...I,...buildSteps([...G('sMs').lines,...G('s6').lines,...G('s7').lines])],()=>startGuide())}
 function sajuStory(){closeGuide();const G=id=>storyS.find(s=>s.id===id);playSteps(buildSteps([...G('s6b').lines,...G('s7b').lines]).concat([moreMenu()]),null)}
 // 내 사주 보기: 언제든 사주 이야기 만화를 다시 틀고, 끝에 골라 듣기 메뉴
 function mySaju(){rememberView();try{closeSheet()}catch(e){}try{closeToon()}catch(e){}if(!storyS){sajuBack=null;try{startRitual()}catch(e){go('result')}return}sajuStory()}
@@ -1264,6 +1275,9 @@ function fitStage(){const R=document.getElementById('ritual'),s=document.getElem
  s.style.transformOrigin='50% 0';s.style.transform=k<1?`scale(${k.toFixed(3)})`:''}
 if(window.ResizeObserver){const ro=new ResizeObserver(()=>fitStage());addEventListener('load',()=>{['rstage','rcap'].forEach(id=>{const el=document.getElementById(id);el&&ro.observe(el)})})}
 addEventListener('resize',fitStage);
+/* 사주 이야기 도중 지루하면 바로 나가기: 처음 보는 중이면 추천 결과로, 다시 보는 중이면 그냥 닫기 */
+function exitRitual(){rT.forEach(clearTimeout);rT=[];document.getElementById('ritual').classList.remove('on');const first=!!rEnd;rEnd=null;if(first&&state.result)go('result')}
+addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('ritual').classList.contains('on'))exitRitual()});
 function endRitual(){rT.forEach(clearTimeout);document.getElementById('ritual').classList.remove('on');const f=rEnd;rEnd=null;f&&f()}
 </script>
 <button class="navback" id="navback" onmousedown="event.preventDefault()" onclick="event.stopPropagation();navPrev();this.blur()">‹ 이전</button>
@@ -1307,6 +1321,17 @@ addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const t=
 <script src="js/사주_배경.js"></script>
 <script src="js/소리.js"></script>
 <script src="js/범이_문자.js"></script>
+<script src="js/대전_관광쇼핑.js"></script>
+<script src="js/대전의_맛_책.js"></script>
+<script src="js/명당_동네카페.js"></script>
+<script src="js/충남_큐레이션.js"></script>
+<script src="js/일주_캐릭터.js"></script>
+<script src="js/코스지도.js"></script>
+<script src="js/공식_근처.js"></script>
+<script src="js/기운_코스.js"></script>
+<script>
+
+</script>
 <script src="js/돌아보기.js"></script>
 </body>
 </html>
