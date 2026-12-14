@@ -474,7 +474,7 @@ window.toonPalm=function(){const pl=document.getElementById('toon-palm');if(!pl|
   setTimeout(()=>{if(GAME_MAP[p.id]&&GAME_URL)goGame(p,GAME_MAP[p.id]);else if(GAME_MAP[p.id])toonModal(`${p.name.replace(/ \(.*\)/,'')} 맵은 아직 공개 전이에요.`,'곧 이곳에서 캐릭터로 들어가 볼 수 있어요.');else toonModal('아직 맵이 생성되지 않았습니다.',`지금은 ${gameNames()} 들어가 볼 수 있어요.`)},1600)};
 /* 캐릭터로 들어가 보는 게임 맵이 있는 곳 (지금은 면천 은행나무 하나). 로컬 미리보기는 게임이 다른 포트(8765)에서 돎 */
 /* 게임 맵이 있는 장소: 장소 id → 게임 주소의 ?map= 이름 (게임_데모/index.html 의 MAPS) */
-const GAME_MAP={25:'ginkgo',0:'bomunsan'};
+const GAME_MAP={25:'ginkgo',0:'bomunsan',1:'sikjangsan'};
 const gameNames=()=>Object.keys(GAME_MAP).map(id=>P[id]&&P[id].name.replace(/ \(.*\)/,'')).filter(Boolean).join('·')+'만';  // 열 때 계산(P는 index.html에서 만듦)
 /* 게임은 아직 공개된 곳이 없어서 로컬 미리보기에서만 엶. 공개되면 여기에 주소를 넣기 */
 const GAME_URL=location.hostname==='localhost'&&location.port==='8766'?'http://localhost:8765/':null;
