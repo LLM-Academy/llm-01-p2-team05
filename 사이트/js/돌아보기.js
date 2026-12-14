@@ -1,12 +1,12 @@
 /* 한 달 뒤 돌아보기 — 다시 온 사람에게 범이가 먼저 안부 편지를 보내요.
    - 명당을 추천받으면 사람(이름)마다 따로 고민·채울 기운·1순위 명당·날짜를 이 기기(localStorage)에만 메모해 둬요.
-   - 7일 넘게 지나 다시 오면 앱을 열자마자 표지 자리에 편지(돌아보기.html)가 떠요. 하루 한 번만.
+   - 한 달(30일) 넘게 지나 다시 오면 앱을 열자마자 표지 자리에 편지(돌아보기.html)가 떠요. 하루 한 번만.
    - 닫아도 헤더 편지함(빨간 점)에 남아서 언제든 다시 열 수 있어요. 답장하면 빨간 점이 사라져요.
    - '새로 하기'를 누르면 지난 고민과 편지를 끝내고 새로 시작해요.
    - 한 컴퓨터를 여럿이 쓰면 편지의 'OO이 아니에요?'로 다른 사람 편지로 바꾸거나, '나는 처음이에요'로 새로 시작해요.
    - 확인용: 주소 끝에 ?letter=1 을 붙이면 메모가 없어도 예시 편지가 떠요. */
 (function(){
-  const KEY = 'sowon_month_memo', ALL = 'sowon_month_memos', SEEN = 'sowon_letter_seen', LASTWHO = 'sowon_letter_who', DAYS = 7;
+  const KEY = 'sowon_month_memo', ALL = 'sowon_month_memos', SEEN = 'sowon_letter_seen', LASTWHO = 'sowon_letter_who', DAYS = 30;   // 한 달 뒤 돌아보기
   const FORCE = /[?&]letter=1\b/.test(location.search);
   const ls = { get(k){ try { return localStorage.getItem(k); } catch (e) { return null; } },
                set(k, v){ try { localStorage.setItem(k, v); } catch (e) {} },
@@ -39,12 +39,12 @@
     };
   }
 
-  // ── 편지를 보여 줄지: 7일 넘게 지난 메모가 한 사람이라도 있을 때 (확인용 ?letter=1 은 항상) ──
+  // ── 편지를 보여 줄지: 한 달 넘게 지난 메모가 한 사람이라도 있을 때 (확인용 ?letter=1 은 항상) ──
   const due = Object.keys(memos).filter(n => memos[n] && memos[n].wish && memos[n].date && ageOf(memos[n]) >= DAYS)
     .sort((a, b) => new Date(memos[b].date) - new Date(memos[a].date));
   saveMemos();
   if (!FORCE && !due.length) return;
-  // 누구 편지부터: 지난번에 보던 사람(아직 7일 넘었으면) → 아니면 가장 최근
+  // 누구 편지부터: 지난번에 보던 사람(아직 한 달 넘었으면) → 아니면 가장 최근
   let who = due.includes(ls.get(LASTWHO)) ? ls.get(LASTWHO) : (due[0] !== undefined ? due[0] : null);
 
   // ── 모양 ──
