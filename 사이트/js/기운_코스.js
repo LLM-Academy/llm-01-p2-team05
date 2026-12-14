@@ -846,7 +846,14 @@ function context(){const {id,steps,prefs}=S;const p=P[id];const ar=AR(id);const 
     근처식당:(ar.eats||[]).map(e=>({name:e.n,menu:e.m,기운:ELNAME[e.el]||e.el,영업:e.o||'',휴무:e.c||'',카페:CAFE_RE.test(e.m)})),
     근처볼거리:ar.spots||[],근처번화가:ar.shop||'',교통안내:moveTip(id,prefs).t,
     근처명당:nearby(id,35).slice(0,5).map(x=>({pid:x.q.id,name:x.q.name,기운:ELNAME[x.q.el],거리km:+x.d.toFixed(1)})),
+    공식정보:(window.OFFICIAL_MATCH||{})[id]||null,
+    공식관광지:((window.OFFICIAL_NEAR||{})[id]||{}).s?.map(x=>({name:x[0],분류:x[1],거리km:x[2],운영:x[3],요금:x[4],소개:x[7]}))||[],
+    공식음식점:((window.OFFICIAL_NEAR||{})[id]||{}).f?.map(x=>({name:x[0],분류:x[1],거리km:x[2],영업:x[3],대표메뉴:x[4]}))||[],
+    공식축제:((window.OFFICIAL_NEAR||{})[id]||{}).v?.map(x=>({name:x[0],거리km:x[1],안내:x[4]}))||[],
     지금코스:steps.map(s=>({type:s.type,title:s.h,desc:s.t}))}}
+/* 공식 관광 데이터에서 이름으로 찾기 (좌표가 있어 지도에 바로 찍힘) */
+function offFind(id,name){const o=(window.OFFICIAL_NEAR||{})[id];if(!o||!name)return null;const n=String(name).replace(/\s|\(.*?\)/g,'');
+  for(const x of [...(o.s||[]),...(o.f||[])]){const m=x[0].replace(/\s|\(.*?\)/g,'');if(m&&(m===n||m.includes(n)||n.includes(m)))return x}return null}
 function parse(text){const lines=[];let choices=[];
   text.split('\n').map(x=>x.trim()).filter(Boolean).forEach(l=>{const c=l.match(/^선택\s*[:：]\s*(.+)$/);if(c){choices=c[1].split('|').map(x=>x.trim()).filter(Boolean).slice(0,3);return}
     const m=l.match(/^(윤|윤 도령|범이)\s*(?:\(([a-z]+)\))?\s*[:：]\s*(.+)$/);
@@ -872,19 +879,24 @@ async function aiSend(preset){const inp=$('vn2-input');const text=(preset||inp.v
 선택: 보기1 | 보기2 | 보기3
 - 대사 2~4줄, 한 줄 60자 이내. 마지막 줄에 짧은 선택지 2~3개.
 - 코스를 바꿀 땐 먼저 set_course 도구를 불러. 2~5곳, 보통 첫 곳은 이 명당(type:place, pid:${S.id}).
-- 장소 이름은 데이터(근처식당·근처볼거리·근처명당·명당)에 있는 것만. 없는 가게·영업시간을 지어내지 마. 데이터에 없으면 '근처 번화가에서 찾아보기'처럼 일반적으로.
+- 장소는 먼저 데이터(근처식당·근처볼거리·근처명당·공식관광지·공식음식점·공식축제)에서 골라. 공식* 은 지역 공식 관광 사이트 자료라 운영시간·요금·대표메뉴를 그대로 알려 줘도 돼.
+- 데이터에 없어도 네가 확실히 아는 실제 장소·그 지역 이야기·제철 먹거리·계절 풍경·준비물·사진 명소 같은 정보는 자유롭게 알려 줘. 그런 장소를 코스에 넣을 땐 set_course 정거장에 src:"ai"를 붙여. 확실하지 않은 가게는 넣지 마.
+- 데이터에 없는 곳의 영업시간·가격·전화번호·휴무는 지어내지 말고 '카카오맵에서 확인해 보게'라고 해.
 - 교통은 데이터의 교통안내와 거리km만 써. 버스 번호·노선·소요시간은 지어내지 말고 '카카오맵 길찾기 버튼으로 확인'하라고 해.
 - 다른 명당을 넣으면 type:place와 그 pid. 사주 이야기는 재미와 참고용 톤.
 데이터(JSON): ${JSON.stringify(context())}`;
   const tools=[{name:'set_course',description:'화면의 코스를 새로 그린다. 순서대로 2~5개 정거장.',
     inputSchema:{type:'object',properties:{stops:{type:'array',minItems:2,maxItems:5,items:{type:'object',properties:{
       type:{type:'string',enum:['place','walk','spot','eat','cafe']},pid:{type:'integer',description:'type이 place일 때 명당 id'},
-      label:{type:'string',description:'짧은 단계 이름 예: 기운 받기, 굳히기, 채우기, 쉬어 가기'},title:{type:'string'},desc:{type:'string',description:'한두 문장, 반말'}},required:['type','title','desc']}}},required:['stops']},
+      label:{type:'string',description:'짧은 단계 이름 예: 기운 받기, 굳히기, 채우기, 쉬어 가기'},title:{type:'string'},desc:{type:'string',description:'한두 문장, 반말'},src:{type:'string',enum:['data','ai'],description:'데이터에 없는, 네가 알고 있는 곳이면 ai'}},required:['type','title','desc']}}},required:['stops']},
     execute:inp=>{const st=(inp&&inp.stops)||[];if(st.length<2)throw new Error('정거장은 2곳 이상');const ar=AR(S.id);
       const steps=st.slice(0,5).map(s=>{const t=['place','walk','spot','eat','cafe'].includes(s.type)?s.type:'spot';
         if(t==='place'){const pid=Number.isInteger(s.pid)&&P[s.pid]?s.pid:S.id;return {type:'place',pid,k:String(s.label||'기운 받기').slice(0,12),h:P[pid].name,t:String(s.desc||'').slice(0,160)}}
         const e=(ar.eats||[]).find(x=>x.n===s.title||x.n.startsWith(String(s.title).split(' (')[0]));
         if(e){const o=eatStop(S.id,e,String(s.label||'').slice(0,12)||undefined);o.t=String(s.desc||o.t).slice(0,160);return o}
+        const of=offFind(S.id,s.title);
+        if(of)return {type:t,k:String(s.label||TYPE_K[t]).slice(0,12),h:of[0],t:String(s.desc||'').slice(0,160)+(of[3]?` (운영 ${of[3]})`:''),lat:of[5],lon:of[6],link:kakaoSearch(of[0],P[S.id].region)};
+        if(s.src==='ai')return {type:t,k:String(s.label||TYPE_K[t]).slice(0,8)+' · AI 추천',h:String(s.title||'').slice(0,40),t:String(s.desc||'').slice(0,150)+' (윤 도령이 알려 준 곳이라 운영 여부는 카카오맵에서 확인해 줘)',link:kakaoSearch(s.title||'',P[S.id].region)};
         return {type:t,k:String(s.label||TYPE_K[t]).slice(0,12),h:String(s.title||'').slice(0,40),t:String(s.desc||'').slice(0,160),link:kakaoSearch(s.title||'',P[S.id].region)}});
       redraw(steps);changed=true;return 'ok: 코스 반영됨'}}];
   try{
