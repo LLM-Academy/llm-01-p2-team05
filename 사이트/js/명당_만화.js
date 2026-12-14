@@ -122,6 +122,19 @@ const css=`
 .orbs i{position:absolute;width:10px;height:10px;border-radius:50%;background:var(--elc);box-shadow:0 0 12px var(--elc);opacity:0}
 .palm.done .orbs i{animation:t_rise 1.6s ease-out forwards}
 @keyframes t_rise{0%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(var(--dx),-140px)}}
+.shara{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none;z-index:5}
+.shara b{position:absolute;left:0;top:0;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:2px solid #fff3cf;box-shadow:0 0 18px var(--elc),inset 0 0 14px var(--elc);opacity:0;animation:t_ring 1.3s ease-out forwards}
+.shara b:nth-child(2){animation-delay:.25s}.shara b:nth-child(3){animation-delay:.5s}
+@keyframes t_ring{0%{opacity:.95;transform:scale(.6)}100%{opacity:0;transform:scale(2.1)}}
+.shara i{position:absolute;left:0;top:0;width:var(--s);height:var(--s);margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);background:#fffbe8;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);filter:drop-shadow(0 0 6px var(--elc)) drop-shadow(0 0 3px #fff);opacity:0;animation:t_star 1.5s cubic-bezier(.2,.7,.3,1) var(--d) forwards}
+@keyframes t_star{0%{opacity:0;transform:rotate(var(--a)) translateX(30px) rotate(0) scale(.3)}25%{opacity:1}70%{opacity:1}100%{opacity:0;transform:rotate(calc(var(--a) + 70deg)) translateX(var(--r)) rotate(180deg) scale(1)}}
+.tmodal{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(8,10,20,.6);opacity:0;transition:opacity .3s}
+.tmodal.on{opacity:1}
+.tmodal .box{min-width:260px;max-width:86vw;padding:26px 26px 20px;border-radius:16px;background:#151a2c;border:1px solid #c9a35c;box-shadow:0 0 40px rgba(242,201,138,.18);text-align:center;color:#f3e7cc;font-size:16px;line-height:1.6;transform:translateY(8px);transition:transform .3s}
+.tmodal.on .box{transform:none}
+.tmodal .box small{display:block;margin-top:6px;font-size:13px;color:#a99f88}
+.tmodal button{margin-top:18px;padding:8px 26px;border-radius:999px;border:1px solid #c9a35c;background:#c9a35c;color:#1b1408;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.shara b,.shara i{animation-duration:.01s!important}}
 .trx{padding:8px 26px 10px;font-family:"Gowun Batang",serif;color:#e9dfc8}
 .trx .row2{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid rgba(224,178,114,.2);font-size:14.5px;line-height:1.6}
 .trx .row2 b{flex:none;width:74px;color:#e0b272;font-size:12.5px;font-weight:400;padding-top:2px}
@@ -420,7 +433,6 @@ window.openToon=function(id,wo){after.hidden=true;
   /* 6. 기운 받기 */
   H.push(ln(`<div class="nr">${fills?`땅에 손바닥을 대 봐.<br>${ELNAME[el]} 기운이 올라올 거야.`:'땅에 손바닥을 대고<br>숨을 천천히 골라 보자.'}</div>`));
   H.push(sc(`${photo('pray')}${bb('나','부디 이번엔…','right:6%;top:10%;--w:120px')}<div class="palm" id="toon-palm" onclick="toonPalm()"><svg viewBox="0 0 64 64" fill="none" stroke="#f2c98a" stroke-width="2.5" stroke-linecap="round"><path d="M20 36V16a3 3 0 0 1 6 0v14M26 14V10a3 3 0 0 1 6 0v18M32 12a3 3 0 0 1 6 0v18M38 16a3 3 0 0 1 6 0v22c0 10-6 18-15 18s-14-6-17-12l-4-8a3 3 0 0 1 5-3l5 7"/></svg><div class="orbs">${Array.from({length:10},(_,i)=>`<i style="left:${30+i*7}%;top:60%;--dx:${(i-5)*9}px;animation-delay:${i*.08}s"></i>`).join('')}</div></div>`,'--gx:40%;--gy:70%'));
-  H.push(ln(`<div class="bars5" id="toon-bars" style="margin-top:6px">${bars}</div>`));
   H.push(ln(`<div class="nr" id="toon-palm-msg" style="font-size:14px;color:#c9bfa6">손바닥을 누르면 기운을 받아요</div>`));
   /* 6-1. 기운 부스터 밥상: 빈 기운에 맞는 음식 + 이 명당 근처 가게 (명당_주변.js) */
   const OF=(window.OH_FOOD||{})[need],AR=(window.AROUND||{})[p.id]||{},BE=window.boostEat?window.boostEat(p,need):null;
@@ -446,7 +458,7 @@ window.openToon=function(id,wo){after.hidden=true;
   H.push(`<div class="tend"><button class="go" onclick="toonNext()">다음 추천 장소 볼래</button><button onclick="toonInfo()">장소 정보 자세히 보기</button><button class="course-cta" onclick="closeToon();openCourse(${p.id})">🖌️ 이 근처 기운 코스 보기</button></div><p class="tnote">전해지는 이야기와 사주 풀이는 재미와 참고를 위한 거예요.</p>`);
   if(!document.getElementById('boost-css')){const st=document.createElement('style');st.id='boost-css';st.textContent='#toon .boost{margin:0 auto;max-width:440px;padding:18px 20px;border-radius:14px;background:#1f1a14;border:1px solid #6b5636;color:#eadfc8;font-size:15px;line-height:1.7;text-align:left}#toon .boost .bt{font-weight:700;color:#f2c98a;margin-bottom:6px;font-size:16px}#toon .boost p{margin:6px 0}#toon .boost b{color:#f6dcae}#toon .boost .bo{color:#b9ad95;font-size:13px}';document.head.appendChild(st)}
   const strip=document.getElementById('toon-strip');strip.innerHTML=H.join('');
-  root.classList.add('on');root.scrollTop=0;document.body.style.overflow='hidden';try{fitBubbles(root)}catch(e){}
+  root.classList.add('on');root.scrollTop=0;document.body.style.overflow='hidden';/* 만화를 연 버튼에 포커스가 남으면 스페이스바가 안 먹어서, 만화 자체로 포커스 옮김 */root.tabIndex=-1;try{root.focus({preventScroll:true})}catch(e){};try{fitBubbles(root)}catch(e){}
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{root,threshold:.3});
   strip.querySelectorAll('.sc,.ln:not(.ov)').forEach(c=>io.observe(c));
 };
@@ -455,7 +467,59 @@ window.toonPalm=function(){const pl=document.getElementById('toon-palm');if(!pl|
   const p=curP,need=state.result.need;try{logVisit(p)}catch(e){}
   const b=document.querySelector(`#toon-bars [data-e="${p.el}"]`);if(b){const n=+b.dataset.n+1,mx=Math.max(+b.dataset.mx,n);b.dataset.n=n;b.classList.add('filled');b.querySelector('.ill').style.setProperty('--k',(n/mx).toFixed(2));b.querySelector('small').textContent=n}
   document.getElementById('toon-palm-msg').innerHTML=p.el===need?`<b style="color:#f2c98a">${ELNAME[p.el]} 기운 +1</b> · 비어 있던 칸이 채워졌어요`:`<b style="color:#f2c98a">${ELNAME[p.el]} 기운 +1</b> · 오늘 기운을 받았어요`;
-  if(navigator.vibrate)try{navigator.vibrate(30)}catch(e){}};
+  if(navigator.vibrate)try{navigator.vibrate(30)}catch(e){}
+  /* 샤라라: 버튼 둘레로 빛 고리 3겹 + 별빛이 돌며 퍼짐 → 끝나면 게임(면천 은행나무만) 또는 안내 팝업 */
+  const sh=document.createElement('div');sh.className='shara';
+  sh.innerHTML='<b></b><b></b><b></b>'+Array.from({length:18},(_,i)=>`<i style="--a:${i*20}deg;--r:${80+(i%3)*22}px;--s:${10+(i%4)*4}px;--d:${(i%6)*.07}s"></i>`).join('');
+  pl.appendChild(sh);
+  setTimeout(()=>{if(GAME_MAP[p.id]&&GAME_URL)goGame(p,GAME_MAP[p.id]);else if(GAME_MAP[p.id])toonModal(`${p.name.replace(/ \(.*\)/,'')} 맵은 아직 공개 전이에요.`,'곧 이곳에서 캐릭터로 들어가 볼 수 있어요.');else toonModal('아직 맵이 생성되지 않았습니다.',`지금은 ${gameNames()} 들어가 볼 수 있어요.`)},1600)};
+/* 캐릭터로 들어가 보는 게임 맵이 있는 곳 (지금은 면천 은행나무 하나). 로컬 미리보기는 게임이 다른 포트(8765)에서 돎 */
+/* 게임 맵이 있는 장소: 장소 id → 게임 주소의 ?map= 이름 (게임_데모/index.html 의 MAPS) */
+const GAME_MAP={25:'ginkgo',0:'bomunsan',1:'sikjangsan'};
+const gameNames=()=>Object.keys(GAME_MAP).map(id=>P[id]&&P[id].name.replace(/ \(.*\)/,'')).filter(Boolean).join('·')+'만';  // 열 때 계산(P는 index.html에서 만듦)
+/* 게임은 아직 공개된 곳이 없어서 로컬 미리보기에서만 엶. 공개되면 여기에 주소를 넣기 */
+const GAME_URL=location.hostname==='localhost'&&location.port==='8766'?'http://localhost:8765/':null;
+function goGame(p,map){saveForGame(p);const q=new URLSearchParams({map:map||'ginkgo', name:nm()||'', who:state.gender==='남'?'m':'f', el:p.el||''});
+  document.body.style.transition='opacity .5s';document.body.style.opacity='0';
+  setTimeout(()=>{location.href=GAME_URL+'?'+q.toString()},450)}
+/* 게임에서 Backspace(뒤로)로 돌아오면 어둡게 한 화면을 다시 밝힘.
+   브라우저가 페이지를 그대로 기억해 뒀으면(bfcache) 그대로 이어지고, 새로 불러왔으면 아래 restoreFromGame이 만화를 다시 엶 */
+addEventListener('pageshow',e=>{document.body.style.opacity='';if(e.persisted)try{sessionStorage.removeItem(GAME_KEY)}catch(_){}});
+/* 게임 가기 전: 보던 만화(장소·고민·사주 입력·결과)를 이 탭에만 잠깐 저장 */
+const GAME_KEY='soweongil_back_from_game';
+function saveForGame(p){try{
+  const r=state.result,ids=a=>(a||[]).map(t=>({...t,p:t.p.id}));
+  const hu=document.getElementById('hourUnknown'),ar=document.getElementById('area');
+  sessionStorage.setItem(GAME_KEY,JSON.stringify({t:Date.now(),id:p.id,w:curW||null,gi:typeof gi!=='undefined'?gi:0,
+    name:state.name||'',gender:state.gender||'',wishes:[...(state.wishes||[])],subs:state.subs||{},
+    birth:birth.value,hour:hour.selectedIndex,hu:!!(hu&&hu.checked),area:ar?ar.value:'',
+    result:{...r,top:ids(r.top),ranked:ids(r.ranked)}}))}catch(e){}}
+/* 게임에서 뒤로 와서 페이지가 새로 열렸으면: 저장해 둔 걸 되살려 같은 만화의 손바닥 장면으로 */
+function restoreFromGame(){let d;try{d=JSON.parse(sessionStorage.getItem(GAME_KEY)||'null');sessionStorage.removeItem(GAME_KEY)}catch(e){return}
+  if(!d||Date.now()-d.t>6*3600e3)return;
+  const nav=(performance.getEntriesByType&&performance.getEntriesByType('navigation')[0])||{};
+  if(nav.type&&nav.type!=='back_forward')return;            // 뒤로 가기로 온 게 아니면(새로 열기·새로고침) 그대로 처음 화면
+  try{
+    state.name=d.name;state.gender=d.gender;state.wishes=new Set(d.wishes);state.subs=d.subs;
+    if(d.birth)birth.value=d.birth;if(d.hour>=0)hour.selectedIndex=d.hour;
+    const hu=document.getElementById('hourUnknown');if(hu)hu.checked=d.hu;const ar=document.getElementById('area');if(ar)ar.value=d.area||'';
+    const back=a=>(a||[]).map(t=>({...t,p:P[t.p]})).filter(t=>t.p);
+    state.result={...d.result,top:back(d.result.top),ranked:back(d.result.ranked)};
+    try{storyR=StoryEngine.analyze(storyInp());storyS=StoryEngine.script(storyInp(),storyR)}catch(e){}
+    try{gi=d.gi}catch(e){}
+    try{renderResult();renderFilters();renderMap()}catch(e){}
+    openToon(d.id,d.w);
+    const pl=document.getElementById('toon-palm');
+    if(pl){pl.classList.add('done');const msg=document.getElementById('toon-palm-msg');
+      if(msg)msg.innerHTML=`<b style="color:#f2c98a">${ELNAME[P[d.id].el]} 기운</b>을 받고 돌아왔어요`;
+      setTimeout(()=>pl.scrollIntoView({block:'center'}),350)}
+  }catch(e){console.warn('게임에서 돌아온 화면을 되살리지 못했어요',e)}}
+if(document.readyState==='complete')setTimeout(restoreFromGame,0);else addEventListener('load',()=>setTimeout(restoreFromGame,0));
+function toonModal(msg,sub){const m=document.createElement('div');m.className='tmodal';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');
+  m.innerHTML=`<div class="box">${msg}${sub?`<small>${sub}</small>`:''}<br><button type="button">확인</button></div>`;
+  const close=()=>{m.classList.remove('on');setTimeout(()=>m.remove(),300)};
+  m.addEventListener('click',e=>{if(e.target===m||e.target.tagName==='BUTTON')close()});
+  document.body.appendChild(m);requestAnimationFrame(()=>m.classList.add('on'));setTimeout(()=>m.querySelector('button').focus(),50)}
 window.closeToon=function(back){root.classList.remove('on');showAfter();document.body.style.overflow='';if(back)try{document.getElementById('map').scrollIntoView({block:'start'})}catch(e){}};
 window.skipToon=function(){const p=curP;closeToon();fromGuide=true;openPlace(p.id)};
 window.toonInfo=window.skipToon;
@@ -464,7 +528,7 @@ window.toonNext=function(){closeToon();gi++;startGuideAt()};
 addEventListener('keydown',e=>{if(!root.classList.contains('on')||e.metaKey||e.ctrlKey||e.altKey)return;
  const t=e.target||{},tag=t.tagName||'';if(/INPUT|SELECT|TEXTAREA/.test(tag)||t.isContentEditable)return;
  const d={ArrowDown:1,PageDown:1,' ':1,ArrowUp:-1,PageUp:-1}[e.key];if(!d)return;
- if(e.key===' '&&/BUTTON|A/.test(tag))return;
+ /* 스페이스: 만화 안에서 보이는 버튼에 포커스가 있을 때만 버튼 누르기로 두고, 그 밖(만화를 연 버튼 등)은 스크롤 */if(e.key===' '&&/BUTTON|A/.test(tag)&&root.contains(t)&&t.offsetParent)return;
  e.preventDefault();e.stopImmediatePropagation();
  root.scrollBy({top:d*Math.round(root.clientHeight*.7),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})},true);
 })();
