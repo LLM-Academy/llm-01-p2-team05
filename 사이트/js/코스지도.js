@@ -89,7 +89,7 @@ window.CourseMap={
  async draw(key,id,pts,p){const el=document.getElementById(key);if(!el)return;
   try{await loadLeaflet()}catch(e){const w=el.closest('.cm-wrap');if(w&&window.CourseMap.fallback){w.outerHTML=window.CourseMap.fallback();return}el.innerHTML='<div class="cm-note" style="padding:20px">지도를 불러오지 못했어. 인터넷 연결을 확인해 줘.</div>';return}
   const mb=MB[id];const bounds=L.latLngBounds(mb.b);
-  const map=L.map(el,{zoomSnap:.25,zoomControl:true,attributionControl:true,maxBounds:bounds,maxBoundsViscosity:1,scrollWheelZoom:false,tap:true});
+  const map=L.map(el,{zoomSnap:.25,zoomControl:true,attributionControl:true,maxBounds:bounds,maxBoundsViscosity:1,scrollWheelZoom:true,wheelPxPerZoomLevel:90,tap:true});
   L.imageOverlay((window.CM_IMG&&CM_IMG[id])||'img/coursemap/'+id+'.jpg',bounds).addTo(map);
   map.attributionControl.setPrefix(false);map.attributionControl.addAttribution('© OpenStreetMap · OpenFreeMap');
   const ok=pts.filter(s=>s.c);const ll=ok.map(s=>[s.c[0],s.c[1]]);
