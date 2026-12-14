@@ -131,6 +131,7 @@ const css = `
 .cs-picks>b{display:block;font-family:'Gowun Batang',serif;font-size:16px;color:#2a1d10;margin-bottom:8px}
 .cs-picks>div{display:flex;flex-wrap:wrap;gap:6px}
 .cs-picks span{padding:4px 11px;border-radius:999px;background:#fbe7c0;color:#5a3e1e;font-size:13.5px;font-weight:700}
+.cs-picks .pk-note{display:block;margin-top:8px;font-size:12px;color:#8a6a44;line-height:1.5}
 .cs-picks button{margin-top:10px;border:0;border-radius:999px;padding:7px 14px;background:#5a3e1e;color:#fff8e8;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
 .cs-card .cs-ph{display:block;width:78%;margin:10px 0 2px 8px;transform:rotate(-2deg);filter:drop-shadow(0 5px 8px rgba(40,25,10,.22))}
 .cs-meta{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0 8px}
@@ -157,6 +158,7 @@ const css = `
 .cs-conn.in img{clip-path:inset(0 0 0 0)}
 .cs-leg{position:absolute;left:50%;top:50%;z-index:2;transform:translate(-50%,-50%);pointer-events:auto;font-size:13px;font-weight:700;white-space:nowrap;padding:5px 12px;border-radius:99px;background:#fffaf0;border:1.5px solid #5a3e1e;color:#3a2a18;box-shadow:0 3px 8px rgba(0,0,0,.15);opacity:0;transition:opacity .4s ease .8s}
 .cs-conn.in .cs-leg{opacity:1}
+a.cs-leg{color:inherit;text-decoration:none}a.cs-leg:hover{text-decoration:underline}
 
 /* 숙제 */
 .cs-hw{position:relative;z-index:1;background:#f8f1e0;border:1px solid rgba(90,62,30,.22);border-radius:24px;padding:22px 20px;text-align:center;margin-top:6px}
@@ -418,7 +420,7 @@ function buildCourse(id,pr){pr=pr||{};const p=P[id];const ar=AR(id);const r=stat
   const nbs=nearby(id,lim).filter(x=>!spots.includes(x.q.name));const why=pr.why&&pr.why!=='그냥 기분 전환'?pr.why:'';
   const nbSorted=nbs.slice().sort((a,b)=>((why&&b.q.wish.includes(why))-(why&&a.q.wish.includes(why)))||((need&&b.q.el===need)-(need&&a.q.el===need))||(a.d-b.d));
   const moreStop=x=>x?{type:'place',pid:x.q.id,k:'명당 하나 더',h:x.q.name,t:`${ELNAME[x.q.el]} 기운이 모인 곳이야. ${x.q.title||''}`.trim(),
-    why:why&&x.q.wish.includes(why)?`🙏 ${why} → 같은 소원 들어주는 명당`:need&&x.q.el===need?`🔥 부족한 ${ELNAME[need]} 기운 명당`:move?`${move==='걸어서'?'🚶 걸어서':move==='차'?'🚗 차로':'🚌 대중교통'} → ${x.d.toFixed(1)}km 안쪽`:''}:null;
+    why:why&&x.q.wish.includes(why)?`🙏 ${why} → 같은 소원 들어주는 명당`:need&&x.q.el===need?`🔥 부족한 ${ELNAME[need]} 기운 명당`:move?`${move==='걸어서'?'🚶 걸어서':move==='차'?'🚗 차로':'🚌 대중교통'} → 직선 ${x.d.toFixed(1)}km`:''}:null;
   /* 대전의 맛 책 — 같은 구의 시민 추천 빵집·맛집 */
   const GU={0:'중구',1:'동구',2:'대덕구',3:'유성구',4:'서구',5:'동구',6:'동구',7:'대덕구',8:'서구',9:'유성구',10:'서구',11:'중구',60:'동구'};
   const bookOf=bread=>DJ&&window.DJ_BOOK?window.DJ_BOOK.filter(b=>b[2]===GU[id]&&(bread?b[0]==='빵':b[0]!=='빵')).map(b=>({n:b[1],m:b[0]+' · '+b[5].split(',')[0],el:'',book:b})):[];
@@ -471,18 +473,18 @@ function buildCourse(id,pr){pr=pr||{};const p=P[id];const ar=AR(id);const r=stat
 const STAY={place:60,walk:50,spot:50,eat:60,cafe:40};
 function courseTimes(steps,pr){if(!pr||!pr.when&&!pr.len)return null;
   const legs=steps.map((s,i)=>i?legMin(steps[i-1],s).m:0);
-  const total=steps.slice(0,-1).reduce((a,s,i)=>a+(STAY[s.type]||50)+legs[i+1],0);
+  const total=steps.slice(0,-1).reduce((a,s,i)=>a+(STAY[s.type]||50)+(legs[i+1]||0),0);
   let t=pr.when==='해 질 녘'?17*60-total:pr.len==='반나절'?13*60:10*60;
   if(pr.where==='기차역·터미널에서'&&pr.when!=='해 질 녘')t+=30;
   t=Math.round(t/10)*10;const f=m=>`${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`;
-  return steps.map((s,i)=>{if(i)t+=(STAY[steps[i-1].type]||50)+legs[i];t=Math.round(t/5)*5;return f(t)})}
+  let lost=false;return steps.map((s,i)=>{if(i){if(legs[i]==null)lost=true;else t+=(STAY[steps[i-1].type]||50)+legs[i]}t=Math.round(t/5)*5;return lost?null:f(t)})}
 function picksHTML(pr){if(!pr||!Object.keys(pr).length)return '';
   const W={'혼자 조용히':'🧘 혼자','친구랑':'🙌 친구랑','연인이랑':'💕 연인이랑','가족이랑':'👨‍👩‍👧 가족이랑'};
   const c=[pr.who&&W[pr.who],pr.when==='해 질 녘'?'🌇 해 질 녘':pr.len==='반나절'?'☀️ 오후 반나절':pr.len?'🌅 하루 종일':'',
     pr.where&&({'기차역·터미널에서':'🚉 역·터미널 출발','집에서':'🏠 집에서 출발','이미 근처야':'📍 이미 근처'}[pr.where]),
     pr.move&&({'대중교통':'🚌 대중교통','차':'🚗 차','걸어서':'🚶 걸어서'}[pr.move]),
     pr.what&&({'맛집':'🍽️ 맛집','카페':'☕ 카페','명당':'✨ 명당 더','산책':'🥾 산책','쇼핑':'🛍️ 쇼핑'}[pr.what]),pr.why&&`🙏 ${pr.why}`].filter(Boolean);
-  return `<div class="rv cs-picks"><b>내가 고른 답으로 짠 코스</b><div>${c.map(x=>`<span>${esc(x)}</span>`).join('')}</div><button type="button" onclick="csRepick()">🔁 다르게 골라 보기</button></div>`}
+  return `<div class="rv cs-picks"><b>내가 고른 답으로 짠 코스</b><div>${c.map(x=>`<span>${esc(x)}</span>`).join('')}</div><small class="pk-note">카드의 시각은 직선거리로 넉넉히 어림한 예상이야. 실제 이동 시간은 구간마다 붙은 길찾기로 확인해 줘.</small><button type="button" onclick="csRepick()">🔁 다르게 골라 보기</button></div>`}
 
 /* 버스 노선 — 14곳은 보내준 노선 CSV의 종점, 나머지는 '대전세종충청_버스노선_경유정류장.csv'에서 명당과 이름이 같거나 가까운 정류장을 지나는 노선.
    보내준 '대전세종충청_버스노선.csv'(노선별 기점·종점·첫차·막차)에서 종점 이름이 명당과 맞는 노선만 골라 넣음.
@@ -549,31 +551,28 @@ function moveTip(id,pr){const p=P[id];const shop=AR(id).shop||'';const m=(pr&&pr
 function areaOf(n){const m=String(n||'').match(/\(([^)]*?(동|읍|면|리|가))\)/);return m?m[1]:''}
 function carMin(km){return Math.max(5,Math.round((km/32*60+3)/5)*5)}
 function walkMin(km){return Math.max(3,Math.round(km/4*60))}
-function legText(a,b){const pa=a.pid!=null?P[a.pid]:(a.lat!=null?a:null),pb=b.pid!=null?P[b.pid]:(b.lat!=null?b:null);const base=P[S.id];
-  const d=dist(pa,pb);
-  if(d!=null){if(d<1.5)return `🚶 걸어서 약 ${walkMin(d)}분 · ${d.toFixed(1)}km`;return `🚗 차로 약 ${carMin(d)}분 · ${d.toFixed(1)}km (버스는 더 걸려)`}
-  const x=pa?b:a, other=pa?pa:pb;   // 명당 ↔ 가게/볼거리
-  const nm=String(x.h||'');const ar=areaOf(nm);const same=ar&&(AR(S.id).eats||[]).some(e=>e.n===nm&&e.k);
-  if(other){
-    if(x.area)return `🚗 같은 ${x.area} 안 · 차로 약 15~25분 (길찾기로 확인)`;
-    if(x.km!=null&&other===P[S.id])return x.km<1.2?`🚶 걸어서 약 ${walkMin(x.km)}분 · ${x.km}km`:`🚗 차로 약 ${carMin(x.km)}분 · ${x.km}km`;
-    if(/입구|앞|근처/.test(nm)&&nm.includes(String(other.name).split(' ')[0]))return '🚶 명당 입구 · 걸어서 약 5분';
-    if(x.type==='walk'||x.type==='spot'){const last=String(other.name).replace(/\s*\(.*?\)/g,'').trim().split(' ').pop();const near=nm.split(/\s+/).some(w=>w.length>=2&&(last.startsWith(w)||w.startsWith(last)));if(near)return '🥾 같은 곳 안 · 걸어서 약 10~20분';return '🚗 차로 약 10분 안팎 · 근처 볼거리'}
-    if(same)return /[읍면리]$/.test(ar)?`🚗 같은 ${ar} · 차로 약 10분`:`🚗 같은 ${ar} · 차로 약 5분`;
-    const shop=AR(S.id).shop||'';const sm=shop.match(/\((차로|걸어서)\s*([^)]*)\)/);
-    if(ar&&shop.includes(ar.replace(/[동읍면]$/,'')))return sm?`🚗 ${ar} · ${sm[1]} ${sm[2]}`:`🚗 ${ar} 쪽 · 차로 약 10분`;
-    return ar?`🚗 ${ar} 쪽 · 차로 약 10~15분`:'🚗 차로 약 10분 안팎'}
-  const aa=areaOf(a.h),ab=areaOf(b.h);
-  if(aa&&aa===ab)return `🚶 같은 ${aa} · 걸어서 약 10분 안팎`;
-  return aa&&ab?`🚗 ${aa} → ${ab} · 차로 약 10분 안팎`:'🚗 차로 약 10분 안팎'}
-/* ================= 코스 그리기 ================= */
-function legMin(a,b){const pa=a.pid!=null?P[a.pid]:(a.lat!=null?a:null),pb=b.pid!=null?P[b.pid]:(b.lat!=null?b:null);const d=dist(pa,pb);
-  if(d!=null)return {m:d<1.5?walkMin(d):carMin(d),w:d<1.5};const t=legText(a,b);const mm=t.match(/약\s*(\d+)/);return {m:mm?+mm[1]:10,w:/🚶|🥾/.test(t)}}
+/* 구간 거리 — 지어낸 시간은 쓰지 않음.
+   좌표가 있는 곳(명당·공공데이터·팀원이 카카오맵으로 찾은 가게 좌표)끼리만 직선거리를 보여 주고,
+   실제 걸리는 시간은 카카오 길찾기 링크로 확인하게 함. 좌표를 모르는 곳은 거리도 말하지 않음 */
+function stopLL(s){if(s.pid!=null&&P[s.pid]&&P[s.pid].lat!=null)return P[s.pid];if(s.lat!=null&&s.lon!=null)return s;
+  const c=window.CourseMap&&CourseMap.coord&&CourseMap.coord(S.id,s.h);return c?{lat:c[0],lon:c[1],ap:c[2]}:null}
+function legURL(a,b){const A=stopLL(a),B=stopLL(b);if(!A||!B)return '';const nm=x=>String(x.h).replace(/\s*\(.*?\)\s*/g,' ').replace(/[,/]/g,' ').trim();
+  return `https://map.kakao.com/link/from/${encodeURIComponent(nm(a))},${A.lat},${A.lon}/to/${encodeURIComponent(nm(b))},${B.lat},${B.lon}`}
+function legText(a,b){const A=stopLL(a),B=stopLL(b);
+  if(A&&B){const d=dist(A,B);const ap=A.ap||B.ap?' (대략 위치)':'';
+    if(d<0.8)return `🚶 직선 ${Math.max(50,Math.round(d*1000/10)*10)}m · 걸어갈 만한 거리${ap}`;
+    return `🚗 직선 ${d.toFixed(1)}km${ap} · 실제 시간은 길찾기에서`}
+  const x=A?b:a;if(x.km!=null&&(A===P[S.id]||B===P[S.id]))return `📏 명당에서 ${x.km}km (팀 조사) · 시간은 길찾기에서`;
+  return '🧭 이동 시간은 길찾기로 확인해 줘'}
+/* 도착 시각 어림용: 직선거리 × 1.8 (산길·우회 감안해 넉넉하게), 차 시속 40km. 좌표 모르는 구간이 나오면 그 뒤로는 시각을 안 붙임 */
+function legMin(a,b){const A=stopLL(a),B=stopLL(b);let d=A&&B?dist(A,B):null;
+  if(d==null){const x=A?b:a;if(x.km!=null&&(A===P[S.id]||B===P[S.id]))d=x.km}
+  if(d==null)return {m:null,w:false};if(d<0.8)return {m:walkMin(d*1.3),w:true};return {m:Math.max(5,Math.round((d*1.8/40*60+5)/5)*5),w:false}}
 function distMap(){const {id,steps}=S;const p=P[id];const W=360,C=W/2,R=150;
   const rOf=min=>Math.min(R,Math.sqrt(min/30)*R);
   const pts=[{x:C,y:C,s:steps[0]}];let fb=-60;
   for(let i=1;i<steps.length;i++){const s=steps[i];let ang;
-    const tot=steps.slice(1,i+1).reduce((acc,_,k)=>acc+legMin(steps[k],steps[k+1]).m,0);
+    const tot=steps.slice(1,i+1).reduce((acc,_,k)=>acc+(legMin(steps[k],steps[k+1]).m||20),0);
     if(s.type==='place'&&s.pid!=null&&P[s.pid].lat!=null&&p.lat!=null){const q=P[s.pid];ang=Math.atan2(-(q.lat-p.lat),(q.lon-p.lon)*Math.cos(p.lat*Math.PI/180))}
     else{fb+=72;ang=fb*Math.PI/180}
     const r=rOf(tot);pts.push({x:C+Math.cos(ang)*r,y:C+Math.sin(ang)*r,s,min:tot})}
@@ -604,7 +603,7 @@ function render(flash){const {id,steps}=S;const p=P[id];
   h+=`<div class="rv cs-move"><span class="ic">${mt.ic}</span><b>이렇게 다니면 편해</b>${mt.bus?`<p class="bus">🚌 <b>${esc(p.name)} 가는 버스</b> ${esc(mt.bus)}</p>`:`<p class="bus">🚌 <b>${esc(p.name)} 가는 버스</b> 노선 번호는 아직 못 모았어. <a href="${esc(window.mapGo?mapGo.naverURL(p):'')}" target="_blank" rel="noopener noreferrer">네이버 지도</a>나 <a href="${esc(busLink)}" target="_blank" rel="noopener noreferrer">카카오맵</a> 대중교통 길찾기에서 바로 확인해 줘.</p>`}<p>${esc(mt.t)}</p>${mt.bus?'<p class="src">※ 버스 노선·정류장 목록 기준이야. 정류장·배차는 바뀔 수 있으니 타기 전에 길찾기로 확인해 줘.</p>':''}</div>`;
   h+=(window.CourseMap&&CourseMap.has(id))?CourseMap.slot(id,steps.map((s,i)=>({h:s.h,type:s.type,pid:s.pid,lat:s.lat,lon:s.lon,leg:i?legText(steps[i-1],s):''})),P):distMap();
   steps.forEach((s,i)=>{const side=i%2===0?'cs-l':'cs-r';
-    if(i>0)h+=`<div class="rv cs-conn${i%2===0?' flip':''}"><img src="img/story/붓길.png" alt=""><span class="cs-leg">${esc(legText(steps[i-1],s))}</span></div>`;
+    if(i>0)h+=`<div class="rv cs-conn${i%2===0?' flip':''}"><img src="img/story/붓길.png" alt="">${(()=>{const u=legURL(steps[i-1],s);const t=esc(legText(steps[i-1],s));return u?`<a class="cs-leg" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${t} ›</a>`:`<span class="cs-leg">${t}</span>`})()}</div>`;
     else h+=`<div class="rv cs-conn flip"><img src="img/story/붓길.png" alt=""></div>`;
     const fig=s.type==='place'?`<img class="cs-char" src="img/story/윤_가리키는_포즈_s.png" alt="">`:`<span class="cs-slot"></span>`;
     const ph=s.type==='place'&&s.pid!==id?`<img class="cs-ph" src="img/sticker/${s.pid}.webp" alt="" onerror="this.remove()">`:'';
@@ -613,7 +612,7 @@ function render(flash){const {id,steps}=S;const p=P[id];
     const meta=[nv?`<a href="${esc(nv)}" target="_blank" rel="noopener noreferrer">🗺️ 네이버 지도</a>`:'',kk?`<a href="${esc(kk)}" target="_blank" rel="noopener noreferrer">📍 카카오맵</a>`:'',s.o?`<span>🕘 ${esc(s.o)}</span>`:'',s.c?`<span>휴무 ${esc(s.c)}</span>`:'',s.tel?`<span>☎ ${esc(s.tel)}</span>`:''].join('');
     const alts=(s.alts||[]).length?`<div class="cs-alt"><b>추천 후보지!</b><div>${s.alts.map((e,k)=>{const as=eatStop(id,e,'',[]);const u=kakaoOf(as.link,as);return `<span class="alt-c"><a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${foodEmo(e.m)} ${esc(e.n.replace(/\s*\(.*?\)\s*/g,''))}<small>${esc(e.m)} · 📍 지도 열기</small></a><button type="button" title="코스에 넣기" aria-label="${esc(e.n)} 코스에 넣기" onclick="csSwap(${i},${k})">⇄</button></span>`}).join('')}</div></div>`:'';
     h+=`<div class="rv cs-stop ${side}${flash&&flash.includes(i)?' flash':''}" data-i="${i}">${fig}
-      <div class="cs-card"><div class="cs-pin">${i+1}</div><span class="cs-emo">${stopEmo(s)}</span><div class="cs-k">${tms?`<span class="cs-tm">${tms[i]}</span>`:''}${esc(s.k||TYPE_K[s.type]||'')}</div><h4>${esc(s.h)}</h4>${s.why?`<div class="cs-why">${esc(s.why)}</div>`:''}<p>${esc(s.t||'')}</p>${ph}${meta?`<div class="cs-meta">${meta}</div>`:''}${alts}</div></div>`});
+      <div class="cs-card"><div class="cs-pin">${i+1}</div><span class="cs-emo">${stopEmo(s)}</span><div class="cs-k">${tms&&tms[i]?`<span class="cs-tm">예상 ${tms[i]}</span>`:''}${esc(s.k||TYPE_K[s.type]||'')}</div><h4>${esc(s.h)}</h4>${s.why?`<div class="cs-why">${esc(s.why)}</div>`:''}<p>${esc(s.t||'')}</p>${ph}${meta?`<div class="cs-meta">${meta}</div>`:''}${alts}</div></div>`});
   h+=`<div class="rv cs-conn"><img src="img/story/붓길.png" alt=""></div>
     <div class="rv cs-hw"><img src="img/story/범이_숙제_쪽지_s.png" alt="">
       <p>오늘의 숙제 · <b>${esc(p.name)}</b>에서 받은 ${ELNAME[p.el]} 기운, 한 줄로 남겨 봐</p>

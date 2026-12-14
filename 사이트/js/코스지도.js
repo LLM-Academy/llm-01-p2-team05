@@ -45,6 +45,7 @@ function xy(id,s,P){if(s.lat!=null&&s.lon!=null)return [s.lat,s.lon,0];if(s.pid!
 let seq=0;
 window.CourseMap={
  has:id=>!!MB[id],
+ coord:(id,name)=>XY[id+'|'+name]||XY['DJ|'+name]||null,
  slot(id,stops,P){const key='cm'+(++seq);const p=P[id];
   const pts=stops.map((s,i)=>({...s,i,c:xy(id,s,P)}));
   setTimeout(()=>this.draw(key,id,pts,p),0);
