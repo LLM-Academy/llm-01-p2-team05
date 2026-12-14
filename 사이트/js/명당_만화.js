@@ -471,12 +471,14 @@ window.toonPalm=function(){const pl=document.getElementById('toon-palm');if(!pl|
   const sh=document.createElement('div');sh.className='shara';
   sh.innerHTML='<b></b><b></b><b></b>'+Array.from({length:18},(_,i)=>`<i style="--a:${i*20}deg;--r:${80+(i%3)*22}px;--s:${10+(i%4)*4}px;--d:${(i%6)*.07}s"></i>`).join('');
   pl.appendChild(sh);
-  setTimeout(()=>{if(GAME_MAP[p.id]&&GAME_URL)goGame(p,GAME_MAP[p.id]);else if(GAME_MAP[p.id])toonModal('은행나무 맵은 아직 공개 전이에요.','곧 이곳에서 캐릭터로 들어가 볼 수 있어요.');else toonModal('아직 맵이 생성되지 않았습니다.','지금은 당진 면천 은행나무만 들어가 볼 수 있어요.')},1600)};
+  setTimeout(()=>{if(GAME_MAP[p.id]&&GAME_URL)goGame(p,GAME_MAP[p.id]);else if(GAME_MAP[p.id])toonModal(`${p.name.replace(/ \(.*\)/,'')} 맵은 아직 공개 전이에요.`,'곧 이곳에서 캐릭터로 들어가 볼 수 있어요.');else toonModal('아직 맵이 생성되지 않았습니다.',`지금은 ${gameNames()} 들어가 볼 수 있어요.`)},1600)};
 /* 캐릭터로 들어가 보는 게임 맵이 있는 곳 (지금은 면천 은행나무 하나). 로컬 미리보기는 게임이 다른 포트(8765)에서 돎 */
-const GAME_MAP={25:'ginkgo'};
+/* 게임 맵이 있는 장소: 장소 id → 게임 주소의 ?map= 이름 (게임_데모/index.html 의 MAPS) */
+const GAME_MAP={25:'ginkgo',0:'bomunsan'};
+const gameNames=()=>Object.keys(GAME_MAP).map(id=>P[id]&&P[id].name.replace(/ \(.*\)/,'')).filter(Boolean).join('·')+'만';  // 열 때 계산(P는 index.html에서 만듦)
 /* 게임은 아직 공개된 곳이 없어서 로컬 미리보기에서만 엶. 공개되면 여기에 주소를 넣기 */
 const GAME_URL=location.hostname==='localhost'&&location.port==='8766'?'http://localhost:8765/':null;
-function goGame(p){saveForGame(p);const q=new URLSearchParams({name:nm()||'', who:state.gender==='남'?'m':'f', el:p.el||''});
+function goGame(p,map){saveForGame(p);const q=new URLSearchParams({map:map||'ginkgo', name:nm()||'', who:state.gender==='남'?'m':'f', el:p.el||''});
   document.body.style.transition='opacity .5s';document.body.style.opacity='0';
   setTimeout(()=>{location.href=GAME_URL+'?'+q.toString()},450)}
 /* 게임에서 Backspace(뒤로)로 돌아오면 어둡게 한 화면을 다시 밝힘.
