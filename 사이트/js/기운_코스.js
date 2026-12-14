@@ -674,22 +674,14 @@ function render(flash){const {id,steps}=S;const p=P[id];
 
 /* ===== 첫 인사 → [코스 먼저 볼래 | 하나씩 같이 짤래] ===== */
 const EL_COL={木:'#4fb06a',火:'#e8573c',土:'#e0a93c',金:'#e9e2cf',水:'#3f7fd0'};
-function greetPlay(){const p=P[S.id];const old=root.querySelector('.cs-greet');if(old)old.remove();
-  const g=document.createElement('div');g.className='cs-greet';g.style.setProperty('--elc',EL_COL[p.el]||'#e0a93c');
-  g.innerHTML=`<div class="gl"></div><div class="gn"><small>${esc(p.region)} · ${ELNAME[p.el]} 기운</small><b>${esc(p.name)}</b></div>
-    <img class="ch yun" src="img/yun_smile.webp" alt="윤 도령"><img class="ch hong" src="img/hong_excited.webp" alt="범이"><div class="talk-area"></div>`;
-  root.appendChild(g);const ta=g.querySelector('.talk-area');const yun=g.querySelector('.ch.yun'),hong=g.querySelector('.ch.hong');
-  const say=(who,txt,then)=>{yun.classList.toggle('on',who==='y');hong.classList.toggle('on',who==='h');
-    const d=document.createElement('div');d.className='gb dots '+who;d.innerHTML='<span>·</span><span>·</span><span>·</span>';ta.appendChild(d);
-    setTimeout(()=>{d.className='gb '+who;d.innerHTML=`<i>${who==='y'?'윤 도령':'범이'}</i>${esc(txt)}`;setTimeout(then,Math.max(1500,txt.length*55))},850)};
-  S.greetSay=say;
-  say('y',`${p.name}까지 잘 왔어. 여기는 ${ELNAME[p.el]} 기운이 모이는 자리야.`,()=>
-    say('h','오늘 하루 코스, 내가 벌써 다 짜 놨지롱! 바로 볼래? 아니면 우리랑 하나씩 골라 볼래?',()=>{
-      const b=document.createElement('div');b.className='gbtns';
-      b.innerHTML='<button type="button" class="p">📜 코스 먼저 볼래</button><button type="button">💬 하나씩 같이 짤래</button>';ta.appendChild(b);
-      const [b1,b2]=b.querySelectorAll('button');
-      b1.onclick=()=>{b.remove();say('h','짠! 족자 펼친다~',()=>jokjaOpen())};
-      b2.onclick=()=>{b.remove();say('y','좋아, 천천히 물어볼게',()=>{g.remove();S.showCards&&S.showCards();if(!V.log)V.log=[];S.vn=true;vnOpen();askQ(0)})}}))}
+function greetPlay(){const p=P[S.id];
+  /* 첫 인사도 '하나씩 같이 짤래' 대화창(미연시)과 같은 화면으로 */
+  S.showCards&&S.showCards();S.showCards=null;V.log=[];S.vn=true;vnOpen();
+  vnSay([['윤','smile',`${p.name}까지 잘 왔어. 여기는 ${ELNAME[p.el]} 기운이 모이는 자리야.`],
+         ['범이','excited','오늘 하루 코스, 내가 벌써 다 짜 놨지롱! 바로 볼래? 아니면 우리랑 하나씩 골라 볼래?']],
+    ()=>vnChoices([
+      {label:'📜 코스 먼저 볼래',fn:()=>vnSay([['범이','excited','짠! 족자 펼친다~']],()=>{vnClose();jokjaOpen()})},
+      {label:'💬 하나씩 같이 짤래',fn:()=>vnSay([['윤','smile','좋아, 천천히 물어볼게']],()=>askQ(0))}]))}
 function jokjaOpen(){const p=P[S.id];const st=S.steps||[];const old=root.querySelector('.cs-jokja');if(old)old.remove();
   const legs=st.map((s,i)=>i?legMin(st[i-1],s):null);const known=legs.slice(1).filter(l=>l&&l.m!=null);
   const mv=legs.slice(1).reduce((a,l)=>a+((l&&l.m)||0),0);const stay=st.reduce((a,s)=>a+(STAY[s.type]||50),0);
@@ -707,7 +699,7 @@ function jokjaOpen(){const p=P[S.id];const st=S.steps||[];const old=root.querySe
   root.appendChild(w);const jk=w.querySelector('.jk');
   setTimeout(()=>{w.querySelector('.jk-seal').classList.add('on');setTimeout(()=>{jk.classList.add('shake');try{navigator.vibrate&&navigator.vibrate([40,30,60])}catch(e){}},260);
     w.querySelector('.go').classList.add('on')},1300);
-  w.querySelector('.go').onclick=()=>{w.remove();const g=root.querySelector('.cs-greet');if(g)g.remove();root.scrollTop=0;S.showCards&&S.showCards()}}
+  w.querySelector('.go').onclick=()=>{w.remove();root.scrollTop=0;S.showCards&&S.showCards()}}
 
 function unrollScroll(){const old=root.querySelector('.cs-scroll');if(old)old.remove();
   const sc=document.createElement('div');sc.className='cs-scroll';sc.setAttribute('aria-hidden','true');

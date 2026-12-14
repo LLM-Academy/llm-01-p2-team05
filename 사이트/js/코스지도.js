@@ -36,11 +36,11 @@ const css=`.cm-wrap{margin:14px 0;border-radius:16px;overflow:hidden;background:
 .cm-day{display:flex;align-items:baseline;gap:8px;padding:14px 16px 6px;font:700 17px -apple-system,"Noto Sans KR",sans-serif;color:#2b1d0c}
 .cm-day small{font-weight:500;color:#9a8a72;font-size:13px}.cm-day span{margin-left:auto;font-size:13px;color:#d4572a}
 .cm-list{padding:4px 12px 14px}
-.cm-row{display:flex;align-items:center;gap:12px;padding:12px 14px;margin:6px 0;border-radius:14px;background:#fff;border:1px solid #eee4d2;box-shadow:0 2px 8px rgba(60,40,10,.07);cursor:pointer;font:14px/1.35 -apple-system,"Noto Sans KR",sans-serif;color:#2b1d0c}
+.cm-row{display:flex;align-items:center;gap:14px;width:100%;max-width:none;box-sizing:border-box;padding:16px 18px;margin:8px 0;min-height:72px;border-radius:14px;background:#fff;border:1px solid #eee4d2;box-shadow:0 2px 8px rgba(60,40,10,.07);cursor:pointer;font:14px/1.35 -apple-system,"Noto Sans KR",sans-serif;color:#2b1d0c}
 .cm-row.on{border-color:#d4572a;box-shadow:0 0 0 2px rgba(212,87,42,.25)}
-.cm-row i{flex:none;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-style:normal;font-weight:800;font-size:12px}
-.cm-row div{flex:1;min-width:0}.cm-row b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cm-row small{color:#9a8a72;font-size:12px}.cm-row .hd{color:#c9bca5;font-size:18px}
+.cm-row i{flex:none;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-style:normal;font-weight:800;font-size:12px}
+.cm-row div{flex:1;min-width:0}.cm-row b{display:block;max-width:none;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cm-row small{color:#9a8a72;font-size:13px}.cm-row .hd{color:#c9bca5;font-size:18px}
 .cm-legrow{padding:0 0 0 26px;font:12px -apple-system,"Noto Sans KR",sans-serif;color:#8a7a62;border-left:2px dashed #d9ccb4;margin-left:26px}
 .cm-legrow a{color:#8a5a1e;text-decoration:none}.cm-legrow a:hover{text-decoration:underline}
 .cm-route{stroke-dasharray:10 8;animation:cmdash 1.2s linear infinite}@keyframes cmdash{to{stroke-dashoffset:-18}}`;
