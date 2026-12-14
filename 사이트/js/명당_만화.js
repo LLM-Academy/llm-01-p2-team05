@@ -479,13 +479,26 @@ window.toonPalm=function(){const pl=document.getElementById('toon-palm');if(!pl|
   const sh=document.createElement('div');sh.className='shara';
   sh.innerHTML='<b></b><b></b><b></b>'+Array.from({length:18},(_,i)=>`<i style="--a:${i*20}deg;--r:${80+(i%3)*22}px;--s:${10+(i%4)*4}px;--d:${(i%6)*.07}s"></i>`).join('');
   pl.appendChild(sh);
-  setTimeout(()=>{if(GAME_MAP[p.id]&&GAME_URL)goGame(p,GAME_MAP[p.id]);else if(GAME_MAP[p.id])toonModal(`${p.name.replace(/ \(.*\)/,'')} 맵은 아직 공개 전이에요.`,'곧 이곳에서 캐릭터로 들어가 볼 수 있어요.');else toonModal('아직 맵이 생성되지 않았습니다.',`지금은 ${gameNames()} 들어가 볼 수 있어요.`)},1600)};
+  setTimeout(async()=>{if(GAME_MAP[p.id]&&await gameReady())goGame(p,GAME_MAP[p.id]);else if(GAME_MAP[p.id])toonModal(`${p.name.replace(/ \(.*\)/,'')} 맵은 아직 공개 전이에요.`,'곧 이곳에서 캐릭터로 들어가 볼 수 있어요.');else toonModal('아직 맵이 생성되지 않았습니다.',`지금은 ${gameNames()} 들어가 볼 수 있어요.`)},1600)};
 /* 캐릭터로 들어가 보는 게임 맵이 있는 곳 (지금은 면천 은행나무 하나). 로컬 미리보기는 게임이 다른 포트(8765)에서 돎 */
 /* 게임 맵이 있는 장소: 장소 id → 게임 주소의 ?map= 이름 (게임_데모/index.html 의 MAPS) */
 const GAME_MAP={25:'ginkgo',0:'bomunsan',1:'sikjangsan'};
 const gameNames=()=>Object.keys(GAME_MAP).map(id=>P[id]&&P[id].name.replace(/ \(.*\)/,'')).filter(Boolean).join('·')+'만';  // 열 때 계산(P는 index.html에서 만듦)
-/* 게임은 아직 공개된 곳이 없어서 로컬 미리보기에서만 엶. 공개되면 여기에 주소를 넣기 */
-const GAME_URL=location.hostname==='localhost'&&location.port==='8766'?'http://localhost:8765/':null;
+/* 게임 주소: 로컬 미리보기는 다른 포트(8765)에서 돎. 공개 사이트(아티팩트)는 같은 곳의 game/ 폴더.
+   game/ 폴더가 없는 곳(예: GitHub 사이트)에서는 '공개 전' 안내 팝업이 뜸 */
+const GAME_URL=location.hostname==='localhost'&&location.port==='8766'?'http://localhost:8765/':'game/index.html';
+let gameOk=null;
+async function gameReady(){
+  if(gameOk!==null)return gameOk;
+  if(/^http:\/\/localhost/.test(GAME_URL))return gameOk=true;
+  try{const r=await fetch(GAME_URL,{method:'HEAD',cache:'no-store'});gameOk=r.ok}catch(_){gameOk=false}
+  return gameOk}
+/* 지도 장소 창의 '가상공간으로 입장해 기운 받기'(index.html enter)에서 부름: 맵 있으면 게임, 없으면 안내 팝업 */
+window.enterVirtual=async function(p){const map=GAME_MAP[p.id];
+  if(map&&await gameReady()){goGame(p,map);return}
+  const name=p.name.replace(/ \(.*\)/,'');
+  if(map)toonModal(`${name} 맵은 아직 공개 전이에요.`,'곧 이곳에서 캐릭터로 들어가 볼 수 있어요.');
+  else toonModal('아직 맵이 만들어지지 않았어요.',`지금은 ${gameNames()} 들어가 볼 수 있어요.`)};
 function goGame(p,map){saveForGame(p);const q=new URLSearchParams({map:map||'ginkgo', name:nm()||'', who:state.gender==='남'?'m':'f', el:p.el||''});
   document.body.style.transition='opacity .5s';document.body.style.opacity='0';
   setTimeout(()=>{location.href=GAME_URL+'?'+q.toString()},450)}

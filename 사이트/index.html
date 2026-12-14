@@ -873,7 +873,7 @@ function openPlace(id,why){const p=P[id];const myW=state.result?state.result.wis
    <p class="ps-note">관람 주의 · ${p.care||'보호수·종교시설은 관람 예절을 지켜 주세요.'}<br>출처 · ${p.src}</p>
    ${fromGuide?`<div class="row" style="margin-top:14px"><button class="btn gold grow" onclick="closeSheet();gi++;startGuideAt()">다른 소원길 볼래</button><button class="btn grow" onclick="closeSheet();go('result')">전체 리포트 보기</button></div>`:''}
    ${state.result?`<button class="btn block" style="margin-top:${fromGuide?8:14}px" onclick="closeSheet();openToon(${p.id})">장소 만화 보기</button>`:''}
-   <button class="btn ${fromGuide?'':'gold '}block" style="margin-top:8px" onclick="enter(${p.id})">3D로 입장해 기운 받기</button>
+   <button class="btn ${fromGuide?'':'gold '}block" style="margin-top:8px" onclick="enter(${p.id})">가상공간으로 입장해 기운 받기</button>
    ${state.result?'':`<button class="btn block" style="margin-top:8px" onclick="closeSheet();openSaju()">내 사주로 맞는지 확인하기</button>`}`;
   document.getElementById('sheet').classList.add('on');document.getElementById('scrim').classList.add('on');
   document.querySelectorAll('.pin').forEach((b,i)=>b.classList.toggle('on',i===id))}
@@ -954,7 +954,10 @@ function renderResult(){const r=state.result,[cn,cc]=COLOR[r.need];
 
 /* ---- 3D 입장 흐름 ---- */
 let cur=null;
-function enter(id){cur=P[id];closeSheet();const s=document.getElementById('stage');s.classList.add('on');
+/* 지도에서 '가상공간으로 입장': 픽셀 게임 맵이 있는 곳(명당_만화.js의 GAME_MAP)은 게임으로, 없으면 안내 팝업 */
+function enter(id){closeSheet();if(window.enterVirtual)window.enterVirtual(P[id])}
+/* (예전 3D 예시 화면 — 지금은 안 씀) */
+function enterStageDemo(id){cur=P[id];closeSheet();const s=document.getElementById('stage');s.classList.add('on');
   ['stage-play','stage-buff'].forEach(x=>document.getElementById(x).hidden=true);document.getElementById('stage-loading').hidden=false;
   document.getElementById('load-title').textContent=cur.name+'(으)로 가는 중…';const bar=document.getElementById('bar');bar.style.width='0';
   setTimeout(()=>bar.style.width='100%',50);
@@ -1299,7 +1302,7 @@ addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const t=
 <script src="js/음력_변환.js"></script>
 <script src="js/길찾기.js"></script>
 <script src="js/명당_주변.js"></script>
-<script src="js/명당_만화.js"></script>
+<script src="js/명당_만화.js?v=20261214a"></script>
 <script src="js/사주_모션.js"></script>
 <script src="js/사주_배경.js"></script>
 <script src="js/소리.js"></script>
