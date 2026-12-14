@@ -14,6 +14,22 @@ const css = `
 .cs-top b{font-family:'Gowun Batang',serif;color:#5a3e1e;font-size:18px}
 .cs-top .close{margin-left:auto;width:40px;height:40px;border-radius:50%;background:rgba(30,20,8,.12);border:none;color:#3a2a18;font-size:22px;line-height:1;cursor:pointer}
 .cs-wrap{position:relative;max-width:620px;margin:0 auto;padding:0 16px 120px}
+/* 족자 펼치기: 위 족자봉에서 아래 족자봉이 촤악 내려가며 코스가 드러남 */
+.cs-scroll{position:fixed;inset:0;z-index:11;pointer-events:none}
+.cs-scroll .sc-cover{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,#4a3624,#241810 75%);clip-path:inset(83px 0 0 0);animation:scCover 1.5s cubic-bezier(.5,.05,.25,1) .35s forwards}
+.cs-scroll .sc-rod{position:absolute;left:50%;width:min(700px,96vw);height:26px;margin-left:calc(min(700px,96vw) / -2);border-radius:13px;
+  background:linear-gradient(#8a5a2b,#5a3414 45%,#3a200a 55%,#6e4520);box-shadow:0 6px 14px rgba(20,10,0,.45)}
+.cs-scroll .sc-rod::before,.cs-scroll .sc-rod::after{content:'';position:absolute;top:-5px;width:26px;height:36px;border-radius:8px;background:linear-gradient(#c99a4a,#8a5a1e);box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
+.cs-scroll .sc-rod::before{left:-16px}.cs-scroll .sc-rod::after{right:-16px}
+.cs-scroll .sc-top{top:56px;animation:scFade .5s ease 2.1s forwards}
+.cs-scroll .sc-top i{position:absolute;left:50%;top:-34px;width:2px;height:34px;background:#7a1e1e}
+.cs-scroll .sc-top i::after{content:'';position:absolute;left:-6px;top:-8px;width:14px;height:14px;border-radius:50%;background:#a52a2a}
+.cs-scroll .sc-bot{top:70px;animation:scRod 1.5s cubic-bezier(.5,.05,.25,1) .35s forwards,scFade .4s ease 2.1s forwards}
+.cs-scroll .sc-bot b{position:absolute;left:50%;top:22px;width:22px;height:30px;margin-left:-11px;background:linear-gradient(#b0303a,#7a1420);clip-path:polygon(0 0,100% 0,100% 70%,50% 100%,0 70%)}
+@keyframes scCover{to{clip-path:inset(100% 0 0 0)}}
+@keyframes scRod{to{top:calc(100% - 13px)}}
+@keyframes scFade{to{opacity:0}}
+@media (prefers-reduced-motion:reduce){.cs-scroll{display:none}}
 @keyframes csFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
 @keyframes csBob{0%,100%{translate:0 0}50%{translate:0 -5px}}
 @keyframes csTw{0%,100%{opacity:.35;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
@@ -598,7 +614,11 @@ function render(flash){const {id,steps}=S;const p=P[id];
   const wrap=$('cs-wrap');wrap.innerHTML=h;walk.cur=-1;
   const items=[...wrap.querySelectorAll('.rv')];
   const show=(gap,start)=>{items.forEach((el,i)=>setTimeout(()=>el.classList.add('in'),start+i*gap));setTimeout(()=>walkUpdate(true),start+items.length*gap+300)};
-  if(S.introDone)show(70,0);else S.reveal=()=>show(220,80)}
+  if(S.introDone)show(70,0);else S.reveal=()=>{unrollScroll();show(140,420)}}
+function unrollScroll(){const old=root.querySelector('.cs-scroll');if(old)old.remove();
+  const sc=document.createElement('div');sc.className='cs-scroll';sc.setAttribute('aria-hidden','true');
+  sc.innerHTML='<div class="sc-cover"></div><div class="sc-rod sc-top"><i></i></div><div class="sc-rod sc-bot"><b></b></div>';
+  root.appendChild(sc);setTimeout(()=>sc.remove(),2700)}
 
 /* ================= 걷는 범이 ================= */
 const walk={cur:-1,raf:0,talkT:0};
