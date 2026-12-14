@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>소원길 — 면천 은행나무 걷기 데모</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #1b140e; overflow: hidden; }
+  canvas { display: block; width: 100vw; height: 100vh; image-rendering: pixelated; }
+  #hint {
+    position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%);
+    padding: 8px 14px; border-radius: 8px; background: rgba(27, 20, 14, .72);
+    color: #f6ebd9; font: 14px/1.4 -apple-system, "Apple SD Gothic Neo", sans-serif;
+    pointer-events: none; transition: opacity .6s;
+  }
+  #leave {
+    position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center;
+    background: #120c08; color: #f3e2b6; font: 18px/1.5 "Gowun Batang", serif; letter-spacing: .04em;
+    opacity: 0; pointer-events: none; transition: opacity .6s ease;
+  }
+  #leave.show { opacity: 1; pointer-events: auto; }
+  #hint kbd {
+    display: inline-block; padding: 0 6px; margin: 0 2px; border: 1px solid #c9973a; border-radius: 4px;
+    font: 12px/1.5 inherit; color: #f3e2b6;
+  }
+
+  /* 대화창: 사이트 VN 말풍선(vn_bubble_oval)·이름칸(vn_plate)과 같은 모양 */
+  #talk {
+    position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%);
+    width: min(800px, 94vw); height: 170px; display: none; cursor: pointer; user-select: none;
+  }
+  #talk.show { display: block; animation: talkIn .18s ease-out; }
+  @keyframes talkIn { from { opacity: 0; transform: translate(-50%, 10px); } to { opacity: 1; transform: translate(-50%, 0); } }
+  #talk .face { position: absolute; left: 0; bottom: -6px; width: 184px; text-align: center; z-index: 2; }
+  #talk .face img { height: 190px; width: auto; filter: drop-shadow(0 3px 8px rgba(0,0,0,.5)); display: block; margin: 0 auto; }
+  #talk .face.hong img { height: 150px; }
+  #talk .face i {
+    position: relative; z-index: 1; /* 얼굴 그림 위로 이름이 보이게 */
+    display: block; width: 184px; margin: -26px auto 0; padding: 11px 0 12px; font-style: normal;
+    background: url(img/vn_plate.webp) center/100% 100% no-repeat;
+    font: 16px "Gowun Batang", serif; letter-spacing: .25em; color: #f3e2b6; text-shadow: 0 1px 2px #1a0e08;
+  }
+  #talk .bub {
+    position: absolute; left: 36px; right: 0; bottom: 10px; height: 150px; z-index: 1;
+    display: flex; align-items: center; padding: 16px 8% 16px calc(13% + 110px); box-sizing: border-box;
+    background: url(img/vn_bubble_oval.webp) center/100% 100% no-repeat;
+    filter: drop-shadow(0 3px 8px rgba(0,0,0,.4));
+    color: #3b2c22; font: 700 clamp(15px, 1.5vw, 18px)/1.7 "Gowun Batang", serif;
+  }
+  #talk .next {
+    position: absolute; right: 9%; bottom: 30px; z-index: 3; color: #c9973a; font-size: 14px;
+    animation: blink 1s steps(2) infinite; visibility: hidden;
+  }
+  #talk.done .next { visibility: visible; }
+
+  /* 여신의 가호 알림 */
+  #buff {
+    position: fixed; left: 50%; top: 11%; transform: translateX(-50%); z-index: 5;
+    padding: 12px 26px; border: 3px solid var(--c, #fff); border-radius: 4px;
+    background: rgba(27, 20, 14, .82); box-shadow: 0 0 0 3px rgba(27, 20, 14, .82), 0 0 24px var(--c, #fff);
+    color: #f6ebd9; font: 700 clamp(16px, 1.8vw, 22px)/1.4 "Gowun Batang", serif; white-space: nowrap;
+    pointer-events: none; opacity: 0; visibility: hidden;
+  }
+  #buff b { color: var(--c, #fff); text-shadow: 0 0 8px var(--c, #fff); }
+  #buff.show { visibility: visible; animation: buffIn 3s ease-out forwards; }
+  @keyframes buffIn {
+    0% { opacity: 0; transform: translate(-50%, -12px) scale(.96); }
+    12%, 78% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    100% { opacity: 0; transform: translate(-50%, -6px) scale(1); }
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+  @media (max-width: 760px) {
+    #talk { height: 250px; }
+    #talk .face { top: 0; bottom: auto; width: 128px; }
+    #talk .face img { height: 128px; } #talk .face.hong img { height: 104px; margin-top: 24px; }
+    #talk .face i { width: 128px; font-size: 13px; padding: 8px 0 9px; margin-top: -18px; }
+    #talk .bub { left: 0; padding: 34px 12% 10px 13%; font-size: 15px; }
+  }
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="leave" aria-live="polite"></div>
+<div id="hint">방향키(또는 WASD)로 걸어 보세요</div>
+<div id="talk" aria-live="polite">
+  <div class="face"><img alt=""><i></i></div>
+  <div class="bub"><span></span></div>
+  <div class="next">▼</div>
+</div>
+<div id="buff" aria-live="polite"></div>
+<script>
+// ===== 맵 고르기 =====
+// 주소에 ?map=bomunsan 처럼 붙이면 그 맵이 열림. 없으면 면천 은행나무.
+// 맵마다 다른 것: 그림, 크기, 시작 위치, 윤·범이 자리, 막힌 곳, 여신을 부르는 곳(stone), 기본 기운
+const MAPS = {
+  ginkgo: {
+    src: 'img/map_ginkgo.webp', w: 1920, h: 2190, place: '면천 은행나무', el: '木',
+    scene: 'img/layers.json',                       // 사물 층(가림·바람·은행잎·막힌 곳 그림)
+    start: { x: 937, y: 2110 },                     // 아래쪽 돌담 사이 입구
+    npcs: [{ x: 903, y: 1645 }, { x: 983, y: 1645 }], // 입구에서 조금 올라간 곳(기와 담장 높이)
+    bounds: { x0: 40, y0: 0, x1: 1880, y1: 2165 },
+    // 은행나무 울타리 앞 비석 두 개(맵 x 885~980). 그 앞 넓적한 돌 위에서 Space → 여신 대화 → 가호(버프)
+    stone: { x: 932, y: 790, range: 120 }, stoneHint: '비석에 손 얹기',
+    walls: [                                        // layers.json 을 못 읽었을 때만 쓰는 예비 목록
+      [0, 0, 1920, 175], [350, 470, 1510, 750], [100, 1664, 482, 1688],
+      [1305, 1664, 1845, 1688], [170, 2092, 826, 2190], [1062, 2092, 1776, 2190],
+    ],
+  },
+  // 대전 보문산: 성벽 위 장대루(올라가지 못함), 계단 아래 돌판 가운데 두꺼비에게 말 걸면 여신 대화
+  // 그림: 픽셀_스타일가이드/결과/0_보문산_1920x1080 (지금은 위 한 장만, 아래 길 그림은 아직)
+  bomunsan: {
+    // 그림: 픽셀_스타일가이드/결과/0_보문산_세로맵 (위 한 장 1920x1080 + 아래 숲길, 맨 아래 돌계단은 잘라 냄 → 1920x1980)
+    // 아래 숲길 그림의 점 (x, y) → 맵 (x*1.875, 900 + y*1.875)
+    src: 'img/map_bomunsan.webp', w: 1920, h: 1980, place: '보문산', el: '土',
+    scene: null,
+    start: { x: 956, y: 1950 },                     // 맨 아래 흙길 (숲길 입구)
+    npcs: [{ x: 916, y: 1485 }, { x: 996, y: 1485 }], // 은행나무처럼 출발점에서 조금 앞, 길 위에 나란히
+    bounds: { x0: 150, y0: 0, x1: 1770, y1: 1972 },
+    stone: { x: 958, y: 805, range: 140 }, stoneHint: '두꺼비에게 말 걸기',   // 돌판 바로 앞
+    mark: { x: 961, y: 700 },                       // 돌판 가운데 두꺼비 머리 위에 반짝이는 표시
+    walls: [
+      // 위 한 장
+      [0, 0, 1920, 688],        // 성벽과 그 위(장대루·산) 전부 — 성벽 밑동까지
+      [790, 0, 1122, 726],      // 가운데 돌계단 (못 올라감)
+      [838, 716, 1072, 794],    // 두꺼비가 앉은 돌판 (돌판 앞에서 멈춤)
+      [0, 0, 180, 760],         // 왼쪽 소나무 줄기
+      [100, 560, 300, 700],     // 왼쪽 붉은 덤불
+      [1730, 420, 1920, 1010],  // 오른쪽 소나무 줄기
+      [60, 900, 262, 1000],     // 왼쪽 바위
+      [1446, 910, 1690, 1010],  // 오른쪽 바위
+      // 아래 숲길 (가림 층이 없어서 소나무는 잎까지 통째로 막음)
+      [0, 1050, 525, 1425],     // 왼쪽 위 소나무
+      [0, 1425, 640, 1950],     // 왼쪽 아래 소나무·바위
+      [1350, 1050, 1920, 1462], // 오른쪽 위 소나무
+      [1294, 1462, 1920, 1950], // 오른쪽 아래 소나무·바위
+      [0, 1950, 750, 2190],     // 맨 아래 왼쪽 숲·바위
+      [1162, 1950, 1920, 2190], // 맨 아래 오른쪽 숲·바위
+    ],
+  },
+  // 대전 식장산: 정상 돌 광장 위 2층 누각(올라가지 못함), 야경. 계단 아래 돌판 가운데 밥그릇 앞에서 여신 대화
+  sikjangsan: {
+    // 그림: 픽셀_스타일가이드/결과/1_식장산_세로맵 (위 한 장 1920x1080 + 아래 단풍 산길, 1920x2190)
+    // 위 그림 원본 점 (x, y) → 맵 ((x-3)*1.436, y*1.436) · 아래 그림 점 (x, y) → 맵 (x*1.875, 900 + y*1.875)
+    src: 'img/map_sikjangsan.webp', w: 1920, h: 2190, place: '식장산', el: '火',
+    scene: null,
+    start: { x: 956, y: 2150 },                     // 맨 아래 산길
+    npcs: [{ x: 916, y: 1685 }, { x: 996, y: 1685 }], // 출발점에서 조금 앞, 길 위에 나란히
+    bounds: { x0: 100, y0: 0, x1: 1820, y1: 2180 },
+    stone: { x: 958, y: 870, range: 140 }, stoneHint: '밥그릇 앞에서 소원 빌기',   // 돌판 바로 앞
+    mark: { x: 958, y: 715 },                       // 돌판 가운데 밥그릇 위에 반짝이는 표시
+    walls: [
+      // 위 한 장
+      [0, 0, 1920, 768],        // 돌 축대와 그 위(광장·누각·야경) 전부 — 축대 밑동까지
+      [829, 760, 1087, 850],    // 밥그릇 놓인 돌판 (돌판 앞에서 멈춤)
+      [0, 0, 170, 862],         // 왼쪽 단풍나무 줄기
+      [0, 760, 120, 960],       // 왼쪽 덤불
+      [1618, 700, 1920, 935],   // 오른쪽 단풍나무 잎·줄기
+      // 아래 산길 (가림 층이 없어서 나무는 잎까지 통째로 막음)
+      [0, 900, 130, 1012], [1790, 900, 1920, 1012],   // 맨 위 양쪽 나무 밑동
+      [56, 975, 309, 1144],     // 왼쪽 위 바위
+      [1594, 975, 1847, 1144],  // 오른쪽 위 바위
+      [0, 1162, 544, 2190],     // 왼쪽 단풍·소나무 숲
+      [441, 1491, 619, 1622],   // 왼쪽 가운데 바위
+      [637, 1284, 735, 1425],   // 왼쪽 등불 1
+      [559, 1702, 660, 1837],   // 왼쪽 등불 2
+      [1397, 1162, 1920, 2190], // 오른쪽 단풍·소나무 숲
+      [1341, 1781, 1920, 2190], // 오른쪽 아래 소나무
+      [1350, 1584, 1547, 1716], // 오른쪽 가운데 바위
+      [1181, 1462, 1284, 1603], // 오른쪽 등불 1
+      [1237, 1884, 1346, 2025], // 오른쪽 등불 2
+    ],
+  },
+  // 세종 전월산 용샘: 숲속 둥근 돌우물(물에 이무기 물결), 큰 넓적돌이 이어진 길. 우물 바로 앞 첫 돌 위에서 여신 대화
+  yongsaem: {
+    // 그림: 픽셀_스타일가이드/결과/12_전월산용샘_세로맵 (위 1920x1080 + 아래 숲길, 1920x2190)
+    src: 'img/map_yongsaem.webp', w: 1920, h: 2190, place: '전월산 용샘', el: '水',
+    scene: null,
+    start: { x: 950, y: 2060 },                     // 맨 아래 넓적돌 (이정표 옆 입구)
+    npcs: [{ x: 910, y: 1640 }, { x: 990, y: 1640 }], // 출발점에서 조금 앞, 돌길 위에 나란히
+    bounds: { x0: 100, y0: 0, x1: 1820, y1: 2170 },
+    stone: { x: 995, y: 660, range: 150 }, stoneHint: '용샘 앞에서 소원 빌기',   // 우물 바로 앞 첫 넓적돌
+    mark: { x: 1090, y: 440 },                      // 우물 물 위에 반짝이는 표시
+    walls: [
+      // 위 한 장
+      [0, 0, 1920, 300],        // 맨 위 바위·소나무
+      [330, 250, 570, 400],     // 왼쪽 위 큰 바위
+      [800, 180, 1370, 625],    // 돌우물 (우물 앞 첫 넓적돌에서 멈춤)
+      [1400, 300, 1500, 545],   // 바가지 걸린 나무 기둥
+      [100, 600, 250, 700],     // 왼쪽 이정표
+      [180, 600, 420, 750],     // 벤치
+      [0, 0, 180, 1100],        // 왼쪽 나무 줄기
+      [0, 700, 300, 1100],      // 왼쪽 아래 덤불·바위
+      [150, 900, 420, 1100],    // 왼쪽 아래 이끼 바위
+      [1600, 0, 1920, 1100],    // 오른쪽 나무·덤불
+      [1500, 620, 1720, 770],   // 오른쪽 이끼 바위
+      [1450, 800, 1920, 1100],  // 오른쪽 아래 덤불
+      // 아래 숲길 (가림 층이 없어서 나무는 잎까지 통째로 막음)
+      [0, 1050, 400, 2190],     // 왼쪽 숲
+      [0, 1880, 700, 2190],     // 왼쪽 아래 덤불
+      [1500, 1050, 1920, 2190], // 오른쪽 숲
+      [1300, 1320, 1580, 1460], // 오른쪽 이끼 바위
+      [1290, 1960, 1400, 2070], // 아래 이정표 기둥
+      [1430, 1850, 1920, 2190], // 오른쪽 아래 덤불
+    ],
+  },
+};
+const MAP_ID = MAPS[new URLSearchParams(location.search).get('map')] ? new URLSearchParams(location.search).get('map') : 'ginkgo';
+const M = MAPS[MAP_ID];
+document.title = `소원길 — ${M.place} 걷기 데모`;
+
+// ===== 설정 =====
+const MAP = { src: M.src, w: M.w, h: M.h };
+const VIEW_H = 1080;            // 세로로 긴 화면에서 보이는 맵 높이(맵 픽셀). 16:9 한 화면 = 1080
+const WIDE_MIN = 1.3;           // 화면 가로÷세로가 이 이상이면 맵 가로 전체를 화면 폭에 맞춤
+const SPEED = 300;              // 걷는 속도(맵 픽셀/초) — 픽셀_스타일가이드 6-1
+const SCALE = 0.75;             // 스프라이트 크기(시트 한 칸 140×240 → 105×180)
+const FRAME_MS = 160;           // 걷기 한 장면 시간
+const WALK_SEQ = [0, 1, 2, 1];  // 시트 열 순서: 걷기A, 가운데, 걷기B, 가운데
+const ROW = { right: 0, down: 1, left: 2, up: 3 }; // 시트 줄: 오른쪽, 앞, 왼쪽, 뒤
+const CAM_ANCHOR = 0.72;        // 주인공이 화면 위에서부터 72% 높이에 오게(0.5 = 한가운데)
+const CAM_FOLLOW = 6;           // 카메라가 따라오는 빠르기(클수록 바로 붙음)
+const cam = { x: null, y: null, dt: 0 };
+const DEBUG = new URLSearchParams(location.search).has('debug');
+const WHO = new URLSearchParams(location.search).get('who') === 'm' ? 'm' : 'f';
+
+const HERO = {
+  src: WHO === 'm' ? 'img/hero_m.png' : 'img/hero_f.png',
+  fw: 140, fh: 240,
+  footX: 70, footY: WHO === 'm' ? 236 : 229, // 시트 한 칸 안에서 발 위치
+  bob: 2, breath: 360,                       // 서 있을 때 숨쉬기: 높이(픽셀), 빠르기(작을수록 빠름)
+};
+// C = 기도(무릎 꿇고 정면), V = 앉아서 쉬기(사선). 한 칸 240×240, 발 위치는 칸 가운데 아래.
+// 그림: 캐릭터/자세_스프라이트/ (힉스필드로 만들고 걷기 시트 크기에 맞춤)
+const POSE = {
+  pray: { src: `img/hero_${WHO}_pray.png`, fw: 240, fh: 240, footX: 120, footY: 224, shadow: 70 },
+  rest: { src: `img/hero_${WHO}_rest.png`, fw: 240, fh: 240, footX: 120, footY: 224, shadow: 92 },
+};
+
+// 시작 위치: 맵마다 다름(M.start), 명당 쪽을 바라봄(뒷모습)
+const player = { x: M.start.x, y: M.start.y, dir: 'up', moving: false, t: 0, pose: null, target: null, prayStart: 0 };
+
+// 입구에서 길을 따라 조금 올라간 곳(기와 담장 높이)에 윤과 범이가 나란히 붙어 섬
+const npcs = [
+  { name: '윤',   src: 'img/yun.png',   x: M.npcs[0].x, y: M.npcs[0].y, bob: 2, speed: 420, phase: 1.3 },
+  { name: '범이', src: 'img/beomi.png', x: M.npcs[1].x, y: M.npcs[1].y, bob: 2, speed: 280, phase: 0 },
+];
+
+// ===== 못 지나가는 곳 =====
+// 사물이 '땅에 닿은 밑동'만 막는다 → 건물·담장·나무 뒤(위쪽)로는 어디든 걸어 들어갈 수 있고, 들어가면 사물에 가려짐.
+// 막힌 곳 그림은 img/collision.png (도구/레이어_만들기.py 가 만듦, 맵의 1/2 크기, 흰색 = 못 지나감)
+let COL = null;     // { data, w, h, scale }
+// collision.png 를 못 읽었을 때만 쓰는 예비 목록
+const WALLS = M.walls;
+
+// ===== 바람 =====
+const WIND = {
+  canopy: 2,        // 은행잎 흔들림 폭(맵 픽셀)
+  bush: 1,          // 덤불 흔들림 폭
+  grass: 2,         // 풀잎 끝 흔들림 폭
+  leaves: 22,       // 동시에 떨어지는 은행잎 수
+  fireflies: 18,    // 반딧불이 수
+};
+let SCENE = null;   // img/layers.json (도구/레이어_만들기.py 로 만듦)
+const BOUNDS = M.bounds;
+const FOOT = { w: 44, h: 18 }; // 발 충돌 크기
+// 윤·범이 주변 못 들어가는 칸: 앞쪽(아래)은 발에서 NPC_FRONT만큼 → 주인공이 바로 앞에서 멈춤
+const NPC_BOX = { w: 80, back: 26, front: 27 };
+function npcBox(n) { return [n.x - NPC_BOX.w / 2, n.y - NPC_BOX.back, n.x + NPC_BOX.w / 2, n.y + NPC_BOX.front]; }
+
+// ===== 대화 =====
+const PARAMS = new URLSearchParams(location.search);
+const NAME = (PARAMS.get('name') || '여행자').trim().slice(0, 12); // ?name=이름 (사이트에서 받은 이름을 넘기면 됨)
+const PLACE = M.place;
+const TALK_RANGE = 130;          // 윤·범이 발에서 이만큼 안에 들어오면 말 걸 수 있음
+function hasBatchim(word) {      // 마지막 글자에 받침이 있는지(아/야, 야/이야 고르기)
+  const c = word.charCodeAt(word.length - 1);
+  return c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 !== 0;
+}
+const LINES = [
+  { who: '윤',   face: 'img/yun_smile.webp', cls: 'yun',
+    text: `${NAME}, 이곳은 너에게 부족한 기운을 채워줄 ${PLACE}${hasBatchim(PLACE) ? '이야' : '야'}.` },
+  { who: '범이', face: 'img/hong_wink.webp', cls: 'hong',
+    text: `${NAME}${hasBatchim(NAME) ? '아' : '야'}, 잘 다녀와!` },
+];
+// ===== 명당 앞 여신 =====
+// 여신을 부르는 곳(맵마다 M.stone): 은행나무는 비석 앞 돌, 보문산은 돌판 위 두꺼비, 식장산은 돌판 위 밥그릇. Space → 여신 대화 → 가호(버프)
+const STONE = M.stone;
+// 오행 여신. 기본은 그 장소의 기운(M.el: 은행나무 木, 보문산 土, 식장산 火).
+// 주소에 ?el=fire / water / earth / metal / wood (또는 火 水 土 金 木)를 붙이면 다른 여신을 볼 수 있음
+const GODDESS = {
+  木: { key: 'wood',  name: '나무', line: '네 안의 작은 싹에 나무의 기운을 나눠 주마. 천천히, 곧게 자라거라.',
+        px: ['#2f9e44', '#51cf66', '#8ce99a', '#d3f9d8'] },
+  火: { key: 'fire',  name: '불',   line: '네 마음에 따뜻한 불을 지펴 주마. 그 빛으로 앞을 밝히거라.',
+        px: ['#c92a2a', '#f03e3e', '#ff6b4a', '#ffb38a'] },
+  土: { key: 'earth', name: '흙',   line: '발밑에 흙의 기운을 내려 주마. 흔들릴 때마다 단단히 딛고 서거라.',
+        px: ['#e0a800', '#fcc419', '#ffe066', '#fff3bf'] },
+  金: { key: 'metal', name: '쇠',   line: '흐려진 마음을 맑게 벼려 주마. 네가 고른 길을 믿거라.',
+        px: ['#ced4da', '#e9ecef', '#f8f9fa', '#ffffff'] },
+  水: { key: 'water', name: '물',   line: '지친 마음에 맑은 물을 채워 주마. 흐르는 대로 가도 괜찮단다.',
+        px: ['#1c64c8', '#339af0', '#74c0fc', '#d0ebff'] },
+};
+const EL_PARAM = { wood: '木', fire: '火', earth: '土', metal: '金', water: '水' };
+const EL = (() => { const v = (PARAMS.get('el') || '').trim(); return GODDESS[v] ? v : EL_PARAM[v.toLowerCase()] || M.el; })();
+const GOD = GODDESS[EL];
+const GOD_LINES = [
+  { who: `${GOD.name}의 여신`, face: `img/goddess_${GOD.key}.webp`, cls: 'goddess',
+    text: `${NAME}${hasBatchim(NAME) ? '아' : '야'}, 먼 길 오느라 애썼구나.` },
+  { who: `${GOD.name}의 여신`, face: `img/goddess_${GOD.key}.webp`, cls: 'goddess', text: GOD.line },
+];
+new Image().src = `img/goddess_${GOD.key}.webp`;   // 대화창에 바로 뜨게 미리 받아 두기
+
+const talk = { on: false, i: 0, shown: 0, timer: null, lines: LINES, onEnd: null };
+const TYPE_MS = 40;              // 글자가 한 자씩 나오는 간격
+
+// ===== 준비 =====
+const cv = document.getElementById('game');
+const ctx = cv.getContext('2d');
+const hint = document.getElementById('hint');
+const img = {};
+function load(key, src) {
+  return new Promise((ok, no) => { const i = new Image(); i.onload = () => { img[key] = i; ok(); }; i.onerror = no; i.src = src; });
+}
+
+function resize() {
+  const dpr = window.devicePixelRatio || 1;
+  cv.width = Math.round(innerWidth * dpr);
+  cv.height = Math.round(innerHeight * dpr);
+}
+addEventListener('resize', resize);
+
+// ===== 키 입력 =====
+// e.code(키보드 자리)로 받음 → 한글 입력 상태에서 W를 눌러 'ㅈ'이 들어와도 걸을 수 있음
+const KEYMAP = {
+  ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right',
+  KeyW: 'up', KeyS: 'down', KeyA: 'left', KeyD: 'right',
+};
+const POSE_KEY = { KeyC: 'pray', KeyV: 'rest' };
+const held = []; // 누른 순서대로(마지막 키가 바라보는 방향)
+addEventListener('keydown', e => {
+  if (e.key === ' ' || e.key === 'Enter') {
+    e.preventDefault();
+    if (e.repeat) return;
+    if (talk.on) nextLine();
+    else if (nearNpc()) startTalk(LINES, faceNpcs);
+    else if (nearStone()) startTalk(GOD_LINES, () => { player.dir = 'up'; }, grantBuff);
+    return;
+  }
+  if (e.code === 'Backspace') {     // 이 장소에서 나가기
+    e.preventDefault();
+    if (!e.repeat) leavePlace();
+    return;
+  }
+  if (leaving) return;
+  const pose = POSE_KEY[e.code];
+  if (pose) {                       // C 기도 / V 쉬기 — 같은 키를 한 번 더 누르면 일어남
+    e.preventDefault();
+    if (e.repeat || talk.on) return;
+    player.pose = player.pose === pose ? null : pose;
+    player.target = null; held.length = 0;
+    if (pose === 'pray' && player.pose) player.dir = 'down';
+    return;
+  }
+  const k = KEYMAP[e.code]; if (!k) return;
+  e.preventDefault();
+  if (talk.on) return;              // 대화 중에는 못 움직임
+  if (!held.includes(k)) held.push(k);
+  player.target = null;             // 키로 걸으면 마우스로 찍은 곳은 취소
+  player.pose = null;               // 걸으면 일어남
+  movedOnce = true;
+});
+let movedOnce = false;
+addEventListener('keyup', e => {
+  const k = KEYMAP[e.code]; if (!k) return;
+  const i = held.indexOf(k); if (i >= 0) held.splice(i, 1);
+});
+addEventListener('blur', () => { held.length = 0; });
+
+// ===== 마우스로 걷기: 배경을 누르면 그 자리로 걸어감(누른 곳 = 발이 닿을 곳) =====
+const scr = { zoom: 1, x: 0, y: 0 };    // draw()가 매번 채움(화면 → 맵 좌표 바꾸기용)
+cv.addEventListener('pointerdown', e => {
+  if (talk.on) { nextLine(); return; }
+  const dpr = window.devicePixelRatio || 1;
+  const mx = scr.x + e.clientX * dpr / scr.zoom, my = scr.y + e.clientY * dpr / scr.zoom;
+  player.target = { x: Math.max(0, Math.min(MAP.w, mx)), y: Math.max(0, Math.min(MAP.h, my)), t0: performance.now(), stuck: 0 };
+  player.pose = null;
+  movedOnce = true;
+});
+
+// ===== 충돌 =====
+function footBox(x, y, f) { return [x - f.w / 2, y - f.h, x + f.w / 2, y]; }
+function hit(a, b) { return a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1]; }
+function blocked(x, y) {
+  const b = footBox(x, y, FOOT);
+  if (b[0] < BOUNDS.x0 || b[2] > BOUNDS.x1 || b[1] < BOUNDS.y0 || b[3] > BOUNDS.y1) return true;
+  if (COL) {                    // 발 칸이 막힌 곳 그림(흰색)에 닿는지
+    const k = COL.scale;
+    const x0 = Math.floor(b[0] / k), x1 = Math.floor((b[2] - 0.01) / k), y0 = Math.floor(b[1] / k), y1 = Math.floor((b[3] - 0.01) / k);
+    for (let cy = y0; cy <= y1; cy++) for (let cx = x0; cx <= x1; cx++)
+      if (cx >= 0 && cy >= 0 && cx < COL.w && cy < COL.h && COL.data[cy * COL.w + cx]) return true;
+  } else {
+    for (const w of WALLS) if (hit(b, w)) return true;
+  }
+  for (const n of npcs) if (hit(b, npcBox(n))) return true;
+  return false;
+}
+
+// ===== 대화 =====
+const talkEl = document.getElementById('talk');
+const talkImg = talkEl.querySelector('.face img');
+const talkName = talkEl.querySelector('.face i');
+const talkFace = talkEl.querySelector('.face');
+const talkText = talkEl.querySelector('.bub span');
+talkEl.addEventListener('click', () => { if (talk.on) nextLine(); });
+
+function nearNpc() {
+  return npcs.some(n => Math.hypot(player.x - n.x, player.y - n.y) < TALK_RANGE);
+}
+function nearStone() {
+  return player.y >= STONE.y - 60 && Math.hypot(player.x - STONE.x, player.y - STONE.y) < STONE.range;
+}
+function faceNpcs() {             // 윤·범이 쪽을 바라보게
+  const cx = (npcs[0].x + npcs[1].x) / 2, ny = npcs[0].y;
+  if (player.y > ny + 10) player.dir = 'up';
+  else if (player.y < ny - 30) player.dir = 'down';
+  else player.dir = player.x < cx ? 'right' : 'left';
+}
+function startTalk(lines, face, onEnd) {
+  talk.on = true; talk.i = 0; talk.lines = lines; talk.onEnd = onEnd || null;
+  held.length = 0;
+  if (face) face();
+  talkEl.classList.add('show');
+  showLine();
+}
+function showLine() {
+  const L = talk.lines[talk.i];
+  talkImg.src = L.face; talkName.textContent = L.who;
+  talkFace.className = 'face ' + L.cls;
+  talkEl.classList.remove('done');
+  talk.shown = 0; talkText.textContent = '';
+  clearInterval(talk.timer);
+  const chars = [...L.text];
+  talk.timer = setInterval(() => {
+    talk.shown++;
+    talkText.textContent = chars.slice(0, talk.shown).join('');
+    if (talk.shown >= chars.length) { clearInterval(talk.timer); talkEl.classList.add('done'); }
+  }, TYPE_MS);
+}
+function nextLine() {
+  const L = talk.lines[talk.i];
+  if (!talkEl.classList.contains('done')) {      // 글자가 나오는 중이면 한 번에 다 보여 주기
+    clearInterval(talk.timer); talkText.textContent = L.text; talkEl.classList.add('done'); return;
+  }
+  talk.i++;
+  if (talk.i < talk.lines.length) showLine();
+  else {
+    talk.on = false; talkEl.classList.remove('show', 'done'); clearInterval(talk.timer);
+    const f = talk.onEnd; talk.onEnd = null; if (f) f();
+  }
+}
+
+// ===== 여신의 가호(버프) =====
+// 대사가 끝나면 위쪽에 알림이 뜨고, 오행 색 빛 세 줄기가 주인공 둘레를 돌며 발에서 머리 위로 올라갔다가 사라짐.
+// 모두 BUFF_SECS(3초) 안에 끝남. 빛이 주인공 뒤로 돌아갈 때는 몸에 가려짐.
+const BUFF_SECS = 3;              // 버프가 보이는 시간(초)
+const BUFF_PX = 4;                // 빛 알갱이 한 점 크기(맵 픽셀)
+const ORB = { n: 3, turns: 1.15, rx: 46, ry: 15, tail: 26, tailDt: 0.018 };  // 빛 줄기 수, 초당 도는 바퀴, 도는 폭(가로·세로), 꼬리 길이
+const buff = { on: false, t0: 0, sparks: [], acc: 0 };
+const buffEl = document.getElementById('buff');
+function grantBuff() {
+  buff.on = true; buff.t0 = performance.now() / 1000; buff.sparks.length = 0; buff.acc = 0;
+  buffEl.style.setProperty('--c', GOD.px[1]);
+  buffEl.innerHTML = `✦ 당신에게 <b>${GOD.name}여신</b>의 가호가 내렸습니다 ✦`;
+  buffEl.classList.remove('show'); void buffEl.offsetWidth; buffEl.classList.add('show');
+}
+// 빛 줄기 j 가 시작 후 s초에 있는 자리(주인공 발 기준). front = 주인공 앞쪽을 지나는 중
+function orbAt(j, s) {
+  const k = Math.min(1, Math.max(0, s / BUFF_SECS));
+  const rise = k * k * (3 - 2 * k);                                   // 천천히 → 빠르게 → 천천히
+  const end = Math.max(0, (s - 2.3) / (BUFF_SECS - 2.3));             // 마지막 0.7초: 머리 위로 모이며 사라짐
+  const q = j / ORB.n * Math.PI * 2 + s * ORB.turns * Math.PI * 2;
+  const r = (1 - end * 0.75) * (1 + 0.12 * Math.sin(s * 2.4 + j * 2.1));
+  const h = 14 + rise * 150 + j * 16 * (1 - end) + 8 * Math.sin(s * 3.1 + j * 1.7) + end * 36;
+  return { x: Math.cos(q) * ORB.rx * r, y: -h + Math.sin(q) * ORB.ry * r, front: Math.sin(q) >= 0 };
+}
+function rgba(hex, a) { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${n >> 8 & 255},${n & 255},${a})`; }
+function buffFade(s) { return Math.min(1, s / 0.25) * (s < 2.3 ? 1 : Math.max(0, 1 - (s - 2.3) / (BUFF_SECS - 2.3))); }
+function updateBuff(dt, t) {
+  if (!buff.on) return;
+  const s = t - buff.t0;
+  if (s >= BUFF_SECS) { buff.on = false; buff.sparks.length = 0; return; }
+  if (s < 2.4) {                                                      // 빛 줄기가 지나간 자리에 남는 빛 가루
+    buff.acc += dt * 30;
+    while (buff.acc >= 1) {
+      buff.acc--;
+      const o = orbAt(Math.floor(Math.random() * ORB.n), s);
+      buff.sparks.push({ x: o.x + (Math.random() - 0.5) * 8, y: o.y + (Math.random() - 0.5) * 8, front: o.front,
+        vx: (Math.random() - 0.5) * 10, vy: -(8 + Math.random() * 22), age: 0, life: 0.35 + Math.random() * 0.25,
+        c: 1 + Math.floor(Math.random() * 3), tw: Math.random() * 6.28 });
+    }
+  }
+  for (const k of buff.sparks) { k.age += dt; k.x += k.vx * dt; k.y += k.vy * dt; }
+  buff.sparks = buff.sparks.filter(k => k.age < k.life);
+}
+function drawBuff(t, front) {     // front=false: 주인공 뒤쪽 빛(먼저 그림), true: 앞쪽 빛(나중에 그림)
+  if (!buff.on) return;
+  const s = t - buff.t0;
+  if (s < 0 || s >= BUFF_SECS) return;
+  const fade = buffFade(s), P = BUFF_PX;
+  ctx.save();
+  if (!front && s < 0.7) {                                            // 시작: 발밑에서 빛 고리가 한 번 퍼짐
+    const k = s / 0.7, rx = 22 + k * 62, ry = rx * 0.32, n = Math.round(rx * 0.6);
+    ctx.globalAlpha = (1 - k) * 0.9;
+    for (let i = 0; i < n; i++) {
+      const q = i / n * Math.PI * 2;
+      ctx.fillStyle = GOD.px[i % 3 === 0 ? 3 : 2];
+      ctx.fillRect(Math.round(player.x + Math.cos(q) * rx), Math.round(player.y - 3 + Math.sin(q) * ry), P, P);
+    }
+  }
+  for (let j = 0; j < ORB.n; j++) {
+    for (let i = ORB.tail; i >= 0; i--) {                             // 꼬리 끝 → 머리 순서로 그림
+      const si = s - i * ORB.tailDt;
+      if (si < 0) continue;
+      const o = orbAt(j, si);
+      if (o.front !== front) continue;
+      const x = Math.round(player.x + o.x), y = Math.round(player.y + o.y), k = 1 - i / (ORB.tail + 1);
+      if (i === 0) {                                                  // 빛 머리: 둥글게 번지는 빛 + 흰 가운데 + 깜빡이는 십자
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = fade;
+        const cx = x + P / 2, cy = y + P / 2, glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, 26);
+        glow.addColorStop(0, rgba(GOD.px[2], 0.75)); glow.addColorStop(0.45, rgba(GOD.px[1], 0.28)); glow.addColorStop(1, rgba(GOD.px[1], 0));
+        ctx.fillStyle = glow; ctx.fillRect(cx - 26, cy - 26, 52, 52);
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.fillStyle = GOD.px[2]; ctx.fillRect(x - P, y, P * 3, P); ctx.fillRect(x, y - P, P, P * 3);
+        const tw = Math.sin(t * 18 + j * 2) > 0 ? P * 2 : P;         // 십자 끝이 깜빡깜빡
+        ctx.fillStyle = GOD.px[3]; ctx.fillRect(x - tw, y + 1, P + tw * 2, 2); ctx.fillRect(x + 1, y - tw, 2, P + tw * 2);
+        ctx.fillStyle = '#fff'; ctx.fillRect(x, y, P, P);
+      } else {                                                        // 꼬리: 뒤로 갈수록 작고 흐리게, 옅은 빛 번짐
+        const z = i < 8 ? P : i < 17 ? 3 : 2;
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = fade * k * 0.22; ctx.fillStyle = GOD.px[1];
+        ctx.fillRect(x - P, y - P, P * 3, P * 3);
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.globalAlpha = fade * Math.min(1, k * 1.25);
+        ctx.fillStyle = GOD.px[i < 6 ? 3 : i < 15 ? 2 : 1];
+        ctx.fillRect(x + ((P - z) >> 1), y + ((P - z) >> 1), z, z);
+      }
+    }
+  }
+  for (const k of buff.sparks) {                                      // 빛 가루
+    if (k.front !== front) continue;
+    const a = (1 - k.age / k.life) * (0.6 + 0.4 * Math.sin(t * 16 + k.tw));
+    if (a <= 0) continue;
+    ctx.globalAlpha = a * fade;
+    ctx.fillStyle = GOD.px[k.c];
+    ctx.fillRect(Math.round(player.x + k.x), Math.round(player.y + k.y), 2, 2);
+  }
+  ctx.restore();
+}
+
+// ===== 기도할 때 반딧불이 =====
+// C로 기도하는 동안 은은한 빛 알갱이가 주인공 둘레를 천천히 맴돌며 깜빡임. 일어나면 서서히 꺼짐.
+const FIREFLY = { n: 9, fadeIn: 1.2, fadeOut: 0.8 };
+const prayFx = { a: 0, list: [] };
+for (let i = 0; i < FIREFLY.n; i++) prayFx.list.push({
+  q: i / FIREFLY.n * Math.PI * 2 + Math.random() * 0.5,   // 둘레 위치(각도)
+  w: (0.35 + Math.random() * 0.35) * (Math.random() < 0.5 ? -1 : 1), // 도는 빠르기·방향
+  rx: 44 + Math.random() * 34, ry: 12 + Math.random() * 10,          // 도는 폭
+  h: 24 + Math.random() * 130,                                        // 발에서의 높이
+  bob: 6 + Math.random() * 10, bs: 0.8 + Math.random() * 0.9,          // 위아래로 떠다님
+  blink: Math.random() * 6.28, bsp: 1.2 + Math.random() * 1.6,         // 깜빡임
+  c: Math.random() < 0.65 ? 0 : 1,
+});
+const FLY_COL = [['#fff6c2', '#e9f58a', 'rgba(214,240,120,'], ['#fff1d6', '#ffd88a', 'rgba(255,214,130,']]; // 연두빛·노란빛
+function updatePrayFlies(dt) {
+  const on = player.pose === 'pray';
+  prayFx.a = Math.max(0, Math.min(1, prayFx.a + (on ? dt / FIREFLY.fadeIn : -dt / FIREFLY.fadeOut)));
+  if (prayFx.a <= 0) return;
+  for (const f of prayFx.list) f.q += f.w * dt;
+}
+function drawPrayFlies(t, front) {
+  if (prayFx.a <= 0) return;
+  ctx.save();
+  for (const f of prayFx.list) {
+    if ((Math.sin(f.q) >= 0) !== front) continue;                    // 앞쪽(아래)을 지날 땐 몸 앞, 뒤쪽은 몸 뒤
+    const x = Math.round(player.x + Math.cos(f.q) * f.rx);
+    const y = Math.round(player.y - f.h + Math.sin(f.q) * f.ry + Math.sin(t * f.bs + f.blink) * f.bob);
+    const glow = 0.25 + 0.75 * Math.pow((Math.sin(t * f.bsp + f.blink) + 1) / 2, 2); // 천천히 켜졌다 꺼짐
+    const a = prayFx.a * glow, C = FLY_COL[f.c];
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = a;
+    const g = ctx.createRadialGradient(x, y, 0, x, y, 30);
+    g.addColorStop(0, C[2] + '0.75)'); g.addColorStop(0.4, C[2] + '0.25)'); g.addColorStop(1, C[2] + '0)');
+    ctx.fillStyle = g; ctx.fillRect(x - 30, y - 30, 60, 60);
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = a * 0.85; ctx.fillStyle = C[1]; ctx.fillRect(x - 6, y - 2, 12, 4); ctx.fillRect(x - 2, y - 6, 4, 12);
+    ctx.globalAlpha = a; ctx.fillStyle = C[0]; ctx.fillRect(x - 2, y - 2, 4, 4);
+  }
+  ctx.restore();
+}
+
+// ===== 백스페이스: 이 장소에서 나가기(이전 페이지로) =====
+const leaveEl = document.getElementById('leave');
+let leaving = false;
+function leavePlace() {
+  if (leaving) return;
+  leaving = true; held.length = 0; player.target = null;
+  leaveEl.textContent = '이 장소에서 나가는 중…';
+  leaveEl.classList.add('show');
+  setTimeout(() => {
+    const before = location.href;
+    history.back();
+    // 돌아갈 페이지가 없으면(주소를 바로 열었을 때) 화면을 다시 밝힘
+    setTimeout(() => {
+      if (location.href !== before || document.hidden) return;
+      leaveEl.textContent = '돌아갈 이전 페이지가 없어요';
+      setTimeout(() => { leaveEl.classList.remove('show'); leaving = false; }, 1400);
+    }, 400);
+  }, 650);
+}
+// 뒤로 갔다가 브라우저 앞으로 가기로 돌아오면 어두운 막을 걷음
+addEventListener('pageshow', () => { leaveEl.classList.remove('show'); leaving = false; });
+
+// 아래 안내 문구: 처음엔 걷기 안내, 윤·범이 가까이 가면 말 걸기 안내
+let hintState = '';
+// 기도한 시간: 1분 전까지 "N초", 1시간 전까지 "N분", 그 뒤로 "N시간 M분" (0분이면 "N시간")
+function prayText(sec) {
+  if (sec < 60) return `${Math.max(1, sec)}초 기도했어요`;
+  if (sec < 3600) return `${Math.floor(sec / 60)}분 기도했어요`;
+  const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60);
+  return m ? `${h}시간 ${m}분 기도했어요` : `${h}시간 기도했어요`;
+}
+function updateHint() {
+  // 기도를 시작한 때를 기억(일어나면 지움) — 시각으로 재서 다른 탭에 갔다 와도 맞음
+  if (player.pose === 'pray') { if (!player.prayStart) player.prayStart = performance.now(); }
+  else player.prayStart = 0;
+  const s = talk.on ? 'off'
+    : player.pose === 'pray' ? 'pray:' + prayText(Math.floor((performance.now() - player.prayStart) / 1000))
+    : nearNpc() ? 'talk' : nearStone() ? 'stone' : !movedOnce ? 'walk' : 'off';
+  if (s === hintState) return;   // 바뀔 때만 고치기
+  hintState = s;
+  if (s.startsWith('pray:')) hint.textContent = s.slice(5);
+  if (s === 'talk') hint.innerHTML = '<kbd>Space</kbd> 윤·범이에게 말 걸기';
+  if (s === 'stone') hint.innerHTML = '<kbd>Space</kbd> ' + M.stoneHint;
+  if (s === 'walk') hint.innerHTML = '방향키·WASD 또는 마우스 클릭으로 걸어 보세요 · <kbd>C</kbd> 기도 · <kbd>V</kbd> 쉬기 · <kbd>Backspace</kbd> 나가기';
+  hint.style.opacity = s === 'off' ? 0 : 1;
+}
+
+// ===== 움직이기 =====
+function update(dt) {
+  updateHint();
+  if (talk.on) { player.moving = false; player.t = 0; return; }
+  if (player.pose) { player.moving = false; player.t = 0; return; }
+  let dx = 0, dy = 0;
+  if (held.includes('left')) dx -= 1;
+  if (held.includes('right')) dx += 1;
+  if (held.includes('up')) dy -= 1;
+  if (held.includes('down')) dy += 1;
+  const tg = player.target;
+  if (!dx && !dy && tg) {                       // 마우스로 찍은 곳으로
+    const ex = tg.x - player.x, ey = tg.y - player.y, d = Math.hypot(ex, ey);
+    if (d < SPEED * dt + 2) { if (!blocked(tg.x, tg.y)) { player.x = tg.x; player.y = tg.y; } player.target = null; }
+    else {
+      dx = ex / d; dy = ey / d;
+      player.dir = Math.abs(ex) > Math.abs(ey) ? (ex > 0 ? 'right' : 'left') : (ey > 0 ? 'down' : 'up');
+    }
+  }
+  player.moving = dx !== 0 || dy !== 0;
+  if (player.moving) {
+    if (!tg || held.length) {
+      // 바라보는 방향: 지금 누르고 있는 키 중 마지막에 누른 것
+      for (let i = held.length - 1; i >= 0; i--) {
+        const k = held[i];
+        if ((k === 'left' && dx < 0) || (k === 'right' && dx > 0) || (k === 'up' && dy < 0) || (k === 'down' && dy > 0)) { player.dir = k; break; }
+      }
+    }
+    const len = Math.hypot(dx, dy);
+    const step = SPEED * dt / len;
+    const nx = player.x + dx * step, ny = player.y + dy * step;
+    const ox = player.x, oy = player.y;
+    // 가로·세로 따로 확인해서 벽을 따라 미끄러지게
+    if (!blocked(nx, player.y)) player.x = nx;
+    if (!blocked(player.x, ny)) player.y = ny;
+    // 마우스로 가다가 벽에 막혀 거의 못 움직이면 0.25초 뒤 멈춤
+    if (player.target && !held.length) {
+      if (Math.hypot(player.x - ox, player.y - oy) < SPEED * dt * 0.15) player.target.stuck += dt; else player.target.stuck = 0;
+      if (player.target.stuck > 0.25) player.target = null;
+    }
+    player.t += dt * 1000;
+  } else {
+    player.t = 0;
+  }
+}
+
+// ===== 그리기 =====
+function draw(now) {
+  // 가로 화면(컴퓨터)은 맵 가로 1920이 화면 폭에 꼭 맞게 → 16:10 맥북에서도 양옆이 잘리거나 비지 않음.
+  // 세로로 긴 화면(폰)은 너무 작아지지 않게 예전처럼 맵 높이 VIEW_H 기준(양옆은 카메라가 따라가며 보여 줌).
+  const zoom = cv.width / cv.height >= WIDE_MIN ? cv.width / MAP.w : cv.height / VIEW_H;
+  const vw = cv.width / zoom, vh = cv.height / zoom; // 화면에 보이는 맵 크기
+  // 주인공을 화면 가운데보다 아래(CAM_ANCHOR)에 둬서 앞쪽(위쪽)이 더 많이 보이게.
+  // 은행나무 앞에 서면 나무 꼭대기까지 한 화면에 다 들어옴.
+  let tx = player.x - vw / 2, ty = player.y - vh * CAM_ANCHOR;
+  tx = vw >= MAP.w ? (MAP.w - vw) / 2 : Math.max(0, Math.min(MAP.w - vw, tx));
+  ty = vh >= MAP.h ? (MAP.h - vh) / 2 : Math.max(0, Math.min(MAP.h - vh, ty));
+  if (cam.x === null) { cam.x = tx; cam.y = ty; }
+  const k = Math.min(1, cam.dt * CAM_FOLLOW); // 부드럽게 따라오기
+  cam.x += (tx - cam.x) * k; cam.y += (ty - cam.y) * k;
+  const camX = cam.x, camY = cam.y;
+  scr.zoom = zoom; scr.x = Math.round(camX * zoom) / zoom; scr.y = Math.round(camY * zoom) / zoom;
+
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = '#1b140e';
+  ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.setTransform(zoom, 0, 0, zoom, Math.round(-camX * zoom), Math.round(-camY * zoom));
+  ctx.imageSmoothingEnabled = false;
+  const t = now / 1000;
+  const view = [camX, camY, camX + vw, camY + vh];
+
+  // 1) 바닥(풀잎을 지운 맵) + 흔들리는 풀잎
+  ctx.drawImage(SCENE ? img.bg : img.map, 0, 0);
+  if (SCENE) drawGrass(t, view);
+
+  // 2) 사물·캐릭터를 '땅에 닿은 선(y)' 순서로 그림 → 사물 뒤(위쪽)에 있으면 사물이 캐릭터를 가림
+  const list = [
+    ...npcs.map(n => ({ y: n.y, draw: () => drawNpc(n, now) })),
+    { y: player.y - 0.2, draw: () => { drawPrayFlies(t, false); drawBuff(t, false); } },
+    { y: player.y, draw: () => drawPlayer(now) },
+    { y: player.y + 0.2, draw: () => { drawBuff(t, true); drawPrayFlies(t, true); } },
+    ...(SCENE ? SCENE.layers.flatMap(L => L.slices
+      ? L.slices.map(c => ({ y: c[2], draw: () => drawSlice(L, c, view) }))   // 밑선이 비스듬한 사물: 세로 조각마다 기준선이 다름
+      : [{ y: L.sortY, draw: () => drawLayer(L, t, view) }]) : []),
+  ].sort((a, b) => a.y - b.y);
+  for (const o of list) o.draw();
+  if (M.mark && !talk.on) drawMark(M.mark, t, nearStone());
+
+  // 3) 떨어지는 은행잎, 반딧불이
+  if (SCENE) { drawLeaves(); drawFireflies(t); }
+
+  if (DEBUG && new URLSearchParams(location.search).get('debug') !== 'clean') {   // ?debug=clean 이면 표시 없이 확인용 값만
+    ctx.fillStyle = 'rgba(255,0,0,.3)';
+    if (COL) { ctx.globalAlpha = 0.4; ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(img.col, 0, 0, MAP.w, MAP.h); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; }
+    else for (const w of WALLS) ctx.fillRect(w[0], w[1], w[2] - w[0], w[3] - w[1]);
+    ctx.fillStyle = 'rgba(0,120,255,.5)';
+    for (const b of [footBox(player.x, player.y, FOOT), ...npcs.map(npcBox)]) ctx.fillRect(b[0], b[1], b[2] - b[0], b[3] - b[1]);
+  }
+}
+
+// 말 걸 수 있는 것(보문산 두꺼비) 위에 통통 뛰는 작은 빛. 가까이 가면 더 밝고 크게.
+function drawMark(m, t, near) {
+  const y = m.y - 10 + Math.sin(t * 3) * 4, r = near ? 9 : 6;
+  ctx.save();
+  ctx.globalAlpha = near ? 1 : 0.55 + 0.25 * Math.sin(t * 2);
+  const g = ctx.createRadialGradient(m.x, y, 0, m.x, y, r * 3);
+  g.addColorStop(0, 'rgba(255,240,170,.7)'); g.addColorStop(1, 'rgba(255,240,170,0)');
+  ctx.fillStyle = g; ctx.fillRect(m.x - r * 3, y - r * 3, r * 6, r * 6);
+  ctx.fillStyle = '#fff6c8';                       // 네 갈래 반짝이
+  ctx.beginPath();
+  ctx.moveTo(m.x, y - r); ctx.lineTo(m.x + r * 0.3, y - r * 0.3); ctx.lineTo(m.x + r, y);
+  ctx.lineTo(m.x + r * 0.3, y + r * 0.3); ctx.lineTo(m.x, y + r); ctx.lineTo(m.x - r * 0.3, y + r * 0.3);
+  ctx.lineTo(m.x - r, y); ctx.lineTo(m.x - r * 0.3, y - r * 0.3); ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+
+function shadow(x, y, w) {
+  ctx.fillStyle = 'rgba(40, 20, 5, .28)';
+  ctx.beginPath(); ctx.ellipse(x, y - 2, w / 2, w / 7, 0, 0, Math.PI * 2); ctx.fill();
+}
+
+function drawPlayer(now) {
+  if (player.pose) {
+    const P = POSE[player.pose], im = img['pose_' + player.pose];
+    const w = P.fw * SCALE, h = P.fh * SCALE;
+    const bob = Math.round((Math.sin(now / (player.pose === 'rest' ? 520 : 420)) + 1) / 2 * HERO.bob);
+    const x = Math.round(player.x - P.footX * SCALE), y = Math.round(player.y - P.footY * SCALE) - bob;
+    shadow(player.x, player.y, P.shadow);
+    // 쉬기 그림은 오른쪽 아래를 봄 → 왼쪽을 보고 있었으면 좌우를 뒤집어서 앉음
+    if (player.pose === 'rest' && player.dir === 'left') {
+      ctx.save(); ctx.translate(Math.round(player.x) * 2, 0); ctx.scale(-1, 1);
+      ctx.drawImage(im, x, y, w, h); ctx.restore();
+    } else ctx.drawImage(im, x, y, w, h);
+    return;
+  }
+  const col = player.moving ? WALK_SEQ[Math.floor(player.t / FRAME_MS) % WALK_SEQ.length] : 1;
+  const row = ROW[player.dir];
+  const w = HERO.fw * SCALE, h = HERO.fh * SCALE;
+  // 가만히 서 있을 때만 숨쉬듯 들썩(걸을 때는 걷기 그림에 이미 위아래 흔들림이 있음)
+  const bob = player.moving ? 0 : Math.round((Math.sin(now / HERO.breath) + 1) / 2 * HERO.bob);
+  const x = Math.round(player.x - HERO.footX * SCALE), y = Math.round(player.y - HERO.footY * SCALE) - bob;
+  if (player.target) {             // 마우스로 찍은 곳: 작은 픽셀 고리
+    const tx = Math.round(player.target.x), ty = Math.round(player.target.y);
+    const a = 0.55 + 0.35 * Math.sin(now / 120);
+    ctx.globalAlpha = a; ctx.fillStyle = '#fff3c4';
+    for (let i = 0; i < 12; i++) { const q = i / 12 * Math.PI * 2; ctx.fillRect(Math.round(tx + Math.cos(q) * 14) - 2, Math.round(ty + Math.sin(q) * 5) - 2, 4, 4); }
+    ctx.globalAlpha = 1;
+  }
+  shadow(player.x, player.y, 58);
+  ctx.drawImage(img.hero, col * HERO.fw, row * HERO.fh, HERO.fw, HERO.fh, x, y, w, h);
+}
+
+function drawNpc(n, now) {
+  const i = img[n.name];
+  const w = i.width * SCALE, h = i.height * SCALE;
+  // 숨쉬듯 살짝 들썩: 윤은 느리고 차분하게, 범이는 조금 빠르게(서로 박자도 어긋나게)
+  const bob = n.bob ? Math.round((Math.sin(now / n.speed + n.phase) + 1) / 2 * n.bob) : 0;
+  shadow(n.x, n.y, w * 0.7);
+  ctx.drawImage(i, Math.round(n.x - w / 2), Math.round(n.y - h - bob), w, h);
+}
+
+// ===== 바람: 사물·풀잎 흔들기 =====
+function gust(t) { return 0.65 + 0.35 * Math.sin(t * 0.37) * Math.sin(t * 0.11 + 1); } // 바람 세기가 천천히 바뀜
+function overlap(L, view) { return L.x < view[2] && L.x + L.w > view[0] && L.y < view[3] && L.y + L.h > view[1]; }
+
+function drawLayer(L, t, view) {
+  if (!overlap(L, view)) return;
+  const im = img['L_' + L.id];
+  const amp = L.sway === 'canopy' ? WIND.canopy : L.sway === 'bush' ? WIND.bush : 0;
+  if (!amp) { ctx.drawImage(im, L.x, L.y); return; }
+  // 잎을 작은 칸으로 나눠 칸마다 조금씩 다르게 좌우로 흔듦(물결처럼)
+  const TW = 96, TH = 6, g = gust(t);
+  for (let sy = 0; sy < L.h; sy += TH) {
+    const wy = L.y + sy;
+    if (wy + TH < view[1] || wy > view[3]) continue;
+    const th = Math.min(TH, L.h - sy);
+    for (let sx = 0; sx < L.w; sx += TW) {
+      const wx = L.x + sx, tw = Math.min(TW, L.w - sx);
+      const dx = Math.round(amp * g * (Math.sin(t * 1.6 + wx * 0.004 + wy * 0.02) * 0.8 + Math.sin(t * 3.1 + wy * 0.05) * 0.3));
+      ctx.drawImage(im, sx, sy, tw, th, wx + dx, wy, tw, th);
+    }
+  }
+}
+
+function drawSlice(L, c, view) {
+  if (!overlap(L, view)) return;
+  ctx.drawImage(img['L_' + L.id], c[0] - L.x, 0, c[1], L.h, c[0], L.y, c[1], L.h);
+}
+
+function drawGrass(t, view) {
+  const G = SCENE.grass, im = img.grass, g = gust(t);
+  for (const [x, y, w, h] of G.tufts) {
+    if (x > view[2] || x + w < view[0] || y > view[3] || y + h < view[1]) continue;
+    // 풀잎 끝은 많이, 밑동은 그대로: 위 1/3, 가운데 1/3, 아래 1/3 을 다르게 밀기
+    const s = Math.sin(t * 2.3 + x * 0.013 + y * 0.004) * g;
+    const h3 = Math.ceil(h / 3), sx = x - G.x, sy = y - G.y;
+    for (let k = 0; k < 3; k++) {
+      const dx = Math.round(s * WIND.grass * (2 - k) / 2);
+      const hh = Math.min(h3, h - k * h3); if (hh <= 0) break;
+      ctx.drawImage(im, sx, sy + k * h3, w, hh, x + dx, y + k * h3, w, hh);
+    }
+  }
+}
+
+// ===== 떨어지는 은행잎 =====
+const LEAF_PX = 3;                           // 잎 한 점 크기(맵 픽셀)
+const LEAF_SHAPES = [                        // 부채꼴 은행잎 3가지 기울기
+  ['.##.', '####', '.##.', '..#.'],
+  ['##..', '###.', '.###', '...#'],
+  ['..##', '.###', '###.', '#...'],
+];
+const leaves = [];
+function spawnLeaf(first) {
+  const p = SCENE.leafSpawns[Math.floor(Math.random() * SCENE.leafSpawns.length)];
+  return {
+    x: p[0], y: p[1], x0: p[0], y0: p[1], vy: 26 + Math.random() * 22,
+    fall: 180 + Math.random() * 380,           // 이만큼 떨어지면 땅에 닿음
+    d: first ? Math.random() * 300 : 0, ph: Math.random() * 6.28,
+    rest: 0, color: Math.random() < 0.5 ? '#f5c330' : '#f0a92a',
+  };
+}
+function updateLeaves(dt, t) {
+  if (!SCENE) return;
+  while (leaves.length < WIND.leaves) leaves.push(spawnLeaf(true));
+  for (let i = 0; i < leaves.length; i++) {
+    const L = leaves[i];
+    if (L.d < L.fall) {
+      L.d += L.vy * dt;
+      L.x = L.x0 + Math.sin(t * 1.7 + L.ph) * 16 + L.d * 0.12 * gust(t);   // 좌우로 하늘하늘 + 바람 방향
+      L.y = L.y0 + L.d;
+    } else {
+      L.rest += dt;                                                         // 땅에 닿아 잠깐 있다가 사라짐
+      if (L.rest > 1.6) leaves[i] = spawnLeaf(false);
+    }
+  }
+}
+function drawLeaves() {
+  for (const L of leaves) {
+    const a = L.d < L.fall ? 1 : Math.max(0, 1 - L.rest / 1.6);
+    if (a <= 0) continue;
+    const shape = L.d < L.fall ? LEAF_SHAPES[Math.floor((L.d / 14 + L.ph) % 3)] : LEAF_SHAPES[0];
+    ctx.globalAlpha = a;
+    ctx.fillStyle = L.color;
+    const bx = Math.round(L.x), by = Math.round(L.y);
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++)
+      if (shape[r][c] === '#') ctx.fillRect(bx + c * LEAF_PX, by + r * LEAF_PX, LEAF_PX, LEAF_PX);
+  }
+  ctx.globalAlpha = 1;
+}
+
+// ===== 반딧불이 =====
+const flies = [];
+function makeFlies() {
+  for (let i = 0; i < WIND.fireflies; i++) {
+    // 은행나무 둘레(줄기 사이·울타리 근처·왼쪽 길)에 모여 있게
+    const zone = [[400, 260, 1500, 640], [230, 300, 420, 700], [1480, 300, 1560, 680]][i % 6 === 5 ? 1 : i % 9 === 8 ? 2 : 0];
+    flies.push({
+      cx: zone[0] + Math.random() * (zone[2] - zone[0]), cy: zone[1] + Math.random() * (zone[3] - zone[1]),
+      rx: 20 + Math.random() * 50, ry: 12 + Math.random() * 30,
+      sp: 0.25 + Math.random() * 0.4, ph: Math.random() * 6.28, blink: 0.8 + Math.random() * 1.2,
+    });
+  }
+}
+function drawFireflies(t) {
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  for (const f of flies) {
+    const x = f.cx + Math.sin(t * f.sp + f.ph) * f.rx + Math.sin(t * f.sp * 2.3 + f.ph) * f.rx * 0.3;
+    const y = f.cy + Math.cos(t * f.sp * 0.8 + f.ph) * f.ry;
+    const a = Math.max(0, Math.sin(t * f.blink + f.ph)) ** 2;               // 깜빡깜빡
+    if (a < 0.02) continue;
+    const glow = ctx.createRadialGradient(x, y, 0, x, y, 14);
+    glow.addColorStop(0, `rgba(220,255,140,${0.55 * a})`);
+    glow.addColorStop(1, 'rgba(220,255,140,0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(x - 14, y - 14, 28, 28);
+    ctx.fillStyle = `rgba(250,255,200,${a})`;
+    ctx.fillRect(Math.round(x) - 2, Math.round(y) - 2, 4, 4);               // 픽셀 한 점
+  }
+  ctx.restore();
+}
+
+// ===== 시작 =====
+if (DEBUG) window.__game = { player, npcs, update, blocked, talk, cam, draw, buff, updateBuff, grantBuff, prayFx, updatePrayFlies, leavePlace, prayText, nearStone, EL, scr, held, get scene() { return SCENE; } }; // 확인용(?debug 일 때만)
+let last = 0;
+function loop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000 || 0);
+  last = now;
+  cam.dt = dt;
+  update(dt);
+  updateLeaves(dt, now / 1000);
+  updateBuff(dt, now / 1000);
+  updatePrayFlies(dt);
+  draw(now);
+  requestAnimationFrame(loop);
+}
+
+// 사물 층 정보(layers.json). 파일을 바로 열어(file://) 못 읽으면 예전처럼 맵 한 장으로만 보여 줌
+async function loadScene() {
+  try {
+    if (!M.scene) return;          // 사물 층이 없는 맵(보문산 등)은 맵 한 장으로
+    const r = await fetch(M.scene);
+    if (!r.ok) throw 0;
+    const s = await r.json();
+    await Promise.all([
+      load('bg', s.map.bg),
+      load('grass', s.grass.src),
+      ...s.layers.map(L => load('L_' + L.id, L.src)),
+      ...(s.collision ? [load('col', s.collision.src)] : []),
+    ]);
+    if (s.collision) {            // 막힌 곳 그림을 숫자 배열로
+      const c = document.createElement('canvas'); c.width = img.col.width; c.height = img.col.height;
+      const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img.col, 0, 0);
+      const d = g.getImageData(0, 0, c.width, c.height).data, a = new Uint8Array(c.width * c.height);
+      for (let i = 0; i < a.length; i++) a[i] = d[i * 4] > 127 ? 1 : 0;
+      COL = { data: a, w: c.width, h: c.height, scale: s.collision.scale };
+    }
+    SCENE = s;
+    makeFlies();
+  } catch (e) {
+    console.warn('사물 층을 못 읽어서 맵 한 장으로 보여 줘요(로컬 서버로 열어 주세요).');
+  }
+}
+
+Promise.all([
+  load('map', MAP.src),
+  load('hero', HERO.src),
+  load('pose_pray', POSE.pray.src),
+  load('pose_rest', POSE.rest.src),
+  ...npcs.map(n => load(n.name, n.src)),
+  loadScene(),
+]).then(() => { resize(); requestAnimationFrame(loop); })
+  .catch(() => { document.body.innerHTML = '<p style="color:#f6ebd9;padding:20px">그림을 불러오지 못했어요. img 폴더를 확인해 주세요.</p>'; });
+</script>
+</body>
+</html>
