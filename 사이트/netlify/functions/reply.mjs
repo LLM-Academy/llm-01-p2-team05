@@ -2,14 +2,14 @@
    - 돌아보기.html 이 POST api/reply 로 보낸 답을 Claude API 에 보내 범이 답장을 받아 와요.
    - API 키는 Netlify 환경 변수 ANTHROPIC_API_KEY 에만 있어요(사이트·GitHub 에는 없음).
    - 키가 없거나 오류가 나면 503 → 화면이 '예시 답장'을 보여 줘요.
-   - 공개 사이트라 요금이 새지 않게: 한 사람(접속 주소)당 하루 5번, 사이트 전체 하루 300번까지만. */
+   - 공개 사이트라 요금이 새지 않게: 한 사람(접속 주소)당 하루 5번, 사이트 전체 하루 30번까지만. */
 import Anthropic from "@anthropic-ai/sdk";
 import { getStore } from "@netlify/blobs";
 import { createHash } from "node:crypto";
 
 const MODEL = "claude-opus-5-5";
 const PER_PERSON_PER_DAY = 5;
-const TOTAL_PER_DAY = 300;
+const TOTAL_PER_DAY = 30; // Netlify 크레딧에서 빠지니 하루 30번까지만
 
 const SYSTEM = `너는 '소원길' 앱의 안내 캐릭터 범이야. 아기 호랑이고, 반말로 따뜻하고 짧게 말해.
 상황: 사용자가 몇 주 전에 고민을 고르고 명당을 추천받았고, 오늘 다시 앱에 들어왔어.
