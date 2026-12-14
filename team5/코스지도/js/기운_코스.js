@@ -404,7 +404,7 @@ $('cs-intro').onclick=introEnd;
 /* ================= 열고 닫기 ================= */
 window.openCourse=function(id){window.curCourseId=id;try{document.getElementById('toon').classList.remove('on')}catch(e){}
   S={id,prefs:{},steps:buildCourse(id,{}),msgs:[],busy:false,introDone:false,vn:false};
-  render();root.classList.add('on');root.scrollTop=0;vnReset();introPlay()};
+  render();root.classList.add('on');root.scrollTop=0;vnReset();if(window.CourseOpening){S.introDone=false;CourseOpening.play(S,{P,ELNAME,legMin,legText,introEnd,vnOpen,esc})}else introPlay()};
 window.closeCourse=function(){root.classList.remove('on');$('vn2').classList.remove('on')};
 window.csSwap=function(i,k){const s=S.steps[i];if(!s||!s.alts||!s.alts[k])return;const pick=s.alts[k];
   const me=(AR(S.id).eats||[]).find(e=>e.n===s.h);const rest=s.alts.filter((_,j)=>j!==k);if(me)rest.unshift(me);
