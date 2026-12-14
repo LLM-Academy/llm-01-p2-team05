@@ -6,7 +6,7 @@ const EN={子:'rat',丑:'ox',寅:'tiger',卯:'rabbit',辰:'dragon',巳:'snake',�
 const AR={sheep:.939,dragon:1.136,monkey:.967,ox:1.061,dog:.994,tiger:.827,horse:.788,rooster:.755,rat:.764,rabbit:.633,snake:.758,pig:.988};
 const IDX={甲:0,乙:0,丙:1,丁:1,戊:2,己:2,庚:3,辛:3,壬:4,癸:4};
 const KEY='mdm_ilju',LKEY='mdm_ilju_look';
-const COLS=['푸른','붉은','노란','흰','검은'],SW=['#93dcc2','#eea6b8','#efdc8e','#d2cfc8','#aabfe6'];
+const COLS=['푸른','붉은','노란','흰','검은'],SW=['#b4e3a0','#eea6b8','#efdc8e','#d2cfc8','#aabfe6'];
 const ANC={dog:.375,dragon:.389,horse:.281,monkey:.506,ox:.386,pig:.426,rabbit:.524,rat:.496,rooster:.281,sheep:.389,snake:.406,tiger:.405};
 const HEAD=[['','없음'],['🎀','리본'],['🌸','꽃'],['👑','왕관'],['🍀','네잎클로버'],['⭐','별']];
 const HAND=[['','없음'],['🏮','등불'],['🖌️','붓'],['🧧','복주머니'],['🌙','달'],['🍡','경단']];
