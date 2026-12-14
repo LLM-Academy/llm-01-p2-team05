@@ -194,6 +194,8 @@ const $=id=>document.getElementById(id);
 // ?inapp=1 이면 앱에 넣은 모습으로 보여 줌 (발표용)
 // ?embed=1 : 소원길 앱 안에 띄운 편지 → 버튼을 누르면 앱에 알려 줌
 const EMBED=new URLSearchParams(location.search).has('embed');
+// 발표·확인용(?letter=1): 한 달이 안 됐어도 '한 달 전에 추천받은 것'처럼 날짜까지 맞춰 보여 줌
+const DEMO=new URLSearchParams(location.search).has('demo');
 // 오행 이름 (지난번 채울 기운에 맞춰 편지·명당을 고름)
 const EN={'木':'나무','火':'불','土':'흙','金':'쇠','水':'물'};
 const tellApp=t=>{try{parent.postMessage({sowon:t,who:MEM.name},location.origin==='null'?'*':location.origin)}catch(e){}};  // 파일로 열면 origin 이 'null'
@@ -216,7 +218,7 @@ let SAVED=WHO!==null?(MEMOS[WHO]||null):(Object.values(MEMOS).filter(m=>m&&m.wis
 if(SAVED&&SAVED.wish){
  const real=Math.floor((Date.now()-new Date(SAVED.date))/864e5);
  const el=EN[SAVED.el]?SAVED.el:'土';
- Object.assign(MEM,{name:String(SAVED.name||'').trim(),wish:SAVED.wish,sub:SAVED.sub||'',el,need:EN[el]+'('+el+')',last_place:SAVED.last_place,last_id:SAVED.last_id,days:EMBED?Math.max(real,1):(real>=30?real:30)});
+ Object.assign(MEM,{name:String(SAVED.name||'').trim(),wish:SAVED.wish,sub:SAVED.sub||'',el,need:EN[el]+'('+el+')',last_place:SAVED.last_place,last_id:SAVED.last_id,days:EMBED&&!DEMO?Math.max(real,1):(real>=30?real:30)});
  $('demo').textContent='저장해 둔 지난 고민으로 시작했어요'+(real<7?' · 예시라서 한 달 지난 것처럼 보여 줘요':'');
  $('demo').classList.remove('hidden');
 }
