@@ -135,7 +135,7 @@ textarea#ans::placeholder{color:#8f8a7c}
    <div class="seal-pt"><img src="img/hong_smile.webp" alt="범이"></div>
    <div class="lt-head">범이의 안부</div>
    <div class="memo"><span>지난번 고민 · <b id="memo-old">직장 → 이직</b></span><span id="m-date"></span><b id="memo-now"></b></div>
-   <p class="lt-body" id="lt-q">왔구나! 21일 만이야.<br>지난번 <b>이직 고민</b>은 어떻게 됐어?<br><b>만인산 태조대왕태실</b>은 다녀왔어?</p>
+   <p class="lt-body" id="lt-q">왔구나! 한 달 만이야.<br>지난번 <b>이직 고민</b>은 어떻게 됐어?<br><b>만인산 태조대왕태실</b>은 다녀왔어?</p>
   </article>
 
   <div class="whosw hidden" id="whosw"></div>
@@ -201,7 +201,7 @@ if(EMBED||new URLSearchParams(location.search).has('inapp')){document.documentEl
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 // 앱이 처음 방문 때 저장해 둔 것 (예시 값)
 // 처음 예시 값 (저장된 기억이 없을 때)
-const MEM={name:'',wish:'직장',sub:'이직',el:'土',need:'흙(土)',last_place:'만인산 태조대왕태실',last_id:5,days:21};
+const MEM={name:'',wish:'직장',sub:'이직',el:'土',need:'흙(土)',last_place:'만인산 태조대왕태실',last_id:5,days:30};
 // 지난번 답장 뒤 저장해 둔 "다음 안부" 기억이 있으면 그걸로 시작 (적은 답장 내용은 저장하지 않음)
 // 사람마다 따로 메모 { 이름: 메모 } — 한 컴퓨터를 여럿이 써도 서로 덮어쓰지 않음
 const KEY='sowon_month_memo',ALL='sowon_month_memos';
@@ -216,7 +216,7 @@ let SAVED=WHO!==null?(MEMOS[WHO]||null):(Object.values(MEMOS).filter(m=>m&&m.wis
 if(SAVED&&SAVED.wish){
  const real=Math.floor((Date.now()-new Date(SAVED.date))/864e5);
  const el=EN[SAVED.el]?SAVED.el:'土';
- Object.assign(MEM,{name:String(SAVED.name||'').trim(),wish:SAVED.wish,sub:SAVED.sub||'',el,need:EN[el]+'('+el+')',last_place:SAVED.last_place,last_id:SAVED.last_id,days:EMBED?Math.max(real,1):(real>=7?real:30)});
+ Object.assign(MEM,{name:String(SAVED.name||'').trim(),wish:SAVED.wish,sub:SAVED.sub||'',el,need:EN[el]+'('+el+')',last_place:SAVED.last_place,last_id:SAVED.last_id,days:EMBED?Math.max(real,1):(real>=30?real:30)});
  $('demo').textContent='저장해 둔 지난 고민으로 시작했어요'+(real<7?' · 예시라서 한 달 지난 것처럼 보여 줘요':'');
  $('demo').classList.remove('hidden');
 }
@@ -238,12 +238,14 @@ const CANDS=[
 ];
 const d=new Date();d.setDate(d.getDate()-MEM.days);$('m-date').textContent=`${d.getMonth()+1}월 ${d.getDate()}일`;
 // 받침 있으면 '은', 없으면 '는'
+// 지난 날을 사람처럼: 한 달 만이야 · 두 달 만이야 · (반년 넘으면) 정말 오랜만이야
+const agoText=d=>{const m=Math.max(1,Math.round(d/30));return m>6?'정말 오랜만이야':['한','두','세','네','다섯','여섯'][m-1]+' 달 만이야'};
 const eunNeun=w=>{const c=String(w).replace(/\s*\(.*\)\s*$/,'').slice(-1).charCodeAt(0)-0xAC00;return c>=0&&c<11172&&c%28?'은':'는'};
 // 기억에 맞춰 범이 편지 · 지난 명당 · 빠른 답 버튼 채우기
 (function(){
  const topic=MEM.sub||MEM.wish;
  $('memo-old').textContent=MEM.wish+(MEM.sub?' → '+MEM.sub:'');
- $('lt-q').innerHTML=`${MEM.name?esc(MEM.name)+', ':''}왔구나! ${MEM.days}일 만이야.<br>지난번 <b>${esc(topic)} 고민</b>은 어떻게 됐어?<br><b>${esc(MEM.last_place)}</b>${eunNeun(MEM.last_place)} 다녀왔어?`;
+ $('lt-q').innerHTML=`${MEM.name?esc(MEM.name)+', ':''}왔구나! ${agoText(MEM.days)}.<br>지난번 <b>${esc(topic)} 고민</b>은 어떻게 됐어?<br><b>${esc(MEM.last_place)}</b>${eunNeun(MEM.last_place)} 다녀왔어?`;
  $('lp-img').src='img/place/'+MEM.last_id+'.jpg';$('lp-name').textContent=MEM.last_place;
  document.querySelector('.sw').lastChild.textContent='다녀왔어요';
  const Q=(MEM.wish==='직장'&&MEM.sub==='이직')?null:['조금 나아졌어','아직 그대로야','해결됐어!'];  // 이직 말고는 어느 고민에나 맞는 답
