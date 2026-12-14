@@ -387,6 +387,12 @@ const EL_EMO={木:'🌳',火:'🔥',土:'⛰️',金:'🔔',水:'💧'};
 const CAFE_RE=/카페|커피|찻집|전통차|디저트|베이커리|빵|차$/;
 const TYPE_K={place:'기운 받기',spot:'둘러보기',walk:'굳히기',eat:'채우기',cafe:'쉬어 가기'};
 const AR=id=>(window.AROUND||{})[id]||{};
+/* 카카오맵에서 찾을 수 없는 곳(문 닫았거나 이름이 바뀐 곳)은 코스와 추천 후보에서 뺌 (2026-12-14 확인) */
+const GONE=['소소루','애월담','면천송어촌추어탕전문점','예촌소바 웰빙점','두메골마늘보쌈','동호곱창'];
+const gone=n=>GONE.includes(String(n||'').replace(/\s*\(.*?\)\s*/g,'').trim());
+(()=>{try{const A=window.AROUND||{};for(const k in A)if(A[k]&&Array.isArray(A[k].eats))A[k].eats=A[k].eats.filter(e=>!gone(e.n));
+  const L=window.LOCAL_CAFE||{};for(const k in L)if(Array.isArray(L[k]))L[k]=L[k].filter(e=>!gone(e.n));
+  const C=window.CN_CUR;if(C)for(const f of ['t','r'])if(typeof C[f]==='string')C[f]=C[f].split('\n').filter(l=>!gone(l.split('|')[0])).join('\n')}catch(e){}})();
 function dist(a,b){if(!a||!b||a.lat==null||b.lat==null)return null;const R=6371,r=x=>x*Math.PI/180;const dLa=r(b.lat-a.lat),dLo=r(b.lon-a.lon);
   const h=Math.sin(dLa/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
 function nearby(id,max){const p=P[id];return P.filter(q=>q.id!==id&&q.lat!=null).map(q=>({q,d:dist(p,q)})).filter(x=>x.d!=null&&x.d<(max||35)).sort((a,b)=>a.d-b.d)}
