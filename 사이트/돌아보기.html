@@ -194,14 +194,14 @@ if(EMBED||new URLSearchParams(location.search).has('inapp')){document.documentEl
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 // 앱이 처음 방문 때 저장해 둔 것 (예시 값)
 // 처음 예시 값 (저장된 기억이 없을 때)
-const MEM={wish:'직장',sub:'이직',el:'土',need:'흙(土)',last_place:'만인산 태조대왕태실',last_id:5,days:21};
+const MEM={name:'',wish:'직장',sub:'이직',el:'土',need:'흙(土)',last_place:'만인산 태조대왕태실',last_id:5,days:21};
 // 지난번 답장 뒤 저장해 둔 "다음 안부" 기억이 있으면 그걸로 시작 (적은 답장 내용은 저장하지 않음)
 const KEY='sowon_month_memo';
 let SAVED=null;try{SAVED=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
 if(SAVED&&SAVED.wish){
  const real=Math.floor((Date.now()-new Date(SAVED.date))/864e5);
  const el=EN[SAVED.el]?SAVED.el:'土';
- Object.assign(MEM,{wish:SAVED.wish,sub:SAVED.sub||'',el,need:EN[el]+'('+el+')',last_place:SAVED.last_place,last_id:SAVED.last_id,days:real>=7?real:30});
+ Object.assign(MEM,{name:String(SAVED.name||'').trim(),wish:SAVED.wish,sub:SAVED.sub||'',el,need:EN[el]+'('+el+')',last_place:SAVED.last_place,last_id:SAVED.last_id,days:real>=7?real:30});
  $('demo').textContent='저장해 둔 지난 고민으로 시작했어요'+(real<7?' · 예시라서 한 달 지난 것처럼 보여 줘요':'');
  $('demo').classList.remove('hidden');
 }
@@ -228,7 +228,7 @@ const eunNeun=w=>{const c=String(w).replace(/\s*\(.*\)\s*$/,'').slice(-1).charCo
 (function(){
  const topic=MEM.sub||MEM.wish;
  $('memo-old').textContent=MEM.wish+(MEM.sub?' → '+MEM.sub:'');
- $('lt-q').innerHTML=`왔구나! ${MEM.days}일 만이야.<br>지난번 <b>${esc(topic)} 고민</b>은 어떻게 됐어?<br><b>${esc(MEM.last_place)}</b>${eunNeun(MEM.last_place)} 다녀왔어?`;
+ $('lt-q').innerHTML=`${MEM.name?esc(MEM.name)+', ':''}왔구나! ${MEM.days}일 만이야.<br>지난번 <b>${esc(topic)} 고민</b>은 어떻게 됐어?<br><b>${esc(MEM.last_place)}</b>${eunNeun(MEM.last_place)} 다녀왔어?`;
  $('lp-img').src='img/place/'+MEM.last_id+'.jpg';$('lp-name').textContent=MEM.last_place;
  document.querySelector('.sw').lastChild.textContent='다녀왔어요';
  const Q=(MEM.wish==='직장'&&MEM.sub==='이직')?null:['조금 나아졌어','아직 그대로야','해결됐어!'];  // 이직 말고는 어느 고민에나 맞는 답
@@ -312,7 +312,7 @@ $('send').onclick=async()=>{
  $('place').innerHTML=`<img src="${p.img}" alt=""><i class="stamp">${p.el}</i><div class="pc"><small>${cur.changed?'새 고민에 맞는 명당':visited?'다녀왔으니 다음 명당':reason==='time'?'이번엔 꼭 여기부터':reason==='far'?'더 가까운 명당':reason==='nope'?'새로운 명당':(p.name===MEM.last_place?'아직 안 갔다면 여기부터':'다음 추천 명당')} · ${p.region} · ${EN[p.el]||''} 기운</small><b>${esc(p.name)}</b><p>"${esc(p.title)}"</p><span class="more">명당 이야기 보기 ›</span></div>`;
  $('place').onclick=()=>openPlace(p.id);
  // 다음 안부를 위해 기억해 두기: 지금 고민 · 이번에 추천한 명당 · 오늘 날짜 (적은 답장은 저장 안 함)
- try{localStorage.setItem(KEY,JSON.stringify({wish:cur.wish,sub:cur.sub,el:MEM.el,last_place:p.name,last_id:p.id,date:new Date().toISOString()}))}catch(e){}
+ try{localStorage.setItem(KEY,JSON.stringify({name:MEM.name,wish:cur.wish,sub:cur.sub,el:MEM.el,last_place:p.name,last_id:p.id,date:new Date().toISOString()}))}catch(e){}
  const nd=new Date();nd.setDate(nd.getDate()+30);
  $('next').innerHTML=`<span class="t">한 달 뒤에 또 물어볼게!</span>기억해 둔 것 · <b>${esc(cur.sub||cur.wish)} 고민</b> · <b>${esc(p.name)}</b><br>${nd.getMonth()+1}월 ${nd.getDate()}일쯤 다시 오면 범이가 먼저 안부를 물어요.`;
  $('mode').textContent=out.mode==='claude'?'Claude API 답장':'예시 답장 (답장 서버 연결 전)';

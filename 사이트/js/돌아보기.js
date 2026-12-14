@@ -1,5 +1,5 @@
 /* 한 달 뒤 돌아보기 — 다시 온 사람에게 범이가 먼저 안부 편지를 보내요.
-   - 명당을 추천받으면 고민·채울 기운·1순위 명당·날짜를 이 기기(localStorage)에만 메모해 둬요.
+   - 명당을 추천받으면 이름·고민·채울 기운·1순위 명당·날짜를 이 기기(localStorage)에만 메모해 둬요.
    - 7일 넘게 지나 다시 오면 앱을 열자마자 표지 자리에 편지(돌아보기.html)가 떠요. 하루 한 번만.
    - 닫아도 헤더 편지함(빨간 점)에 남아서 언제든 다시 열 수 있어요. 답장하면 빨간 점이 사라져요.
    - '새로 하기'를 누르면 지난 고민과 편지를 끝내고 새로 시작해요.
@@ -20,7 +20,7 @@
         const r = (typeof state !== 'undefined') && state.result, t = r && r.top && r.top[0] && r.top[0].p;
         if (r && t) {
           const w = r.wishes[0] || '';
-          ls.set(KEY, JSON.stringify({ wish:w, sub:(state.subs && state.subs[w]) || '', el:r.need,
+          ls.set(KEY, JSON.stringify({ name:String(state.name || '').trim().slice(0, 10), wish:w, sub:(state.subs && state.subs[w]) || '', el:r.need,
             last_place:t.name, last_id:t.id, date:new Date().toISOString() }));
         }
       } catch (e) {}
