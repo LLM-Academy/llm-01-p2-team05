@@ -778,6 +778,7 @@ mark{background:linear-gradient(transparent 56%,rgba(190,140,70,.34) 56%,rgba(19
 
 <div id="course"></div>
 
+<script src="js/말투.js"></script>
 <script src="js/만세력_계산.js"></script>
 <script src="js/오늘의운세_문구.js"></script>
 <script src="js/게임지도_데이터.js"></script>
@@ -1089,7 +1090,7 @@ const HONG_FACE={놀람:'wow',울먹:'cry',웃음:'smile',윙크:'wink',뿌듯:'
 function hongFace(t,e){if(e&&HONG_FACE[e])return HONG_FACE[e];if(/잠깐|어\?|우와/.test(t))return 'wow';if(/…|구나~|겠다/.test(t))return 'cry';if(/출발|가자|알아!/.test(t))return 'excited';if(/좋다|~$|~!/.test(t))return 'smile';if(/\?\s*$/.test(t))return 'curious';return 'base'}
 function yunFace(t){if(/^…어\?|어\?$/.test(t))return 'wow';if(/비었|새고|모자라|없어|힘을 못/.test(t))return 'worry';if(/따라와|다 썼다|불이 붙었/.test(t))return 'smile';if(/안 돼|가야지|봐야|기억해/.test(t))return 'firm';if(/방법이야|뜻이야|라고 해|라고 불러|거야\.?$/.test(t))return 'think';return 'base'}
 function splitLong(t,max=58){t=String(t);if(t.replace(/<[^>]+>/g,'').length<=max)return [t];const out=[];t.split(/(?<=[.!?。…])\s+/).forEach(x=>{const L=out.length-1;if(L>=0&&(out[L]+' '+x).replace(/<[^>]+>/g,'').length<=max)out[L]+=' '+x;else out.push(x)});return out}
-function vnBeats(nar,talks){talks=talks.flatMap(([w,t,e])=>splitLong(t).map(x=>[w,x,e]));const port=(who,side,dim,t,e)=>`<div class="vn-p ${side} ${who==='윤'?'yun':'hong'} ${dim?'dim':''}"><img src="img/${who==='윤'?'yun_'+(dim?'base':yunFace(t)):'hong_'+(dim?'base':hongFace(t,e))}.webp" alt=""><i>${who}</i></div>`;
+function vnBeats(nar,talks){talks=talks.flatMap(([w,t,e])=>splitLong(window.VOICE?VOICE.say(w,t):t).map(x=>[w,x,e]));const port=(who,side,dim,t,e)=>`<div class="vn-p ${side} ${who==='윤'?'yun':'hong'} ${dim?'dim':''}"><img src="img/${who==='윤'?'yun_'+(dim?'base':yunFace(t)):'hong_'+(dim?'base':hongFace(t,e))}.webp" alt=""><i>${who}</i></div>`;
  return (nar?[].concat(nar).map(x=>`<div class="vnb narb"><div class="vn-bub"><span>${x}</span></div></div>`).join(''):'')+talks.map(([w,t,e])=>{const o=w==='윤'?'범이':'윤';return `<div class="vnb">${port(w,'L',false,t,e)}<div class="vn-bub"><span>${t}</span></div></div>`}).join('')}
 function vnShow(cap,idx){const B=[...cap.querySelectorAll('.vnb')];if(!B.length)return;if(idx<0)idx=B.length-1;B.forEach((b,k)=>b.classList.toggle('show',k===idx));cap.dataset.vi=idx;
  const du=document.querySelector('#prolog .duo');if(du&&cap.id==='cap')du.classList.toggle('in',sc===2&&idx>=2&&idx<=3);
