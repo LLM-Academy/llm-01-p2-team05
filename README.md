@@ -70,6 +70,7 @@ python 도구/답장_서버.py
 | [`results/`](results/) | 결과물 · 수정 전후 |
 | [`presentation/`](presentation/) | 발표자료 |
 
+- 최신 기획안: [웹에서 보기](https://claude.ai/artifact/VmcJELDTfG9f2a8xGgARfR) · [파일](docs/소원길_기획안_1214.html)
 - 기획 문서(PRD·기능·정책): [Manyfast](https://manyfast.io/share/M9cVI33p66eXR-8Sb9l2Zqo5-92osX_iwh3JYTl5nXsE1sloICYYBSGAnAZgKW5a)
 - 사이트 파일 설명: [`사이트/README.md`](사이트/README.md)
 - 명소 데이터: [`충청_장소DB_전체.xlsx`](충청_장소DB_전체.xlsx)
