@@ -19,6 +19,12 @@
     opacity: 0; pointer-events: none; transition: opacity .6s ease;
   }
   #leave.show { opacity: 1; pointer-events: auto; }
+  #exit {
+    position: fixed; left: 14px; top: 14px; z-index: 40; padding: 7px 14px 7px 11px;
+    border: 1px solid #c9973a; border-radius: 8px; background: rgba(27, 20, 14, .72);
+    color: #f3e2b6; font: 700 14px/1.4 "Gowun Batang", serif; letter-spacing: .04em; cursor: pointer;
+  }
+  #exit:hover { background: rgba(27, 20, 14, .9); }
   #hint kbd {
     display: inline-block; padding: 0 6px; margin: 0 2px; border: 1px solid #c9973a; border-radius: 4px;
     font: 12px/1.5 inherit; color: #f3e2b6;
@@ -82,6 +88,7 @@
 <body>
 <canvas id="game"></canvas>
 <div id="leave" aria-live="polite"></div>
+<button id="exit" type="button" aria-label="소원길 홈으로 나가기">← 나가기</button>
 <div id="hint">방향키(또는 WASD)로 걸어 보세요</div>
 <div id="talk" aria-live="polite">
   <div class="face"><img alt=""><i></i></div>
@@ -618,6 +625,15 @@ function leavePlace() {
     }, 400);
   }, 650);
 }
+// 나가기 버튼: 소원길 홈으로 (이전 페이지가 없으면 홈 주소로 이동)
+const exitBtn = document.getElementById('exit');
+['pointerdown', 'mousedown', 'touchstart'].forEach(ev => exitBtn.addEventListener(ev, e => e.stopPropagation()));
+function goHome() {
+  if (leaving) return;
+  if (history.length > 1) { leavePlace(); setTimeout(() => { if (!document.hidden) location.href = '../index.html'; }, 1500); }
+  else { leaving = true; held.length = 0; player.target = null; leaveEl.textContent = '이 장소에서 나가는 중…'; leaveEl.classList.add('show'); setTimeout(() => { location.href = '../index.html'; }, 650); }
+}
+exitBtn.addEventListener('click', e => { e.stopPropagation(); exitBtn.blur(); goHome(); });
 // 뒤로 갔다가 브라우저 앞으로 가기로 돌아오면 어두운 막을 걷음
 addEventListener('pageshow', () => { leaveEl.classList.remove('show'); leaving = false; });
 
@@ -647,6 +663,7 @@ function updateHint() {
 }
 
 // ===== 움직이기 =====
+let exitPush = 0;
 function update(dt) {
   updateHint();
   if (talk.on) { player.moving = false; player.t = 0; return; }
@@ -681,6 +698,10 @@ function update(dt) {
     // 가로·세로 따로 확인해서 벽을 따라 미끄러지게
     if (!blocked(nx, player.y)) player.x = nx;
     if (!blocked(player.x, ny)) player.y = ny;
+    // 처음 들어온 입구(맨 아래)에서 아래로 더 걸어가면 소원길 홈으로 나감
+    if (dy > 0 && player.y === oy && player.y >= M.start.y - 8 && Math.abs(player.x - M.start.x) < 90) {
+      exitPush += dt; if (exitPush > 0.3) { exitPush = 0; goHome(); }
+    } else exitPush = 0;
     // 마우스로 가다가 벽에 막혀 거의 못 움직이면 0.25초 뒤 멈춤
     if (player.target && !held.length) {
       if (Math.hypot(player.x - ox, player.y - oy) < SPEED * dt * 0.15) player.target.stuck += dt; else player.target.stuck = 0;
