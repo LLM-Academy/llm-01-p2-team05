@@ -483,7 +483,7 @@ window.toonPalm=function(){const pl=document.getElementById('toon-palm');if(!pl|
   setTimeout(async()=>{if(GAME_MAP[p.id]&&await gameReady())goGame(p,GAME_MAP[p.id]);else if(GAME_MAP[p.id])toonModal(`${p.name.replace(/ \(.*\)/,'')} 맵은 아직 공개 전이에요.`,'곧 이곳에서 캐릭터로 들어가 볼 수 있어요.');else toonModal('아직 맵이 생성되지 않았습니다.',`지금은 ${gameNames()} 들어가 볼 수 있어요.`)},1600)};
 /* 캐릭터로 들어가 보는 게임 맵이 있는 곳 (지금은 면천 은행나무 하나). 로컬 미리보기는 게임이 다른 포트(8765)에서 돎 */
 /* 게임 맵이 있는 장소: 장소 id → 게임 주소의 ?map= 이름 (게임_데모/index.html 의 MAPS) */
-const GAME_MAP={25:'ginkgo',0:'bomunsan',1:'sikjangsan',12:'yongsaem'};
+const GAME_MAP={0:'bomunsan',1:'sikjangsan',2:'gyejoksan',3:'yuseong',4:'goegok',5:'taesil',6:'uam',7:'dongchun',8:'sinseon',9:'geumbyeong',10:'norubeol',11:'ppuri',12:'yongsaem',13:'biamsa',14:'hyangnamu',15:'imnansu',16:'unju',17:'jeonui',18:'boseoksa',19:'gwangdeoksa',20:'baeksong',21:'kkotji',22:'maae',23:'namyeongun',24:'gungnamji',25:'ginkgo',26:'gwanchoksa',27:'sudeoksa',28:'gongutap',29:'ganwolam',30:'okbyeonggye',31:'goemokjeong',32:'yongmun',33:'oseosan',34:'myeongjae',35:'maengssi',36:'onyang',37:'deoksan',38:'gaesamteo',39:'ganggyeong',40:'ssalbawi',41:'yeongguksa',42:'jeongipum',43:'dodam',44:'tangeumdae',45:'uirimji',46:'nongdari',47:'cheoldanggan',48:'bakdaljae',49:'ondal',50:'sainam',51:'hwayang',52:'jungangtap',53:'wollyubong',54:'chojeong',55:'suanbo',56:'waemok',57:'muchangpo',58:'yeonpung',59:'domi',60:'sangsodong'};  // 명당 61곳 모두 걷기 게임 맵 (게임 index.html 의 MAPS 키)
 const gameNames=()=>Object.keys(GAME_MAP).map(id=>P[id]&&P[id].name.replace(/ \(.*\)/,'')).filter(Boolean).join('·')+'만';  // 열 때 계산(P는 index.html에서 만듦)
 /* 게임 주소: 로컬 미리보기는 다른 포트(8765)에서 돎. 공개 사이트(아티팩트)는 같은 곳의 game/ 폴더.
    game/ 폴더가 없는 곳(예: GitHub 사이트)에서는 '공개 전' 안내 팝업이 뜸 */
