@@ -441,7 +441,7 @@ window.openToon=function(id,wo){after.hidden=true;
   /* 6. 기운 받기 */
   H.push(ln(`<div class="nr">${fills?`땅에 손바닥을 대 봐.<br>${ELNAME[el]} 기운이 올라올 거야.`:'땅에 손바닥을 대고<br>숨을 천천히 골라 보자.'}</div>`));
   H.push(sc(`${photo('pray')}${bb('나','부디 이번엔…','right:6%;top:10%;--w:120px')}<div class="palm" id="toon-palm" onclick="toonPalm()"><svg viewBox="0 0 64 64" fill="none" stroke="#f2c98a" stroke-width="2.5" stroke-linecap="round"><path d="M20 36V16a3 3 0 0 1 6 0v14M26 14V10a3 3 0 0 1 6 0v18M32 12a3 3 0 0 1 6 0v18M38 16a3 3 0 0 1 6 0v22c0 10-6 18-15 18s-14-6-17-12l-4-8a3 3 0 0 1 5-3l5 7"/></svg><div class="orbs">${Array.from({length:10},(_,i)=>`<i style="left:${30+i*7}%;top:60%;--dx:${(i-5)*9}px;animation-delay:${i*.08}s"></i>`).join('')}</div></div>`,'--gx:40%;--gy:70%'));
-  H.push(ln(`<div class="nr" id="toon-palm-msg" style="font-size:14px;color:#c9bfa6">손바닥을 누르면 기운을 받아요</div>`));
+  H.push(ln(`<div class="nr" id="toon-palm-msg" style="font-size:14px;color:#c9bfa6">손바닥을 누르면 기운을 주는 장소로 들어갈 수 있어요</div>`));
   /* 6-1. 기운 부스터 밥상: 빈 기운에 맞는 음식 + 이 명당 근처 가게 (명당_주변.js) */
   const OF=(window.OH_FOOD||{})[need],AR=(window.AROUND||{})[p.id]||{},BE=window.boostEat?window.boostEat(p,need):null;
   if(OF&&BE&&BE.e){
