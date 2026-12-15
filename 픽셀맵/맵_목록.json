@@ -1,0 +1,616 @@
+{
+ "updated": "2026-12-16",
+ "count": 61,
+ "maps": [
+  {
+   "id": 0,
+   "name": "보문산",
+   "element": "土",
+   "game_key": "bomunsan",
+   "game_path": "사이트/game/index.html?map=bomunsan",
+   "image": "사이트/game/img/map_bomunsan.webp",
+   "card": "픽셀맵/장소조사/0_대전_보문산.md",
+   "pixel_score": "확정(앞서 넣은 맵)"
+  },
+  {
+   "id": 1,
+   "name": "식장산",
+   "element": "火",
+   "game_key": "sikjangsan",
+   "game_path": "사이트/game/index.html?map=sikjangsan",
+   "image": "사이트/game/img/map_sikjangsan.webp",
+   "card": "픽셀맵/장소조사/1_대전_식장산.md",
+   "pixel_score": "확정(앞서 넣은 맵)"
+  },
+  {
+   "id": 2,
+   "name": "계족산 황톳길",
+   "element": "土",
+   "game_key": "gyejoksan",
+   "game_path": "사이트/game/index.html?map=gyejoksan",
+   "image": "사이트/game/img/map_gyejoksan.webp",
+   "card": "픽셀맵/장소조사/2_대전_계족산황톳길.md",
+   "pixel_score": "확정(앞서 넣은 맵)"
+  },
+  {
+   "id": 3,
+   "name": "유성온천",
+   "element": "火",
+   "game_key": "yuseong",
+   "game_path": "사이트/game/index.html?map=yuseong",
+   "image": "사이트/game/img/map_yuseong.webp",
+   "card": "픽셀맵/장소조사/3_대전_유성온천.md",
+   "pixel_score": "0.058 미달"
+  },
+  {
+   "id": 4,
+   "name": "괴곡동 느티나무",
+   "element": "木",
+   "game_key": "goegok",
+   "game_path": "사이트/game/index.html?map=goegok",
+   "image": "사이트/game/img/map_goegok.webp",
+   "card": "픽셀맵/장소조사/4_대전_괴곡동느티나무.md",
+   "pixel_score": "확정(앞서 넣은 맵)"
+  },
+  {
+   "id": 5,
+   "name": "만인산 태조대왕태실",
+   "element": "土",
+   "game_key": "taesil",
+   "game_path": "사이트/game/index.html?map=taesil",
+   "image": "사이트/game/img/map_taesil.webp",
+   "card": "픽셀맵/장소조사/5_대전_만인산태조대왕태실.md",
+   "pixel_score": "확정(앞서 넣은 맵)"
+  },
+  {
+   "id": 6,
+   "name": "우암사적공원",
+   "element": "水",
+   "game_key": "uam",
+   "game_path": "사이트/game/index.html?map=uam",
+   "image": "사이트/game/img/map_uam.webp",
+   "card": "픽셀맵/장소조사/6_대전_우암사적공원.md",
+   "pixel_score": "확정(앞서 넣은 맵)"
+  },
+  {
+   "id": 7,
+   "name": "동춘당",
+   "element": "木",
+   "game_key": "dongchun",
+   "game_path": "사이트/game/index.html?map=dongchun",
+   "image": "사이트/game/img/map_dongchun.webp",
+   "card": "픽셀맵/장소조사/7_대전_동춘당.md",
+   "pixel_score": "확정(앞서 넣은 맵)"
+  },
+  {
+   "id": 8,
+   "name": "구봉산 신선바위",
+   "element": "木",
+   "game_key": "sinseon",
+   "game_path": "사이트/game/index.html?map=sinseon",
+   "image": "사이트/game/img/map_sinseon.webp",
+   "card": "픽셀맵/장소조사/8_대전_구봉산신선바위.md",
+   "pixel_score": "확정(앞서 넣은 맵)"
+  },
+  {
+   "id": 9,
+   "name": "금병산",
+   "element": "水",
+   "game_key": "geumbyeong",
+   "game_path": "사이트/game/index.html?map=geumbyeong",
+   "image": "사이트/game/img/map_geumbyeong.webp",
+   "card": "픽셀맵/장소조사/9_대전_금병산.md",
+   "pixel_score": "0.104"
+  },
+  {
+   "id": 10,
+   "name": "노루벌",
+   "element": "木",
+   "game_key": "norubeol",
+   "game_path": "사이트/game/index.html?map=norubeol",
+   "image": "사이트/game/img/map_norubeol.webp",
+   "card": "픽셀맵/장소조사/10_대전_노루벌.md",
+   "pixel_score": "0.127"
+  },
+  {
+   "id": 11,
+   "name": "뿌리공원",
+   "element": "木",
+   "game_key": "ppuri",
+   "game_path": "사이트/game/index.html?map=ppuri",
+   "image": "사이트/game/img/map_ppuri.webp",
+   "card": "픽셀맵/장소조사/11_대전_뿌리공원.md",
+   "pixel_score": "0.079"
+  },
+  {
+   "id": 12,
+   "name": "전월산 용샘",
+   "element": "水",
+   "game_key": "yongsaem",
+   "game_path": "사이트/game/index.html?map=yongsaem",
+   "image": "사이트/game/img/map_yongsaem.webp",
+   "card": "픽셀맵/장소조사/12_세종_전월산용샘.md",
+   "pixel_score": "확정(앞서 넣은 맵)"
+  },
+  {
+   "id": 13,
+   "name": "비암사",
+   "element": "金",
+   "game_key": "biamsa",
+   "game_path": "사이트/game/index.html?map=biamsa",
+   "image": "사이트/game/img/map_biamsa.webp",
+   "card": "픽셀맵/장소조사/13_세종_비암사.md",
+   "pixel_score": "0.127"
+  },
+  {
+   "id": 14,
+   "name": "봉산동 향나무",
+   "element": "木",
+   "game_key": "hyangnamu",
+   "game_path": "사이트/game/index.html?map=hyangnamu",
+   "image": "사이트/game/img/map_hyangnamu.webp",
+   "card": "픽셀맵/장소조사/14_세종_봉산동향나무.md",
+   "pixel_score": "확정(앞서 넣은 맵)"
+  },
+  {
+   "id": 15,
+   "name": "임난수 은행나무",
+   "element": "木",
+   "game_key": "imnansu",
+   "game_path": "사이트/game/index.html?map=imnansu",
+   "image": "사이트/game/img/map_imnansu.webp",
+   "card": "픽셀맵/장소조사/15_세종_임난수은행나무.md",
+   "pixel_score": "확정(앞서 넣은 맵)"
+  },
+  {
+   "id": 16,
+   "name": "운주산성",
+   "element": "土",
+   "game_key": "unju",
+   "game_path": "사이트/game/index.html?map=unju",
+   "image": "사이트/game/img/map_unju.webp",
+   "card": "픽셀맵/장소조사/16_세종_운주산성.md",
+   "pixel_score": "0.081"
+  },
+  {
+   "id": 17,
+   "name": "전의초수",
+   "element": "水",
+   "game_key": "jeonui",
+   "game_path": "사이트/game/index.html?map=jeonui",
+   "image": "사이트/game/img/map_jeonui.webp",
+   "card": "픽셀맵/장소조사/17_세종_전의초수.md",
+   "pixel_score": "0.053 미달"
+  },
+  {
+   "id": 18,
+   "name": "보석사 은행나무",
+   "element": "木",
+   "game_key": "boseoksa",
+   "game_path": "사이트/game/index.html?map=boseoksa",
+   "image": "사이트/game/img/map_boseoksa.webp",
+   "card": "픽셀맵/장소조사/18_금산_보석사은행나무.md",
+   "pixel_score": "확정(앞서 넣은 맵)"
+  },
+  {
+   "id": 19,
+   "name": "광덕사 호두나무",
+   "element": "木",
+   "game_key": "gwangdeoksa",
+   "game_path": "사이트/game/index.html?map=gwangdeoksa",
+   "image": "사이트/game/img/map_gwangdeoksa.webp",
+   "card": "픽셀맵/장소조사/19_천안_광덕사호두나무.md",
+   "pixel_score": "0.107"
+  },
+  {
+   "id": 20,
+   "name": "용궁리 백송",
+   "element": "木",
+   "game_key": "baeksong",
+   "game_path": "사이트/game/index.html?map=baeksong",
+   "image": "사이트/game/img/map_baeksong.webp",
+   "card": "픽셀맵/장소조사/20_예산_용궁리백송.md",
+   "pixel_score": "0.077"
+  },
+  {
+   "id": 21,
+   "name": "꽃지 할미할아비바위",
+   "element": "火",
+   "game_key": "kkotji",
+   "game_path": "사이트/game/index.html?map=kkotji",
+   "image": "사이트/game/img/map_kkotji.webp",
+   "card": "픽셀맵/장소조사/21_태안_꽃지할미할아비바위.md",
+   "pixel_score": "0.077"
+  },
+  {
+   "id": 22,
+   "name": "서산 마애삼존불",
+   "element": "金",
+   "game_key": "maae",
+   "game_path": "사이트/game/index.html?map=maae",
+   "image": "사이트/game/img/map_maae.webp",
+   "card": "픽셀맵/장소조사/22_서산_서산마애삼존불.md",
+   "pixel_score": "0.114"
+  },
+  {
+   "id": 23,
+   "name": "남연군묘",
+   "element": "土",
+   "game_key": "namyeongun",
+   "game_path": "사이트/game/index.html?map=namyeongun",
+   "image": "사이트/game/img/map_namyeongun.webp",
+   "card": "픽셀맵/장소조사/23_예산_남연군묘.md",
+   "pixel_score": "0.087"
+  },
+  {
+   "id": 24,
+   "name": "궁남지",
+   "element": "水",
+   "game_key": "gungnamji",
+   "game_path": "사이트/game/index.html?map=gungnamji",
+   "image": "사이트/game/img/map_gungnamji.webp",
+   "card": "픽셀맵/장소조사/24_부여_궁남지.md",
+   "pixel_score": "0.098"
+  },
+  {
+   "id": 25,
+   "name": "면천 은행나무",
+   "element": "木",
+   "game_key": "ginkgo",
+   "game_path": "사이트/game/index.html?map=ginkgo",
+   "image": "사이트/game/img/map_ginkgo.webp",
+   "card": "픽셀맵/장소조사/25_당진_면천_은행나무.md",
+   "pixel_score": "확정(앞서 넣은 맵)"
+  },
+  {
+   "id": 26,
+   "name": "관촉사 은진미륵",
+   "element": "金",
+   "game_key": "gwanchoksa",
+   "game_path": "사이트/game/index.html?map=gwanchoksa",
+   "image": "사이트/game/img/map_gwanchoksa.webp",
+   "card": "픽셀맵/장소조사/26_논산_관촉사은진미륵.md",
+   "pixel_score": "0.118"
+  },
+  {
+   "id": 27,
+   "name": "수덕사",
+   "element": "金",
+   "game_key": "sudeoksa",
+   "game_path": "사이트/game/index.html?map=sudeoksa",
+   "image": "사이트/game/img/map_sudeoksa.webp",
+   "card": "픽셀맵/장소조사/27_예산_수덕사.md",
+   "pixel_score": "0.098"
+  },
+  {
+   "id": 28,
+   "name": "갑사 공우탑",
+   "element": "金",
+   "game_key": "gongutap",
+   "game_path": "사이트/game/index.html?map=gongutap",
+   "image": "사이트/game/img/map_gongutap.webp",
+   "card": "픽셀맵/장소조사/28_공주_갑사공우탑.md",
+   "pixel_score": "0.078"
+  },
+  {
+   "id": 29,
+   "name": "간월암",
+   "element": "金",
+   "game_key": "ganwolam",
+   "game_path": "사이트/game/index.html?map=ganwolam",
+   "image": "사이트/game/img/map_ganwolam.webp",
+   "card": "픽셀맵/장소조사/29_서산_간월암.md",
+   "pixel_score": "0.070"
+  },
+  {
+   "id": 30,
+   "name": "옥병계",
+   "element": "水",
+   "game_key": "okbyeonggye",
+   "game_path": "사이트/game/index.html?map=okbyeonggye",
+   "image": "사이트/game/img/map_okbyeonggye.webp",
+   "card": "픽셀맵/장소조사/30_예산_옥병계.md",
+   "pixel_score": "0.069"
+  },
+  {
+   "id": 31,
+   "name": "괴목정",
+   "element": "木",
+   "game_key": "goemokjeong",
+   "game_path": "사이트/game/index.html?map=goemokjeong",
+   "image": "사이트/game/img/map_goemokjeong.webp",
+   "card": "픽셀맵/장소조사/31_계룡_괴목정.md",
+   "pixel_score": "0.085"
+  },
+  {
+   "id": 32,
+   "name": "용문폭포",
+   "element": "水",
+   "game_key": "yongmun",
+   "game_path": "사이트/game/index.html?map=yongmun",
+   "image": "사이트/game/img/map_yongmun.webp",
+   "card": "픽셀맵/장소조사/32_공주_용문폭포.md",
+   "pixel_score": "0.088"
+  },
+  {
+   "id": 33,
+   "name": "오서산",
+   "element": "土",
+   "game_key": "oseosan",
+   "game_path": "사이트/game/index.html?map=oseosan",
+   "image": "사이트/game/img/map_oseosan.webp",
+   "card": "픽셀맵/장소조사/33_보령_오서산.md",
+   "pixel_score": "0.137"
+  },
+  {
+   "id": 34,
+   "name": "명재고택",
+   "element": "木",
+   "game_key": "myeongjae",
+   "game_path": "사이트/game/index.html?map=myeongjae",
+   "image": "사이트/game/img/map_myeongjae.webp",
+   "card": "픽셀맵/장소조사/34_논산_명재고택.md",
+   "pixel_score": "0.132"
+  },
+  {
+   "id": 35,
+   "name": "맹씨행단",
+   "element": "木",
+   "game_key": "maengssi",
+   "game_path": "사이트/game/index.html?map=maengssi",
+   "image": "사이트/game/img/map_maengssi.webp",
+   "card": "픽셀맵/장소조사/35_아산_맹씨행단.md",
+   "pixel_score": "0.108"
+  },
+  {
+   "id": 36,
+   "name": "온양온천 영괴대",
+   "element": "火",
+   "game_key": "onyang",
+   "game_path": "사이트/game/index.html?map=onyang",
+   "image": "사이트/game/img/map_onyang.webp",
+   "card": "픽셀맵/장소조사/36_아산_온양온천영괴대.md",
+   "pixel_score": "0.067"
+  },
+  {
+   "id": 37,
+   "name": "덕산온천",
+   "element": "火",
+   "game_key": "deoksan",
+   "game_path": "사이트/game/index.html?map=deoksan",
+   "image": "사이트/game/img/map_deoksan.webp",
+   "card": "픽셀맵/장소조사/37_예산_덕산온천.md",
+   "pixel_score": "0.063"
+  },
+  {
+   "id": 38,
+   "name": "개삼터",
+   "element": "土",
+   "game_key": "gaesamteo",
+   "game_path": "사이트/game/index.html?map=gaesamteo",
+   "image": "사이트/game/img/map_gaesamteo.webp",
+   "card": "픽셀맵/장소조사/38_금산_개삼터.md",
+   "pixel_score": "0.065"
+  },
+  {
+   "id": 39,
+   "name": "강경",
+   "element": "金",
+   "game_key": "ganggyeong",
+   "game_path": "사이트/game/index.html?map=ganggyeong",
+   "image": "사이트/game/img/map_ganggyeong.webp",
+   "card": "픽셀맵/장소조사/39_논산_강경.md",
+   "pixel_score": "0.088"
+  },
+  {
+   "id": 40,
+   "name": "미암사 쌀바위",
+   "element": "金",
+   "game_key": "ssalbawi",
+   "game_path": "사이트/game/index.html?map=ssalbawi",
+   "image": "사이트/game/img/map_ssalbawi.webp",
+   "card": "픽셀맵/장소조사/40_부여_미암사쌀바위.md",
+   "pixel_score": "0.070"
+  },
+  {
+   "id": 41,
+   "name": "영국사 은행나무",
+   "element": "木",
+   "game_key": "yeongguksa",
+   "game_path": "사이트/game/index.html?map=yeongguksa",
+   "image": "사이트/game/img/map_yeongguksa.webp",
+   "card": "픽셀맵/장소조사/41_영동_영국사은행나무.md",
+   "pixel_score": "확정(앞서 넣은 맵)"
+  },
+  {
+   "id": 42,
+   "name": "정이품송",
+   "element": "木",
+   "game_key": "jeongipum",
+   "game_path": "사이트/game/index.html?map=jeongipum",
+   "image": "사이트/game/img/map_jeongipum.webp",
+   "card": "픽셀맵/장소조사/42_보은_정이품송.md",
+   "pixel_score": "0.072"
+  },
+  {
+   "id": 43,
+   "name": "도담삼봉",
+   "element": "水",
+   "game_key": "dodam",
+   "game_path": "사이트/game/index.html?map=dodam",
+   "image": "사이트/game/img/map_dodam.webp",
+   "card": "픽셀맵/장소조사/43_단양_도담삼봉.md",
+   "pixel_score": "0.069"
+  },
+  {
+   "id": 44,
+   "name": "탄금대",
+   "element": "金",
+   "game_key": "tangeumdae",
+   "game_path": "사이트/game/index.html?map=tangeumdae",
+   "image": "사이트/game/img/map_tangeumdae.webp",
+   "card": "픽셀맵/장소조사/44_충주_탄금대.md",
+   "pixel_score": "확정(앞서 넣은 맵)"
+  },
+  {
+   "id": 45,
+   "name": "의림지",
+   "element": "水",
+   "game_key": "uirimji",
+   "game_path": "사이트/game/index.html?map=uirimji",
+   "image": "사이트/game/img/map_uirimji.webp",
+   "card": "픽셀맵/장소조사/45_제천_의림지.md",
+   "pixel_score": "0.078"
+  },
+  {
+   "id": 46,
+   "name": "농다리",
+   "element": "金",
+   "game_key": "nongdari",
+   "game_path": "사이트/game/index.html?map=nongdari",
+   "image": "사이트/game/img/map_nongdari.webp",
+   "card": "픽셀맵/장소조사/46_진천_농다리.md",
+   "pixel_score": "0.097"
+  },
+  {
+   "id": 47,
+   "name": "용두사지 철당간",
+   "element": "金",
+   "game_key": "cheoldanggan",
+   "game_path": "사이트/game/index.html?map=cheoldanggan",
+   "image": "사이트/game/img/map_cheoldanggan.webp",
+   "card": "픽셀맵/장소조사/47_청주_용두사지철당간.md",
+   "pixel_score": "0.071"
+  },
+  {
+   "id": 48,
+   "name": "박달재",
+   "element": "木",
+   "game_key": "bakdaljae",
+   "game_path": "사이트/game/index.html?map=bakdaljae",
+   "image": "사이트/game/img/map_bakdaljae.webp",
+   "card": "픽셀맵/장소조사/48_제천_박달재.md",
+   "pixel_score": "0.059 미달"
+  },
+  {
+   "id": 49,
+   "name": "온달산성",
+   "element": "金",
+   "game_key": "ondal",
+   "game_path": "사이트/game/index.html?map=ondal",
+   "image": "사이트/game/img/map_ondal.webp",
+   "card": "픽셀맵/장소조사/49_단양_온달산성.md",
+   "pixel_score": "0.114"
+  },
+  {
+   "id": 50,
+   "name": "사인암",
+   "element": "金",
+   "game_key": "sainam",
+   "game_path": "사이트/game/index.html?map=sainam",
+   "image": "사이트/game/img/map_sainam.webp",
+   "card": "픽셀맵/장소조사/50_단양_사인암.md",
+   "pixel_score": "0.122"
+  },
+  {
+   "id": 51,
+   "name": "화양구곡",
+   "element": "水",
+   "game_key": "hwayang",
+   "game_path": "사이트/game/index.html?map=hwayang",
+   "image": "사이트/game/img/map_hwayang.webp",
+   "card": "픽셀맵/장소조사/51_괴산_화양구곡.md",
+   "pixel_score": "0.086"
+  },
+  {
+   "id": 52,
+   "name": "중앙탑",
+   "element": "土",
+   "game_key": "jungangtap",
+   "game_path": "사이트/game/index.html?map=jungangtap",
+   "image": "사이트/game/img/map_jungangtap.webp",
+   "card": "픽셀맵/장소조사/52_충주_중앙탑.md",
+   "pixel_score": "0.045 미달"
+  },
+  {
+   "id": 53,
+   "name": "월류봉",
+   "element": "水",
+   "game_key": "wollyubong",
+   "game_path": "사이트/game/index.html?map=wollyubong",
+   "image": "사이트/game/img/map_wollyubong.webp",
+   "card": "픽셀맵/장소조사/53_영동_월류봉.md",
+   "pixel_score": "0.117"
+  },
+  {
+   "id": 54,
+   "name": "초정행궁",
+   "element": "水",
+   "game_key": "chojeong",
+   "game_path": "사이트/game/index.html?map=chojeong",
+   "image": "사이트/game/img/map_chojeong.webp",
+   "card": "픽셀맵/장소조사/54_청주_초정행궁.md",
+   "pixel_score": "0.066"
+  },
+  {
+   "id": 55,
+   "name": "수안보온천",
+   "element": "火",
+   "game_key": "suanbo",
+   "game_path": "사이트/game/index.html?map=suanbo",
+   "image": "사이트/game/img/map_suanbo.webp",
+   "card": "픽셀맵/장소조사/55_충주_수안보온천.md",
+   "pixel_score": "0.093"
+  },
+  {
+   "id": 56,
+   "name": "왜목마을",
+   "element": "火",
+   "game_key": "waemok",
+   "game_path": "사이트/game/index.html?map=waemok",
+   "image": "사이트/game/img/map_waemok.webp",
+   "card": "픽셀맵/장소조사/56_당진_왜목마을.md",
+   "pixel_score": "0.056 미달"
+  },
+  {
+   "id": 57,
+   "name": "무창포 바닷길",
+   "element": "水",
+   "game_key": "muchangpo",
+   "game_path": "사이트/game/index.html?map=muchangpo",
+   "image": "사이트/game/img/map_muchangpo.webp",
+   "card": "픽셀맵/장소조사/57_보령_무창포바닷길.md",
+   "pixel_score": "0.056 미달"
+  },
+  {
+   "id": 58,
+   "name": "연풍새재",
+   "element": "土",
+   "game_key": "yeonpung",
+   "game_path": "사이트/game/index.html?map=yeonpung",
+   "image": "사이트/game/img/map_yeonpung.webp",
+   "card": "픽셀맵/장소조사/58_괴산_연풍새재.md",
+   "pixel_score": "0.068"
+  },
+  {
+   "id": 59,
+   "name": "도미부인 정절사",
+   "element": "土",
+   "game_key": "domi",
+   "game_path": "사이트/game/index.html?map=domi",
+   "image": "사이트/game/img/map_domi.webp",
+   "card": "픽셀맵/장소조사/59_보령_도미부인정절사.md",
+   "pixel_score": "0.085"
+  },
+  {
+   "id": 60,
+   "name": "상소동 돌탑",
+   "element": "金",
+   "game_key": "sangsodong",
+   "game_path": "사이트/game/index.html?map=sangsodong",
+   "image": "사이트/game/img/map_sangsodong.webp",
+   "card": "픽셀맵/장소조사/60_대전_상소동돌탑.md",
+   "pixel_score": "0.109"
+  }
+ ]
+}
