@@ -603,6 +603,7 @@ mark{background:linear-gradient(transparent 56%,rgba(190,140,70,.34) 56%,rgba(19
 <!-- 지도(카카오·네이버)에서 뒤로 가기로 돌아올 때 표지가 잠깐 보이지 않게, 그려지기 전에 표지를 숨김 (js/길찾기.js 와 짝) -->
 <style>.map-return #intro{display:none!important}</style>
 <script>try{var _mb=JSON.parse(sessionStorage.getItem('sowon_map_back')||'null');if(_mb&&Date.now()-_mb.t<1800000)document.documentElement.classList.add('map-return')}catch(e){}</script>
+<script src="js/방문_분석.js"></script>
 </head>
 <body>
 <div class="pageglow" aria-hidden="true"><div class="pg-fog"></div><div class="pg-flies" id="pgflies"></div></div>
@@ -623,7 +624,7 @@ mark{background:linear-gradient(transparent 56%,rgba(190,140,70,.34) 56%,rgba(19
     <div class="qg"><button type="button" class="on" data-g="여" onclick="qG(this)">여</button><button type="button" data-g="남" onclick="qG(this)">남</button></div></div>
    <div class="qrow"><input id="qBirth" type="date" max="2026-12-31" required aria-label="생년월일"><select id="qHour" aria-label="태어난 시간"></select></div>
    <button class="qgo" type="submit">내 장소 확인하기</button>
-   <p class="qnote">계산에만 쓰고 저장하지 않아요</p>
+   <p class="qnote">계산에만 쓰고 저장하지 않아요 · 서비스 개선을 위해 이용 흐름(클릭·스크롤)만 익명으로 살펴봐요</p>
   </form>
   
  </div>
