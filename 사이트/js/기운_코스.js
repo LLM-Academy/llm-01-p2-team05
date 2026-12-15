@@ -183,6 +183,14 @@ const css = `
 .cs-card{position:relative;flex:1;min-width:0;background:rgba(255,251,240,.97);border:1px solid rgba(90,62,30,.18);border-radius:22px;padding:26px 18px 14px;box-shadow:0 8px 20px rgba(60,40,15,.13);margin-bottom:12px;margin-top:22px}
 .cs-pin{position:absolute;top:-21px;left:-12px;width:42px;height:42px;border-radius:50%;background:#5a3e1e url('img/story/먹선_붓자국.png') center/cover;color:#fff3dd;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;text-shadow:0 1px 2px rgba(0,0,0,.55);box-shadow:0 3px 8px rgba(0,0,0,.3),0 0 0 3px #efe3c8}
 .cs-stop.cs-r .cs-pin{left:auto;right:-12px}
+.cs-ed{display:flex;justify-content:flex-end;gap:6px;margin-top:10px}
+.cs-ed button{width:30px;height:30px;border-radius:50%;border:1px solid rgba(90,62,30,.3);background:#fffaf0;color:#5a3e1e;font-weight:800;font-size:14px;line-height:1;cursor:pointer;padding:0}
+.cs-ed button:hover{background:#5a3e1e;color:#fff3dd}
+.cs-ed button.x{color:#b3261e;border-color:rgba(179,38,30,.35)}
+.cs-ed button.x:hover{background:#b3261e;color:#fff}
+.cs-sortbar{text-align:center;margin:14px auto 4px}
+.cs-sortbar button{border:none;border-radius:99px;padding:10px 18px;background:#5a3e1e;color:#fff3dd;font-weight:700;font-size:14px;cursor:pointer}
+.cs-sortbar small{display:block;margin-top:6px;color:#7a5a36;font-size:12px}
 .cs-emo{position:absolute;top:-44px;right:-6px;font-size:46px;line-height:1;z-index:2;transform:rotate(10deg);filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 4px 6px rgba(0,0,0,.25));animation:csBob 2.8s ease-in-out infinite}
 .cs-stop.cs-r .cs-emo{right:auto;left:-6px;transform:rotate(-10deg)}
 .cs-k{font-size:13px;color:#9a6a2e;font-weight:700;letter-spacing:.04em;margin-left:10px}
@@ -658,6 +666,19 @@ function distMap(){const {id,steps}=S;const p=P[id];const W=360,C=W/2,R=150;
   return `<div class="rv cs-dmap"><b class="t">🗺️ 한눈에 보는 거리</b><small class="n">가운데가 ${esc(p.name)}. 옆 숫자는 출발부터 걸리는 시간이고, 멀수록 오래 걸려. 명당끼리는 실제 방향, 가게·볼거리는 방향 없이 거리만 대략이야.</small>${svg}</div>`}
 let S=null;window.curCourseId=null;
 if(window.CourseMap)CourseMap.fallback=()=>{const h=distMap();setTimeout(()=>{const m=document.querySelector('.cs-dmap');if(m)m.classList.add('in')},50);return h};
+/* 가까운 순서: 오늘의 명당에서 출발해 매번 가장 가까운 곳으로 (위치 모르는 곳은 맨 뒤) */
+function distSort(steps,id){const st=steps.slice();if(st.length<3)return st;
+  const first=st[0]&&st[0].type==='place'&&st[0].pid===id?st.shift():null;
+  const known=[],unk=[];st.forEach(s=>{const ll=stopLL(s);(ll?known:unk).push({s,ll})});
+  const out=first?[first]:[];let cur=(first&&stopLL(first))||P[id];
+  while(known.length){let bi=0,bd=Infinity;known.forEach((k,i)=>{const d=cur&&cur.lat!=null?dist(cur,k.ll):0;if(d!=null&&d<bd){bd=d;bi=i}});
+    const k=known.splice(bi,1)[0];out.push(k.s);cur=k.ll}
+  return out.concat(unk.map(u=>u.s))}
+window.csMv=function(i,d){const j=i+d;if(!S||j<0||j>=S.steps.length)return;const y=root.scrollTop;
+  const a=S.steps;[a[i],a[j]]=[a[j],a[i]];render([i,j]);root.scrollTop=y};
+window.csDel=function(i){if(!S||S.steps.length<=2)return;const y=root.scrollTop;S.steps.splice(i,1);render([]);root.scrollTop=y};
+window.csSort=function(){if(!S)return;const old=S.steps.map(s=>s.h);const y=root.scrollTop;S.steps=distSort(S.steps,S.id);
+  render(S.steps.map((s,i)=>old[i]!==s.h?i:-1).filter(i=>i>=0));root.scrollTop=y};
 function render(flash){const {id,steps}=S;const p=P[id];
   const nb=nearby(id,35).slice(0,3);
   let h=`<div class="rv cs-hero"><div class="cs-ttl"><small>${esc(p.region)} · ${ELNAME[p.el]} 기운 하루 코스</small><b>${esc(p.name)}</b><span>윤 도령과 범이가 길을 안내할게</span></div>
@@ -672,6 +693,7 @@ function render(flash){const {id,steps}=S;const p=P[id];
   const busLink=window.mapGo?mapGo.kakaoURL(p):'';
   h+=`<div class="rv cs-move"><span class="ic">${mt.ic}</span><b>이렇게 다니면 편해</b>${mt.bus?`<p class="bus">🚌 <b>${esc(p.name)} 가는 버스</b> ${esc(mt.bus)}</p>`:`<p class="bus">🚌 <b>${esc(p.name)} 가는 버스</b> 노선 번호는 아직 못 모았어. <a href="${esc(window.mapGo?mapGo.naverURL(p):'')}" target="_blank" rel="noopener noreferrer">네이버 지도</a>나 <a href="${esc(busLink)}" target="_blank" rel="noopener noreferrer">카카오맵</a> 대중교통 길찾기에서 바로 확인해 줘.</p>`}<p>${esc(mt.t)}</p>${mt.bus?'<p class="src">※ 버스 노선·정류장 목록 기준이야. 정류장·배차는 바뀔 수 있으니 타기 전에 길찾기로 확인해 줘.</p>':''}</div>`;
   h+=(window.CourseMap&&CourseMap.has(id))?CourseMap.slot(id,steps.map((s,i)=>({h:s.h,type:s.type,pid:s.pid,lat:s.lat,lon:s.lon,k:s.k,area:s.area||areaOf(s.h)||'',url:i?legURL(steps[i-1],s):'',leg:i?legText(steps[i-1],s):''})),P):distMap();
+  h+=`<div class="rv cs-sortbar"><button type="button" onclick="csSort()">📏 가까운 순서로 정렬</button><small>카드 아래 ↑ ↓ 로 순서를 바꾸고, ✕ 로 뺄 수 있어</small></div>`;
   steps.forEach((s,i)=>{const side=i%2===0?'cs-l':'cs-r';
     if(i>0)h+=`<div class="rv cs-conn${i%2===0?' flip':''}"><img src="img/story/붓길.png" alt="">${(()=>{const u=legURL(steps[i-1],s);const t=esc(legText(steps[i-1],s));return u?`<a class="cs-leg" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${t} ›</a>`:`<span class="cs-leg">${t}</span>`})()}</div>`;
     else h+=`<div class="rv cs-conn flip"><img src="img/story/붓길.png" alt=""></div>`;
@@ -683,7 +705,7 @@ function render(flash){const {id,steps}=S;const p=P[id];
     const meta=[nv?`<a href="${esc(nv)}" target="_blank" rel="noopener noreferrer">🗺️ 네이버 지도</a>`:'',kk?`<a href="${esc(kk)}" target="_blank" rel="noopener noreferrer">📍 카카오맵</a>`:'',s.o?`<span>🕘 ${esc(s.o)}</span>`:'',s.c?`<span>휴무 ${esc(s.c)}</span>`:'',s.tel?`<span>☎ ${esc(s.tel)}</span>`:''].join('');
     const alts=(s.alts||[]).length?`<div class="cs-alt"><b>추천 후보지!</b><div>${s.alts.map((e,k)=>{const as=eatStop(id,e,'',[]);const u=kakaoOf(as.link,as);return `<span class="alt-c"><a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${foodEmo(e.m)} ${esc(e.n.replace(/\s*\(.*?\)\s*/g,''))}<small>${esc(e.m)} · 📍 지도 열기</small></a><button type="button" title="코스에 넣기" aria-label="${esc(e.n)} 코스에 넣기" onclick="csSwap(${i},${k})">⇄</button></span>`}).join('')}</div></div>`:'';
     h+=`<div class="rv cs-stop ${side}${flash&&flash.includes(i)?' flash':''}" data-i="${i}">${fig}
-      <div class="cs-card"><div class="cs-pin">${i+1}</div><span class="cs-emo">${stopEmo(s)}</span><div class="cs-k">${tms&&tms[i]?`<span class="cs-tm">예상 ${tms[i]}</span>`:''}${esc(s.k||TYPE_K[s.type]||'')}</div><h4>${esc(s.h)}</h4>${s.why?`<div class="cs-why">${esc(s.why)}</div>`:''}<p>${esc(s.t||'')}</p>${ph}${meta?`<div class="cs-meta">${meta}</div>`:''}${alts}</div></div>`});
+      <div class="cs-card"><div class="cs-pin">${i+1}</div><span class="cs-emo">${stopEmo(s)}</span><div class="cs-k">${tms&&tms[i]?`<span class="cs-tm">예상 ${tms[i]}</span>`:''}${esc(s.k||TYPE_K[s.type]||'')}</div><h4>${esc(s.h)}</h4>${s.why?`<div class="cs-why">${esc(s.why)}</div>`:''}<p>${esc(s.t||'')}</p>${ph}${meta?`<div class="cs-meta">${meta}</div>`:''}${alts}<div class="cs-ed">${i?`<button type="button" title="앞으로" aria-label="${esc(s.h)} 앞으로" onclick="csMv(${i},-1)">↑</button>`:''}${i<steps.length-1?`<button type="button" title="뒤로" aria-label="${esc(s.h)} 뒤로" onclick="csMv(${i},1)">↓</button>`:''}${steps.length>2?`<button type="button" class="x" title="코스에서 빼기" aria-label="${esc(s.h)} 코스에서 빼기" onclick="csDel(${i})">✕</button>`:''}</div></div></div>`});
   h+=`<div class="rv cs-conn"><img src="img/story/붓길.png" alt=""></div>
     <div class="rv cs-hw"><img src="img/story/범이_숙제_쪽지_s.png" alt="">
       <p>오늘의 숙제 · <b>${esc(p.name)}</b>에서 받은 ${ELNAME[p.el]} 기운, 한 줄로 남겨 봐</p>
@@ -771,7 +793,7 @@ $('cs-intro').onclick=introEnd;
 
 /* ================= 열고 닫기 ================= */
 window.openCourse=function(id){window.curCourseId=id;try{document.getElementById('toon').classList.remove('on')}catch(e){}
-  S={id,prefs:{},steps:buildCourse(id,{}),msgs:[],busy:false,introDone:false,vn:false};
+  S={id,prefs:{},steps:buildCourse(id,{}),msgs:[],busy:false,introDone:false,vn:false};S.steps=distSort(S.steps,id);
   render();root.classList.add('on');root.scrollTop=0;vnReset();introPlay();paintBookBtn()};
 window.closeCourse=function(){root.classList.remove('on');$('vn2').classList.remove('on');root.querySelectorAll('.cs-greet,.cs-jokja').forEach(e=>e.remove())};
 window.csSwap=function(i,k){const s=S.steps[i];if(!s||!s.alts||!s.alts[k])return;const pick=s.alts[k];
@@ -829,7 +851,7 @@ function answer(n,v){const q=QS()[n];V.log.push(['나',v]);
   S.prefs[q.key]=map[q.key];if(q.key==='when'){S.prefs.when=v==='해 질 녘'?'해 질 녘':'';S.prefs.len=v==='오후 반나절'?'반나절':'하루 종일'}
   vnSay([q.react(v)],()=>askQ(n+1),true)}
 window.csRepick=function(){S.prefs={};S.vn=true;vnOpen();askQ(0)};
-function finishQ(){const steps=buildCourse(S.id,S.prefs);redraw(steps);stepDots(99);
+function finishQ(){const steps=distSort(buildCourse(S.id,S.prefs),S.id);redraw(steps);stepDots(99);
   const names=steps.map(s=>s.h).join(' → ');const whys=steps.map(s=>s.why).filter(Boolean).slice(0,3).map(x=>x.replace(/^\S+\s/,''));
   vnSay([['윤','grin','좋아, 붓으로 길을 다시 그렸어.'],['범이','excited',`${names}! 🐾`],...(whys.length?[['윤','smile','고른 답대로 바꾼 곳 — '+whys.join(' / ')]]:[]),['윤','smile','더 바꾸고 싶은 게 있으면 아래에 직접 말해 줘.']],
     ()=>vnChoices([{label:'🖌️ 코스 보러 가기',fn:vnClose},{label:'처음부터 다시 물어봐',sub:1,fn:()=>{S.prefs={};askQ(0)}}]))}
@@ -898,7 +920,7 @@ async function aiSend(preset){const inp=$('vn2-input');const text=(preset||inp.v
         if(of)return {type:t,k:String(s.label||TYPE_K[t]).slice(0,12),h:of[0],t:String(s.desc||'').slice(0,160)+(of[3]?` (운영 ${of[3]})`:''),lat:of[5],lon:of[6],link:kakaoSearch(of[0],P[S.id].region)};
         if(s.src==='ai')return {type:t,k:String(s.label||TYPE_K[t]).slice(0,8)+' · AI 추천',h:String(s.title||'').slice(0,40),t:String(s.desc||'').slice(0,150)+' (윤 도령이 알려 준 곳이라 운영 여부는 카카오맵에서 확인해 줘)',link:kakaoSearch(s.title||'',P[S.id].region)};
         return {type:t,k:String(s.label||TYPE_K[t]).slice(0,12),h:String(s.title||'').slice(0,40),t:String(s.desc||'').slice(0,160),link:kakaoSearch(s.title||'',P[S.id].region)}});
-      redraw(steps);changed=true;return 'ok: 코스 반영됨'}}];
+      redraw(distSort(steps,S.id));changed=true;return 'ok: 코스 반영됨(화면에선 가까운 순서로 정렬됨)'}}];
   try{
     const res=await sample([{role:'user',content:sys},{role:'assistant',content:'윤(smile): 응, 데이터 확인했어.'},...S.msgs],{tools,cache:false,signal:ctl.signal,modelTier:'quick'});
     const t=(res&&res.text)||'';S.msgs.push({role:'assistant',content:t});
