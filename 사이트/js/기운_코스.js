@@ -428,15 +428,15 @@ const CAFE_T=[m=>`${m} 한 잔 하면서 오늘 받은 기운을 정리해 보�
 function eatStop(id,e,label,alts){const p=P[id];
   if(e.cur){const C=e.cur;return {type:/카페/.test(C.tags)?'cafe':'eat',k:label||'충남 추천 맛집',h:e.n,menu:e.m,area:C.sg,
       t:`충남관광 맞춤 큐레이션에서 ${C.lab||'인기'} 추천을 받은 집이야.${C.tags?' 해시태그는 #'+C.tags.split(',').join(' #')+'.':''}`,
-      o:'',c:'',tel:'',nq:e.n+' '+C.sg,link:kakaoSearch(e.n+' '+C.sg,''),gen:false,alts:alts||[]}}
+      o:'',c:'',tel:'',nq:e.n+' '+C.sg,link:kakaoSearch(e.n+' '+C.sg,''),gen:false,alts:alts||[],src:e}}
   if(e.local||e.book){const L=e.local,B=e.book;const area=(L?L.a:B[3]).split(' ').slice(0,2).join(' ');const q=e.n+' '+area;
     return {type:(L||B[0]==='빵')?'cafe':'eat',k:label||(L?'쉬어 가기':B[0]==='빵'?'빵 사 가기':'채우기'),h:e.n,menu:e.m,a:L?L.a:B[3],km:L?L.km:null,
       t:L?`${L.one?L.one+'. ':''}${L.kw?`블로그 후기에 "${L.kw}" 이야기가 많은 동네 카페야.`:'동네 사람들이 다니는 개인 카페야.'}${L.pay?' 지역화폐도 받아.':''}`
          :`대전시 『오늘도 대전에서 잘 먹었습니다』에 실린 시민 추천 ${B[0]==='빵'?'빵집':B[0]+' 맛집'}이야. 대표 메뉴는 ${B[5]}.`,
-      o:B?B[4]:'',c:'',tel:'',nq:q,link:kakaoSearch(q,''),gen:false,alts:alts||[]}}const cafe=CAFE_RE.test(e.m);const el=ELNAME[e.el]||'';const k=hashN(e.n);
+      o:B?B[4]:'',c:'',tel:'',nq:q,link:kakaoSearch(q,''),gen:false,alts:alts||[],src:e}}const cafe=CAFE_RE.test(e.m);const el=ELNAME[e.el]||'';const k=hashN(e.n);
   return {type:cafe?'cafe':'eat',k:label||(cafe?'쉬어 가기':'채우기'),h:e.n,menu:e.m,
     t:(cafe?CAFE_T[k%CAFE_T.length](e.m):EAT_T[k%EAT_T.length](e.m,el))+(isGeneric(e)?' (한 가게가 아니라 모여 있는 곳이라, 가게는 지도에서 골라 봐)':''),
-    o:e.o||'',c:e.c||'',tel:e.tel||'',link:kakaoSearch(e.n,p.region,e.m),gen:isGeneric(e),alts:alts||[]}}
+    o:e.o||'',c:e.c||'',tel:e.tel||'',link:kakaoSearch(e.n,p.region,e.m),gen:isGeneric(e),alts:alts||[],src:e}}
 
 /* 육하원칙 대답으로 코스를 만든다 (AI 없이 바로) — 고른 답마다 정거장·순서·시간이 달라짐 */
 const WHO_EAT={'혼자 조용히':/국수|칼국수|백반|정식|두부|비빔|수제비|냉면|추어|밥/,'친구랑':/고기|삼겹|갈비|곱창|해물|닭|쭈꾸미|주꾸미|족발|보쌈|매운탕|회|꽃게|대하/,'연인이랑':/파스타|양식|퓨전|한정식|돈까스|스테이크|장어|복어|전복/,'가족이랑':/한정식|정식|밥상|백반|두부|추어|오리|백숙|삼계|칼국수|버섯/};
@@ -675,9 +675,9 @@ function distSort(steps,id){const st=steps.slice();if(st.length<3)return st;
     const k=known.splice(bi,1)[0];out.push(k.s);cur=k.ll}
   return out.concat(unk.map(u=>u.s))}
 window.csMv=function(i,d){const j=i+d;if(!S||j<0||j>=S.steps.length)return;const y=root.scrollTop;
-  const a=S.steps;[a[i],a[j]]=[a[j],a[i]];render([i,j]);root.scrollTop=y};
-window.csDel=function(i){if(!S||S.steps.length<=2)return;const y=root.scrollTop;S.steps.splice(i,1);render([]);root.scrollTop=y};
-window.csSort=function(){if(!S)return;const old=S.steps.map(s=>s.h);const y=root.scrollTop;S.steps=distSort(S.steps,S.id);
+  const a=S.steps;[a[i],a[j]]=[a[j],a[i]];S.auto=false;render([i,j]);root.scrollTop=y};
+window.csDel=function(i){if(!S||S.steps.length<=2)return;const y=root.scrollTop;S.steps.splice(i,1);S.auto=false;render([]);root.scrollTop=y};
+window.csSort=function(){if(!S)return;const old=S.steps.map(s=>s.h);const y=root.scrollTop;S.steps=distSort(S.steps,S.id);S.auto=true;
   render(S.steps.map((s,i)=>old[i]!==s.h?i:-1).filter(i=>i>=0));root.scrollTop=y};
 function render(flash){const {id,steps}=S;const p=P[id];
   const nb=nearby(id,35).slice(0,3);
@@ -692,7 +692,7 @@ function render(flash){const {id,steps}=S;const p=P[id];
   const mt=moveTip(id,S.prefs);
   const busLink=window.mapGo?mapGo.kakaoURL(p):'';
   h+=`<div class="rv cs-move"><span class="ic">${mt.ic}</span><b>이렇게 다니면 편해</b>${mt.bus?`<p class="bus">🚌 <b>${esc(p.name)} 가는 버스</b> ${esc(mt.bus)}</p>`:`<p class="bus">🚌 <b>${esc(p.name)} 가는 버스</b> 노선 번호는 아직 못 모았어. <a href="${esc(window.mapGo?mapGo.naverURL(p):'')}" target="_blank" rel="noopener noreferrer">네이버 지도</a>나 <a href="${esc(busLink)}" target="_blank" rel="noopener noreferrer">카카오맵</a> 대중교통 길찾기에서 바로 확인해 줘.</p>`}<p>${esc(mt.t)}</p>${mt.bus?'<p class="src">※ 버스 노선·정류장 목록 기준이야. 정류장·배차는 바뀔 수 있으니 타기 전에 길찾기로 확인해 줘.</p>':''}</div>`;
-  h+=(window.CourseMap&&CourseMap.has(id))?CourseMap.slot(id,steps.map((s,i)=>({h:s.h,type:s.type,pid:s.pid,lat:s.lat,lon:s.lon,k:s.k,area:s.area||areaOf(s.h)||'',url:i?legURL(steps[i-1],s):'',leg:i?legText(steps[i-1],s):''})),P):distMap();
+  h+=(window.CourseMap&&CourseMap.has(id))?CourseMap.slot(id,steps.map((s,i)=>({h:s.h,type:s.type,pid:s.pid,lat:s.lat,lon:s.lon,kk:s.kk,k:s.k,area:s.area||areaOf(s.h)||'',url:i?legURL(steps[i-1],s):'',leg:i?legText(steps[i-1],s):''})),P):distMap();
   h+=`<div class="rv cs-sortbar"><button type="button" onclick="csSort()">📏 가까운 순서로 정렬</button><small>카드 아래 ↑ ↓ 로 순서를 바꾸고, ✕ 로 뺄 수 있어</small></div>`;
   steps.forEach((s,i)=>{const side=i%2===0?'cs-l':'cs-r';
     if(i>0)h+=`<div class="rv cs-conn${i%2===0?' flip':''}"><img src="img/story/붓길.png" alt="">${(()=>{const u=legURL(steps[i-1],s);const t=esc(legText(steps[i-1],s));return u?`<a class="cs-leg" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${t} ›</a>`:`<span class="cs-leg">${t}</span>`})()}</div>`;
@@ -750,7 +750,11 @@ function jokjaOpen(still){const p=P[S.id];const st=S.steps||[];const old=root.qu
   w.querySelector('.go').onclick=()=>{const nx=w.nextElementSibling;if(nx)root.scrollTo({top:root.scrollTop+nx.getBoundingClientRect().top-root.getBoundingClientRect().top-8,behavior:'smooth'})}}
 /* 지도 목록에서 ≡ 끌어 순서 바꾸면 코스 전체를 그 순서로 다시 그림 */
 if(window.CourseMap)CourseMap.onReorder=order=>{if(!S||order.length!==S.steps.length)return;const y=root.scrollTop;
-  S.steps=order.map(i=>S.steps[i]);render(order.map((o,i)=>o!==i?i:-1).filter(i=>i>=0));root.scrollTop=y};
+  S.steps=order.map(i=>S.steps[i]);S.auto=false;render(order.map((o,i)=>o!==i?i:-1).filter(i=>i>=0));root.scrollTop=y};
+/* 카카오 장소 검색으로 위치를 찾은 곳(AI 추천 등): 좌표를 붙이고, 자동으로 짠 코스면 가까운 순서로 다시 정렬 */
+if(window.CourseMap)CourseMap.onLocate=list=>{if(!S)return false;let n=0;
+  list.forEach(f=>S.steps.forEach(st=>{if(st.h===f.h&&!stopLL(st)){st.lat=f.lat;st.lon=f.lon;st.kk=1;n++}}));
+  if(!n)return false;const y=root.scrollTop;if(S.auto)S.steps=distSort(S.steps,S.id);render([]);root.scrollTop=y;return true};
 
 function unrollScroll(){const old=root.querySelector('.cs-scroll');if(old)old.remove();
   const sc=document.createElement('div');sc.className='cs-scroll';sc.setAttribute('aria-hidden','true');
@@ -793,13 +797,13 @@ $('cs-intro').onclick=introEnd;
 
 /* ================= 열고 닫기 ================= */
 window.openCourse=function(id){window.curCourseId=id;try{document.getElementById('toon').classList.remove('on')}catch(e){}
-  S={id,prefs:{},steps:buildCourse(id,{}),msgs:[],busy:false,introDone:false,vn:false};S.steps=distSort(S.steps,id);
+  S={id,prefs:{},steps:buildCourse(id,{}),msgs:[],busy:false,introDone:false,vn:false};S.steps=distSort(S.steps,id);S.auto=true;
   render();root.classList.add('on');root.scrollTop=0;vnReset();introPlay();paintBookBtn()};
 window.closeCourse=function(){root.classList.remove('on');$('vn2').classList.remove('on');root.querySelectorAll('.cs-greet,.cs-jokja').forEach(e=>e.remove())};
 window.csSwap=function(i,k){const s=S.steps[i];if(!s||!s.alts||!s.alts[k])return;const pick=s.alts[k];
-  const me=(AR(S.id).eats||[]).find(e=>e.n===s.h);const rest=s.alts.filter((_,j)=>j!==k);if(me)rest.unshift(me);
+  const me=s.src||(AR(S.id).eats||[]).find(e=>e.n===s.h);/* 바꾼 뒤에도 원래 가게(카페 포함)를 후보지에 남김 */const rest=s.alts.filter((_,j)=>j!==k);if(me)rest.unshift(me);
   S.steps[i]=eatStop(S.id,pick,s.k,rest.slice(0,4));const y=root.scrollTop;render([i]);root.scrollTop=y};
-function redraw(steps){const old=S.steps.map(s=>s.h);S.steps=steps;const ch=steps.map((s,i)=>old[i]!==s.h?i:-1).filter(i=>i>=0);render(ch);root.scrollTop=0}
+function redraw(steps){const old=S.steps.map(s=>s.h);S.steps=steps;S.auto=true;const ch=steps.map((s,i)=>old[i]!==s.h?i:-1).filter(i=>i>=0);render(ch);root.scrollTop=0}
 
 /* ================= 미연시: 육하원칙으로 묻고 코스 짜기 ================= */
 const YUN_F=['base','smile','firm','grin','think','worry','wow'],HONG_F=['base','smile','cry','curious','drool','excited','proud','wink','wow'];
