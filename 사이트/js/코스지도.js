@@ -1,3 +1,36 @@
+/* 카카오 지도 불러오기 (넷리파이 공개 사이트에서만)
+   - 키는 깃허브에 없어요. 넷리파이 배포 때 환경변수로 js/kakao_key.js 가 만들어져요 (netlify/kakao-key.mjs).
+   - 키가 없거나 카카오가 안 열리면 코스 지도는 원래 그림 지도로 보여요. */
+(function () {
+  var on = /\.netlify\.app$/.test(location.hostname);
+  var p = null;
+  function js(src) {
+    return new Promise(function (ok, no) {
+      var s = document.createElement('script'); s.src = src; s.async = true;
+      s.onload = ok; s.onerror = no; document.head.appendChild(s);
+    });
+  }
+  window.KakaoMap = {
+    on: on,
+    ready: function () {
+      if (!on) return Promise.reject(new Error('off'));
+      if (p) return p;
+      p = js('js/kakao_key.js').then(function () {
+        var key = window.KAKAO_JS_KEY;
+        if (!key) throw new Error('no key');
+        return js('https://dapi.kakao.com/v2/maps/sdk.js?appkey=' + encodeURIComponent(key) + '&libraries=services&autoload=false');
+      }).then(function () {
+        return new Promise(function (ok, no) {
+          var t = setTimeout(function () { no(new Error('timeout')) }, 8000);
+          window.kakao.maps.load(function () { clearTimeout(t); ok(window.kakao) });
+        });
+      });
+      p.catch(function () { on = false; window.KakaoMap.on = false });
+      return p;
+    }
+  };
+  if (on) window.KakaoMap.ready().catch(function () {});   // 미리 불러 두기
+})();
 /* 코스 지도: 내가 짠 하루 코스를 실제 지도 위에 번호 핀 + 이동선으로 보여 준다 (마이리얼트립·카카오맵 느낌).
    - 아티팩트 보안 정책상 바깥 지도 타일·카카오/네이버 지도 SDK를 못 불러와서, 명당 61곳 주변 지도를 미리 그려 img/coursemap/{id}.jpg 로 넣어 둠
    - 지도 그림: OpenFreeMap(OpenStreetMap 데이터), 지도 조작: Leaflet(unpkg). 출처 표기는 지우지 말 것
@@ -34,6 +67,10 @@ const css=`.cm-wrap{margin:14px 0;border-radius:16px;overflow:hidden;background:
 .cm-wrap.tp{border-radius:18px}
 .cm-dot{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font:800 13px -apple-system,sans-serif;border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
 .cm-dot.main{width:38px;height:38px;font-size:15px}.cm-dot.ap{border-style:dashed}
+.cm-kpin{position:relative;cursor:pointer}.cm-kpin .cm-dot{position:absolute;left:-15px;top:-15px}.cm-kpin.main .cm-dot{left:-19px;top:-19px}
+.cm-kpin .cm-lbl{position:absolute;left:18px;top:0;transform:translateY(-50%);white-space:nowrap}.cm-kpin.main .cm-lbl{left:22px}
+.cm-kpop{background:#fff;border-radius:10px;box-shadow:0 3px 14px rgba(0,0,0,.3);padding:10px 12px;margin-bottom:24px;min-width:150px;max-width:230px;position:relative}
+.cm-kpop .x{position:absolute;right:6px;top:2px;border:0;background:none;font-size:16px;color:#888;cursor:pointer;padding:2px}
 .cm-day{display:flex;align-items:baseline;gap:8px;padding:14px 16px 6px;font:700 17px -apple-system,"Noto Sans KR",sans-serif;color:#2b1d0c}
 .cm-day small{font-weight:500;color:#9a8a72;font-size:13px}.cm-day span{margin-left:auto;font-size:13px;color:#d4572a}
 .cm-list{padding:4px 12px 14px}
@@ -57,7 +94,7 @@ function loadLeaflet(){if(window.L&&L.map)return Promise.resolve();if(window.__c
  window.__cmL=SRC.reduce((p,src)=>p.catch(()=>one(src)),Promise.reject());
  window.__cmL.catch(()=>{window.__cmL=null});return window.__cmL}
 function xy(id,s,P){if(s.lat!=null&&s.lon!=null)return [s.lat,s.lon,0];if(s.pid!=null&&P[s.pid]&&P[s.pid].lat!=null)return [P[s.pid].lat,P[s.pid].lon,0];return XY[id+'|'+s.h]||XY['DJ|'+s.h]||null}
-let seq=0;
+let seq=0;const KK={};/* 카카오 장소 검색 결과 (이름 → [위도, 경도] 또는 못 찾음) */
 /* ≡ 손잡이를 끌어 코스 순서 바꾸기 (마우스·터치) */
 function dragList(key){const list=document.getElementById(key+'-c');if(!list||list.__dg)return;list.__dg=1;
  list.addEventListener('pointerdown',e=>{const hd=e.target.closest('.hd');if(!hd)return;e.preventDefault();e.stopPropagation();
@@ -74,7 +111,7 @@ function dragList(key){const list=document.getElementById(key+'-c');if(!list||li
   hd.addEventListener('pointermove',mv);hd.addEventListener('pointerup',up);hd.addEventListener('pointercancel',up)});
  list.addEventListener('click',e=>{if(e.target.closest('.hd'))e.stopPropagation()},true)}
 window.CourseMap={
- has:id=>!!MB[id],
+ has:id=>!!MB[id]||!!(window.KakaoMap&&KakaoMap.on),
  coord:(id,name)=>XY[id+'|'+name]||XY['DJ|'+name]||null,
  slot(id,stops,P){const key='cm'+(++seq);const p=P[id];
   const pts=stops.map((s,i)=>({...s,i,c:xy(id,s,P)}));
@@ -87,6 +124,8 @@ window.CourseMap={
    <div class="cm-list" id="${key}-c">${pts.map(s=>`${s.i&&s.leg?`<div class="cm-legrow">${s.url?`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.leg)} ›</a>`:esc(s.leg)}</div>`:''}<div class="cm-row cm-chip" data-i="${s.i}"><i style="background:${COL[s.type]||COL.place}">${s.i?s.i+1:'★'}</i><div><b>${nm(s)}</b><small>${esc(s.k||KIND[s.type]||'')} · ${esc(s.area||(p&&p.region)||'')}</small></div><span class="hd" title="끌어서 순서 바꾸기" aria-label="끌어서 순서 바꾸기">≡</span></div>`).join('')}</div>
    ${miss.length?`<div class="cm-note">지도에 아직 못 올린 곳: ${miss.map(s=>esc(s.h)).join(', ')} · 카드의 지도 링크로 찾아 봐</div>`:''}</div>`},
  async draw(key,id,pts,p){const el=document.getElementById(key);if(!el)return;
+  if(window.KakaoMap&&KakaoMap.on){try{await KakaoMap.ready();return this.drawKakao(el,key,id,pts,p)}catch(e){}
+   if(!MB[id]){const w=el.closest('.cm-wrap');if(w&&window.CourseMap.fallback)w.outerHTML=window.CourseMap.fallback();return}}
   try{await loadLeaflet()}catch(e){const w=el.closest('.cm-wrap');if(w&&window.CourseMap.fallback){w.outerHTML=window.CourseMap.fallback();return}el.innerHTML='<div class="cm-note" style="padding:20px">지도를 불러오지 못했어. 인터넷 연결을 확인해 줘.</div>';return}
   const mb=MB[id];const bounds=L.latLngBounds(mb.b);
   const map=L.map(el,{zoomSnap:.25,zoomControl:true,attributionControl:true,maxBounds:bounds,maxBoundsViscosity:1,scrollWheelZoom:true,wheelPxPerZoomLevel:90,tap:true});
@@ -113,6 +152,36 @@ window.CourseMap={
   map.on('resize',()=>{map.setMinZoom(cover());if(map.getZoom()<cover())map.setZoom(cover())});
   document.querySelectorAll('#'+key+'-c .cm-chip').forEach(c=>c.onclick=()=>{const i=+c.dataset.i;document.querySelectorAll('#'+key+'-c .cm-chip').forEach(x=>x.classList.toggle('on',x===c));
    if(mk[i]){map.flyTo(mk[i].getLatLng(),Math.max(map.getZoom(),mb.z+.75),{duration:.6});mk[i].openPopup()}});
-  setTimeout(()=>map.invalidateSize(),300)}
+  setTimeout(()=>map.invalidateSize(),300)},
+ /* 카카오 지도 (넷리파이에서 키가 있을 때) + 위치 모르는 곳(AI 추천 등)은 카카오 장소 검색으로 찾아 핀 꽂기 */
+ async drawKakao(el,key,id,pts,p){const K=kakao.maps;
+  const miss=pts.filter(s=>!s.c);
+  if(miss.length&&p&&p.lat!=null){const ps=new K.services.Places();const found=[];
+   for(const s of miss){const nm=String(s.h).replace(/\s*\(.*?\)\s*/g,' ').trim();
+    if(!(nm in KK))KK[nm]=await new Promise(ok=>{try{ps.keywordSearch(nm,(r,st)=>ok(st===K.services.Status.OK&&r[0]?[+r[0].y,+r[0].x]:null),{location:new K.LatLng(p.lat,p.lon),radius:20000})}catch(e){ok(null)}});
+    if(KK[nm])found.push({h:s.h,lat:KK[nm][0],lon:KK[nm][1]})}
+   if(found.length&&window.CourseMap.onLocate&&window.CourseMap.onLocate(found))return}
+  if(!document.getElementById(key))return;
+  const ok=pts.filter(s=>s.c);const c0=p&&p.lat!=null?new K.LatLng(p.lat,p.lon):ok[0]?new K.LatLng(ok[0].c[0],ok[0].c[1]):new K.LatLng(36.35,127.38);
+  const map=new K.Map(el,{center:c0,level:6});map.addControl(new K.ZoomControl(),K.ControlPosition.RIGHT);
+  const ll=ok.map(s=>new K.LatLng(s.c[0],s.c[1]));
+  if(ll.length>1){new K.Polyline({map,path:ll,strokeWeight:6,strokeColor:'#ffffff',strokeOpacity:.8});new K.Polyline({map,path:ll,strokeWeight:3,strokeColor:'#4a4a52',strokeOpacity:1,strokeStyle:'shortdash'});
+   for(let k=1;k<ok.length;k++){const a=ok[k-1].c,b=ok[k].c;const t=String(ok[k].leg||'').match(/(🚶|🥾|🚗).*?(\d+(?:~\d+)?분)/);if(t)new K.CustomOverlay({map,position:new K.LatLng((a[0]+b[0])/2,(a[1]+b[1])/2),content:`<span class="cm-leg">${t[1]} ${t[2]}</span>`,xAnchor:.5,yAnchor:.5,zIndex:1})}}
+  let pop=null;const close=()=>{if(pop){pop.setMap(null);pop=null}};const open={};
+  ok.forEach(s=>{const main=s.i===0;const nm=String(s.h).replace(/\s*\(.*?\)\s*/g,' ').trim();const pos=new K.LatLng(s.c[0],s.c[1]);
+   const pin=document.createElement('div');pin.className='cm-kpin'+(main?' main':'');
+   pin.innerHTML=`<div class="cm-dot${main?' main':''}${s.c[2]?' ap':''}" style="background:${COL[s.type]||COL.place}">${main?'★':s.i+1}</div><span class="cm-lbl">${esc(nm.length>12?nm.slice(0,12)+'…':nm)}</span>`;
+   new K.CustomOverlay({map,position:pos,content:pin,xAnchor:0,yAnchor:0,zIndex:main?3:2});
+   open[s.i]=()=>{close();const box=document.createElement('div');box.className='cm-kpop';
+    box.innerHTML=`<button class="x" type="button" aria-label="닫기">×</button><div class="cm-pop"><span class="k" style="background:${COL[s.type]||COL.place}">${s.i+1}. ${KIND[s.type]||''}</span><br><b>${esc(s.h)}</b>${s.c[2]?'<br><small>📍 대략 위치예요</small>':''}${s.kk?'<br><small>📍 카카오에서 찾은 위치예요</small>':''}${s.i?`<br><small>${esc(s.leg||'')}</small>`:''}<br>
+     <a href="https://map.kakao.com/link/to/${encodeURIComponent(nm)},${s.c[0]},${s.c[1]}" target="_blank" rel="noopener">카카오 길찾기</a><a class="n" href="https://map.naver.com/p/search/${encodeURIComponent(nm+' '+((p&&p.region)||''))}" target="_blank" rel="noopener">네이버지도</a></div>`;
+    box.querySelector('.x').onclick=close;['mousedown','touchstart'].forEach(ev=>box.addEventListener(ev,e=>e.stopPropagation()));
+    pop=new K.CustomOverlay({map,position:pos,content:box,xAnchor:.5,yAnchor:1,zIndex:9})};
+   pin.addEventListener('click',open[s.i])});
+  K.event.addListener(map,'click',close);
+  const fit=()=>{map.relayout();if(ll.length>1){const b=new K.LatLngBounds();ll.forEach(x=>b.extend(x));map.setBounds(b,60,60,60,60)}else if(ll[0]){map.setCenter(ll[0]);map.setLevel(5)}};
+  fit();setTimeout(fit,300);
+  document.querySelectorAll('#'+key+'-c .cm-chip').forEach(c=>c.onclick=()=>{const i=+c.dataset.i;document.querySelectorAll('#'+key+'-c .cm-chip').forEach(x=>x.classList.toggle('on',x===c));
+   const s=ok.find(x=>x.i===i);if(s){map.panTo(new K.LatLng(s.c[0],s.c[1]));open[i]()}})}
 };
 })();
