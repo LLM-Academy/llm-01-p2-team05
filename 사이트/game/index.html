@@ -25,6 +25,12 @@
     color: #f3e2b6; font: 700 14px/1.4 "Gowun Batang", serif; letter-spacing: .04em; cursor: pointer;
   }
   #exit:hover { background: rgba(27, 20, 14, .9); }
+  #snd {
+    position: fixed; right: 14px; top: 14px; z-index: 40; width: 40px; height: 40px; padding: 0;
+    border: 1px solid #c9973a; border-radius: 50%; background: rgba(27, 20, 14, .72);
+    color: #f3e2b6; font-size: 18px; line-height: 1; cursor: pointer;
+  }
+  #snd:hover { background: rgba(27, 20, 14, .9); }
   #hint kbd {
     display: inline-block; padding: 0 6px; margin: 0 2px; border: 1px solid #c9973a; border-radius: 4px;
     font: 12px/1.5 inherit; color: #f3e2b6;
@@ -104,6 +110,7 @@
 <canvas id="game"></canvas>
 <div id="leave" aria-live="polite"></div>
 <button id="exit" type="button" aria-label="소원길 홈으로 나가기">← 나가기</button>
+<button id="snd" type="button" aria-label="배경음악 켜기/끄기" title="배경음악 켜기/끄기">🔊</button>
 <div id="hint">방향키(또는 WASD)로 걸어 보세요</div>
 <div id="talk" aria-live="polite">
   <div class="face"><img alt=""><i></i></div>
@@ -2363,6 +2370,61 @@ function goHome() {
   else { leaving = true; held.length = 0; player.target = null; leaveEl.textContent = '이 장소에서 나가는 중…'; leaveEl.classList.add('show'); setTimeout(() => { location.href = '../index.html'; }, 650); }
 }
 exitBtn.addEventListener('click', e => { e.stopPropagation(); exitBtn.blur(); goHome(); });
+// ===== 배경음악: 사이트와 같은 곡(sound/bgm_main_soweongil.mp3)·같은 크기(0.35) =====
+// - 사이트의 소리 켜기/끄기(localStorage 'swg_sound')를 그대로 따르고, 여기서 바꾸면 사이트에도 이어져요.
+// - 브라우저 규칙 때문에 처음 누르거나 키를 칠 때부터 나와요.
+const BGM_SRC = location.hostname === 'localhost' && location.port === '8765'
+  ? 'http://localhost:8766/sound/bgm_main_soweongil.mp3'   // 로컬 시험: 사이트 서버(8766)의 소리 폴더
+  : '../sound/bgm_main_soweongil.mp3';
+const bgm = new Audio(BGM_SRC); bgm.loop = true; bgm.volume = 0; bgm.preload = 'none';
+let soundOn = true; try { soundOn = localStorage.getItem('swg_sound') !== 'off'; } catch (e) {}
+let soundUnlocked = false, bgmFade = 0;
+function fadeBgm(to, ms) {
+  const from = bgm.volume, t0 = performance.now(), id = ++bgmFade;
+  (function f(t) {
+    if (id !== bgmFade) return;
+    const k = Math.min(1, Math.max(0, (t - t0) / ms));
+    bgm.volume = Math.max(0, Math.min(1, from + (to - from) * k));
+    if (k < 1) requestAnimationFrame(f); else if (to === 0) bgm.pause();
+  })(t0);
+}
+function startBgm() { if (!soundOn || !soundUnlocked) return; bgm.play().then(() => fadeBgm(.35, 1200)).catch(() => {}); }
+const sndBtn = document.getElementById('snd');
+const paintSnd = () => { sndBtn.textContent = soundOn ? '🔊' : '🔈'; };
+paintSnd();
+['pointerdown', 'mousedown', 'touchstart'].forEach(ev => sndBtn.addEventListener(ev, e => e.stopPropagation()));
+sndBtn.addEventListener('click', e => {
+  e.stopPropagation(); sndBtn.blur();
+  soundOn = !soundOn; try { localStorage.setItem('swg_sound', soundOn ? 'on' : 'off'); } catch (x) {}
+  paintSnd(); if (soundOn) { soundUnlocked = true; startBgm(); } else fadeBgm(0, 400);
+});
+['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, () => {
+  if (!soundUnlocked) { soundUnlocked = true; startBgm(); }
+  if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
+  if (actx && actx.state === 'suspended') actx.resume().catch(() => {});
+}, { capture: true }));
+// ===== 발걸음 소리: 파일 없이 짧은 잡음을 걸러 '사박' 소리를 만들어요 (흙·돌길 느낌, 걸음마다 조금씩 다르게) =====
+let actx = null, stepBuf = null, stepLR = 0;
+function footstep() {
+  if (!soundOn || !actx || actx.state !== 'running') return;
+  const t = actx.currentTime, sr = actx.sampleRate;
+  if (!stepBuf) {
+    stepBuf = actx.createBuffer(1, Math.floor(sr * 0.12), sr);
+    const d = stepBuf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 2);
+  }
+  const src = actx.createBufferSource(); src.buffer = stepBuf;
+  src.playbackRate.value = 0.85 + Math.random() * 0.3;
+  const bp = actx.createBiquadFilter(); bp.type = 'bandpass';
+  bp.frequency.value = (stepLR++ % 2 ? 700 : 850) + Math.random() * 150; bp.Q.value = 0.9;
+  const lp = actx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2200;
+  const g = actx.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(0.32 + Math.random() * 0.08, t + 0.008);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.11);
+  src.connect(bp); bp.connect(lp); lp.connect(g); g.connect(actx.destination);
+  src.start(t); src.stop(t + 0.13);
+}
 // 뒤로 갔다가 브라우저 앞으로 가기로 돌아오면 어두운 막을 걷음
 addEventListener('pageshow', () => { leaveEl.classList.remove('show'); leaving = false; });
 
@@ -2436,7 +2498,11 @@ function update(dt) {
       if (Math.hypot(player.x - ox, player.y - oy) < SPEED * dt * 0.15) player.target.stuck += dt; else player.target.stuck = 0;
       if (player.target.stuck > 0.25) player.target = null;
     }
+    // 발이 땅에 닿는 장면(걷기A·걷기B)마다 발걸음 소리, 벽에 막혀 제자리면 안 냄
+    const f0 = player.t === 0 ? -1 : Math.floor(player.t / FRAME_MS);
     player.t += dt * 1000;
+    const f1 = Math.floor(player.t / FRAME_MS);
+    if (f1 !== f0 && f1 % 2 === 0 && Math.hypot(player.x - ox, player.y - oy) > 0.5) footstep();
   } else {
     player.t = 0;
   }
