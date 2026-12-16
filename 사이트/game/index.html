@@ -31,6 +31,19 @@
     color: #f3e2b6; font-size: 18px; line-height: 1; cursor: pointer;
   }
   #snd:hover { background: rgba(27, 20, 14, .9); }
+  /* 터치 버튼(휴대폰·태블릿): 기도·쉬기, 가까이 가면 말 걸기·기운 받기 */
+  #pad { display: none; position: fixed; right: 14px; bottom: 64px; z-index: 40; flex-direction: column; align-items: flex-end; gap: 10px; }
+  body.touch #pad { display: flex; }
+  body.talking #pad { display: none; }
+  #pad button {
+    min-width: 56px; height: 56px; padding: 0 14px; border: 1px solid #c9973a; border-radius: 28px;
+    background: rgba(27, 20, 14, .78); color: #f3e2b6; font: 700 14px/1.2 "Gowun Batang", serif;
+    display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer;
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  }
+  #pad button.on { background: #c9973a; color: #1b140e; }
+  #pad #pAct { background: #c9973a; color: #1b140e; }
+  #pad #pAct[hidden] { display: none; }
   #hint kbd {
     display: inline-block; padding: 0 6px; margin: 0 2px; border: 1px solid #c9973a; border-radius: 4px;
     font: 12px/1.5 inherit; color: #f3e2b6;
@@ -112,6 +125,11 @@
 <button id="exit" type="button" aria-label="소원길 홈으로 나가기">← 나가기</button>
 <button id="snd" type="button" aria-label="배경음악 켜기/끄기" title="배경음악 켜기/끄기">🔊</button>
 <div id="hint">방향키(또는 WASD)로 걸어 보세요</div>
+<div id="pad">
+  <button id="pAct" type="button" hidden></button>
+  <button id="pPray" type="button" aria-label="기도하기">🙏 기도</button>
+  <button id="pRest" type="button" aria-label="쉬기">💤 쉬기</button>
+</div>
 <div id="talk" aria-live="polite">
   <div class="face"><img alt=""><i></i></div>
   <div class="bub"><span></span></div>
@@ -2047,9 +2065,7 @@ addEventListener('keydown', e => {
   if (e.key === ' ' || e.key === 'Enter') {
     e.preventDefault();
     if (e.repeat) return;
-    if (talk.on) nextLine();
-    else if (nearNpc()) askAboutPlace();
-    else if (nearStone()) startTalk(GOD_LINES, () => { player.dir = 'up'; }, grantBuff);
+    doAction();
     return;
   }
   if (e.code === 'Backspace') {     // 이 장소에서 나가기
@@ -2061,10 +2077,8 @@ addEventListener('keydown', e => {
   const pose = POSE_KEY[e.code];
   if (pose) {                       // C 기도 / V 쉬기 — 같은 키를 한 번 더 누르면 일어남
     e.preventDefault();
-    if (e.repeat || talk.on) return;
-    player.pose = player.pose === pose ? null : pose;
-    player.target = null; held.length = 0;
-    if (pose === 'pray' && player.pose) player.dir = 'down';
+    if (e.repeat) return;
+    setPose(pose);
     return;
   }
   const k = KEYMAP[e.code]; if (!k) return;
@@ -2079,6 +2093,19 @@ addEventListener('keydown', e => {
   movedOnce = true;
 });
 let movedOnce = false;
+// Space와 터치 버튼이 같이 쓰는 것: 대화 넘기기 / 윤·범이에게 말 걸기 / 돌판에서 기운 받기
+function doAction() {
+  if (talk.on) nextLine();
+  else if (nearNpc()) askAboutPlace();
+  else if (nearStone()) startTalk(GOD_LINES, () => { player.dir = 'up'; }, grantBuff);
+}
+// C·V 키와 터치 버튼이 같이 쓰는 것: 기도·쉬기 (한 번 더 누르면 일어남)
+function setPose(pose) {
+  if (talk.on || leaving) return;
+  player.pose = player.pose === pose ? null : pose;
+  player.target = null; held.length = 0;
+  if (pose === 'pray' && player.pose) player.dir = 'down';
+}
 addEventListener('keyup', e => {
   const k = KEYMAP[e.code]; if (!k) return;
   const i = held.indexOf(k); if (i >= 0) held.splice(i, 1);
@@ -2428,6 +2455,29 @@ function footstep() {
 // 뒤로 갔다가 브라우저 앞으로 가기로 돌아오면 어두운 막을 걷음
 addEventListener('pageshow', () => { leaveEl.classList.remove('show'); leaving = false; });
 
+// ===== 터치 버튼: 손가락으로 쓰는 기기에서만 보임 =====
+const TOUCH = matchMedia('(hover: none) and (pointer: coarse)').matches || navigator.maxTouchPoints > 0 && !matchMedia('(hover: hover)').matches;
+if (TOUCH) document.body.classList.add('touch');
+const pad = document.getElementById('pad'), pAct = document.getElementById('pAct'),
+  pPray = document.getElementById('pPray'), pRest = document.getElementById('pRest');
+['pointerdown', 'mousedown', 'touchstart'].forEach(ev => pad.addEventListener(ev, e => e.stopPropagation()));
+pPray.addEventListener('click', e => { e.stopPropagation(); setPose('pray'); });
+pRest.addEventListener('click', e => { e.stopPropagation(); setPose('rest'); });
+pAct.addEventListener('click', e => { e.stopPropagation(); doAction(); });
+let padState = '';
+function updatePad() {     // 버튼 글자·눌림 표시는 바뀔 때만 고치기
+  if (!TOUCH) return;
+  const act = talk.on ? '' : nearNpc() ? 'npc' : nearStone() ? 'stone' : '';
+  const st = [talk.on ? 1 : 0, act, player.pose || ''].join('|');
+  if (st === padState) return;
+  padState = st;
+  document.body.classList.toggle('talking', !!talk.on);
+  pAct.hidden = !act;
+  pAct.textContent = act === 'npc' ? '💬 말 걸기' : act === 'stone' ? '✨ 기운 받기' : '';
+  pPray.classList.toggle('on', player.pose === 'pray'); pPray.textContent = player.pose === 'pray' ? '🙏 일어나기' : '🙏 기도';
+  pRest.classList.toggle('on', player.pose === 'rest'); pRest.textContent = player.pose === 'rest' ? '💤 일어나기' : '💤 쉬기';
+}
+
 // 아래 안내 문구: 처음엔 걷기 안내, 윤·범이 가까이 가면 말 걸기 안내
 let hintState = '';
 // 기도한 시간: 1분 전까지 "N초", 1시간 전까지 "N분", 그 뒤로 "N시간 M분" (0분이면 "N시간")
@@ -2447,16 +2497,17 @@ function updateHint() {
   if (s === hintState) return;   // 바뀔 때만 고치기
   hintState = s;
   if (s.startsWith('pray:')) hint.textContent = s.slice(5);
-  if (s === 'talk') hint.innerHTML = '<kbd>Space</kbd> 윤·범이에게 말 걸기';
-  if (s === 'stone') hint.innerHTML = '<kbd>Space</kbd> ' + M.stoneHint;
-  if (s === 'walk') hint.innerHTML = '방향키·WASD 또는 마우스 클릭으로 걸어 보세요 · <kbd>C</kbd> 기도 · <kbd>V</kbd> 쉬기 · <kbd>Backspace</kbd> 나가기';
+  if (s === 'talk') hint.innerHTML = TOUCH ? '오른쪽 아래 버튼으로 윤·범이에게 말 걸기' : '<kbd>Space</kbd> 윤·범이에게 말 걸기';
+  if (s === 'stone') hint.innerHTML = TOUCH ? '오른쪽 아래 버튼으로 ' + M.stoneHint : '<kbd>Space</kbd> ' + M.stoneHint;
+  if (s === 'walk') hint.innerHTML = TOUCH ? '화면을 눌러 걸어 보세요 · 오른쪽 아래 버튼으로 기도·쉬기'
+    : '방향키·WASD 또는 마우스 클릭으로 걸어 보세요 · <kbd>C</kbd> 기도 · <kbd>V</kbd> 쉬기 · <kbd>Backspace</kbd> 나가기';
   hint.style.opacity = s === 'off' ? 0 : 1;
 }
 
 // ===== 움직이기 =====
 let exitPush = 0;
 function update(dt) {
-  updateHint();
+  updateHint(); updatePad();
   if (talk.on) { player.moving = false; player.t = 0; return; }
   if (player.pose) { player.moving = false; player.t = 0; return; }
   let dx = 0, dy = 0;

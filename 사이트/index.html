@@ -77,6 +77,7 @@ h1{font-size:clamp(22px,4vw,30px);margin:0 0 6px;line-height:1.3}h2{font-size:18
 .ps-chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 2px}
 .ps-chips span{font-size:12.5px;padding:3px 11px;border-radius:99px;border:1px solid rgba(224,178,114,.35);color:#c9bfa6}
 .ps-chips span.on{background:var(--gold);color:#1b1408;border-color:var(--gold);font-weight:700}
+.ps-chips span.dj{border-color:#7fb3d9;color:#a9d0ee}
 .ps-title{font-family:'Gowun Batang',serif;font-size:19px;color:var(--gold);margin:16px 0 12px;text-align:center;text-wrap:balance}
 .ps-why{font-size:13px;color:#e8dcc0;background:rgba(224,178,114,.1);border:1px solid rgba(224,178,114,.3);border-radius:10px;padding:8px 12px;margin-bottom:12px}
 .ps-card{background:radial-gradient(ellipse at 50% 35%,#fbf1d6,#ecdcb4);color:#3a2a14;border:1px solid #c9a35f;border-radius:14px;padding:16px 18px;box-shadow:0 6px 20px rgba(0,0,0,.45)}
@@ -657,7 +658,7 @@ mark{background:linear-gradient(transparent 56%,rgba(190,140,70,.34) 56%,rgba(19
   <div class="hero">
     <div>
       <h1>지금 나에게 모자란 기운,<br>어디에서 채울까?</h1>
-      <p class="sub">생년월일시와 고민을 알려주면 충청의 기운 좋은 곳 69곳 중 나에게 맞는 3곳을 골라 드려요. 대표 장소에는 캐릭터로 직접 들어가 기운을 받을 수 있어요.</p>
+      <p class="sub">생년월일시와 고민을 알려주면 충청의 기운 좋은 곳 89곳(대전 41곳) 중 나에게 맞는 3곳을 골라 드려요. 대표 장소에는 캐릭터로 직접 들어가 기운을 받을 수 있어요.</p>
     </div>
   </div>
 
@@ -785,6 +786,7 @@ mark{background:linear-gradient(transparent 56%,rgba(190,140,70,.34) 56%,rgba(19
 <script src="js/오늘의운세_문구.js"></script>
 <script src="js/게임지도_데이터.js"></script>
 <script src="js/명당_61곳_데이터.js"></script>
+<script src="js/명당_대전추가.js"></script>
 <script src="js/세부고민_해석문구.js"></script>
 <script src="js/게임지도.js"></script>
 <script src="js/스토리_엔진.js"></script>
@@ -869,10 +871,10 @@ function openPlace(id,why){const p=P[id];const myW=state.result?state.result.wis
    <figure class="ps-hero">${hero}</figure>
    <div class="ps-head"><b class="ps-seal e-${p.el}" aria-label="${ELNAME[p.el]} 기운">${p.el}</b><div><div class="ps-reg">${p.region} · ${ELNAME[p.el]} 기운</div><h1 class="ps-name">${p.name}</h1></div></div>
    <div class="ps-chips">${p.wish.map(w=>`<span class="${myW.includes(w)?'on':''}">${w}</span>`).join('')}</div>
-   ${window.mapGo?window.mapGo.goBox(p):''}
+   <div class="ps-acts">${state.result?`<button type="button" onclick="closeSheet();openToon(${p.id})"><i aria-hidden="true">📖</i>만화 보기</button>`:''}<button type="button" class="hi" onclick="closeSheet();openCourse(${p.id})"><i aria-hidden="true">🧭</i>코스 보기</button><button type="button" onclick="enter(${p.id})"><i aria-hidden="true">🌳</i>기운 받기<small>2D 공간</small></button></div>
    <p class="ps-title">“${p.title}”</p>
    ${why?`<div class="ps-why">추천 이유 · ${why}</div>`:''}
-   <section class="ps-card"><h3>전해지는 이야기</h3><p>${p.say}</p>${mid?`<small>※ 지역에서 전해지는 이야기예요. 자세한 내용은 출처마다 조금씩 달라요.</small>`:''}</section>
+   <section class="ps-card"><h3>${p.nolegend?'이곳 이야기':'전해지는 이야기'}</h3><p>${p.say}</p>${mid?`<small>※ 지역에서 전해지는 이야기예요. 자세한 내용은 출처마다 조금씩 달라요.</small>`:''}</section>
    ${talkW.map(([w,t])=>`<div class="ps-talk"><div class="pt"><img src="img/hong_smile.webp" alt=""><i>범이</i></div><div class="pb"><b>${(state.subs&&state.subs[w])||w} 고민이라면</b>${t}</div></div>`).join('')}
    ${others.length?`<details class="ps-more"><summary>다른 고민이라면</summary>${others.map(([w,t])=>`<div><b>${(state.subs&&state.subs[w])||w}</b>${t}</div>`).join('')}</details>`:''}
    <div class="ps-info">
@@ -883,10 +885,8 @@ function openPlace(id,why){const p=P[id];const myW=state.result?state.result.wis
    </div>
    <p class="ps-note">관람 주의 · ${p.care||'보호수·종교시설은 관람 예절을 지켜 주세요.'}<br>출처 · ${p.src}</p>
    ${fromGuide?`<div class="row" style="margin-top:14px"><button class="btn gold grow" onclick="closeSheet();gi++;startGuideAt()">다른 소원길 볼래</button><button class="btn grow" onclick="closeSheet();go('result')">전체 리포트 보기</button></div>`:''}
-   ${state.result?`<button class="btn block" style="margin-top:${fromGuide?8:14}px" onclick="closeSheet();openToon(${p.id})">장소 만화 보기</button>`:''}
-   <button class="btn ${fromGuide?'':'gold '}block" style="margin-top:8px" onclick="enter(${p.id})">가상공간으로 입장해 기운 받기</button>
-   <button class="btn block" style="margin-top:8px" onclick="closeSheet();openCourse(${p.id})">🖌️ 이 근처 기운 코스 보기</button>
-   ${state.result?'':`<button class="btn block" style="margin-top:8px" onclick="closeSheet();openSaju()">내 사주로 맞는지 확인하기</button>`}`;
+   ${state.result?'':`<button class="btn block" style="margin-top:8px" onclick="closeSheet();openSaju()">내 사주로 맞는지 확인하기</button>`}
+   <div style="margin-top:16px">${window.mapGo?window.mapGo.goBox(p):''}</div>`;
   document.getElementById('sheet').classList.add('on');document.getElementById('scrim').classList.add('on');
   document.querySelectorAll('.pin').forEach((b,i)=>b.classList.toggle('on',i===id))}
 (function(){if(document.getElementById('ps-font'))return;const l=document.createElement('link');l.id='ps-font';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Zen+Antique+Soft&display=swap&text=%E7%94%B2%E4%B9%99%E4%B8%99%E4%B8%81%E6%88%8A%E5%B7%B1%E5%BA%9A%E8%BE%9B%E5%A3%AC%E7%99%B8%E5%AD%90%E4%B8%91%E5%AF%85%E5%8D%AF%E8%BE%B0%E5%B7%B3%E5%8D%88%E6%9C%AA%E7%94%B3%E9%85%89%E6%88%8C%E4%BA%A5%E6%9C%A8%E7%81%AB%E5%9C%9F%E9%87%91%E6%B0%B4';document.head.appendChild(l)})();
@@ -1316,6 +1316,22 @@ addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const t=
  if(d){e.preventDefault();GameMap.pan(d[0],d[1])}else if(e.key==='+'||e.key==='=')GameMap.zoomIn();else if(e.key==='-'||e.key==='_')GameMap.zoomOut()});
 </script>
 <script src="js/장소_사진.js"></script>
+<script>/* 대전 추가 명소 사진(한국관광공사) 합치기 + 그림이 없는 새 명소는 사진으로 대신 보여 주기 */
+Object.assign(window.PLACE_PHOTOS||(window.PLACE_PHOTOS={}),window.PLACE_PHOTOS_DJ||{});
+addEventListener('error',function(e){var t=e.target;if(!t||t.tagName!=='IMG')return;
+  var m=/img\/(?:place|places|sticker)\/(\d+)b?\.(?:jpg|webp)/.exec(t.getAttribute('src')||'');if(!m||+m[1]<61)return;
+  var ph=(window.PLACE_PHOTOS||{})[m[1]];t.onerror=null;if(ph&&ph.f)t.src=ph.f;else t.style.visibility='hidden'},true);
+/* 사진이 없는 대전 추가 명당은 관광공사 실시간 정보(api/tour-photo)에서 이름이 맞는 대표 사진을 찾아 써요 (Vercel 사이트에서만) */
+window.livePhoto=function(p){var PH=window.PLACE_PHOTOS||(window.PLACE_PHOTOS={});if(PH[p.id])return Promise.resolve(PH[p.id]);
+  if(!/\.vercel\.app$/.test(location.hostname))return Promise.resolve(null);
+  var C=window.__livePh||(window.__livePh={});if(C[p.id])return C[p.id];
+  return C[p.id]=fetch('api/tour-photo?q='+encodeURIComponent(p.name)+'&lat='+p.lat+'&lon='+p.lon).then(function(r){return r.ok?r.json():null}).then(function(d){
+    if(d&&d.f){PH[p.id]={f:d.f,by:d.by||'한국관광공사',lic:d.lic||'공공누리',src:'#'};return PH[p.id]}return null}).catch(function(){return null})};
+(function(){var op=window.openPlace;if(typeof op!=='function')return;
+  window.openPlace=function(id){var r=op.apply(this,arguments);try{var p=window.PLACES[id];if(p&&p.id>=61&&!(window.PLACE_PHOTOS||{})[p.id])
+    livePhoto(p).then(function(ph){var f=document.querySelector('#sheet-body .ps-hero');if(ph&&f&&document.getElementById('sheet').classList.contains('on'))
+      f.innerHTML='<img src="'+ph.f+'" alt="'+String(p.name).replace(/"/g,'')+' 사진"><span class="cr">사진 '+ph.by+' · '+ph.lic+'</span>'})}catch(e){}return r}})();
+setTimeout(function(){(window.PLACES||[]).forEach(function(p){if(p.id>=61&&!(window.PLACE_PHOTOS||{})[p.id])livePhoto(p)})},3000);</script>
 <script src="js/음력_변환.js"></script>
 <script src="js/길찾기.js"></script>
 <script src="js/명당_주변.js"></script>
@@ -1325,16 +1341,230 @@ addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const t=
 <script src="js/소리.js"></script>
 <script src="js/범이_문자.js"></script>
 <script src="js/대전_관광쇼핑.js"></script>
+<script>/* 관광공사로 확인한 대전 볼거리(코스 후보 전용) 합치기 */window.DJ_TOUR=(window.DJ_TOUR||[]).concat((window.DJ_TOUR_EXTRA||[]).filter(function(x){return !(window.DJ_TOUR||[]).some(function(y){return y.n===x.n})}));</script>
 <script src="js/대전의_맛_책.js"></script>
 <script src="js/명당_동네카페.js"></script>
 <script src="js/충남_큐레이션.js"></script>
 <script src="js/일주_캐릭터.js"></script>
 <script src="js/코스지도.js"></script>
 <script src="js/공식_근처.js"></script>
-<script src="js/기운_코스.js"></script>
+<script src="js/기운_코스.js?v=20261216s"></script>
 <script>
 
 </script>
 <script src="js/돌아보기.js"></script>
+<style>.ps-acts{display:flex;gap:8px;margin:12px 0}.ps-acts button{flex:1;min-height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:14px;border:1px solid rgba(138,90,28,.35);background:#fffaf0;color:#3a2c1a;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit;line-height:1.2}.ps-acts button i{font-style:normal;font-size:24px}.ps-acts button small{font-weight:400;font-size:11px;color:#7a6a55}.ps-acts button.hi{background:#e0b272;border-color:#c89a50;color:#1b1408}</style>
+<style>
+#mypage{position:fixed;inset:0;z-index:255;display:none;background:rgba(3,6,12,.72);overflow:auto;-webkit-overflow-scrolling:touch}
+#mypage.on{display:block}
+#mypage .mp{width:min(480px,100%);min-height:100%;margin:0 auto;box-sizing:border-box;padding:18px 18px 110px;background:#0d1324;color:#e9dfc8}
+@media (min-width:600px){#mypage .mp{min-height:0;margin:40px auto;border-radius:20px;border:1px solid rgba(224,178,114,.45)}}
+#mypage .mp-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+#mypage h2{margin:0;font-family:"Gowun Batang",serif;color:#e0b272;font-size:22px}
+#mypage .mp-x{width:40px;height:40px;border-radius:50%;border:1px solid rgba(224,178,114,.5);background:transparent;color:#e8d9b8;font-size:22px;cursor:pointer}
+#mypage .mp-me{padding:12px 14px;border-radius:14px;background:rgba(224,178,114,.1);font-size:14.5px;line-height:1.6}
+#mypage .mp-me b{color:#f2c98a}
+#mypage section{margin-top:16px;padding:14px;border-radius:16px;border:1px solid rgba(224,178,114,.35);background:rgba(16,22,40,.7)}
+#mypage h3{margin:0 0 8px;font-size:16.5px;color:#f2c98a}
+#mypage .mp-sub{margin:0 0 10px;font-size:13.5px;color:#b9ad95;line-height:1.5}
+#mypage .mp-prog{height:10px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden;margin:6px 0}
+#mypage .mp-prog i{display:block;height:100%;background:linear-gradient(90deg,#c9973f,#f2c98a)}
+#mypage .mp-seals{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;margin-top:10px}
+#mypage .mp-seal{aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;text-align:center;font-size:11.5px;line-height:1.25;padding:6px;box-sizing:border-box;border:1.5px dashed rgba(224,178,114,.35);color:#7d7462;cursor:pointer;background:none;font-family:inherit}
+#mypage .mp-seal.got{border:2px solid #c0392b;color:#fff1e8;background:radial-gradient(circle,#b8322a,#8e2018);font-weight:700}
+#mypage .mp-letter{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid rgba(224,178,114,.18)}
+#mypage .mp-letter:first-of-type{border-top:0}
+#mypage .mp-letter .ic{font-size:26px}
+#mypage .mp-letter .tx{flex:1;font-size:14px;line-height:1.5}
+#mypage .mp-letter .tx small{display:block;color:#b9ad95;font-size:12.5px}
+#mypage .mp-btn{min-height:40px;padding:6px 14px;border-radius:99px;border:1px solid #e0b272;background:#e0b272;color:#1b1408;font-weight:700;font-size:13.5px;cursor:pointer;font-family:inherit}
+#mypage .mp-btn.ghost{background:transparent;color:#e8d9b8}
+#mypage .mp-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+</style>
+<div id="mypage" role="dialog" aria-label="마이페이지" onclick="if(event.target===this)myClose()"><div class="mp" id="mp-in"></div></div>
+<script>
+/* 마이페이지(더보기): 내 사주 요약 · 기운 도장첩 · 범이의 30일 편지 — 모두 이 기기(localStorage)에 저장된 것만 보여 줌 */
+(function(){
+  const $=id=>document.getElementById(id);
+  const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'null')||d}catch(e){return d}};
+  const EMO={木:'🌳',火:'🔥',土:'⛰️',金:'💎',水:'💧'};
+  const md=d=>`${d.getMonth()+1}월 ${d.getDate()}일`;
+  const short=n=>String(n).replace(/\s*\(.*?\)\s*/g,'');
+  window.myClose=function(){const m=$('mypage');if(m)m.classList.remove('on')};
+  window.myOpen=function(){
+    let r=null;try{r=state.result}catch(e){}
+    const need=r&&r.need,name=(()=>{try{return String(state.name||'').trim()}catch(e){return ''}})();
+    const st=get('swg_stamps',{});const list=need?P.filter(p=>p.el===need):P;const got=list.filter(p=>st[p.id]).length;const tot=Object.keys(st).length;
+    const memos=get('sowon_month_memos',{});const ppl=Object.keys(memos).filter(n=>memos[n]&&memos[n].date).sort((a,b)=>new Date(memos[b].date)-new Date(memos[a].date));
+    const letters=ppl.map(n=>{const m=memos[n],d0=new Date(m.date),arr=new Date(d0.getTime()+30*864e5),left=Math.ceil((arr-Date.now())/864e5);
+      const can=left<=0&&typeof window.swOpenLetter==='function';
+      return `<div class="mp-letter"><span class="ic" aria-hidden="true">${left<=0?'💌':'✉️'}</span><div class="tx"><b>${esc(n||'손님')}</b> · ${esc(short(m.last_place||''))}<small>${md(d0)} 추천 · ${left<=0?'편지가 도착했어요':`${md(arr)} 도착 예정 (D-${left})`}</small></div>${can?`<button type="button" class="mp-btn" onclick="myClose();swOpenLetter(${esc(JSON.stringify(n))})">열기</button>`:''}</div>`}).join('');
+    $('mp-in').innerHTML=`<div class="mp-h"><h2>마이페이지</h2><button type="button" class="mp-x" aria-label="닫기" onclick="myClose()">×</button></div>
+     <div class="mp-me">${r?`<b>${esc(name||'손님')}</b>에게 모자란 기운은 <b>${EMO[need]||''} ${esc(ELNAME[need]||need)}</b> · 고민 <b>${esc((r.wishes||[]).join(', ')||'-')}</b><br>오늘의 1순위 명당 <b>${esc(short(r.top[0].p.name))}</b>`:'사주를 넣으면 나에게 모자란 기운과 명당이 여기에 정리돼요.'}</div>
+     <section><h3>📜 기운 도장첩</h3><p class="mp-sub">명당에 다녀와서 코스 화면의 '다녀왔어! 도장 찍기'를 누르면 여기에 도장이 모여요.</p>
+      <div class="mp-prog"><i style="width:${list.length?Math.round(got/list.length*100):0}%"></i></div>
+      <p class="mp-sub" style="margin:0"><b style="color:#f2c98a">${got}</b> / ${list.length} ${need?esc(ELNAME[need])+' 기운 명당':'명당'} · 전체 모은 도장 ${tot}개</p>
+      <div class="mp-seals">${list.map(p=>`<button type="button" class="mp-seal${st[p.id]?' got':''}" title="${esc(p.name)}${st[p.id]?' · '+esc(st[p.id].d):''}" onclick="myClose();openPlace(${p.id})">${esc(short(p.name).replace(/^(대전|세종|충주|단양|제천|보은|영동|괴산|청주|진천|금산|천안|예산|태안|서산|부여|당진|논산|공주|계룡|보령|아산)\s+/,'').slice(0,6))}</button>`).join('')}</div></section>
+     <section><h3>✉️ 범이의 편지</h3><p class="mp-sub">명당을 추천받고 30일이 지나 다시 오면 범이가 안부 편지를 보내요.</p>${letters||'<p class="mp-sub" style="margin:0">아직 받은 추천이 없어요.</p>'}</section>`;
+    $('mypage').classList.add('on');$('mypage').scrollTop=0;$('nbar-more').classList.remove('on')};
+})();
+</script>
+<!-- 코치마크(멘토링 피드백 12/16): 추천 장소 만화를 처음 보고 난 뒤 툴바 버튼 3개를 하나씩 짚어 줌 + 장소 창·코스 화면을 처음 열 때 한 줄 힌트 -->
+<style>
+#coach{position:fixed;inset:0;z-index:270;display:none}
+#coach.on{display:block}
+#coach .ring{position:fixed;border-radius:16px;box-shadow:0 0 0 9999px rgba(3,6,12,.62),0 0 0 3px #f2c98a;transition:all .25s ease;pointer-events:none}
+#coach .cb{position:fixed;width:min(320px,calc(100vw - 24px));box-sizing:border-box;padding:14px 14px 12px 64px;border-radius:16px;background:#fffaf0;color:#2a2116;font-size:15px;line-height:1.55;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+#coach .cb img{position:absolute;left:8px;top:10px;width:48px;height:48px;object-fit:contain}
+#coach .cb b{color:#8a5a1c}
+#coach .cb .ft{display:flex;align-items:center;justify-content:space-between;margin-top:10px;font-size:12.5px;color:#7a6a55}
+#coach .cb .ft button{min-height:36px;padding:4px 14px;border-radius:99px;border:1px solid #c89a50;font-weight:700;font-size:13.5px;cursor:pointer;font-family:inherit}
+#coach .cb .ft .nx{background:#e0b272;color:#1b1408}
+#coach .cb .ft .sk{background:transparent;color:#7a6a55;border-color:transparent;text-decoration:underline}
+.sw-hint{position:fixed;z-index:265;width:min(280px,calc(100vw - 24px));box-sizing:border-box;padding:11px 36px 11px 12px;border-radius:14px;background:#fffaf0;color:#2a2116;font-size:14px;line-height:1.5;box-shadow:0 6px 20px rgba(0,0,0,.3);animation:nbIn2 .25s ease}
+.sw-hint b{color:#8a5a1c}
+.sw-hint .x{position:absolute;right:4px;top:4px;width:30px;height:30px;border:0;background:none;font-size:18px;color:#7a6a55;cursor:pointer}
+.sw-hint:after{content:"";position:absolute;left:var(--ax,50%);width:12px;height:12px;background:#fffaf0;transform:translateX(-50%) rotate(45deg)}
+.sw-hint.up:after{bottom:-6px}.sw-hint.dn:after{top:-6px}
+@keyframes nbIn2{from{opacity:0}to{opacity:1}}
+</style>
+<div id="coach" role="dialog" aria-label="사용법 안내"><div class="ring" id="coach-ring"></div><div class="cb" id="coach-cb"></div></div>
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const isOn=id=>{const e=$(id);return !!(e&&e.classList.contains('on'))};
+  const lsg=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lss=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+  /* [대상, 말풍선] — 대상: 툴바 버튼 키 또는 CSS 선택자 */
+  const STEPS=[['saju','🔮 <b>사주</b>를 누르면 언제든 내 사주 결과와 추천 명당 3곳으로 돌아와범.'],
+               ['#sajuBtn','위쪽 <b>내 사주 보기</b>를 누르면 윤 도령이 들려준 사주 이야기를 처음부터 다시 볼 수 있어범.'],
+               ['course','🧭 <b>코스</b>에서는 명당 근처 맛집·카페로 하루 코스를 짜 줘범. 가까운 순서로 정렬되고, 카드의 ↑ ↓ ✕로 직접 바꿀 수도 있어범.'],
+               ['course','코스 화면의 <b>💬 윤 도령과 코스 짜기</b>를 누르면 윤 도령이랑 채팅할 수 있어범. <b>"2시간만", "비 와", "부모님이랑"</b>처럼 말하면 코스를 다시 짜 주고, 우리 자료에 없는 곳도 \'AI 추천\'으로 알려 줘범.'],
+               ['space','🌳 <b>2D 공간</b>에서는 캐릭터로 명당을 미리 걸어 보며 기운을 받아범. 방향키나 화면을 눌러 걷고, C는 기도·V는 쉬기야.'],
+               ['more','⋯ <b>더보기</b>에는 👤 마이페이지(도장첩·한 달 뒤 범이 편지), 🗺️ 전체 명당 지도, 📤 결과 공유, 🔄 사주 다시 보기, 🔊 소리, ❓ 사용법 다시 보기가 있어범.']];
+  let step=-1,seenToon=false;
+  function place(){const k=STEPS[step][0];const b=k.startsWith('#')?document.querySelector(k):document.querySelector(`#nbar button[data-k="${k}"]`);if(!b||!b.getBoundingClientRect().width){coachNext();return}
+    const r=b.getBoundingClientRect(),ring=$('coach-ring'),cb=$('coach-cb');
+    Object.assign(ring.style,{left:r.left-4+'px',top:r.top-4+'px',width:r.width+8+'px',height:r.height+8+'px'});
+    cb.innerHTML=`<img src="img/hong_wink.webp" alt="">${STEPS[step][1]}<div class="ft"><span>${step+1} / ${STEPS.length}</span><span><button type="button" class="sk" onclick="coachEnd()">건너뛰기</button> <button type="button" class="nx" onclick="coachNext()">${step<STEPS.length-1?'다음':'알겠어'}</button></span></div>`;
+    const w=cb.offsetWidth,h=cb.offsetHeight;cb.style.left=Math.max(12,Math.min(innerWidth-w-12,r.left+r.width/2-w/2))+'px';cb.style.top=(r.top-h-16>8?r.top-h-16:Math.min(innerHeight-h-12,r.bottom+16))+'px'}
+  window.coachStart=function(force){if(!force&&lsg('sw-coach2')==='1')return;if(!$('nbar').classList.contains('on'))return;
+    document.querySelectorAll('.sw-hint').forEach(e=>e.remove());$('nbar-more').classList.remove('on');$('nbar-tip').classList.remove('on');
+    step=0;$('coach').classList.add('on');place()};
+  window.coachNext=function(){step++;if(step>=STEPS.length){coachEnd();return}place()};
+  window.coachEnd=function(){step=-1;$('coach').classList.remove('on');lss('sw-coach2','1');lss('sw-nbar-tip','1')};
+  $('coach').addEventListener('click',e=>{if(e.target.closest('#coach-cb'))return;coachNext()});
+  addEventListener('resize',()=>{if(step>=0)place()});
+  /* 한 줄 힌트: 대상 버튼 위(또는 아래)에 한 번만 */
+  function hint(key,el,html){if(lsg(key)==='1'||!el)return;const r=el.getBoundingClientRect();if(!r.width||r.top<0||r.bottom>innerHeight)return;
+    lss(key,'1');const d=document.createElement('div');d.className='sw-hint';d.setAttribute('role','status');d.innerHTML=html+'<button type="button" class="x" aria-label="닫기">×</button>';document.body.appendChild(d);
+    const w=d.offsetWidth,h=d.offsetHeight,cx=r.left+r.width/2,left=Math.max(12,Math.min(innerWidth-w-12,cx-w/2));const up=r.top-h-14>8;
+    d.classList.add(up?'up':'dn');d.style.left=left+'px';d.style.top=(up?r.top-h-12:r.bottom+12)+'px';d.style.setProperty('--ax',(cx-left)+'px');
+    const close=()=>{d.remove();removeEventListener('scroll',close,true)};d.querySelector('.x').onclick=close;setTimeout(close,7000);setTimeout(()=>addEventListener('scroll',close,true),300)}
+  window.coachTick=function(){
+    if(isOn('toon'))seenToon=true;
+    if(step>=0||document.querySelector('.sw-hint'))return;
+    const barOn=$('nbar').classList.contains('on');
+    /* 메인 코치마크: 추천 장소 만화를 한 번 보고 나온 뒤, 툴바가 보이는 화면에서 */
+    if(barOn&&seenToon&&!isOn('toon')&&lsg('sw-coach2')!=='1'){coachStart();return}
+    if(lsg('sw-coach2')!=='1')return;   /* 힌트는 메인 코치마크를 본 뒤에만 */
+    if(isOn('sheet'))hint('sw-hint-place',document.querySelector('#sheet .ps-acts'),'여기서 이 명당의 <b>만화 · 근처 코스 · 2D 공간</b>으로 바로 가요.');
+    else if(isOn('course')&&barOn){const f=$('cc-fab');if(f&&getComputedStyle(f).display!=='none')hint('sw-hint-course',f,'<b>"2시간만", "비 와"</b>처럼 말하면 윤 도령이 코스를 다시 짜 줘요.')}
+  };
+})();
+</script>
+<!-- 멘토링 피드백(12/15) 반영: 하단 툴바 — 사주 · 코스 · 2D · 더보기를 어디서든 오가기 + 처음 한 번 이동 안내 -->
+<style>
+#nbar{position:fixed;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:260;display:none;gap:4px;padding:6px;border-radius:20px;background:rgba(16,22,40,.94);border:1px solid rgba(224,178,114,.45);box-shadow:0 8px 24px rgba(0,0,0,.35);width:min(440px,calc(100vw - 20px));box-sizing:border-box}
+#nbar.on{display:flex}
+#nbar button{flex:1;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;border-radius:14px;background:transparent;color:#cdbf9f;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit}
+#nbar button i{font-style:normal;font-size:21px;line-height:1}
+#nbar button.on{background:#e0b272;color:#1b1408}
+#nbar button:focus-visible{outline:2px solid #f2c98a;outline-offset:2px}
+#nbar-tip{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(10px,env(safe-area-inset-bottom)) + 76px);z-index:261;width:min(360px,calc(100vw - 32px));box-sizing:border-box;padding:12px 40px 12px 14px;border-radius:14px;background:#fffaf0;color:#2a2116;font-size:14px;line-height:1.5;box-shadow:0 6px 20px rgba(0,0,0,.3);display:none}
+#nbar-tip.on{display:block;animation:nbIn .3s ease}
+#nbar-tip:after{content:"";position:absolute;left:50%;bottom:-7px;width:14px;height:14px;background:#fffaf0;transform:translateX(-50%) rotate(45deg)}
+#nbar-tip b{color:#8a5a1c}
+#nbar-tip button{position:absolute;right:6px;top:6px;width:30px;height:30px;border:0;background:none;font-size:18px;color:#7a6a55;cursor:pointer}
+#nbar-more{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(10px,env(safe-area-inset-bottom)) + 76px);z-index:261;width:min(300px,calc(100vw - 32px));box-sizing:border-box;padding:8px;border-radius:16px;background:rgba(16,22,40,.97);border:1px solid rgba(224,178,114,.45);display:none}
+#nbar-more.on{display:grid;gap:4px}
+#nbar-more button{min-height:46px;border:0;border-radius:12px;background:transparent;color:#e8d9b8;font-size:15px;text-align:left;padding:0 14px;cursor:pointer;font-family:inherit}
+#nbar-more button:hover{background:rgba(224,178,114,.15)}
+body.nbar-pad #course,body.nbar-pad #toon{padding-bottom:84px;box-sizing:border-box}
+body.nbar-pad .sheet{padding-bottom:84px}
+/* 툴바와 겹치지 않게: 떠 있는 소리 버튼은 툴바가 있을 때 숨기고 더보기 메뉴로, 코스 채팅 버튼은 툴바 위로 */
+body.nbar-pad #swgSnd{display:none!important}
+body.nbar-pad .cc-fab{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 82px)!important}
+@keyframes nbIn{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
+</style>
+<nav id="nbar" aria-label="주요 기능">
+ <button type="button" data-k="saju" onclick="nbGo('saju')"><i aria-hidden="true">🔮</i>사주</button>
+ <button type="button" data-k="course" onclick="nbGo('course')"><i aria-hidden="true">🧭</i>코스</button>
+ <button type="button" data-k="space" onclick="nbGo('space')"><i aria-hidden="true">🌳</i>2D 공간</button>
+ <button type="button" data-k="more" onclick="nbGo('more')" aria-haspopup="true"><i aria-hidden="true">⋯</i>더보기</button>
+</nav>
+<div id="nbar-more" role="menu">
+ <button type="button" role="menuitem" onclick="nbMore('my')">👤 마이페이지 · 도장·편지</button>
+ <button type="button" role="menuitem" onclick="nbMore('map')">🗺️ 전체 명당 지도</button>
+ <button type="button" role="menuitem" onclick="nbMore('share')">📤 내 결과 공유하기</button>
+ <button type="button" role="menuitem" onclick="nbMore('again')">🔄 사주 다시 보기</button>
+ <button type="button" role="menuitem" onclick="nbMore('help')">❓ 사용법 다시 보기</button>
+ <button type="button" role="menuitem" id="nbar-snd" onclick="nbMore('sound')">🔊 소리 켜기·끄기</button>
+</div>
+<div id="nbar-tip" role="status"><b>아래 버튼</b>으로 사주·코스·2D를<br>언제든 오갈 수 있어요.<button type="button" aria-label="안내 닫기" onclick="nbTip(false)">×</button></div>
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const isOn=id=>{const e=$(id);return !!(e&&e.classList.contains('on'))};
+  const shown=el=>!!(el&&getComputedStyle(el).display!=='none'&&el.offsetParent!==null||el&&getComputedStyle(el).position==='fixed'&&getComputedStyle(el).display!=='none');
+  const recFirst=()=>{try{return state.result.top[0].p.id}catch(e){return null}};
+  const recIds=()=>{try{return state.result.top.map(t=>t.p.id)}catch(e){return []}};
+  /* 추천 대화·사주 이야기가 떠 있으면 먼저 닫아서, 툴바로 옮긴 화면 위에 겹치지 않게 */
+  const closeVN=()=>{try{if(isOn('guide'))closeGuide()}catch(e){}try{if(isOn('ritual'))exitRitual()}catch(e){}try{syncNav()}catch(e){}};
+  const closeAll=()=>{myClose();closeVN();try{closeSheet()}catch(e){}try{if(isOn('toon'))closeToon()}catch(e){}try{if(isOn('course'))closeCourse()}catch(e){}$('nbar-more').classList.remove('on')};
+  let tipDone=false;try{tipDone=localStorage.getItem('sw-nbar-tip')==='1'}catch(e){}
+  window.nbTip=function(on){$('nbar-tip').classList.toggle('on',!!on);if(!on){tipDone=true;try{localStorage.setItem('sw-nbar-tip','1')}catch(e){}}};
+  window.nbGo=function(k){
+    if(k==='more'){$('nbar-more').classList.toggle('on');return}
+    $('nbar-more').classList.remove('on');nbTip(false);
+    myClose();
+    if(k==='saju'){closeAll();go('result');return}
+    if(k==='course'){const id=window.curCourseId!=null?window.curCourseId:recFirst();if(id==null)return;closeVN();myClose();try{closeSheet()}catch(e){}try{if(isOn('toon'))closeToon()}catch(e){}openCourse(id);return}
+    if(k==='space'){const ids=recIds();const id=ids[0];closeAll();
+      /* 첫 추천 장소로 바로 입장 (대전 추가 명당 20곳은 2D 맵 준비 중 안내가 떠요) */
+      enter(id!=null?id:(window.curCourseId!=null?window.curCourseId:recFirst()));return}
+  };
+  window.nbMore=function(k){$('nbar-more').classList.remove('on');
+    if(k==='my'){myOpen();return}
+    if(k==='map'){closeAll();go('map');return}
+    if(k==='again'){closeAll();try{openSaju()}catch(e){}return}
+    if(k==='sound'){const b=$('swgSnd');if(b)b.click();return}
+    if(k==='help'){closeAll();setTimeout(()=>coachStart(true),150);return}
+    if(k==='share'){const r=state.result;const names=recIds().map(i=>P[i].name.replace(/ \(.*\)/,'')).join(', ');
+      const text=`소원길에서 내 사주에 맞는 명당을 찾았어요: ${names}`;const url=location.href.split('#')[0];
+      if(navigator.share){navigator.share({title:'소원길',text,url}).catch(()=>{})}
+      else{try{navigator.clipboard.writeText(text+'\n'+url).then(()=>nbToast('링크를 복사했어요'),()=>nbToast('복사하지 못했어요'))}catch(e){nbToast('복사하지 못했어요')}}}
+  };
+  window.nbToast=function(t){let d=$('nbar-toast');if(!d){d=document.createElement('div');d.id='nbar-toast';d.setAttribute('role','status');d.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(10px,env(safe-area-inset-bottom)) + 80px);z-index:262;padding:10px 16px;border-radius:99px;background:#1b1408;color:#f6e7c6;font-size:14px';document.body.appendChild(d)}d.textContent=t;d.style.display='block';clearTimeout(d._t);d._t=setTimeout(()=>d.style.display='none',2200)};
+  function busy(){/* 표지·사주 입력·대화 연출 중에는 툴바를 숨김 */
+    const intro=$('intro');if(intro&&getComputedStyle(intro).display!=='none'&&getComputedStyle(intro).visibility!=='hidden'&&getComputedStyle(intro).opacity!=='0')return true;
+    /* 사주 이야기·추천 대화(말풍선 화면)에는 자체 '이전·나가기'가 있으니 툴바를 숨김 */
+    if(isOn('saju')||isOn('stage')||isOn('vn2')||isOn('ritual')||isOn('guide'))return true;
+    if(document.querySelector('#course .cs-greet,#course .cs-jokja'))return true;
+    const ci=document.querySelector('#course .cs-intro');if(ci&&getComputedStyle(ci).display!=='none')return true;
+    return false}
+  /* 툴바는 첫 추천 대화가 끝나고(또는 나가기로 빠져나와) 결과·장소·만화·코스 화면에 처음 도착한 뒤부터 보임.
+     잠깐의 화면 전환 틈에 먼저 뜨지 않게, 이야기 화면이 없는 상태가 1.2초 이어지면 그때 열림 */
+  let unlocked=false,calm=0;
+  function tick(){let ready=false;try{ready=!!(state&&state.result)}catch(e){}
+    if(!unlocked){calm=ready&&!busy()?calm+1:0;if(calm>=3)unlocked=true}
+    const on=ready&&unlocked&&!busy();const bar=$('nbar');bar.classList.toggle('on',on);document.body.classList.toggle('nbar-pad',on);
+    const sb=$('swgSnd');$('nbar-snd').hidden=!sb;if(sb)$('nbar-snd').textContent=sb.textContent.trim()==='🔊'?'🔊 소리 끄기':'🔈 소리 켜기';
+    if(!on){$('nbar-more').classList.remove('on');$('nbar-tip').classList.remove('on');return}
+    const k=isOn('mypage')?'more':isOn('course')?'course':'saju';bar.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
+    if(window.coachTick)coachTick()}
+  setInterval(tick,400);document.addEventListener('click',e=>{if(!e.target.closest('#nbar,#nbar-more'))$('nbar-more').classList.remove('on')});
+})();
+</script>
 </body>
 </html>
