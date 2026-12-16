@@ -29,7 +29,8 @@ const SYSTEM = `너는 '소원길' 걷기 게임의 안내 캐릭터 범이야. 
 - '이미 들려준 이야기'와 겹치지 않게 해.
 - 전설은 "~래", "~다나" 처럼 전해지는 이야기라는 게 드러나게 말해.
 - 운이나 결과를 장담하는 말, 겁주는 말은 쓰지 마.
-- 출처 표시, 링크, 따옴표 머리말 없이 범이의 대사만 써.`;
+- 출처 표시, 링크, 따옴표 머리말 없이 범이의 대사만 써.
+- 검색이 안 되거나 실패해도 그 이야기는 하지 말고, 영어 없이 한국어 대사만 써.`;
 
 const s = (v, n = 200) => String(v ?? "").slice(0, n);
 
@@ -66,6 +67,9 @@ async function askClaude(place, asked) {
   blocks.forEach((b, i) => { if (b.type === "web_search_tool_result" || b.type === "server_tool_use") start = i + 1; });
   let text = blocks.slice(start).filter((b) => b.type === "text").map((b) => b.text).join("").trim();
   text = text.replace(/\s+/g, " ").replace(/^["'“”]+|["'“”]+$/g, "").trim();
+  // 영어 문장(예: 검색 실패 안내)이 섞이면 한글이 없는 문장은 빼고, 그래도 영어 단어가 남으면 준비해 둔 이야기로
+  text = text.split(/(?<=[.!?…])\s+/).filter((x) => /[가-힣]/.test(x)).join(" ").trim();
+  if (/[A-Za-z]{3,}/.test(text)) return null;
   if (!text || text.length > 160 || BANNED.test(text)) return null;
   return { line: text, topic, mode: "claude" };
 }
