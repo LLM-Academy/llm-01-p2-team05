@@ -190,6 +190,7 @@ textarea#ans::placeholder{color:#8f8a7c}
 <script src="js/장소_사진.js"></script>
 <script src="js/세부고민_해석문구.js"></script>
 <script src="js/길찾기.js"></script>
+<script src="js/명당_대전신규8곳.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 // ?inapp=1 이면 앱에 넣은 모습으로 보여 줌 (발표용)
@@ -402,7 +403,7 @@ function sampleReply(d){
 /* ---- 명당 상세: 앱의 명당 정보 화면(index.html openPlace)과 같은 구성으로 그림 ---- */
 const ELNAME={'木':'나무','火':'불','土':'흙','金':'쇠','水':'물'};
 function openPlace(id){
- const P=window.PLACES||[],p=P.find(x=>x.id===id);if(!p)return;
+ const P=window.PLACES||[],p=P.find(x=>x&&x.id===id);if(!p)return;
  const R=(window.RULE||{})[p.el]||{mean:''},ph=(window.PLACE_PHOTOS||{})[p.id];
  const talk=(cur.sub&&window.HKSUB&&HKSUB[p.id]&&HKSUB[p.id][cur.sub])||(p.hk&&p.hk[cur.wish])||'';
  const foods=String(p.food||'').split(/,\s*|·\s*/).map(x=>x.trim()).filter(Boolean);

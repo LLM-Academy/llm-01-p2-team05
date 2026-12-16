@@ -304,8 +304,8 @@ const port=(who,face,flip)=>{const f=who==='윤'?'yun':'hong';return `<div class
 /* 61곳 전부 보유 (기본 컷 cut4_place.jpg로 빠지는 곳 없음).
    ※ 17(세종 전의초수)만 일러스트가 아니라 실사 사진이라 그림체가 달라요. */
 const PLACE_ILLU=new Set([0,1,2,3,4,6,7,8,9,11,13,14,16,18,20,22,23,24,26,27,29,33,34,35,36,39,41,42,48,43,44,45,46,47,49,50,51,52,53,55,57,58,59,60,5,10,12,
-  15,17,19,21,25,28,30,31,32,37,38,40,54,56,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80]);
-const PLACE_B=new Set([5,10,12,32,37,62,64,65,66,67,68,69,71,72,73,77]);
+  15,17,19,21,25,28,30,31,32,37,38,40,54,56,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88]);
+const PLACE_B=new Set([5,10,12,32,37,62,64,65,66,67,68,69,71,72,73,77,81,82,83,84,85,86,87,88]);
 const pic=(src,fb,pos,cls)=>`<div class="pic ${cls||''}"><img class="ph" src="${src}" style="object-position:${pos||'50% 50%'}" alt="" loading="lazy" onerror="this.onerror=null;this.src='${fb}'"></div>`;
 const toonPic=src=>`<div class="pic"><img class="ph" src="${src}" alt="" loading="lazy" onerror="const s=this.closest('.sc');this.closest('.pic').remove();if(s)s.classList.add('txt')"></div>`;
 const placePic=(p,cls)=>PLACE_ILLU.has(p.id)?pic(`img/place/${p.id}.jpg`,'img/cut4_place.jpg','50% 50%',cls):'';
