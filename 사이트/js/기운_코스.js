@@ -291,7 +291,7 @@ a.cs-leg{color:inherit;text-decoration:none}a.cs-leg:hover{text-decoration:under
 .cs-walker.cw-talk .cw-bub{opacity:1;transform:translateX(-50%) scale(1)}
 
 /* 미연시 버튼 */
-.cc-fab{position:fixed;right:18px;bottom:20px;z-index:6;border:none;border-radius:99px;padding:15px 22px;background:#5a3e1e;color:#fff3dd;font-weight:700;font-size:15.5px;box-shadow:0 8px 20px rgba(40,25,10,.35);cursor:pointer;animation:csBob 2.6s ease-in-out infinite}
+.cc-fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:20;display:flex;align-items:center;gap:10px;border:1.5px solid #c9a46a;border-radius:99px;padding:6px 20px 6px 6px;background:linear-gradient(180deg,#6b4a25,#4e3418);color:#fff3dd;font-weight:700;font-size:15.5px;letter-spacing:-.2px;box-shadow:0 10px 24px rgba(40,25,10,.38),inset 0 1px 0 rgba(255,235,200,.25);cursor:pointer;white-space:nowrap;animation:csBob 2.6s ease-in-out infinite}.cc-fab .fab-yun{width:38px;height:38px;border-radius:50%;background:#f3e2c2 url('img/yun_smile.webp') 62% 52%/150% auto no-repeat;border:2px solid #e8c992;flex:none}.cc-fab:active{filter:brightness(.92)}
 
 /* 미연시 화면 — 프린세스메이커처럼: 액자 속 장면 + 얼굴 칸 + 이름 띠 + 대사창 + 선택 상자 */
 .vn2{position:fixed;inset:0;z-index:11;display:none;overflow:hidden;background:#3a2614 url('img/story/한지_스크롤_배경.png') center/440px auto;user-select:none}
@@ -372,7 +372,7 @@ root.innerHTML=`
     <p class="ci-skip">눌러서 건너뛰기</p>
   </div>
   <div class="cs-wrap" id="cs-wrap"></div>
-  <button class="cc-fab" id="cc-fab">💬 윤 도령과 코스 짜기</button>
+  <button class="cc-fab" id="cc-fab"><span class="fab-yun" aria-hidden="true"></span>윤 도령과 코스 짜기</button>
   <div class="vn2" id="vn2" aria-label="윤 도령과 코스 짜기">
     <div class="vn2-step" id="vn2-step"></div>
     <div class="vn2-top"><button id="vn2-logbtn">기록</button><button id="vn2-close">코스 보기 ›</button></div>
