@@ -3092,13 +3092,13 @@ function updateHint() {
   else player.prayStart = 0;
   const s = talk.on ? 'off'
     : player.pose === 'pray' ? 'pray:' + prayText(Math.floor((performance.now() - player.prayStart) / 1000))
-    : nearNpc() ? 'talk' : nearStone() ? 'stone' : !movedOnce ? 'walk' : 'off';
+    : nearNpc() ? 'talk' : nearStone() ? 'stone' : 'walk';   // 조작 안내는 계속 보여 줌(대화 중에만 숨김)
   if (s === hintState) return;   // 바뀔 때만 고치기
   hintState = s;
   if (s.startsWith('pray:')) hint.textContent = s.slice(5);
   if (s === 'talk') hint.innerHTML = TOUCH ? '오른쪽 아래 버튼으로 윤·범이에게 말 걸기' : '<kbd>Space</kbd> 윤·범이에게 말 걸기';
   if (s === 'stone') hint.innerHTML = TOUCH ? '오른쪽 아래 버튼으로 ' + M.stoneHint : '<kbd>Space</kbd> ' + M.stoneHint;
-  if (s === 'walk') hint.innerHTML = TOUCH ? '화면을 눌러 걸어 보세요 · 오른쪽 아래 버튼으로 기도·쉬기' + (RITE ? '·' + RITE.label : '')
+  if (s === 'walk') hint.innerHTML = TOUCH ? '화면을 눌러 걷기 · 오른쪽 버튼으로 행동'
     : '방향키·WASD 또는 마우스 클릭으로 걸어 보세요 · <kbd>C</kbd> 기도 · <kbd>V</kbd> 쉬기' + (RITE ? ' · <kbd>B</kbd> ' + RITE.label : '') + ' · <kbd>Backspace</kbd> 나가기';
   hint.style.opacity = s === 'off' ? 0 : 1;
 }
