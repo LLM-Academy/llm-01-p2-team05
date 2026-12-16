@@ -986,7 +986,7 @@ window.stampHere=function(id){const p=P[id];
     ()=>{if(!done){done=true;clearTimeout(t);finish(false)}},{timeout:5000,maximumAge:600000})}catch(e){if(!done){done=true;clearTimeout(t);finish(false)}}};
 $('seal-pop').onclick=()=>$('seal-pop').classList.remove('on');
 let sbTab=null;
-window.openStampBook=function(){const need=myNeed();if(!sbTab)sbTab=need||'all';renderBook();$('sb').classList.add('on');$('sb').scrollTop=0};
+window.openStampBook=function(){const need=myNeed();sbTab=need||'all';renderBook();$('sb').classList.add('on');$('sb').scrollTop=0};
 function renderBook(){const st=stamps();const need=myNeed();
   const list=sbTab==='all'?P:P.filter(p=>p.el===sbTab);const got=list.filter(p=>st[p.id]).length;
   const tot=Object.keys(st).length;const mine=need?P.filter(p=>p.el===need):[];const mineGot=mine.filter(p=>st[p.id]).length;
@@ -994,11 +994,11 @@ function renderBook(){const st=stamps();const need=myNeed();
   const badges=[[1,'첫 도장'],[3,'기운 모으미'],[Math.ceil(goal/2),'명당 나그네'],[goal,need?`${ELNAME[need]} 기운 지관`:'소원길 지관']];
   const tabs=['all','木','火','土','金','水'].map(e=>`<button type="button" class="${sbTab===e?'on':''}" onclick="sbSet('${e}')">${e==='all'?'전체':`${EL_EMO[e]} ${ELNAME[e]}${e===need?' · 내 기운':''}`}</button>`).join('');
   $('sb-in').innerHTML=`<div class="sb-head"><h2>기운 도장첩</h2><button type="button" onclick="document.getElementById('sb').classList.remove('on')" aria-label="닫기">×</button></div>
-   <p class="sb-sub">${need?`네게 모자란 <b>${ELNAME[need]}</b> 기운이 모인 명당 ${mine.length}곳을 다 돌아서 도장을 채워 봐. 현장에서 찍으면 <b>現場</b> 도장이 붙어.`:'사주를 넣으면 나에게 모자란 기운의 명당이 따로 표시돼. 지금은 61곳 전체 도장을 모을 수 있어.'}</p>
+   <p class="sb-sub">${need?`네게 모자란 <b>${ELNAME[need]}</b> 기운이 모인 명당 ${mine.length}곳을 다 돌아서 도장을 채워 봐. 현장에서 찍으면 <b>現場</b> 도장이 붙어.`:'사주를 넣으면 나에게 모자란 기운의 명당이 따로 표시돼. 지금은 ${P.filter(Boolean).length}곳 전체 도장을 모을 수 있어.'}</p>
    <div class="sb-prog"><i style="width:${goal?Math.round(cur/goal*100):0}%"></i></div>
    <p class="sb-sub" style="margin:0 0 8px"><b>${cur}</b> / ${goal} ${need?`${ELNAME[need]} 기운 명당`:'명당'} · 전체 모은 도장 ${tot}개</p>
    <div class="sb-badges">${badges.map(([n,l])=>`<span class="${cur>=n?'got':''}">${cur>=n?'🏅':'🔒'} ${l} (${n})</span>`).join('')}</div>
-   <div class="sb-tabs">${tabs}</div>
+   <div class="sb-tabs">${tabs}</div>${sbTab!==(need||'all')?`<p class="sb-sub" style="margin:0 0 10px;font-size:13.5px">지금은 ${sbTab==='all'?'전체':`${EL_EMO[sbTab]} ${ELNAME[sbTab]} 기운`} 명당 ${list.filter(Boolean).length}곳을 보고 있어 · 모은 도장 ${got}개${need?` · 위 숫자는 내 기운(${ELNAME[need]}) 기준`:''}</p>`:''}
    <div class="sb-grid">${list.map(p=>{const s2=st[p.id];return `<div class="sb-cell${s2?' got':''}" onclick="sbGo(${p.id})"><img class="ph" src="img/places/${p.id}.jpg" alt="" loading="lazy">${s2?sealHTML(p,s2):''}<b>${esc(p.name)}</b><small>${esc(p.region)} · ${EL_EMO[p.el]} ${ELNAME[p.el]}${s2?` · ${esc(s2.d)}`:''}</small><span class="go">${s2?'다시 보기 ›':'코스 보러 가기 ›'}</span></div>`}).join('')}</div>
    <p class="sb-sub" style="margin-top:18px;font-size:12.5px">도장은 이 기기의 브라우저에 저장돼. 다른 기기에서는 따로 모아야 해.</p>`}
 window.sbSet=function(e){sbTab=e;renderBook()};
