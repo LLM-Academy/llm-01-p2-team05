@@ -7,7 +7,7 @@
 | 항목 | 내용 |
 |---|---|
 | 과정 | LLM 아카데미 × CJ올리브네트웍스 · 대전 실전 AX프로젝트 1기 (2026.12.07 ~ 12.18) · 크리에이티브 트랙 |
-| 바로 보기 | 공개 사이트 <https://llm-01-p2-team05.netlify.app/> (한 달 뒤 편지는 주소 끝에 `?letter=1`) |
+| 바로 보기 | 공개 사이트 <https://sowongil.vercel.app/> · 한 달 뒤 편지 미리 보기 <https://sowongil.vercel.app/?letter=1> |
 | 기획안 | 최신 12/14 [웹에서 보기](https://claude.ai/artifact/VmcJELDTfG9f2a8xGgARfR) · [파일](docs/소원길_기획안_1214.html) · 바뀐 과정 [과정 기록](docs/과정_기록.md) |
 | 발표 | 12/15 멘토링 · 12/18 최종 발표 |
 
@@ -120,7 +120,7 @@ flowchart LR
 
 ## 3. 실행 방법 · 입력 예시
 
-**공개 사이트:** <https://llm-01-p2-team05.netlify.app/> 를 열어요. 설치 없이 편지와 AI 답장까지 볼 수 있어요.
+**공개 사이트:** <https://sowongil.vercel.app/> 를 열어요. 설치 없이 추천부터 한 달 뒤 편지까지 볼 수 있어요.
 
 **통합본 링크:** 팀원 작업을 모두 합친 최신본을 [여기](https://claude.ai/artifact/CfNF4iixFzoiW6vGZ1NyLU)에서 바로 볼 수 있어요.
 
