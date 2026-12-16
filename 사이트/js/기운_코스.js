@@ -886,6 +886,13 @@ function parse(text){const lines=[];let choices=[];
     if(m)lines.push([m[1]==='범이'?'범이':'윤',m[2]||'',m[3]]);else if(lines.length)lines[lines.length-1][2]+=' '+l;else lines.push(['윤','',l])});
   return {lines,choices}}
 let samplePromise=null;
+/* 관광공사 실시간 주변 정보(Vercel 함수 api/tour-near → 공공데이터포털). 명당마다 한 번만 받아 둠. 없거나 실패하면 null */
+const LIVE={};
+function tourLive(id){if(!/\.vercel\.app$/.test(location.hostname))return Promise.resolve(null);if(id in LIVE)return LIVE[id];const p=P[id];
+  if(!p||p.lat==null||p.lon==null)return Promise.resolve(LIVE[id]=null);
+  const get=type=>fetch(`api/tour-near?lat=${p.lat}&lon=${p.lon}&type=${type}`,{signal:AbortSignal.timeout(6000)}).then(r=>r.ok?r.json():null).then(d=>d&&d.items||[]).catch(()=>[]);
+  return LIVE[id]=Promise.all(['12','39','14','15'].map(get)).then(([a,b,c,d])=>{const o={관광지:a,음식점:b,문화시설:c,축제:d};
+    return Object.values(o).some(x=>x.length)?Object.fromEntries(Object.entries(o).map(([k,v])=>[k,v.map(x=>({name:x.name,거리km:x.km,주소:x.addr,lat:x.lat,lon:x.lon}))])):null})}
 /* Vercel 공개 사이트: claude.ai 밖이라 Vercel 함수(api/yun-chat → AI Gateway의 Claude)로 대화.
    set_course 도구는 여기(화면)에서 실행하고 결과를 다시 보내 마지막 대답을 받아요 */
 async function vercelSample(msgs,opt){opt=opt||{};const tools=opt.tools||[];const conv=msgs.map(m=>({role:m.role,content:m.content}));let text='';
@@ -910,6 +917,7 @@ async function aiSend(preset){const inp=$('vn2-input');const text=(preset||inp.v
   S.busy=true;$('vn2-send').disabled=true;S.msgs.push({role:'user',content:text});
   vnShow('범이','curious','<span class="vn-dots">윤 도령이 지도를 펼쳐 보는 중<i>.</i><i>.</i><i>.</i></span>',true);
   let changed=false;const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),45000);
+  const live=await tourLive(S.id).catch(()=>null);const liveIdx=live?Object.values(live).flat():[];
   const sys=`너는 비주얼 노벨처럼 흘러가는 '소원길' 앱의 대화 작가야. 등장인물:
 - 윤 도령: 지관(풍수 보는 도령). INTJ. 점잖고 차분한 사극 말투(하게체: ~일세, ~하네, ~하게, ~보세), 상대를 '그대'라 하지 말고 이름(${(typeof state!=='undefined'&&state.name)||'손님'})으로 부름. 따뜻하지만 조용조용하게. 표정: ${YUN_F.join(',')}
 - 범이: 아기 호랑이. ENFP. 먹을 거 좋아하고 들뜨고 다정한 반말, 문장 끝마다 말버릇 '~범!'(예: 맛있겠다범!). 표정: ${HONG_F.join(',')}
@@ -925,7 +933,8 @@ async function aiSend(preset){const inp=$('vn2-input');const text=(preset||inp.v
 - 데이터에 없는 곳의 영업시간·가격·전화번호·휴무는 지어내지 말고 '카카오맵에서 확인해 보게'라고 해.
 - 교통은 데이터의 교통안내와 거리km만 써. 버스 번호·노선·소요시간은 지어내지 말고 '카카오맵 길찾기 버튼으로 확인'하라고 해.
 - 다른 명당을 넣으면 type:place와 그 pid. 사주 이야기는 재미와 참고용 톤.
-데이터(JSON): ${JSON.stringify(context())}`;
+- 관광공사실시간 은 한국관광공사 공식 API에서 방금 받은 이 명당 주변 5km 정보(거리km 포함)야. 공식* 과 같이 믿고 써도 돼.
+데이터(JSON): ${JSON.stringify(live?Object.assign(context(),{관광공사실시간:Object.fromEntries(Object.entries(live).map(([k,v])=>[k,v.map(x=>({name:x.name,거리km:x.거리km,주소:x.주소}))]))}):context())}`;
   const tools=[{name:'set_course',description:'화면의 코스를 새로 그린다. 순서대로 2~5개 정거장.',
     inputSchema:{type:'object',properties:{stops:{type:'array',minItems:2,maxItems:5,items:{type:'object',properties:{
       type:{type:'string',enum:['place','walk','spot','eat','cafe']},pid:{type:'integer',description:'type이 place일 때 명당 id'},
@@ -937,6 +946,8 @@ async function aiSend(preset){const inp=$('vn2-input');const text=(preset||inp.v
         if(e){const o=eatStop(S.id,e,String(s.label||'').slice(0,12)||undefined);o.t=String(s.desc||o.t).slice(0,160);return o}
         const of=offFind(S.id,s.title);
         if(of)return {type:t,k:String(s.label||TYPE_K[t]).slice(0,12),h:of[0],t:String(s.desc||'').slice(0,160)+(of[3]?` (운영 ${of[3]})`:''),lat:of[5],lon:of[6],link:kakaoSearch(of[0],P[S.id].region)};
+        {const n=String(s.title||'').replace(/\s|\(.*?\)/g,'');const lv=n&&liveIdx.find(x=>{const m=x.name.replace(/\s|\(.*?\)/g,'');return m&&(m===n||m.includes(n)||n.includes(m))});
+          if(lv)return {type:t,k:String(s.label||TYPE_K[t]).slice(0,12),h:lv.name,t:String(s.desc||'').slice(0,160),lat:lv.lat,lon:lv.lon,link:kakaoSearch(lv.name,P[S.id].region)}}
         if(s.src==='ai')return {type:t,k:String(s.label||TYPE_K[t]).slice(0,8)+' · AI 추천',h:String(s.title||'').slice(0,40),t:String(s.desc||'').slice(0,150)+' (윤 도령이 알려 준 곳이라 운영 여부는 카카오맵에서 확인해 줘)',link:kakaoSearch(s.title||'',P[S.id].region)};
         return {type:t,k:String(s.label||TYPE_K[t]).slice(0,12),h:String(s.title||'').slice(0,40),t:String(s.desc||'').slice(0,160),link:kakaoSearch(s.title||'',P[S.id].region)}});
       redraw(distSort(steps,S.id));changed=true;return 'ok: 코스 반영됨(화면에선 가까운 순서로 정렬됨)'}}];

@@ -1,8 +1,8 @@
-/* 카카오 지도 불러오기 (넷리파이 공개 사이트에서만)
+/* 카카오 지도 불러오기 (넷리파이·Vercel 공개 사이트에서만)
    - 키는 깃허브에 없어요. 넷리파이 배포 때 환경변수로 js/kakao_key.js 가 만들어져요 (netlify/kakao-key.mjs).
    - 키가 없거나 카카오가 안 열리면 코스 지도는 원래 그림 지도로 보여요. */
 (function () {
-  var on = /\.netlify\.app$/.test(location.hostname);
+  var on = /\.(netlify|vercel)\.app$/.test(location.hostname);
   var p = null;
   function js(src) {
     return new Promise(function (ok, no) {
