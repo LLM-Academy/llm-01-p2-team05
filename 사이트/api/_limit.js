@@ -24,3 +24,11 @@ export function makeLimiter(name, perPerson, total) {
     return false;
   };
 }
+
+/* Vercel 에서 ANTHROPIC_API_KEY 가 없으면, Vercel 이 배포마다 주는 OIDC 토큰으로 AI Gateway 를 써요.
+   요금은 그 Vercel 팀의 AI Gateway 크레딧(무료 크레딧 포함)에서 빠져요. */
+export function gatewayFor(request, model) {
+  if (process.env.ANTHROPIC_API_KEY) return undefined;
+  const token = request.headers.get("x-vercel-oidc-token") || process.env.VERCEL_OIDC_TOKEN;
+  return token ? { token, model, baseURL: "https://ai-gateway.vercel.sh" } : undefined;
+}

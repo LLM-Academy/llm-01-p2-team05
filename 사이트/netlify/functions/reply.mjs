@@ -55,9 +55,18 @@ function buildPrompt(d) {
   return lines.join("\n");
 }
 
-async function askClaude(d) {
-  const client = new Anthropic();
-  const resp = await client.beta.messages.create({
+
+/* Claude 부르기. 보통은 ANTHROPIC_API_KEY 로, Vercel 에서 키가 없으면 AI Gateway(context.gateway)로 불러요.
+   AI Gateway 는 베타 기능(fallbacks)을 빼고 일반 요청으로 보내요. */
+function createMessage(params, gw) {
+  if (!gw) return new Anthropic().beta.messages.create(params);
+  const { betas, fallbacks, ...rest } = params;
+  return new Anthropic({ apiKey: null, authToken: gw.token, baseURL: gw.baseURL })
+    .messages.create({ ...rest, model: gw.model });
+}
+
+async function askClaude(d, gw) {
+  const resp = await createMessage({
     model: MODEL,
     max_tokens: 2000,
     betas: ["server-side-fallback-2026-07-01"],
@@ -65,7 +74,7 @@ async function askClaude(d) {
     output_config: { effort: "low", format: { type: "json_schema", schema: SCHEMA } },
     system: SYSTEM,
     messages: [{ role: "user", content: buildPrompt(d) }],
-  });
+  }, gw);
   if (resp.stop_reason === "refusal") return null;
   const text = resp.content.find((b) => b.type === "text")?.text;
   if (!text) return null;
@@ -112,18 +121,18 @@ export default async (req, context) => {
     .map((p) => ({ ...p, id: Number(p.id) })).filter((p) => Number.isInteger(p.id));
   if (!d.candidates.length) return json(400, { error: "missing fields" });
 
-  if (!process.env.ANTHROPIC_API_KEY) return json(503, { error: "no key" });
+  if (!process.env.ANTHROPIC_API_KEY && !context?.gateway) return json(503, { error: "no key" });
   if (await (context?.overLimit ?? overLimit)(context?.ip)) return json(429, { error: "daily limit" });
 
   try {
-    const out = await askClaude(d);
+    const out = await askClaude(d, context?.gateway);
     return out ? json(200, out) : json(503, { error: "refused" });
   } catch (e) {
     if (e instanceof Anthropic.AuthenticationError) console.error("API 키가 맞지 않아요");
     else if (e instanceof Anthropic.RateLimitError) console.error("Claude API 사용량 한도");
     else if (e instanceof Anthropic.APIError) console.error(`Claude API 오류 ${e.status}`, e.message);
     else console.error("답장 함수 오류", e?.name, e?.message);
-    return json(503, { error: "Claude API unavailable" });
+    return json(503, { error: "Claude API unavailable", ...(context?.gateway ? { detail: String(e?.message || e?.name || "").slice(0, 200) } : {}) });
   }
 };
 

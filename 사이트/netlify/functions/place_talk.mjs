@@ -40,8 +40,17 @@ function buildPrompt(place, topic, asked) {
     `'${place["지역"] || ""} ${place["이름"]}'에 대해 이번 주제로 조사해서 범이 대사 1~2문장만 써 줘.`;
 }
 
-async function askClaude(place, asked) {
-  const client = new Anthropic();
+
+/* Claude 부르기. 보통은 ANTHROPIC_API_KEY 로, Vercel 에서 키가 없으면 AI Gateway(context.gateway)로 불러요.
+   AI Gateway 는 베타 기능(fallbacks)을 빼고 일반 요청으로 보내요. */
+function createMessage(params, gw) {
+  if (!gw) return new Anthropic().beta.messages.create(params);
+  const { betas, fallbacks, ...rest } = params;
+  return new Anthropic({ apiKey: null, authToken: gw.token, baseURL: gw.baseURL })
+    .messages.create({ ...rest, model: gw.model });
+}
+
+async function askClaude(place, asked, gw) {
   const topic = TOPICS[Math.floor(Math.random() * TOPICS.length)];
   const params = {
     model: MODEL,
@@ -53,11 +62,11 @@ async function askClaude(place, asked) {
     tools: [{ type: "web_search_20260209", name: "web_search", max_uses: 2, user_location: { type: "approximate", country: "KR" } }],
     messages: [{ role: "user", content: buildPrompt(place, topic, asked) }],
   };
-  let resp = await client.beta.messages.create(params);
+  let resp = await createMessage(params, gw);
   // 웹 검색이 길어져 잠깐 멈추면(pause_turn) 한 번만 이어서 받기
   if (resp.stop_reason === "pause_turn") {
     params.messages = [...params.messages, { role: "assistant", content: resp.content }];
-    resp = await client.beta.messages.create(params);
+    resp = await createMessage(params, gw);
   }
   if (resp.stop_reason === "refusal") return null;
   // 검색을 거치면 글 조각이 여러 개로 나뉘어 와요. 마지막 검색 뒤의 글만 이어 붙여요
@@ -103,18 +112,18 @@ export default async (req, context) => {
   if (!place) return json(400, { error: "unknown place" });
   const asked = (Array.isArray(d.asked) ? d.asked : []).slice(0, 3).map((a) => s(a, 160));
 
-  if (!process.env.ANTHROPIC_API_KEY) return json(503, { error: "no key" });
+  if (!process.env.ANTHROPIC_API_KEY && !context?.gateway) return json(503, { error: "no key" });
   if (await (context?.overLimit ?? overLimit)(context?.ip)) return json(429, { error: "daily limit" });
 
   try {
-    const out = await askClaude(place, asked);
+    const out = await askClaude(place, asked, context?.gateway);
     return out ? json(200, out) : json(503, { error: "no usable answer" });
   } catch (e) {
     if (e instanceof Anthropic.AuthenticationError) console.error("API 키가 맞지 않아요");
     else if (e instanceof Anthropic.RateLimitError) console.error("Claude API 사용량 한도");
     else if (e instanceof Anthropic.APIError) console.error(`Claude API 오류 ${e.status}`, e.message);
     else console.error("장소 이야기 함수 오류", e?.name, e?.message);
-    return json(503, { error: "Claude API unavailable" });
+    return json(503, { error: "Claude API unavailable", ...(context?.gateway ? { detail: String(e?.message || e?.name || "").slice(0, 200) } : {}) });
   }
 };
 
