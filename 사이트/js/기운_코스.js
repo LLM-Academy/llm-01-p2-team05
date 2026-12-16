@@ -859,7 +859,7 @@ function finishQ(){const steps=distSort(buildCourse(S.id,S.prefs),S.id);redraw(s
   const names=steps.map(s=>s.h).join(' → ');const whys=steps.map(s=>s.why).filter(Boolean).slice(0,3).map(x=>x.replace(/^\S+\s/,''));
   vnSay([['윤','grin','좋아, 붓으로 길을 다시 그렸어.'],['범이','excited',`${names}! 🐾`],...(whys.length?[['윤','smile','고른 답대로 바꾼 곳 — '+whys.join(' / ')]]:[]),['윤','smile','더 바꾸고 싶은 게 있으면 아래에 직접 말해 줘.']],
     ()=>vnChoices([{label:'🖌️ 코스 보러 가기',fn:vnClose},{label:'처음부터 다시 물어봐',sub:1,fn:()=>{S.prefs={};askQ(0)}}]))}
-function vnOpen(){const v=$('vn2');$('vn2-bg').style.backgroundImage=`url('img/place/${S.id}.jpg'),url('img/places/${S.id}.jpg')`;v.classList.add('on');$('cc-fab').style.display='none';
+function vnOpen(){const v=$('vn2');{const ph=(window.PLACE_PHOTOS||{})[S.id];$('vn2-bg').style.backgroundImage=`url('img/place/${S.id}.jpg'),url('img/places/${S.id}.jpg')`+(S.id>=61&&ph&&ph.f?`,url('${ph.f}')`:'')}v.classList.add('on');$('cc-fab').style.display='none';
   if(!S.vn){S.vn=true;V.log=[];const p=P[S.id];
     vnSay([['윤','smile',`${p.name}에 가는구나. 오늘 하루 기운 코스, 나랑 같이 짜 보자.`],['범이','excited','나도 갈래! 맛있는 데 꼭 넣어 줘!'],['윤','base','누가·언제·어디서·어떻게·무엇을·왜, 여섯 가지만 물어볼게.']],()=>askQ(0),true)}}
 function vnClose(){$('vn2').classList.remove('on');$('cc-fab').style.display='';setTimeout(()=>walkUpdate(true),250)}
