@@ -31,7 +31,7 @@
     color: #f3e2b6; font-size: 18px; line-height: 1; cursor: pointer;
   }
   #snd:hover { background: rgba(27, 20, 14, .9); }
-  /* 터치 버튼(휴대폰·태블릿): 기도·쉬기, 가까이 가면 말 걸기·기운 받기 */
+  /* 터치 버튼(휴대폰·태블릿): 기운별 행동·기도·쉬기, 가까이 가면 말 걸기·기운 받기 */
   #pad { display: none; position: fixed; right: 14px; bottom: 64px; z-index: 40; flex-direction: column; align-items: flex-end; gap: 10px; }
   body.touch #pad { display: flex; }
   body.talking #pad { display: none; }
@@ -43,7 +43,7 @@
   }
   #pad button.on { background: #c9973a; color: #1b140e; }
   #pad #pAct { background: #c9973a; color: #1b140e; }
-  #pad #pAct[hidden] { display: none; }
+  #pad #pAct[hidden], #pad #pRite[hidden] { display: none; }
   #hint kbd {
     display: inline-block; padding: 0 6px; margin: 0 2px; border: 1px solid #c9973a; border-radius: 4px;
     font: 12px/1.5 inherit; color: #f3e2b6;
@@ -127,6 +127,7 @@
 <div id="hint">방향키(또는 WASD)로 걸어 보세요</div>
 <div id="pad">
   <button id="pAct" type="button" hidden></button>
+  <button id="pRite" type="button" hidden></button>
   <button id="pPray" type="button" aria-label="기도하기">🙏 기도</button>
   <button id="pRest" type="button" aria-label="쉬기">💤 쉬기</button>
 </div>
@@ -2462,6 +2463,11 @@ addEventListener('keydown', e => {
     return;
   }
   if (leaving) return;
+  if (e.code === 'KeyB') {          // B 기운별 소원 행동
+    e.preventDefault();
+    if (!e.repeat) doRite();
+    return;
+  }
   const pose = POSE_KEY[e.code];
   if (pose) {                       // C 기도 / V 쉬기 — 같은 키를 한 번 더 누르면 일어남
     e.preventDefault();
@@ -2844,25 +2850,229 @@ function footstep() {
 // 뒤로 갔다가 브라우저 앞으로 가기로 돌아오면 어두운 막을 걷음
 addEventListener('pageshow', () => { leaveEl.classList.remove('show'); leaving = false; });
 
+// ===== 기운별 소원 행동(B 키·터치 버튼) =====
+// 맵의 기운(M.el)에 따라 버튼 하나가 다른 행동이 돼요. 그림 파일 없이 캔버스에 픽셀로 그려요.
+//  木 소원 잎 걸기: 잎이 날아가 가지에 걸려 흔들림(이 맵에 다시 와도 남아 있음)
+//  火 소원 등 띄우기: 등이 천천히 하늘로 떠오름
+//  土 맨발 걷기: 켜 두면 걸은 자리에 발자국이 남았다가 천천히 지워짐(한 번 더 누르면 신 신기)
+//  金 돌 올리기: 앞에 있는 돌탑에 내 돌을 하나 얹음(이 맵에 다시 와도 남아 있음)
+//  水 소원 쪽지 띄우기: 앞쪽 물 위에 쪽지를 띄우면 물결을 만들며 떠감
+const RITE_EL = M.el;
+const RITE = {
+  木: { icon: '🍂', label: /은행/.test(M.place) ? '은행잎 걸기' : '소원 잎 걸기',
+        msg: `소원을 적은 <b>${/은행/.test(M.place) ? '은행잎' : '나뭇잎'}</b>을 가지에 걸었어요` },
+  火: { icon: '🏮', label: '소원 등 띄우기', msg: '<b>소원 등</b>이 하늘로 올라가요' },
+  土: { icon: '👣', label: '맨발 걷기', off: '신 신기', msg: '맨발로 걸으며 <b>발자국</b>을 남겨 보세요', offMsg: '다시 신을 신었어요' },
+  金: { icon: '🪨', label: '돌 올리기', msg: '돌탑에 <b>내 돌</b>을 하나 올렸어요' },
+  水: { icon: '📜', label: '소원 쪽지 띄우기', msg: '물 위에 <b>소원 쪽지</b>를 띄웠어요' },
+}[RITE_EL] || null;
+const RP = 4;                                    // 소품 픽셀 한 점 크기(맵 픽셀)
+const rite = { busy: 0, barefoot: false, standAt: 0, fly: [], lanterns: [], notes: [], prints: [], leaves: [], stacks: [], lr: 0 };
+const RITE_KEY = 'swg_rite_' + MAP_ID;
+try { const s = JSON.parse(localStorage.getItem(RITE_KEY) || '{}'); rite.leaves = s.leaves || []; rite.stacks = s.stacks || []; } catch (e) {}
+function saveRite() {
+  try { localStorage.setItem(RITE_KEY, JSON.stringify({ leaves: rite.leaves.slice(-14), stacks: rite.stacks.slice(-6) })); } catch (e) {}
+}
+function riteLabel() { return RITE ? RITE.icon + ' ' + (RITE.off && rite.barefoot ? RITE.off : RITE.label) : ''; }
+function riteToast(html) {
+  buffEl.style.setProperty('--c', (GODDESS[RITE_EL] || GOD).px[2]);
+  buffEl.innerHTML = html;
+  buffEl.classList.remove('show'); void buffEl.offsetWidth; buffEl.classList.add('show');
+}
+function chime(up) {                             // 짧은 맑은 소리(파일 없음)
+  if (!soundOn || !actx || actx.state !== 'running') return;
+  const t = actx.currentTime;
+  [0, 0.09].forEach((d, i) => {
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = 'sine'; o.frequency.value = (up ? [660, 990] : [520, 780])[i];
+    g.gain.setValueAtTime(0.0001, t + d); g.gain.exponentialRampToValueAtTime(0.12, t + d + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.6);
+    o.connect(g); g.connect(actx.destination); o.start(t + d); o.stop(t + d + 0.65);
+  });
+}
+const DIRV = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+function doRite() {
+  if (!RITE || talk.on || leaving) return;
+  const now = performance.now() / 1000;
+  if (RITE_EL === '土') {                        // 맨발 걷기 켜기/끄기
+    rite.barefoot = !rite.barefoot;
+    if (player.pose) player.pose = null;
+    riteToast(rite.barefoot ? RITE.msg : RITE.offMsg); chime(rite.barefoot); padState = ''; return;
+  }
+  if (now < rite.busy) return;
+  held.length = 0; player.target = null;
+  const [vx, vy] = DIRV[player.dir] || [0, -1];
+  if (RITE_EL === '木') {                        // 머리 위 가지 쪽으로
+    // 소원 빌기 자리(나무 바로 앞) 근처면 그 위 가지로, 아니면 내 머리 위 쪽으로
+    const nearTree = Math.hypot(player.x - STONE.x, player.y - STONE.y) < 420;
+    const bx = nearTree ? STONE.x : player.x, by = nearTree ? STONE.y - 430 : player.y - 300;
+    const tx = bx + (Math.random() - 0.5) * 520, ty = by - Math.random() * 170;
+    rite.fly.push({ k: 'leaf', x0: player.x, y0: player.y - 110, x1: tx, y1: ty, t0: now, d: 1.3, arc: 90 });
+    rite.busy = now + 1.4;
+  } else if (RITE_EL === '火') {
+    rite.lanterns.push({ x: player.x + vx * 30, y: player.y - 120, t0: now, ph: Math.random() * 6 });
+    rite.busy = now + 1.2;
+  } else if (RITE_EL === '金') {                 // 앞쪽 돌탑(없으면 새로 하나: 남이 쌓아 둔 돌 3개 + 내 돌)
+    const bx = player.x + vx * 70, by = player.y + (vy > 0 ? 40 : vy < 0 ? -45 : 6);
+    let s = rite.stacks.find(q => Math.hypot(q.x - bx, q.y - by) < 110);
+    if (!s) { s = { x: Math.round(bx), y: Math.round(by), n: 3, seed: Math.floor(Math.random() * 1000) }; rite.stacks.push(s); }
+    if (s.n >= 12) { riteToast('돌탑이 높아요. 다른 자리에 새 탑을 쌓아 보세요'); return; }
+    rite.fly.push({ k: 'stone', s, x0: player.x, y0: player.y - 100, x1: s.x, y1: s.y - stackH(s.n), t0: now, d: 0.9, arc: 70 });
+    rite.busy = now + 1.0;
+  } else if (RITE_EL === '水') {
+    // 바라보는 쪽으로 가다가 처음 못 걷는 곳(대개 물가 너머 물)에 띄움. 막힌 곳이 없으면 앞쪽 80px
+    let d = 80;
+    for (let q = 30; q <= 260; q += 10) if (blocked(player.x + vx * q, player.y + vy * q)) { d = q + 120; break; }   // 물가 돌 너머 물 위
+    rite.notes.push({ x: player.x + vx * d, y: player.y + vy * d - (vy ? 0 : 10), vx: vx * 10 + (Math.random() - 0.5) * 6, vy: vy * 8 - 3, t0: now });
+    rite.busy = now + 1.2;
+  }
+  player.pose = 'pray'; rite.standAt = now + 1.6;   // 잠깐 두 손 모으고(바라보던 방향은 그대로 둬서 다시 눌러도 같은 쪽으로)
+  if (RITE_EL !== '金' && RITE_EL !== '木') { riteToast(RITE.msg); chime(true); }
+}
+function stackH(n) { let h = 0; for (let i = 0; i < n; i++) h += 16 - Math.min(6, i * 0.9); return h; }
+// 맨발로 걸을 때 발이 땅에 닿는 순간마다 부름(update 안의 발걸음 자리)
+function leavePrint() {
+  if (!rite.barefoot) return;
+  const lr = (rite.lr++ % 2) ? 1 : -1, [vx, vy] = DIRV[player.dir];
+  rite.prints.push({ x: player.x - vy * lr * 12, y: player.y - 4 + vx * lr * 5, dir: player.dir, t0: performance.now() / 1000 });
+  if (rite.prints.length > 180) rite.prints.shift();
+}
+function updateRites() {
+  const now = performance.now() / 1000;
+  if (rite.standAt && now > rite.standAt) { rite.standAt = 0; if (player.pose === 'pray') player.pose = null; }
+  rite.fly = rite.fly.filter(f => {
+    if (now - f.t0 < f.d) return true;
+    if (f.k === 'leaf') { rite.leaves.push([Math.round(f.x1), Math.round(f.y1), Math.round(Math.random() * 600)]); if (rite.leaves.length > 14) rite.leaves.shift(); riteToast(RITE.msg); }
+    else { f.s.n++; f.s.mine = now; riteToast(RITE.msg); }
+    chime(true); saveRite(); return false;
+  });
+  rite.lanterns = rite.lanterns.filter(l => now - l.t0 < 10);
+  rite.notes = rite.notes.filter(n => now - n.t0 < 11);
+  rite.prints = rite.prints.filter(p => now - p.t0 < 30);
+}
+// --- 픽셀 그림 ---
+function pix(rows, pal, x, y, p) {                // rows: 글자 한 칸 = 한 점, pal: 글자 → 색
+  for (let r = 0; r < rows.length; r++) for (let c = 0; c < rows[r].length; c++) {
+    const col = pal[rows[r][c]]; if (!col) continue;
+    ctx.fillStyle = col; ctx.fillRect(Math.round(x + c * p), Math.round(y + r * p), p, p);
+  }
+}
+const LEAF = ['.aaaaa.', 'abbbbba', 'abbbbba', '.abbba.', '..aba..', '...c...', '...c...'];
+const LEAF_PAL = { a: '#d49b0b', b: '#f7c934', c: '#8a5a14' };
+const PAPER = ['wwwww', 'wrrrw', 'wwwww', 'wrrww', 'wwwww'];
+const LANTERN = ['..dd..', '.dddd.', 'oyyyyo', 'oyllyo', 'oyllyo', 'oyyyyo', '.dddd.', '..tt..'];
+const LANTERN_PAL = { d: '#7a2e12', o: '#e8590c', y: '#ff922b', l: '#ffe8a3', t: '#ffd43b' };
+const BOAT = ['w.......w', 'ww.....ww', 'wwwwrwwww', '.wwwwwww.', '..sssss..'];
+function drawLeaf(x, y, rot, a) {
+  ctx.save(); ctx.globalAlpha = a; ctx.translate(x, y); ctx.rotate(rot);
+  pix(LEAF, LEAF_PAL, -21, 0, 6);
+  pix(PAPER, { w: '#fffaf0', r: '#c92a2a' }, -8, 30, 3.2);   // 잎에 매단 작은 소원 종이
+  ctx.restore();
+}
+const STONE_COL = ['#8f8a80', '#b0aa9c', '#756f66', '#a19b8f', '#857f75'];
+function drawStack(s, now) {
+  let y = s.y;
+  shadow(s.x, s.y + 2, 80);
+  for (let i = 0; i < s.n; i++) {
+    const w = Math.max(22, 66 - i * 4.8), h = 16 - Math.min(6, i * 0.9);
+    const off = ((s.seed * (i + 3) * 7919) % 9) - 4;
+    const mine = s.mine && i === s.n - 1;
+    ctx.fillStyle = mine ? '#e0b84f' : STONE_COL[(s.seed + i) % STONE_COL.length];
+    ctx.beginPath(); ctx.ellipse(s.x + off, y - h / 2, w / 2, h / 2, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(40,30,20,.55)'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,.22)'; ctx.fillRect(Math.round(s.x + off - w / 4), Math.round(y - h + 2), Math.round(w / 3), 2);
+    if (mine) {                                   // 내 돌: 잠깐 반짝
+      const k = Math.max(0, 1 - (now - s.mine) / 2.5);
+      if (k > 0) { ctx.globalAlpha = k; ctx.fillStyle = '#fff3bf'; ctx.fillRect(Math.round(s.x + off - 2), Math.round(y - h - 14 - (1 - k) * 10), RP, RP); ctx.globalAlpha = 1; }
+    }
+    y -= h;
+  }
+}
+function arcPos(f, now) {
+  const k = Math.min(1, (now - f.t0) / f.d), e = k * (2 - k);
+  return { x: f.x0 + (f.x1 - f.x0) * e, y: f.y0 + (f.y1 - f.y0) * e - Math.sin(k * Math.PI) * f.arc, k };
+}
+// 땅에 붙는 것(발자국·쪽지·물결): 캐릭터보다 먼저
+function drawRiteGround(t) {
+  const now = performance.now() / 1000;
+  ctx.save();
+  for (const p of rite.prints) {
+    const age = now - p.t0, a = Math.min(1, age * 4) * (age < 20 ? 0.8 : 0.8 * (1 - (age - 20) / 10));
+    const rot = { up: 0, down: Math.PI, left: -Math.PI / 2, right: Math.PI / 2 }[p.dir];
+    ctx.save(); ctx.globalAlpha = Math.max(0, a); ctx.fillStyle = '#4a2a12';
+    ctx.translate(p.x, p.y); ctx.rotate(rot);
+    ctx.beginPath(); ctx.ellipse(0, 0, 6.5, 11, 0, 0, Math.PI * 2); ctx.fill();          // 발바닥
+    for (let i = 0; i < 4; i++) ctx.fillRect(-7 + i * 4, -18 - (i === 0 ? 1 : 0), 3, 3);  // 발가락
+    ctx.restore();
+  }
+  for (const n of rite.notes) {
+    const s = now - n.t0, a = Math.min(1, s * 3) * (s < 8 ? 1 : 1 - (s - 8) / 3);
+    const x = n.x + n.vx * s, y = n.y + n.vy * s + Math.sin(s * 2.2) * 2;
+    for (let i = 0; i < 3; i++) {                  // 물결 고리
+      const q = ((s + i * 0.9) % 2.7) / 2.7;
+      ctx.globalAlpha = Math.max(0, a * (1 - q) * 0.7); ctx.strokeStyle = '#d0ebff'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(x, y + 8, 22 + q * 70, (22 + q * 70) * 0.32, 0, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.globalAlpha = Math.max(0, a);
+    pix(BOAT, { w: '#fffaf0', r: '#c92a2a', s: 'rgba(30,60,90,.35)' }, x - 27, y - 18 + Math.sin(s * 3) * 1.5, 6);
+  }
+  ctx.restore();
+}
+// 사물 사이에 끼는 것(돌탑): draw 목록에 y 기준으로 넣음
+function riteObjects(now) {
+  return rite.stacks.map(s => ({ y: s.y, draw: () => drawStack(s, now) }));
+}
+// 하늘에 있는 것(걸린 잎·나는 잎·돌·등): 맨 위에
+function drawRiteAir(t) {
+  const now = performance.now() / 1000;
+  ctx.save();
+  for (const [x, y, ph] of rite.leaves) {
+    const sw = Math.sin(t * 1.7 + ph) * 0.18;
+    ctx.globalAlpha = 0.85; ctx.fillStyle = '#e9dcc0'; ctx.fillRect(Math.round(x) - 1, y - 26, 3, 26);   // 매단 끈
+    drawLeaf(x, y, sw, 1);
+  }
+  for (const f of rite.fly) {
+    const p = arcPos(f, now);
+    if (f.k === 'leaf') drawLeaf(p.x, p.y, (1 - p.k) * 6.28 * 1.5, 1);
+    else { ctx.globalAlpha = 1; ctx.fillStyle = '#c9a24a'; ctx.beginPath(); ctx.ellipse(p.x, p.y, 15, 9, 0, 0, Math.PI * 2); ctx.fill(); }
+  }
+  for (const l of rite.lanterns) {
+    const s = now - l.t0, a = Math.min(1, s * 2) * (s < 7 ? 1 : 1 - (s - 7) / 3);
+    const x = l.x + Math.sin(s * 0.9 + l.ph) * 18, y = l.y - s * s * 4 - s * 26;
+    const fl = 0.85 + 0.15 * Math.sin(t * 13 + l.ph);
+    ctx.globalAlpha = Math.max(0, a) * 0.55 * fl;
+    const g = ctx.createRadialGradient(x, y + 28, 0, x, y + 28, 110);
+    g.addColorStop(0, 'rgba(255,190,90,.9)'); g.addColorStop(1, 'rgba(255,190,90,0)');
+    ctx.fillStyle = g; ctx.fillRect(x - 110, y - 82, 220, 220);
+    ctx.globalAlpha = Math.max(0, a);
+    pix(LANTERN, LANTERN_PAL, x - 21, y, 7);
+    if (Math.sin(t * 7 + l.ph) > 0.6) { ctx.fillStyle = '#ffd43b'; ctx.fillRect(Math.round(x - 2 + Math.sin(t * 5) * 6), Math.round(y + 62 + (t * 40 % 24)), 4, 4); }
+  }
+  ctx.restore();
+}
+
 // ===== 터치 버튼: 손가락으로 쓰는 기기에서만 보임 =====
 const TOUCH = matchMedia('(hover: none) and (pointer: coarse)').matches || navigator.maxTouchPoints > 0 && !matchMedia('(hover: hover)').matches;
 if (TOUCH) document.body.classList.add('touch');
+const pRite = document.getElementById('pRite');
 const pad = document.getElementById('pad'), pAct = document.getElementById('pAct'),
   pPray = document.getElementById('pPray'), pRest = document.getElementById('pRest');
 ['pointerdown', 'mousedown', 'touchstart'].forEach(ev => pad.addEventListener(ev, e => e.stopPropagation()));
 pPray.addEventListener('click', e => { e.stopPropagation(); setPose('pray'); });
 pRest.addEventListener('click', e => { e.stopPropagation(); setPose('rest'); });
 pAct.addEventListener('click', e => { e.stopPropagation(); doAction(); });
+pRite.addEventListener('click', e => { e.stopPropagation(); doRite(); });
 let padState = '';
 function updatePad() {     // 버튼 글자·눌림 표시는 바뀔 때만 고치기
   if (!TOUCH) return;
   const act = talk.on ? '' : nearNpc() ? 'npc' : nearStone() ? 'stone' : '';
-  const st = [talk.on ? 1 : 0, act, player.pose || ''].join('|');
+  const st = [talk.on ? 1 : 0, act, player.pose || '', rite.barefoot ? 1 : 0].join('|');
   if (st === padState) return;
   padState = st;
   document.body.classList.toggle('talking', !!talk.on);
   pAct.hidden = !act;
   pAct.textContent = act === 'npc' ? '💬 말 걸기' : act === 'stone' ? '✨ 기운 받기' : '';
+  pRite.hidden = !RITE; pRite.textContent = riteLabel(); pRite.classList.toggle('on', rite.barefoot);
   pPray.classList.toggle('on', player.pose === 'pray'); pPray.textContent = player.pose === 'pray' ? '🙏 일어나기' : '🙏 기도';
   pRest.classList.toggle('on', player.pose === 'rest'); pRest.textContent = player.pose === 'rest' ? '💤 일어나기' : '💤 쉬기';
 }
@@ -2888,8 +3098,8 @@ function updateHint() {
   if (s.startsWith('pray:')) hint.textContent = s.slice(5);
   if (s === 'talk') hint.innerHTML = TOUCH ? '오른쪽 아래 버튼으로 윤·범이에게 말 걸기' : '<kbd>Space</kbd> 윤·범이에게 말 걸기';
   if (s === 'stone') hint.innerHTML = TOUCH ? '오른쪽 아래 버튼으로 ' + M.stoneHint : '<kbd>Space</kbd> ' + M.stoneHint;
-  if (s === 'walk') hint.innerHTML = TOUCH ? '화면을 눌러 걸어 보세요 · 오른쪽 아래 버튼으로 기도·쉬기'
-    : '방향키·WASD 또는 마우스 클릭으로 걸어 보세요 · <kbd>C</kbd> 기도 · <kbd>V</kbd> 쉬기 · <kbd>Backspace</kbd> 나가기';
+  if (s === 'walk') hint.innerHTML = TOUCH ? '화면을 눌러 걸어 보세요 · 오른쪽 아래 버튼으로 기도·쉬기' + (RITE ? '·' + RITE.label : '')
+    : '방향키·WASD 또는 마우스 클릭으로 걸어 보세요 · <kbd>C</kbd> 기도 · <kbd>V</kbd> 쉬기' + (RITE ? ' · <kbd>B</kbd> ' + RITE.label : '') + ' · <kbd>Backspace</kbd> 나가기';
   hint.style.opacity = s === 'off' ? 0 : 1;
 }
 
@@ -2942,7 +3152,7 @@ function update(dt) {
     const f0 = player.t === 0 ? -1 : Math.floor(player.t / FRAME_MS);
     player.t += dt * 1000;
     const f1 = Math.floor(player.t / FRAME_MS);
-    if (f1 !== f0 && f1 % 2 === 0 && Math.hypot(player.x - ox, player.y - oy) > 0.5) footstep();
+    if (f1 !== f0 && f1 % 2 === 0 && Math.hypot(player.x - ox, player.y - oy) > 0.5) { footstep(); leavePrint(); }
   } else {
     player.t = 0;
   }
@@ -2976,10 +3186,12 @@ function draw(now) {
   // 1) 바닥(풀잎을 지운 맵) + 흔들리는 풀잎
   ctx.drawImage(SCENE ? img.bg : img.map, 0, 0);
   if (SCENE) drawGrass(t, view);
+  drawRiteGround(t);
 
   // 2) 사물·캐릭터를 '땅에 닿은 선(y)' 순서로 그림 → 사물 뒤(위쪽)에 있으면 사물이 캐릭터를 가림
   const list = [
     ...npcs.map(n => ({ y: n.y, draw: () => drawNpc(n, now) })),
+    ...riteObjects(now / 1000),
     { y: player.y - 0.2, draw: () => { drawPrayFlies(t, false); drawBuff(t, false); } },
     { y: player.y, draw: () => drawPlayer(now) },
     { y: player.y + 0.2, draw: () => { drawBuff(t, true); drawPrayFlies(t, true); } },
@@ -2988,6 +3200,7 @@ function draw(now) {
       : [{ y: L.sortY, draw: () => drawLayer(L, t, view) }]) : []),
   ].sort((a, b) => a.y - b.y);
   for (const o of list) o.draw();
+  drawRiteAir(t);
   if (M.mark && !talk.on) drawMark(M.mark, t, nearStone());
 
   // 3) 떨어지는 은행잎, 반딧불이
@@ -3185,7 +3398,7 @@ function drawFireflies(t) {
 }
 
 // ===== 시작 =====
-if (DEBUG) window.__game = { player, npcs, update, blocked, talk, cam, draw, buff, updateBuff, grantBuff, prayFx, updatePrayFlies, leavePlace, prayText, nearStone, EL, scr, held, get scene() { return SCENE; } }; // 확인용(?debug 일 때만)
+if (DEBUG) window.__game = { player, npcs, update, blocked, talk, cam, draw, buff, updateBuff, grantBuff, prayFx, updatePrayFlies, leavePlace, prayText, nearStone, EL, scr, rite, doRite, held, get scene() { return SCENE; } }; // 확인용(?debug 일 때만)
 let last = 0;
 function loop(now) {
   const dt = Math.min(0.05, (now - last) / 1000 || 0);
@@ -3195,6 +3408,7 @@ function loop(now) {
   updateLeaves(dt, now / 1000);
   updateBuff(dt, now / 1000);
   updatePrayFlies(dt);
+  updateRites();
   draw(now);
   requestAnimationFrame(loop);
 }
