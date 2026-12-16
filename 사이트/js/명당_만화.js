@@ -143,6 +143,7 @@ const css=`
 .tend{display:grid;gap:8px;padding:10px 20px 0}
 .tend button{min-height:48px;border-radius:99px;font-weight:700;font-size:15px;cursor:pointer;border:1px solid #e0b272;background:transparent;color:#e0b272}
 .tend button.go{background:#e0b272;color:#1b1408}
+.tshare{display:flex;gap:8px;padding:10px 20px 0}.tshare button{flex:1;min-height:46px;border-radius:99px;border:1px solid rgba(224,178,114,.55);background:rgba(16,22,40,.6);color:#e8d9b8;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit}
 .tend button.course-cta{background:linear-gradient(#f3e3bf,#e8cf9d);border-color:#caa05a;color:#5a3e1e;box-shadow:0 2px 10px rgba(224,178,114,.25)}
 .tnote{margin:16px 16px 0;padding-bottom:40px;color:#8f8a7c;font-size:12px;text-align:center}
 @media (prefers-reduced-motion:reduce){.sc .pic img,.bb,.ln,.sfx,.glow{transition:none!important}.palm{animation:none!important}}
@@ -384,7 +385,7 @@ const overlaps=(a,b)=>{a=a.replace(/\s/g,'');b=b.replace(/\s/g,'');for(let i=0;i
 /* ---- 한 화 만들기 ---- */
 let curP=null;const epNo=()=>(typeof gi!=='undefined'?gi:0)+1;
 window.openToon=function(id,wo){after.hidden=true;
-  const p=P[id];curP=p;const r=state.result,m=me(),el=p.el,need=m.need,R=RULE[el]||{},kind=kindOf(p);
+  const p=P[id];curP=p;window.__toonP=p;const r=state.result,m=me(),el=p.el,need=m.need,R=RULE[el]||{},kind=kindOf(p);
   // 고민을 안 골랐으면 'undefined' 대신 '이런저런 일', 기타를 고르고 비워 두면 큰 고민 이름으로
   const w0=(r.wishes||[])[0],w=curW=wo||w0,mine=w===w0,sub=mine&&w&&state.subs&&state.subs[w],tag=({현재:'지금의 불안',미래:'앞날의 불안'})[sub]||(sub&&sub!=='기타'?sub:w)||'이런저런 일';
   const hk=mine?((sub&&window.HKTALK&&HKTALK[p.id]&&HKTALK[p.id][sub])||hkFor(p,w)||''):((p.hk&&p.hk[w])||`${(WLINE[w]||{})[p.el]||''} 여기서는 ${WDO[w]||''}`);
@@ -463,7 +464,7 @@ window.openToon=function(id,wo){after.hidden=true;
    <div class="row2"><b>관람 주의</b><span style="color:#b9ad95">${esc(p.care||'보호수·종교시설은 관람 예절을 지켜 주세요.')}</span></div></div>`);
   /* 8. 마무리 */
   H.push(sc(`${photo('end','sq')}${bb('범이','오늘 기운,<br>충전 완료!','right:6%;top:12%;--w:130px')}`,'--gx:50%;--gy:55%'));
-  H.push(`<div class="tend"><button class="go" onclick="toonNext()">다음 추천 장소 볼래</button><button onclick="toonInfo()">장소 정보 자세히 보기</button><button class="course-cta" onclick="closeToon();openCourse(${p.id})">🖌️ 이 근처 기운 코스 보기</button></div><p class="tnote">전해지는 이야기와 사주 풀이는 재미와 참고를 위한 거예요.</p>`);
+  H.push(`<div class="tend"><button class="go" onclick="toonNext()">다음 추천 장소 볼래</button><button onclick="toonInfo()">장소 정보 자세히 보기</button><button class="course-cta" onclick="closeToon();openCourse(${p.id})">🖌️ 이 근처 기운 코스 보기</button></div><div class="tshare"><button type="button" onclick="toonSave()">💾 만화 저장</button><button type="button" onclick="toonShare()">📤 공유하기</button></div><p class="tnote">전해지는 이야기와 사주 풀이는 재미와 참고를 위한 거예요.</p>`);
   if(!document.getElementById('boost-css')){const st=document.createElement('style');st.id='boost-css';st.textContent='#toon .boost{margin:0 auto;max-width:440px;padding:18px 20px;border-radius:14px;background:#1f1a14;border:1px solid #6b5636;color:#eadfc8;font-size:15px;line-height:1.7;text-align:left}#toon .boost .bt{font-weight:700;color:#f2c98a;margin-bottom:6px;font-size:16px}#toon .boost p{margin:6px 0}#toon .boost b{color:#f6dcae}#toon .boost .bo{color:#b9ad95;font-size:13px}';document.head.appendChild(st)}
   const strip=document.getElementById('toon-strip');strip.innerHTML=H.join('');
   root.classList.add('on');root.scrollTop=0;document.body.style.overflow='hidden';/* 만화를 연 버튼에 포커스가 남으면 스페이스바가 안 먹어서, 만화 자체로 포커스 옮김 */root.tabIndex=-1;try{root.focus({preventScroll:true})}catch(e){};try{fitBubbles(root)}catch(e){}
@@ -552,4 +553,32 @@ addEventListener('keydown',e=>{if(!root.classList.contains('on')||e.metaKey||e.c
  /* 스페이스: 만화 안에서 보이는 버튼에 포커스가 있을 때만 버튼 누르기로 두고, 그 밖(만화를 연 버튼 등)은 스크롤 */if(e.key===' '&&/BUTTON|A/.test(tag)&&root.contains(t)&&t.offsetParent)return;
  e.preventDefault();e.stopImmediatePropagation();
  root.scrollBy({top:d*Math.round(root.clientHeight*.7),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})},true);
+})();
+
+/* 멘토링 피드백(12/15): 웹툰 저장·공유
+   - 저장: 지금 만화의 장면 사진을 한 장의 세로 이미지(PNG)로 이어 붙여 내려받기 (말풍선 글자는 빠짐)
+   - 공유: 휴대폰은 공유 창, 컴퓨터는 링크 복사 */
+(function(){
+  const toast=t=>{if(window.nbToast)nbToast(t);else alert(t)};
+  const load=src=>new Promise(ok=>{const im=new Image();im.onload=()=>ok(im);im.onerror=()=>ok(null);im.src=src});
+  window.toonSave=async function(){
+    const p=window.__toonP;if(!p)return;const pics=[...document.querySelectorAll('#toon-strip .sc .pic')].slice(0,8);
+    if(!pics.length){toast('저장할 장면이 없어요');return}
+    toast('만화를 이미지로 만드는 중…');
+    const W=900,pad=24,head=120,foot=70;const items=[];
+    for(const pic of pics){const img=pic.querySelector('img.ph');if(!img)continue;const im=await load(img.currentSrc||img.src);if(!im)continue;
+      const r=pic.getBoundingClientRect();const ar=r.width>0&&r.height>0?r.height/r.width:im.height/im.width;items.push({im,h:Math.round((W-pad*2)*ar),pos:(img.style.objectPosition||'50% 50%').split(' ')[0]})}
+    if(!items.length){toast('저장하지 못했어요');return}
+    const H=head+items.reduce((a,x)=>a+x.h+pad,0)+foot;const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+    g.fillStyle='#05070d';g.fillRect(0,0,W,H);g.fillStyle='#e0b272';g.font='700 40px "Gowun Batang", serif';g.textAlign='center';g.fillText('소원길 · '+p.name.replace(/ \(.*\)/,''),W/2,70);
+    g.fillStyle='#b9ad95';g.font='22px sans-serif';g.fillText(`${p.region} · ${typeof ELNAME!=='undefined'&&ELNAME[p.el]?ELNAME[p.el]+' 기운':''}`,W/2,104);
+    let y=head;for(const it of items){const bw=W-pad*2,bh=it.h,im=it.im;const sc=Math.max(bw/im.width,bh/im.height);const sw=bw/sc,sh=bh/sc;
+      const px=parseFloat(it.pos)/100;const sx=Math.max(0,Math.min(im.width-sw,(im.width-sw)*(isNaN(px)?.5:px))),sy=(im.height-sh)/2;
+      g.save();g.beginPath();g.roundRect?g.roundRect(pad,y,bw,bh,16):g.rect(pad,y,bw,bh);g.clip();g.drawImage(im,sx,sy,sw,sh,pad,y,bw,bh);g.restore();y+=bh+pad}
+    g.fillStyle='#8f8470';g.font='20px sans-serif';g.fillText('내 사주에 맞는 충청 명당 · 소원길',W/2,H-30);
+    c.toBlob(b=>{if(!b){toast('저장하지 못했어요');return}const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`소원길_${p.name.replace(/ \(.*\)/,'').replace(/[^\w가-힣]+/g,'_')}.png`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);toast('만화를 저장했어요')},'image/png')};
+  window.toonShare=function(){const p=window.__toonP;if(!p)return;const name=p.name.replace(/ \(.*\)/,'');
+    const text=`소원길에서 내 사주에 맞는 명당 '${name}' 이야기를 만화로 봤어요.`;const url=location.href.split('#')[0];
+    if(navigator.share){navigator.share({title:'소원길 · '+name,text,url}).catch(()=>{});return}
+    try{navigator.clipboard.writeText(text+'\n'+url).then(()=>toast('링크를 복사했어요'),()=>toast('복사하지 못했어요'))}catch(e){toast('복사하지 못했어요')}};
 })();

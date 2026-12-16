@@ -8,8 +8,8 @@
    이벤트(퍼널): enter 입장 · saju_done 사주 입력 완료 · toon_open 만화 열기 · course_open 기운 코스 열기
                 share_card 공유카드 만들기 · game_enter 게임 입장 · map_kakao/map_naver 길찾기 · letter_open 편지 열기 */
 (function () {
-  var CLARITY_ID = 'zt7wl9pibg';                                   // Clarity 프로젝트 ID (설정 → 개요)
-  if (!CLARITY_ID || !/\.netlify\.app$/.test(location.hostname)) return;
+  var CLARITY_ID = 'ztq3bjku6a';                                   // Clarity 프로젝트 ID (설정 → 개요)
+  if (!CLARITY_ID || !/\.(netlify|vercel)\.app$/.test(location.hostname)) return;
 
   (function (c, l, a, r, i, t, y) {
     c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments) };

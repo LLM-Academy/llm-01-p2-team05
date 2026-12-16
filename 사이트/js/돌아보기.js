@@ -118,6 +118,8 @@ html.rl-lock,html.rl-lock body{overflow:hidden}
   mb.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.6 7.2 12 13l8.4-5.8"/></svg><i class="mdot"></i>';
   const sb = document.getElementById('sajuBtn'); if (sb) sb.parentNode.insertBefore(mb, sb);
   mb.onclick = () => openLetter('panel');
+  /* 마이페이지(더보기)에서 편지 열기 — 멘토링 피드백 시안 */
+  window.swOpenLetter = n => { if (n != null && memos[n]) { who = n; ls.set(LASTWHO, n); } openLetter('panel'); };
 
   // ── 앱을 열면 표지 자리에 편지가 먼저 (하루 한 번만) ──
   if (FORCE || ls.get(SEEN) !== new Date().toDateString()) setTimeout(() => openLetter('full'), 250);
