@@ -9,8 +9,11 @@ function cleanMsg(m) {
   const role = m && m.role === 'assistant' ? 'assistant' : 'user';
   if (typeof m.content === 'string') return { role, content: m.content.slice(0, 40000) };
   if (!Array.isArray(m.content)) return null;
-  const content = m.content.slice(0, 8).map(b => {
+  const content = m.content.slice(0, 12).map(b => {
     if (b.type === 'text') return { type: 'text', text: String(b.text || '').slice(0, 8000) };
+    // 도구를 쓴 차례를 이어 갈 때는 Claude 가 앞에서 낸 생각 블록을 그대로 돌려줘야 해요(서명으로 확인됨)
+    if (role === 'assistant' && b.type === 'thinking') return { type: 'thinking', thinking: String(b.thinking || ''), signature: String(b.signature || '') };
+    if (role === 'assistant' && b.type === 'redacted_thinking') return { type: 'redacted_thinking', data: String(b.data || '') };
     if (b.type === 'tool_use' && b.name === 'set_course') return { type: 'tool_use', id: String(b.id).slice(0, 100), name: 'set_course', input: b.input || {} };
     if (b.type === 'tool_result') return { type: 'tool_result', tool_use_id: String(b.tool_use_id).slice(0, 100), content: String(b.content || '').slice(0, 500), ...(b.is_error ? { is_error: true } : {}) };
     return null;
