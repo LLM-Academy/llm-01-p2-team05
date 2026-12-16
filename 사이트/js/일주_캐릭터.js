@@ -195,7 +195,7 @@ window.ILJU={
       const step=()=>{x+=(tx-x)*.18;y+=(ty-y)*.18;const bob=Math.sin(performance.now()/180)*(Math.abs(tx-x)+Math.abs(ty-y)>2?3:1);
         f.style.transform=`translate(${x}px,${y+bob}px)`;f.firstChild&&(f.firstChild.style.transform=`scaleX(${dir})`);raf=requestAnimationFrame(step)};
       addEventListener('pointermove',e=>{if(e.pointerType&&e.pointerType!=='mouse'&&e.pointerType!=='pen')return;const nx=e.clientX+16,ny=e.clientY+18;if(nx<tx-1)dir=-1;else if(nx>tx+1)dir=1;tx=nx;ty=ny;
-        if(!seen){seen=true;x=tx;y=ty}f.style.opacity='1';if(!raf)raf=requestAnimationFrame(step)},{passive:true});
+        if(!seen){seen=true;x=tx;y=ty}f.style.opacity='1';clearTimeout(f._idle);f._idle=setTimeout(()=>{f.style.opacity='.25'},1200);if(!raf)raf=requestAnimationFrame(step)},{passive:true});
       document.documentElement.addEventListener('mouseleave',()=>{f.style.opacity='0'});}
     f.innerHTML=this.pic(v,58);const sp=f.firstChild;if(sp){sp.style.margin='0';sp.style.filter='drop-shadow(0 3px 5px rgba(0,0,0,.35))'}
     const old=document.getElementById('ilju-cursor');if(old)old.remove()}
