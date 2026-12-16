@@ -886,8 +886,23 @@ function parse(text){const lines=[];let choices=[];
     if(m)lines.push([m[1]==='범이'?'범이':'윤',m[2]||'',m[3]]);else if(lines.length)lines[lines.length-1][2]+=' '+l;else lines.push(['윤','',l])});
   return {lines,choices}}
 let samplePromise=null;
+/* Vercel 공개 사이트: claude.ai 밖이라 Vercel 함수(api/yun-chat → AI Gateway의 Claude)로 대화.
+   set_course 도구는 여기(화면)에서 실행하고 결과를 다시 보내 마지막 대답을 받아요 */
+async function vercelSample(msgs,opt){opt=opt||{};const tools=opt.tools||[];const conv=msgs.map(m=>({role:m.role,content:m.content}));let text='';
+  for(let i=0;i<4;i++){
+    const r=await fetch('api/yun-chat',{method:'POST',headers:{'Content-Type':'application/json'},signal:opt.signal,
+      body:JSON.stringify({messages:conv,tools:tools.map(t=>({name:t.name,description:t.description,inputSchema:t.inputSchema}))})});
+    if(!r.ok){const e=new Error('yun-chat '+r.status);if(r.status===429)e.code='rate_limited';throw e}
+    const o=await r.json();const blocks=o.content||[];
+    const tx=blocks.filter(b=>b.type==='text').map(b=>b.text).join('\n').trim();if(tx)text=tx;
+    const uses=blocks.filter(b=>b.type==='tool_use');if(!uses.length||o.stop_reason!=='tool_use')return {text};
+    conv.push({role:'assistant',content:blocks});
+    conv.push({role:'user',content:uses.map(u=>{const t=tools.find(x=>x.name===u.name);
+      try{return {type:'tool_result',tool_use_id:u.id,content:String(t?t.execute(u.input):'unknown tool')}}
+      catch(e){return {type:'tool_result',tool_use_id:u.id,content:String(e&&e.message||e),is_error:true}}})})}
+  return {text}}
 function getSample(){if(!samplePromise)samplePromise=new Promise(res=>{let done=false;const t=setTimeout(()=>{if(!done){done=true;res(null)}},8000);
-  try{(window.claude&&window.claude.use?window.claude.use('sample'):Promise.resolve(null)).then(s=>{if(!done){done=true;clearTimeout(t);res(s)}}).catch(()=>{if(!done){done=true;clearTimeout(t);res(null)}})}catch(e){done=true;clearTimeout(t);res(null)}});
+  try{(window.claude&&window.claude.use?window.claude.use('sample'):Promise.resolve(/\.vercel\.app$/.test(location.hostname)?vercelSample:null)).then(s=>{if(!done){done=true;clearTimeout(t);res(s)}}).catch(()=>{if(!done){done=true;clearTimeout(t);res(null)}})}catch(e){done=true;clearTimeout(t);res(null)}});
   return samplePromise}
 async function aiSend(preset){const inp=$('vn2-input');const text=(preset||inp.value).trim();if(!text||S.busy)return;inp.value='';V.log.push(['나',text]);vnChoices([]);
   const sample=await getSample();
