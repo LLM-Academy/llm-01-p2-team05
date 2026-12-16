@@ -658,7 +658,7 @@ mark{background:linear-gradient(transparent 56%,rgba(190,140,70,.34) 56%,rgba(19
   <div class="hero">
     <div>
       <h1>지금 나에게 모자란 기운,<br>어디에서 채울까?</h1>
-      <p class="sub">생년월일시와 고민을 알려주면 충청의 기운 좋은 곳 91곳(대전 43곳) 중 나에게 맞는 3곳을 골라 드려요. 대표 장소에는 캐릭터로 직접 들어가 기운을 받을 수 있어요.</p>
+      <p class="sub">생년월일시와 고민을 알려주면 충청의 기운 좋은 곳 81곳(대전 33곳) 중 나에게 맞는 3곳을 골라 드려요. 대표 장소에는 캐릭터로 직접 들어가 기운을 받을 수 있어요.</p>
     </div>
   </div>
 
@@ -1328,6 +1328,7 @@ addEventListener('error',function(e){var t=e.target;if(!t||t.tagName!=='IMG')ret
 <script src="js/소리.js"></script>
 <script src="js/범이_문자.js"></script>
 <script src="js/대전_관광쇼핑.js"></script>
+<script>/* 관광공사로 확인한 대전 볼거리(코스 후보 전용) 합치기 */window.DJ_TOUR=(window.DJ_TOUR||[]).concat((window.DJ_TOUR_EXTRA||[]).filter(function(x){return !(window.DJ_TOUR||[]).some(function(y){return y.n===x.n})}));</script>
 <script src="js/대전의_맛_책.js"></script>
 <script src="js/명당_동네카페.js"></script>
 <script src="js/충남_큐레이션.js"></script>
@@ -1517,7 +1518,7 @@ body.nbar-pad .cc-fab{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 82px)!
     if(k==='saju'){closeAll();go('result');return}
     if(k==='course'){const id=window.curCourseId!=null?window.curCourseId:recFirst();if(id==null)return;closeVN();myClose();try{closeSheet()}catch(e){}try{if(isOn('toon'))closeToon()}catch(e){}openCourse(id);return}
     if(k==='space'){const ids=recIds();const id=ids[0];closeAll();
-      /* 첫 추천 장소로 바로 입장 (대전 추가 명소는 2D 맵 준비 중 안내가 떠요) */
+      /* 첫 추천 장소로 바로 입장 (대전 추가 명당 20곳은 2D 맵 준비 중 안내가 떠요) */
       enter(id!=null?id:(window.curCourseId!=null?window.curCourseId:recFirst()));return}
   };
   window.nbMore=function(k){$('nbar-more').classList.remove('on');
