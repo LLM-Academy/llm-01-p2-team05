@@ -13,10 +13,10 @@ export async function GET(request) {
   if (!key) return json(503, { error: 'no key' });
   if (key.includes('%')) { try { key = decodeURIComponent(key); } catch {} }
   const base = { serviceKey: key, _type: 'json', numOfRows: '30', pageNo: '1' };
-  let fail = '';
-  const get = async (op, p) => { try { const r = await fetch(B + op + '?' + new URLSearchParams({ ...base, ...p }), { signal: AbortSignal.timeout(8000) }); const t = await r.text(); let d; try { d = JSON.parse(t); } catch { fail = r.status + ' ' + t.slice(0, 120).replace(/<[^>]+>/g, ' ').trim(); return []; } const h = d?.response?.header; if (h && h.resultCode && h.resultCode !== '00') fail = h.resultCode + ' ' + (h.resultMsg || ''); const x = d?.response?.body?.items?.item; return Array.isArray(x) ? x : x ? [x] : []; } catch (e) { fail = 'fetch ' + (e?.name || ''); return []; } };
+  let fail = '', raw = '';
+  const get = async (op, p) => { try { const r = await fetch(B + op + '?' + new URLSearchParams({ ...base, ...p }), { signal: AbortSignal.timeout(8000) }); const t = await r.text(); if (!raw) raw = r.status + ' ' + t.slice(0, 300); let d; try { d = JSON.parse(t); } catch { fail = r.status + ' ' + t.slice(0, 120).replace(/<[^>]+>/g, ' ').trim(); return []; } const h = d?.response?.header; if (h && h.resultCode && h.resultCode !== '00') fail = h.resultCode + ' ' + (h.resultMsg || ''); const x = d?.response?.body?.items?.item; return Array.isArray(x) ? x : x ? [x] : []; } catch (e) { fail = 'fetch ' + (e?.name || ''); return []; } };
   const stops = await get('getCrdntPrxmtSttnList', { gpsLati: lat.toFixed(6), gpsLong: lon.toFixed(6) });
-  if (!stops.length) return json(fail ? 502 : 404, { error: fail ? 'api' : 'none', detail: fail }, !fail);
+  if (!stops.length) return json(fail ? 502 : 404, { error: fail ? 'api' : 'none', detail: fail, ...(q.get('debug') ? { raw: raw.replace(/serviceKey=[^&"\s]+/g, '') } : {}) }, !fail && !q.get('debug'));
   const d2 = s => (Number(s.gpslati) - lat) ** 2 + ((Number(s.gpslong) - lon) * 0.8) ** 2;
   const near = stops.slice().sort((a, b) => d2(a) - d2(b)).slice(0, 3);
   const out = [];
