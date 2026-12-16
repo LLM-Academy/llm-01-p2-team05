@@ -113,7 +113,7 @@ export default async (req, context) => {
   if (!d.candidates.length) return json(400, { error: "missing fields" });
 
   if (!process.env.ANTHROPIC_API_KEY) return json(503, { error: "no key" });
-  if (await overLimit(context?.ip)) return json(429, { error: "daily limit" });
+  if (await (context?.overLimit ?? overLimit)(context?.ip)) return json(429, { error: "daily limit" });
 
   try {
     const out = await askClaude(d);

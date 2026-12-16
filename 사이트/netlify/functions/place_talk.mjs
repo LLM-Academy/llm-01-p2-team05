@@ -104,7 +104,7 @@ export default async (req, context) => {
   const asked = (Array.isArray(d.asked) ? d.asked : []).slice(0, 3).map((a) => s(a, 160));
 
   if (!process.env.ANTHROPIC_API_KEY) return json(503, { error: "no key" });
-  if (await overLimit(context?.ip)) return json(429, { error: "daily limit" });
+  if (await (context?.overLimit ?? overLimit)(context?.ip)) return json(429, { error: "daily limit" });
 
   try {
     const out = await askClaude(place, asked);
