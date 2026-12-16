@@ -2803,7 +2803,8 @@ function fadeBgm(to, ms) {
     if (k < 1) requestAnimationFrame(f); else if (to === 0) bgm.pause();
   })(t0);
 }
-function startBgm() { if (!soundOn || !soundUnlocked) return; bgm.play().then(() => fadeBgm(.35, 1200)).catch(() => {}); }
+// 곡을 받는 사이에 소리를 끄면(처음 누른 게 소리 버튼일 때) 다 받은 뒤에도 켜지지 않게 한 번 더 확인
+function startBgm() { if (!soundOn || !soundUnlocked) return; bgm.play().then(() => { if (soundOn) fadeBgm(.35, 1200); else bgm.pause(); }).catch(() => {}); }
 const sndBtn = document.getElementById('snd');
 const paintSnd = () => { sndBtn.textContent = soundOn ? '🔊' : '🔈'; };
 paintSnd();

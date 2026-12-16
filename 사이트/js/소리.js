@@ -5,7 +5,7 @@ const BGM={main:A('bgm_main_soweongil'),story:A('bgm_saju_story')};Object.values
 let on=true;try{on=localStorage.getItem('swg_sound')!=='off'}catch(e){}
 let cur=null,unlocked=false;
 function fade(a,to,ms){const from=a.volume,t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/ms);a.volume=Math.max(0,Math.min(1,from+(to-from)*Math.max(0,k)));if(k<1)requestAnimationFrame(f);else if(to===0)a.pause()})(t0)}
-function bgm(k){if(cur===k&&!BGM[k].paused)return;const prev=cur;cur=k;if(!on||!unlocked)return;if(prev&&BGM[prev]&&prev!==k)fade(BGM[prev],0,900);const a=BGM[k];a.play().then(()=>fade(a,.35,1200)).catch(()=>{})}
+function bgm(k){if(cur===k&&!BGM[k].paused)return;const prev=cur;cur=k;if(!on||!unlocked)return;if(prev&&BGM[prev]&&prev!==k)fade(BGM[prev],0,900);const a=BGM[k];a.play().then(()=>{if(on&&cur===k)fade(a,.35,1200);else a.pause()}).catch(()=>{})}
 function sfx(n,v){if(!on||!unlocked)return;const a=A(n);a.volume=v||.6;a.play().catch(()=>{})}
 window.SWG={bgm,sfx};
 const btn=document.createElement('button');btn.id='swgSnd';btn.setAttribute('aria-label','소리 켜기/끄기');
