@@ -24,7 +24,7 @@ const SYSTEM = `너는 '소원길' 걷기 게임의 안내 캐릭터 범이야. 
 
 규칙
 - 답은 한국어 1~2문장, 모두 합쳐 90자 안쪽. 인사·서론 없이 이야기만.
-- 검색에서 확인한 사실이나 아래 '장소 자료'에 있는 내용만 말해. 확인 못 한 숫자·연도·이름은 지어내지 마.
+- '장소 자료'의 '관광공사 공식 소개'가 있으면 그걸 가장 먼저 믿고 근거로 써. 검색에서 확인한 사실이나 '장소 자료'에 있는 내용만 말해. 확인 못 한 숫자·연도·이름은 지어내지 마.
 - 주제에 맞는 내용을 못 찾으면 '장소 자료' 안에서 아직 안 한 이야기를 골라.
 - '이미 들려준 이야기'와 겹치지 않게 해.
 - 전설은 "~래", "~다나" 처럼 전해지는 이야기라는 게 드러나게 말해.
@@ -33,6 +33,34 @@ const SYSTEM = `너는 '소원길' 걷기 게임의 안내 캐릭터 범이야. 
 - 검색이 안 되거나 실패해도 그 이야기는 하지 말고, 영어 없이 한국어 대사만 써.`;
 
 const s = (v, n = 200) => String(v ?? "").slice(0, n);
+
+/* 한국관광공사 공식 소개글(근거 자료) — Vercel 환경변수 TOUR_API_KEY 가 있을 때만 써요. 없거나 실패하면 그냥 건너뛰어요.
+   이름이 통째로 겹치는 같은 지역 관광지만 써요(남의 소개글을 섞지 않게). */
+const TOUR = "https://apis.data.go.kr/B551011/KorService2/";
+const tourCache = new Map();
+const AREA = { 대전: "대전", 세종: "세종", 충남: "충청남도", 충북: "충청북도" };
+async function tourOverview(place) {
+  let key = String(process.env.TOUR_API_KEY || "").trim();
+  if (!key) return "";
+  if (key.includes("%")) { try { key = decodeURIComponent(key); } catch {} }
+  const name = String(place["이름"] || "");
+  if (tourCache.has(name)) return tourCache.get(name);
+  const base = { serviceKey: key, MobileOS: "ETC", MobileApp: "sowongil", _type: "json", numOfRows: "20", pageNo: "1" };
+  const get = async (op, q) => { try { const r = await fetch(TOUR + op + "?" + new URLSearchParams({ ...base, ...q }), { signal: AbortSignal.timeout(6000) }); const d = JSON.parse(await r.text()); const x = d?.response?.body?.items?.item; return Array.isArray(x) ? x : x ? [x] : []; } catch { return []; } };
+  const norm = (t) => String(t).replace(/\(.*?\)|'.*?'/g, "").replace(/[\s·']/g, "");
+  const full = norm(name), region = String(place["지역"] || "");
+  const words = String(name).replace(/\(.*?\)|'.*?'/g, " ").split(/[\s·]+/).filter((w) => w.length >= 2);
+  const ok = (x) => { const t = norm(x.title); return t.length >= 2 && (t.includes(full) || full.includes(t)) && (!AREA[region] || String(x.addr1 || "").startsWith(AREA[region])); };
+  let hit = null;
+  for (const w of [name.replace(/\s*\(.*?\)/g, ""), ...words]) { hit = (await get("searchKeyword2", { keyword: w })).find(ok); if (hit) break; }
+  let text = "";
+  if (hit) {
+    const d = (await get("detailCommon2", { contentId: String(hit.contentid) }))[0] || {};
+    text = String(d.overview || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 900);
+  }
+  tourCache.set(name, text);
+  return text;
+}
 
 function buildPrompt(place, topic, asked) {
   const facts = Object.entries(place).map(([k, v]) => `- ${k}: ${s(v, 400)}`).join("\n");
@@ -43,6 +71,8 @@ function buildPrompt(place, topic, asked) {
 
 async function askClaude(place, asked) {
   const client = new Anthropic();
+  const official = await tourOverview(place).catch(() => "");
+  if (official) place = { ...place, "관광공사 공식 소개": official };
   const topic = TOPICS[Math.floor(Math.random() * TOPICS.length)];
   const params = {
     model: MODEL,
