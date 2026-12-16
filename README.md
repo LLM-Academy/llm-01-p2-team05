@@ -99,6 +99,25 @@ flowchart LR
     K --> L["답장 → AI 답장<br/>+ 다음 명당"]
 ```
 
+### 화면 미리보기
+
+<table>
+<tr>
+<td align="center"><img src="docs/images/screen_worry.jpg" width="400" alt="고민 고르기 화면"><br><b>고민 고르기</b> · 소원패 7개 중 하나</td>
+<td align="center"><img src="docs/images/screen_top3.jpg" width="400" alt="명소 3곳 추천 화면"><br><b>명소 3곳 추천</b> · 빈 기운과 고민에 맞춘 곳</td>
+</tr>
+<tr>
+<td align="center"><img src="docs/images/screen_webtoon.jpg" width="400" alt="맞춤 웹툰 화면"><br><b>맞춤 웹툰</b> · 윤과 범이가 들려주는 옛이야기</td>
+<td align="center"><img src="docs/images/screen_course.jpg" width="400" alt="기운 코스 화면"><br><b>기운 코스</b> · 족자로 펼쳐지는 하루 코스</td>
+</tr>
+<tr>
+<td align="center"><img src="docs/images/screen_letter.jpg" width="400" alt="한 달 뒤 편지 화면"><br><b>한 달 뒤 편지</b> · 범이의 안부와 답장</td>
+<td align="center"><img src="docs/images/screen_walk.jpg" width="400" alt="가상공간 걷기 화면"><br><b>가상공간 걷기</b> · 캐릭터로 명당 걷기</td>
+</tr>
+</table>
+
+예시 입력: 가상 인물 홍길동 · 1995년 5월 5일 미시 · 직장 → 이직
+
 ## 3. 실행 방법 · 입력 예시
 
 **공개 사이트:** <https://llm-01-p2-team05.netlify.app/> 를 열어요. 설치 없이 편지와 AI 답장까지 볼 수 있어요.
