@@ -397,12 +397,6 @@ window.PLACE_PHOTOS={
   "lic": "이용 조건 확인 필요",
   "src": "https://daejeontour.co.kr"
  },
- "86": {
-  "f": "img/places/86.jpg",
-  "by": "대전관광공사",
-  "lic": "이용 조건 확인 필요",
-  "src": "https://daejeontour.co.kr"
- },
  "87": {
   "f": "img/places/87.jpg",
   "by": "대전중구문화원",
