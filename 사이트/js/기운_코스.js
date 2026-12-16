@@ -346,7 +346,10 @@ a.cs-leg{color:inherit;text-decoration:none}a.cs-leg:hover{text-decoration:under
 .vn2-log p{margin:0 0 10px}.vn2-log b{color:#c9a35f;margin-right:8px}
 @media (max-width:760px){
  .pm-win{top:52px;width:94vw;aspect-ratio:4/3}
- .pm-win{z-index:4}
+ .pm-win{z-index:4;top:76px}
+ /* 질문 표시(누구랑·언제…)가 오른쪽 '기록·코스 보기' 버튼 밑으로 들어가지 않게 남는 폭 안에서 두 줄로 */
+ .vn2-step{left:12px;top:12px;max-width:calc(100vw - 190px);gap:4px}
+ .vn2-step i{padding:3px 8px;font-size:11.5px}
  .vn2-choices{top:calc(100% + 14px);bottom:auto;left:50%;right:auto;transform:translateX(-50%);width:min(320px,86vw);min-width:0;max-width:none}
  .vn2-choices button{padding:6px 12px}
  .vn2:not(:has(.vn2-in.on)) .vn2-dlg{bottom:14px}
