@@ -973,7 +973,7 @@ function sealHTML(p,st,big){const nm=String(p.name).replace(/\s*\(.*?\)\s*/g,'')
   return `<div class="seal${big?' big':''}${st&&st.v?' v':''}">${esc(nm.slice(0,4))}</div>`}
 function stampBtn(id){const st=stamps()[id];return st?`<button class="stamp done" onclick="openStampBook()">🔴 도장 찍음 · ${esc(st.d)}</button>`:`<button class="stamp" onclick="stampHere(${id})">🔴 다녀왔어! 도장 찍기</button>`}
 function myNeed(){const r=state.result;return r&&r.need||null}
-function bookCount(){const st=stamps();const need=myNeed();const list=need?P.filter(p=>p.el===need):P;return [list.filter(p=>st[p.id]).length,list.length]}
+function bookCount(){const st=stamps();const need=myNeed();const list=need?P.filter(p=>p&&p.el===need):P.filter(Boolean);return [list.filter(p=>st[p.id]).length,list.length]}
 function paintBookBtn(){const [a,b]=bookCount();$('cs-bookn').textContent=`${a}/${b}`}
 window.stampHere=function(id){const p=P[id];
   const finish=v=>{const o=stamps();o[id]={d:todayStr(),v:!!v};saveStamps(o);
@@ -993,7 +993,7 @@ window.openStampBook=function(){const need=myNeed();if(!sbTab)sbTab=need||'all';
 function renderBook(){const st=stamps();const need=myNeed();
   const list=sbTab==='all'?P:P.filter(p=>p.el===sbTab);const got=list.filter(p=>st[p.id]).length;
   const tot=Object.keys(st).length;const mine=need?P.filter(p=>p.el===need):[];const mineGot=mine.filter(p=>st[p.id]).length;
-  const goal=need?mine.length:P.length,cur=need?mineGot:tot;
+  const goal=need?mine.length:P.filter(Boolean).length,cur=need?mineGot:tot;
   const badges=[[1,'첫 도장'],[3,'기운 모으미'],[Math.ceil(goal/2),'명당 나그네'],[goal,need?`${ELNAME[need]} 기운 지관`:'소원길 지관']];
   const tabs=['all','木','火','土','金','水'].map(e=>`<button type="button" class="${sbTab===e?'on':''}" onclick="sbSet('${e}')">${e==='all'?'전체':`${EL_EMO[e]} ${ELNAME[e]}${e===need?' · 내 기운':''}`}</button>`).join('');
   $('sb-in').innerHTML=`<div class="sb-head"><h2>기운 도장첩</h2><button type="button" onclick="document.getElementById('sb').classList.remove('on')" aria-label="닫기">×</button></div>

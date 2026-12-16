@@ -366,5 +366,47 @@ window.PLACE_PHOTOS={
   "by": "한국관광공사",
   "lic": "KOGL Type 1",
   "src": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=1125480"
+ },
+ "81": {
+  "f": "img/places/81.jpg",
+  "by": "디트뉴스24 한지혜 기자",
+  "lic": "사용 허락 필요",
+  "src": "https://www.dtnews24.com/news/articleView.html?idxno=721677"
+ },
+ "82": {
+  "f": "img/places/82.jpg",
+  "by": "대전중구문화원 (분위기 이미지, 실제 장소 아님)",
+  "lic": "출처 확인 필요",
+  "src": "https://djcc.or.kr/?kboard_content_redirect=108"
+ },
+ "83": {
+  "f": "img/places/83.jpg",
+  "by": "대전중구문화원 (분위기 이미지, 실제 장소 아님)",
+  "lic": "출처 확인 필요",
+  "src": "https://djcc.or.kr/?kboard_content_redirect=109"
+ },
+ "84": {
+  "f": "img/places/84.jpg",
+  "by": "대전관광공사",
+  "lic": "이용 조건 확인 필요",
+  "src": "https://daejeontour.co.kr"
+ },
+ "85": {
+  "f": "img/places/85.jpg",
+  "by": "대전관광공사 (김남경)",
+  "lic": "이용 조건 확인 필요",
+  "src": "https://daejeontour.co.kr"
+ },
+ "87": {
+  "f": "img/places/87.jpg",
+  "by": "대전중구문화원",
+  "lic": "사용 허락 필요",
+  "src": "https://djcc.or.kr/?kboard_content_redirect=110"
+ },
+ "88": {
+  "f": "img/places/88.jpg",
+  "by": "한국뉴스 김호선 기자",
+  "lic": "사용 허락 필요",
+  "src": "https://www.24news.kr/news/articleView.html?idxno=210115"
  }
 };
