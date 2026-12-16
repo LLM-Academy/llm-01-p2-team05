@@ -7,7 +7,7 @@
 | 항목 | 내용 |
 |---|---|
 | 과정 | LLM 아카데미 × CJ올리브네트웍스 · 대전 실전 AX프로젝트 1기 (2026.12.07 ~ 12.18) · 크리에이티브 트랙 |
-| 바로 보기 | 공개 사이트 <https://sowongil.vercel.app/> (한 달 뒤 편지는 주소 끝에 `?letter=1`) |
+| 바로 보기 | 공개 사이트 <https://sowongil.vercel.app/> · 한 달 뒤 편지 미리 보기 <https://sowongil.vercel.app/?letter=1> |
 | 기획안 | 최신 12/14 [웹에서 보기](https://claude.ai/artifact/VmcJELDTfG9f2a8xGgARfR) · [파일](docs/소원길_기획안_1214.html) · 바뀐 과정 [과정 기록](docs/과정_기록.md) |
 | 발표 | 12/15 멘토링 · 12/18 최종 발표 |
 
