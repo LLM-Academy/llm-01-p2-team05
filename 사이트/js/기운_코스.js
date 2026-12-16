@@ -471,13 +471,13 @@ function buildCourse(id,pr){pr=pr||{};const p=P[id];const ar=AR(id);const r=stat
   const DJ=p.region==='대전'&&window.DJ_TOUR&&Object.keys(pr).length>0;
   const djNear=(arr,max)=>DJ?arr.filter(x=>x.n!==p.name&&!P.some(q=>q.name===x.n)).map(x=>({x,d:dist(p,x)})).filter(o=>o.d!=null&&o.d<max).sort((a,b)=>a.d-b.d):[];
   const SN=x=>typeof x==='string'?x:x.n+' '+x.k;
-  const spots=(ar.spots||[]).slice();djNear((window.DJ_TOUR||[]).filter(x=>!(ar.spots||[]).some(sp=>sp.includes(x.n)||x.n.includes(sp.split(' ')[0]))),move==='걸어서'?2:6).slice(0,4).forEach(o=>spots.push(Object.assign({d:o.d},o.x)));
+  const spots=(ar.spots||[]).slice();djNear((window.DJ_TOUR||[]).filter(x=>!(ar.spots||[]).some(sp=>{const t=typeof sp==='string'?sp:String(sp&&sp.n||'');return !!t&&(t.includes(x.n)||x.n.includes(t.split(' ')[0]))})),move==='걸어서'?2:6).slice(0,4).forEach(o=>spots.push(Object.assign({d:o.d},o.x)));
   const sr=WHO_SPOT[who];if(sr)spots.sort((a,b)=>sr.test(SN(b))-sr.test(SN(a)));
   /* 충남 명당이면 충남관광 큐레이션 관광지·음식점도 같이 */
   const CN=p.region==='충남'&&Object.keys(pr).length>0&&curData();const SG=CN?sgOf(p):'';const wb=WHO_BIT[who];
   const labs=(m,L,want)=>want.filter(i=>m&(1<<i)).map(i=>L[i]);
   let curTour=null,curFood=null;
-  if(CN&&SG){const c=curData();const near=n=>n.includes(p.name.split(' ').pop())||(ar.spots||[]).some(sp=>sp.includes(n.split(/[ (]/)[0])||n.includes(sp.split(' ')[0]));
+  if(CN&&SG){const c=curData();const near=n=>n.includes(p.name.split(' ').pop())||(ar.spots||[]).some(sp=>{const t=typeof sp==='string'?sp:String(sp&&sp.n||'');return !!t&&(t.includes(n.split(/[ (]/)[0])||n.includes(t.split(' ')[0]))});
     const tw=[...new Set([...(wb!=null?[wb]:[]),...(what==='산책'?[5]:what==='명당'?[8]:what==='맛집'?[10]:[4,6]),...(late?[4]:[]),...(new Date().getMonth()===11?[13]:[])])];
     const ts=c.t.filter(x=>x.sg===SG&&!near(x.n)).map(x=>({x,sc:tw.reduce((a,i)=>a+((x.m>>i)&1)*(i===wb?2:1),0)})).filter(o=>o.sc>0).sort((a,b)=>b.sc-a.sc);
     if(ts[0]){const x=ts[0].x;const lb=labs(x.m,c.tl,tw).slice(0,3).join('·');curTour={n:x.n,k:'충남 큐레이션',s:`충남관광 맞춤 큐레이션에서 ${lb||'인기'} 추천을 받은 곳이야`,note:x.tags?'#'+x.tags.split(',').join(' #'):'',q:x.n+' '+SG,area:SG,cur:lb};spots.splice(Math.min(1,spots.length),0,curTour)}
