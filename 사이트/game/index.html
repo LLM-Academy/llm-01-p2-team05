@@ -2495,7 +2495,7 @@ function doAction() {
 }
 // C·V 키와 터치 버튼이 같이 쓰는 것: 기도·쉬기 (한 번 더 누르면 일어남)
 function setPose(pose) {
-  if (talk.on || leaving || rite.act) return;
+  if (talk.on || leaving) return;
   player.pose = player.pose === pose ? null : pose;
   player.target = null; held.length = 0;
   if (pose === 'pray' && player.pose) player.dir = 'down';
@@ -2911,7 +2911,7 @@ const RITE_SPOTS = {
 }[MAP_ID] || {};
 if (RITE_SPOTS.bowl) RITE_SPOTS.water = [RITE_SPOTS.bowl];
 const RP = 4;                                    // 소품 픽셀 한 점 크기(맵 픽셀)
-const rite = { busy: 0, barefoot: false, act: null, stackRef: null, fly: [], lanterns: [], notes: [], prints: [], leaves: [], stacks: [], lr: 0 };
+const rite = { busy: 0, barefoot: false, standAt: 0, fly: [], lanterns: [], notes: [], prints: [], leaves: [], stacks: [], lr: 0 };
 const RITE_KEY = 'swg_rite2_' + MAP_ID;   // 2: 맵별 나무·물 자리로 바꾼 뒤(그 전 시험 때 저장된 자리는 버림)
 try { const s = JSON.parse(localStorage.getItem(RITE_KEY) || '{}'); rite.leaves = s.leaves || []; rite.stacks = s.stacks || []; } catch (e) {}
 function saveRite() {
@@ -2943,92 +2943,47 @@ function doRite() {
     if (player.pose) player.pose = null;
     riteToast(rite.barefoot ? RITE.msg : RITE.offMsg); chime(rite.barefoot); padState = ''; return;
   }
-  if (now < rite.busy || rite.act) return;
-  held.length = 0; player.target = null; player.pose = null;
-  let tx, ty, kind;
-  if (RITE_EL === '木') {
+  if (now < rite.busy) return;
+  held.length = 0; player.target = null;
+  const [vx, vy] = DIRV[player.dir] || [0, -1];
+  if (RITE_EL === '木') {                        // 머리 위 가지 쪽으로
     // 이 맵 나무 가지 자리 중 가까운 곳(900px 안, 없으면 아무 곳)에 하나 골라 걸기. 자리가 없는 맵은 머리 위로
-    tx = player.x + (Math.random() - 0.5) * 300; ty = player.y - 320;
+    let tx = player.x + (Math.random() - 0.5) * 300, ty = player.y - 320;
     if (RITE_SPOTS.leaf) {
       const near = RITE_SPOTS.leaf.filter(q => Math.hypot(q[0] - player.x, q[1] - player.y) < 900);
       const pool = near.length ? near : RITE_SPOTS.leaf, q = pool[Math.floor(Math.random() * pool.length)];
       tx = q[0] + (Math.random() - 0.5) * 90; ty = q[1] + (Math.random() - 0.5) * 70;
     }
-    kind = 'reach'; player.dir = dirTo(tx, ty);
+    rite.fly.push({ k: 'leaf', x0: player.x, y0: player.y - 110, x1: tx, y1: ty, t0: now, d: 0.9 + Math.min(1, Math.hypot(tx - player.x, ty - player.y) / 900), arc: 110 });
+    rite.busy = now + 1.4;
   } else if (RITE_EL === '火') {
-    kind = 'reach'; player.dir = 'up';
-  } else if (RITE_EL === '金') {                 // 바라보는 쪽 돌탑(없으면 새로 하나: 남이 쌓아 둔 돌 3개 + 내 돌)
-    const [vx, vy] = DIRV[player.dir] || [0, -1];
-    const bx = player.x + vx * 90, by = player.y + (vy > 0 ? 45 : vy < 0 ? -50 : 6);
-    let st = rite.stacks.find(q => Math.hypot(q.x - bx, q.y - by) < 110);
-    if (st && st.n >= 12) { riteToast('돌탑이 높아요. 다른 자리에 새 탑을 쌓아 보세요'); return; }
-    if (!st) { st = { x: Math.round(bx), y: Math.round(by), n: 3, seed: Math.floor(Math.random() * 1000) }; rite.stacks.push(st); }
-    tx = st.x; ty = st.y; kind = 'crouch'; rite.stackRef = st;
+    rite.lanterns.push({ x: player.x + vx * 30, y: player.y - 120, t0: now, ph: Math.random() * 6 });
+    rite.busy = now + 1.2;
+  } else if (RITE_EL === '金') {                 // 앞쪽 돌탑(없으면 새로 하나: 남이 쌓아 둔 돌 3개 + 내 돌)
+    const bx = player.x + vx * 70, by = player.y + (vy > 0 ? 40 : vy < 0 ? -45 : 6);
+    let s = rite.stacks.find(q => Math.hypot(q.x - bx, q.y - by) < 110);
+    if (!s) { s = { x: Math.round(bx), y: Math.round(by), n: 3, seed: Math.floor(Math.random() * 1000) }; rite.stacks.push(s); }
+    if (s.n >= 12) { riteToast('돌탑이 높아요. 다른 자리에 새 탑을 쌓아 보세요'); return; }
+    rite.fly.push({ k: 'stone', s, x0: player.x, y0: player.y - 100, x1: s.x, y1: s.y - stackH(s.n), t0: now, d: 0.9, arc: 70 });
+    rite.busy = now + 1.0;
   } else if (RITE_EL === '水') {
-    // 이 맵에서 가까운 물(연못·샘·돌확) 쪽을 보고 쪼그려 앉아 띄움. 자리가 없는 맵은 앞쪽 바닥으로
-    const [vx, vy] = DIRV[player.dir] || [0, -1];
-    tx = player.x + vx * 90; ty = player.y + vy * 90 - (vy ? 0 : 10);
+    // 이 맵에서 가장 가까운 물(연못·샘·돌확)로 쪽지가 날아가 내려앉음. 자리가 없는 맵은 앞쪽 바닥으로
+    let tx = player.x + vx * 90, ty = player.y + vy * 90 - (vy ? 0 : 10);
     if (RITE_SPOTS.water) {
       const dist = q => Math.hypot(q[0] - player.x, q[1] - player.y);
       const m = Math.min(...RITE_SPOTS.water.map(dist));
       const pool = RITE_SPOTS.water.filter(q => dist(q) < m + 350);   // 가장 가까운 물 + 그 근처 물 자리 중 하나
       const q = pool[Math.floor(Math.random() * pool.length)];
-      const jt = RITE_SPOTS.bowl ? 6 : 110;
-      tx = q[0] + (Math.random() - 0.5) * jt; ty = q[1] + (Math.random() - 0.5) * jt * 0.5;
+      const j = RITE_SPOTS.bowl ? 6 : 110;
+      tx = q[0] + (Math.random() - 0.5) * j; ty = q[1] + (Math.random() - 0.5) * j * 0.5;
     }
-    kind = 'crouch'; player.dir = dirTo(tx, ty);
-  }
-  // 동작: reach = 물건을 머리 위로 들고 발끝으로 서듯 몸을 늘였다가 놓음 / crouch = 몸을 낮춰 손에서 내려놓음
-  const rel = kind === 'reach' ? 0.55 : 0.4;
-  rite.act = { kind, t0: now, rel, end: now + rel + 0.45, tx, ty, done: false,
-    hold: { 木: 'leaf', 火: 'lantern', 金: 'stone', 水: 'paper' }[RITE_EL] };
-  rite.busy = now + rel + 0.6;
-}
-function dirTo(tx, ty) {
-  const dx = tx - player.x, dy = ty - player.y;
-  return Math.abs(dx) > Math.abs(dy) * 0.9 ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
-}
-// 동작 중 몸 모양: sy 세로 늘이기·줄이기, sx 가로, lift 위로 뜨기(맵 픽셀)
-function actShape(now) {
-  const A = rite.act; if (!A) return { sx: 1, sy: 1, lift: 0 };
-  const k = now - A.t0, ease = v => { v = Math.max(0, Math.min(1, v)); return v * v * (3 - 2 * v); };
-  const on = ease(k / (A.kind === 'reach' ? A.rel : 0.22)) * (1 - ease((k - A.rel - 0.1) / 0.3));
-  return A.kind === 'reach' ? { sx: 1 - 0.04 * on, sy: 1 + 0.09 * on, lift: 7 * on } : { sx: 1 + 0.06 * on, sy: 1 - 0.2 * on, lift: 0 };
-}
-// 손에 든 물건 자리(놓기 전까지 그림, 놓을 때 여기서 날아감)
-function actHand(now) {
-  const A = rite.act, sh = actShape(now), [vx] = DIRV[player.dir] || [0, -1];
-  const top = player.y - HERO.fh * SCALE * 0.78 * sh.sy - sh.lift;
-  if (A.kind === 'reach') return { x: player.x + vx * 14, y: top - 26 - (A.hold === 'lantern' ? 30 : 0) };
-  if (player.dir === 'up') return { x: player.x + 26, y: player.y - 96 * sh.sy };   // 뒷모습: 어깨 옆으로 살짝 보이게
-  return { x: player.x + vx * 34, y: player.y - 52 * sh.sy };
-}
-function releaseRite(now) {
-  const A = rite.act, h = actHand(now), dd = Math.hypot(A.tx - h.x, A.ty - h.y);
-  if (A.hold === 'leaf') rite.fly.push({ k: 'leaf', x0: h.x, y0: h.y, x1: A.tx, y1: A.ty, t0: now, d: 0.7 + Math.min(1, dd / 900), arc: 90 });
-  if (A.hold === 'lantern') { rite.lanterns.push({ x: h.x + 12, y: h.y - 10, t0: now, ph: Math.random() * 6 }); riteToast(RITE.msg); chime(true); }
-  if (A.hold === 'stone') { const st = rite.stackRef; rite.fly.push({ k: 'stone', s: st, x0: h.x, y0: h.y, x1: st.x, y1: st.y - stackH(st.n), t0: now, d: 0.45, arc: 30 }); }
-  if (A.hold === 'paper') {
-    rite.notes.push({ x0: h.x, y0: h.y, x: A.tx, y: A.ty, t0: now, d: 0.5 + Math.min(1.2, dd / 800), small: !!RITE_SPOTS.bowl,
+    const d = 0.8 + Math.min(1.2, Math.hypot(tx - player.x, ty - player.y) / 800);
+    rite.notes.push({ x0: player.x, y0: player.y - 100, x: tx, y: ty, t0: now, d, small: !!RITE_SPOTS.bowl,
       vx: RITE_SPOTS.bowl ? 0 : (Math.random() - 0.5) * 8, vy: RITE_SPOTS.bowl ? 0 : -2 });
-    riteToast(RITE.msg); chime(true);
+    rite.busy = now + 1.2;
   }
-}
-// 손에 든 물건 그리기(동작 중, 놓기 전)
-function drawHeld(now) {
-  const A = rite.act; if (!A || A.done) return;
-  const h = actHand(now), t = now;
-  ctx.save();
-  if (A.hold === 'leaf') drawLeaf(h.x, h.y - 10, Math.sin(t * 9) * 0.2, 1);
-  if (A.hold === 'lantern') {
-    const g = ctx.createRadialGradient(h.x, h.y + 28, 0, h.x, h.y + 28, 80);
-    g.addColorStop(0, 'rgba(255,190,90,.55)'); g.addColorStop(1, 'rgba(255,190,90,0)');
-    ctx.fillStyle = g; ctx.fillRect(h.x - 80, h.y - 52, 160, 160);
-    pix(LANTERN, LANTERN_PAL, h.x - 21, h.y, 7);
-  }
-  if (A.hold === 'stone') { ctx.fillStyle = '#e0b84f'; ctx.beginPath(); ctx.ellipse(h.x, h.y, 15, 9, 0, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = 'rgba(40,30,20,.55)'; ctx.lineWidth = 2; ctx.stroke(); }
-  if (A.hold === 'paper') pix(PAPER, { w: '#fffaf0', r: '#c92a2a' }, h.x - 8, h.y - 8, 3.2);
-  ctx.restore();
+  player.pose = 'pray'; rite.standAt = now + 1.6;   // 잠깐 두 손 모으고(바라보던 방향은 그대로 둬서 다시 눌러도 같은 쪽으로)
+  if (RITE_EL !== '金' && RITE_EL !== '木') { riteToast(RITE.msg); chime(true); }
 }
 function stackH(n) { let h = 0; for (let i = 0; i < n; i++) h += 16 - Math.min(6, i * 0.9); return h; }
 // 맨발로 걸을 때 발이 땅에 닿는 순간마다 부름(update 안의 발걸음 자리)
@@ -3040,10 +2995,7 @@ function leavePrint() {
 }
 function updateRites() {
   const now = performance.now() / 1000;
-  if (rite.act) {
-    if (!rite.act.done && now >= rite.act.t0 + rite.act.rel) { releaseRite(now); rite.act.done = true; }
-    if (now >= rite.act.end) rite.act = null;
-  }
+  if (rite.standAt && now > rite.standAt) { rite.standAt = 0; if (player.pose === 'pray') player.pose = null; }
   rite.fly = rite.fly.filter(f => {
     if (now - f.t0 < f.d) return true;
     if (f.k === 'leaf') { rite.leaves.push([Math.round(f.x1), Math.round(f.y1), Math.round(Math.random() * 600)]); if (rite.leaves.length > 14) rite.leaves.shift(); riteToast(RITE.msg); }
@@ -3234,7 +3186,7 @@ let exitPush = 0;
 function update(dt) {
   updateHint(); updatePad();
   if (talk.on) { player.moving = false; player.t = 0; return; }
-  if (player.pose || rite.act) { player.moving = false; player.t = 0; return; }
+  if (player.pose) { player.moving = false; player.t = 0; return; }
   let dx = 0, dy = 0;
   if (held.includes('left')) dx -= 1;
   if (held.includes('right')) dx += 1;
@@ -3390,15 +3342,6 @@ function drawPlayer(now) {
     ctx.globalAlpha = 1;
   }
   shadow(player.x, player.y, 58);
-  if (rite.act) {                  // 기운별 행동 중: 몸을 늘이거나(손 뻗기) 낮춤(쪼그리기), 발은 땅에 붙인 채
-    const sh = actShape(now / 1000), behind = rite.act.kind === 'crouch' && player.dir === 'up';   // 뒷모습으로 쪼그리면 손에 든 건 몸 앞(화면에선 몸 뒤)
-    if (behind) drawHeld(now / 1000);
-    ctx.save(); ctx.translate(player.x, player.y - sh.lift); ctx.scale(sh.sx, sh.sy); ctx.translate(-player.x, -player.y);
-    ctx.drawImage(img.hero, col * HERO.fw, row * HERO.fh, HERO.fw, HERO.fh, x, y + bob, w, h);
-    ctx.restore();
-    if (!behind) drawHeld(now / 1000);
-    return;
-  }
   ctx.drawImage(img.hero, col * HERO.fw, row * HERO.fh, HERO.fw, HERO.fh, x, y, w, h);
 }
 
