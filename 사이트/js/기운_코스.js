@@ -970,7 +970,7 @@ function sealHTML(p,st,big){const nm=String(p.name).replace(/\s*\(.*?\)\s*/g,'')
   return `<div class="seal${big?' big':''}${st&&st.v?' v':''}">${esc(nm.slice(0,4))}</div>`}
 function stampBtn(id){const st=stamps()[id];return st?`<button class="stamp done" onclick="openStampBook()">🔴 도장 찍음 · ${esc(st.d)}</button>`:`<button class="stamp" onclick="stampHere(${id})">🔴 다녀왔어! 도장 찍기</button>`}
 function myNeed(){const r=state.result;return r&&r.need||null}
-function bookCount(){const st=stamps();const need=myNeed();const list=need?P.filter(p=>p.el===need):P;return [list.filter(p=>st[p.id]).length,list.length]}
+function bookCount(){const st=stamps();const need=myNeed();const list=need?P.filter(p=>p&&p.el===need):P.filter(Boolean);return [list.filter(p=>st[p.id]).length,list.length]}
 function paintBookBtn(){const [a,b]=bookCount();$('cs-bookn').textContent=`${a}/${b}`}
 window.stampHere=function(id){const p=P[id];
   const finish=v=>{const o=stamps();o[id]={d:todayStr(),v:!!v};saveStamps(o);
