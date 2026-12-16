@@ -291,7 +291,7 @@ a.cs-leg{color:inherit;text-decoration:none}a.cs-leg:hover{text-decoration:under
 .cs-walker.cw-talk .cw-bub{opacity:1;transform:translateX(-50%) scale(1)}
 
 /* 미연시 버튼 */
-.cc-fab{position:fixed;right:18px;bottom:20px;z-index:6;border:none;border-radius:99px;padding:15px 22px;background:#5a3e1e;color:#fff3dd;font-weight:700;font-size:15.5px;box-shadow:0 8px 20px rgba(40,25,10,.35);cursor:pointer;animation:csBob 2.6s ease-in-out infinite}
+.cc-fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:20;display:flex;align-items:center;gap:10px;border:1.5px solid #c9a46a;border-radius:99px;padding:6px 20px 6px 6px;background:linear-gradient(180deg,#6b4a25,#4e3418);color:#fff3dd;font-weight:700;font-size:15.5px;letter-spacing:-.2px;box-shadow:0 10px 24px rgba(40,25,10,.38),inset 0 1px 0 rgba(255,235,200,.25);cursor:pointer;white-space:nowrap;animation:csBob 2.6s ease-in-out infinite}.cc-fab .fab-yun{width:38px;height:38px;border-radius:50%;background:#f3e2c2 url('img/yun_smile.webp') 62% 52%/150% auto no-repeat;border:2px solid #e8c992;flex:none}.cc-fab:active{filter:brightness(.92)}
 
 /* 미연시 화면 — 프린세스메이커처럼: 액자 속 장면 + 얼굴 칸 + 이름 띠 + 대사창 + 선택 상자 */
 .vn2{position:fixed;inset:0;z-index:11;display:none;overflow:hidden;background:#3a2614 url('img/story/한지_스크롤_배경.png') center/440px auto;user-select:none}
@@ -372,7 +372,7 @@ root.innerHTML=`
     <p class="ci-skip">눌러서 건너뛰기</p>
   </div>
   <div class="cs-wrap" id="cs-wrap"></div>
-  <button class="cc-fab" id="cc-fab">💬 윤 도령과 코스 짜기</button>
+  <button class="cc-fab" id="cc-fab"><span class="fab-yun" aria-hidden="true"></span>윤 도령과 코스 짜기</button>
   <div class="vn2" id="vn2" aria-label="윤 도령과 코스 짜기">
     <div class="vn2-step" id="vn2-step"></div>
     <div class="vn2-top"><button id="vn2-logbtn">기록</button><button id="vn2-close">코스 보기 ›</button></div>
@@ -559,7 +559,7 @@ function courseTimes(steps,pr){if(!pr||!pr.when&&!pr.len)return null;
 function picksHTML(pr){if(!pr||!Object.keys(pr).length)return '';
   const W={'혼자 조용히':'🧘 혼자','친구랑':'🙌 친구랑','연인이랑':'💕 연인이랑','가족이랑':'👨‍👩‍👧 가족이랑'};
   const c=[pr.who&&W[pr.who],pr.when==='해 질 녘'?'🌇 해 질 녘':pr.len==='반나절'?'☀️ 오후 반나절':pr.len?'🌅 하루 종일':'',
-    pr.where&&({'기차역·터미널에서':'🚉 역·터미널 출발','집에서':'🏠 집에서 출발','이미 근처야':'📍 이미 근처'}[pr.where]),
+    pr.where&&(pr.from?'🚉 '+pr.from+' 출발':{'기차역·터미널에서':'🚉 역·터미널 출발','이미 근처야':'📍 이미 근처'}[pr.where]),
     pr.move&&({'대중교통':'🚌 대중교통','차':'🚗 차','걸어서':'🚶 걸어서'}[pr.move]),
     pr.what&&({'맛집':'🍽️ 맛집','카페':'☕ 카페','명당':'✨ 명당 더','산책':'🥾 산책','쇼핑':'🛍️ 쇼핑'}[pr.what]),pr.why&&`🙏 ${pr.why}`].filter(Boolean);
   return `<div class="rv cs-picks"><b>내가 고른 답으로 짠 코스</b><div>${c.map(x=>`<span>${esc(x)}</span>`).join('')}</div><small class="pk-note">카드의 시각은 직선거리로 넉넉히 어림한 예상이야. 실제 이동 시간은 구간마다 붙은 길찾기로 확인해 줘.</small><button type="button" onclick="csRepick()">🔁 다르게 골라 보기</button></div>`}
@@ -623,7 +623,7 @@ function moveTip(id,pr){const p=P[id];const shop=AR(id).shop||'';const m=(pr&&pr
     세종:'세종은 BRT(간선급행버스)와 시내버스로 다니기 좋아. 외곽 명당은 배차가 길 수 있으니 시간표를 먼저 봐.',
     충남:'충남 명당은 시골에 있는 곳이 많아서 버스가 하루 몇 대뿐일 수 있어. 시외버스로 가까운 읍내까지 간 뒤 택시를 타거나, 차로 가는 걸 추천해.',
     충북:'충북 명당은 산과 물가에 있는 곳이 많아. 시외버스로 가까운 터미널까지 간 뒤 시내버스·택시로 갈아타거나, 차로 가는 게 편해.'}[p.region]||'가까운 터미널이나 역까지 간 뒤 시내버스·택시로 갈아타면 돼.';
-  const from=pr&&pr.where==='기차역·터미널에서'?' 기차역이나 터미널에서 출발하면 지도 앱의 대중교통 길찾기로 첫 정거장까지 노선을 확인해.':'';
+  const from=pr&&pr.where==='기차역·터미널에서'?` ${pr.from||'기차역이나 터미널'}에서 출발하면 아래 길찾기에서 대중교통 탭을 눌러 첫 정거장까지 노선을 확인해.`:'';
   const car=m==='차'?' 차로 간다면 명당 입구 주차장을 먼저 찾아 두자.':m==='걸어서'?' 걸어서 다닐 거라 가까운 곳 위주로 짰어.':'';
   return {ic:m==='차'?'🚗':m==='걸어서'?'🚶':'🚌',t:base+from+car+(shop?` 번화가는 ${shop}.`:''),bus:BUS[id]||''}}
 function areaOf(n){const m=String(n||'').match(/\(([^)]*?(동|읍|면|리|가))\)/);return m?m[1]:''}
@@ -691,7 +691,7 @@ function render(flash){const {id,steps}=S;const p=P[id];
   h+=picksHTML(S.prefs);const tms=courseTimes(steps,S.prefs);
   const mt=moveTip(id,S.prefs);
   const busLink=window.mapGo?mapGo.kakaoURL(p):'';
-  h+=`<div class="rv cs-move"><span class="ic">${mt.ic}</span><b>이렇게 다니면 편해</b>${mt.bus?`<p class="bus">🚌 <b>${esc(p.name)} 가는 버스</b> ${esc(mt.bus)}</p>`:`<p class="bus">🚌 <b>${esc(p.name)} 가는 버스</b> 노선 번호는 아직 못 모았어. <a href="${esc(window.mapGo?mapGo.naverURL(p):'')}" target="_blank" rel="noopener noreferrer">네이버 지도</a>나 <a href="${esc(busLink)}" target="_blank" rel="noopener noreferrer">카카오맵</a> 대중교통 길찾기에서 바로 확인해 줘.</p>`}<p>${esc(mt.t)}</p>${mt.bus?'<p class="src">※ 버스 노선·정류장 목록 기준이야. 정류장·배차는 바뀔 수 있으니 타기 전에 길찾기로 확인해 줘.</p>':''}</div>`;
+  h+=`<div class="rv cs-move"><span class="ic">${mt.ic}</span><b>이렇게 다니면 편해</b>${mt.bus?`<p class="bus">🚌 <b>${esc(p.name)} 가는 버스</b> ${esc(mt.bus)}</p>`:`<p class="bus">🚌 <b>${esc(p.name)} 가는 버스</b> 노선 번호는 아직 못 모았어. <a href="${esc(window.mapGo?mapGo.naverURL(p):'')}" target="_blank" rel="noopener noreferrer">네이버 지도</a>나 <a href="${esc(busLink)}" target="_blank" rel="noopener noreferrer">카카오맵</a> 대중교통 길찾기에서 바로 확인해 줘.</p>`}<p>${esc(mt.t)}</p>${S.prefs&&S.prefs.from?`<p class="bus">🚉 <b>${esc(S.prefs.from)} → ${esc(p.name)}</b> <a href="${esc('https://map.kakao.com/?sName='+encodeURIComponent(S.prefs.from)+'&eName='+encodeURIComponent(p.name.replace(/\s*\(.*?\)/g,'')))}" target="_blank" rel="noopener noreferrer">카카오맵 길찾기</a>에서 대중교통을 눌러 봐.</p>`:''}${mt.bus?'<p class="src">※ 버스 노선·정류장 목록 기준이야. 정류장·배차는 바뀔 수 있으니 타기 전에 길찾기로 확인해 줘.</p>':''}</div>`;
   h+=(window.CourseMap&&CourseMap.has(id))?CourseMap.slot(id,steps.map((s,i)=>({h:s.h,type:s.type,pid:s.pid,lat:s.lat,lon:s.lon,kk:s.kk,k:s.k,area:s.area||areaOf(s.h)||'',url:i?legURL(steps[i-1],s):'',leg:i?legText(steps[i-1],s):''})),P):distMap();
   h+=`<div class="rv cs-sortbar"><button type="button" onclick="csSort()">📏 가까운 순서로 정렬</button><small>카드 아래 ↑ ↓ 로 순서를 바꾸고, ✕ 로 뺄 수 있어</small></div>`;
   steps.forEach((s,i)=>{const side=i%2===0?'cs-l':'cs-r';
@@ -834,13 +834,15 @@ $('vn2-logbtn').onclick=()=>{const l=$('vn2-log');l.innerHTML='';V.log.forEach((
 $('vn2-log').onclick=()=>$('vn2-log').classList.remove('on');
 
 /* 육하원칙 질문 */
+/* 출발지 선택지 — 지역별 큰 기차역·터미널 (집 주소는 모르니 묻지 않음) */
+const FROM_ST={대전:['대전역','서대전역','대전복합터미널','유성시외버스터미널'],세종:['오송역','세종고속시외버스터미널'],충남:['천안아산역','천안종합버스터미널'],충북:['오송역','청주고속버스터미널']};
 function QS(){const p=P[S.id];return [
   {key:'who',tag:'누구랑',ask:['윤','think','먼저 하나만 묻자. 누구랑 가?'],opts:['혼자 조용히','친구랑','연인이랑','가족이랑'],
     react:v=>v==='가족이랑'?['범이','excited','가족이랑! 그럼 다 같이 먹기 좋은 데로 찾아 줄게!']:v==='연인이랑'?['범이','wink','오~ 데이트구나? 분위기 좋은 데 넣어야겠다!']:v==='친구랑'?['범이','excited','친구랑 가면 더 신나지!']:['윤','smile','혼자 가는 길도 좋아. 조용히 기운을 받기엔 그게 제일이지.']},
   {key:'when',tag:'언제',ask:['윤','base','언제 갈 생각이야?'],opts:['아침부터 하루 종일','오후 반나절','해 질 녘'],
     react:v=>v==='해 질 녘'?['윤','smile','해 질 녘이면 노을 보는 곳을 마지막에 둘게.']:['범이','smile',v==='아침부터 하루 종일'?'하루 종일이면 여기저기 다 가 보자!':'반나절이면 꼭 필요한 데만 골라야지!']},
-  {key:'where',tag:'어디서',ask:['윤','base','어디서 출발해?'],opts:['기차역·터미널에서','집에서','이미 근처야'],
-    react:v=>['윤','smile',v==='이미 근처야'?`그럼 바로 ${p.name}부터 가면 되겠다.`:'알았어. 가는 길도 같이 알려 줄게.']},
+  {key:'where',tag:'어디서',ask:['윤','base','어느 역이나 터미널에서 출발해?'],opts:[...(FROM_ST[p.region]||[]),'이미 근처야'],
+    react:v=>['윤','smile',v==='이미 근처야'?`그럼 바로 ${p.name}부터 가면 되겠다.`:`${v}에서 가는 대중교통 길도 같이 알려 줄게.`]},
   {key:'move',tag:'어떻게',ask:['범이','curious','뭐 타고 가? 범이는 버스 좋아!'],opts:['대중교통','차','걸어서 다닐래'],
     react:v=>v==='차'?['윤','base','차로 가면 조금 먼 명당도 하나 더 들를 수 있어.']:v==='걸어서 다닐래'?['범이','proud','걸어 다니면 기운이 더 잘 붙는대!']:['윤','smile','버스·지하철 타는 법은 코스 위쪽에 적어 둘게.']},
   {key:'what',tag:'무엇을',ask:['범이','drool','거기서 뭐가 제일 하고 싶어?'],opts:['맛집이 제일 중요','카페에서 쉬기','명당 더 돌기','조용히 산책',...(p.region==='대전'&&window.DJ_SHOP?['쇼핑·시장 구경']:[])],
@@ -851,7 +853,8 @@ function stepDots(n){$('vn2-step').innerHTML=QS().map((q,i)=>`<i class="${i<=n?'
 function askQ(n){const qs=QS();if(n>=qs.length){finishQ();return}const q=qs[n];stepDots(n);
   vnSay([q.ask],()=>vnChoices([...q.opts.map(o=>({label:o,fn:()=>answer(n,o)})),{label:'건너뛰고 바로 코스 받기',sub:1,fn:()=>finishQ()}]))}
 function answer(n,v){const q=QS()[n];V.log.push(['나',v]);
-  const map={who:v,when:v,where:v,move:v==='걸어서 다닐래'?'걸어서':v,what:v.startsWith('쇼핑')?'쇼핑':v.startsWith('맛집')?'맛집':v.startsWith('카페')?'카페':v.startsWith('명당')?'명당':'산책',why:v};
+  if(q.key==='where'){S.prefs.from=v==='이미 근처야'?'':v}
+  const map={who:v,when:v,where:v==='이미 근처야'?v:'기차역·터미널에서',move:v==='걸어서 다닐래'?'걸어서':v,what:v.startsWith('쇼핑')?'쇼핑':v.startsWith('맛집')?'맛집':v.startsWith('카페')?'카페':v.startsWith('명당')?'명당':'산책',why:v};
   S.prefs[q.key]=map[q.key];if(q.key==='when'){S.prefs.when=v==='해 질 녘'?'해 질 녘':'';S.prefs.len=v==='오후 반나절'?'반나절':'하루 종일'}
   vnSay([q.react(v)],()=>askQ(n+1),true)}
 window.csRepick=function(){S.prefs={};S.vn=true;vnOpen();askQ(0)};
