@@ -335,6 +335,7 @@ a.cs-leg{color:inherit;text-decoration:none}a.cs-leg:hover{text-decoration:under
 .vn2-dlg.done .vn2-text::after{content:" ✦";color:#b07a2a;font-size:.8em;animation:csTw 1s infinite alternate}
 .vn2-text .vn-dots i{display:inline-block;animation:csBob 1s ease-in-out infinite;font-style:normal}
 .vn2-text .vn-dots i:nth-child(2){animation-delay:.15s}.vn2-text .vn-dots i:nth-child(3){animation-delay:.3s}
+.vn2-in:not(.on){display:none!important}
 .vn2-in{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:min(680px,92vw);z-index:3;display:flex;gap:6px}
 .vn2-in input{flex:1;min-width:0;border:1px solid #c9a35f;border-radius:8px;padding:10px 14px;font-size:14.5px;background:rgba(42,18,10,.85);color:#f6e3b4}
 .vn2-in input::placeholder{color:rgba(246,227,180,.5)}
@@ -345,7 +346,13 @@ a.cs-leg{color:inherit;text-decoration:none}a.cs-leg:hover{text-decoration:under
 .vn2-log p{margin:0 0 10px}.vn2-log b{color:#c9a35f;margin-right:8px}
 @media (max-width:760px){
  .pm-win{top:52px;width:94vw;aspect-ratio:4/3}
- .vn2-choices{right:6px;bottom:8px;max-width:72%}
+ .pm-win{z-index:4;top:76px}
+ /* 질문 표시(누구랑·언제…)가 오른쪽 '기록·코스 보기' 버튼 밑으로 들어가지 않게 남는 폭 안에서 두 줄로 */
+ .vn2-step{left:12px;top:12px;max-width:calc(100vw - 190px);gap:4px}
+ .vn2-step i{padding:3px 8px;font-size:11.5px}
+ .vn2-choices{top:calc(100% + 14px);bottom:auto;left:50%;right:auto;transform:translateX(-50%);width:min(320px,86vw);min-width:0;max-width:none}
+ .vn2-choices button{padding:6px 12px}
+ .vn2:not(:has(.vn2-in.on)) .vn2-dlg{bottom:14px}
  .vn2-dlg{padding:92px 0 0;bottom:72px}
  .vn2-p{top:0;bottom:auto;left:2px}
  .vn2-p img{height:122px}.vn2-p.hong img{height:100px;margin-top:22px}
@@ -721,7 +728,7 @@ function render(flash){const {id,steps}=S;const p=P[id];
 const EL_COL={木:'#4fb06a',火:'#e8573c',土:'#e0a93c',金:'#e9e2cf',水:'#3f7fd0'};
 function greetPlay(){const p=P[S.id];
   /* 첫 인사도 '하나씩 같이 짤래' 대화창(미연시)과 같은 화면으로 */
-  S.showCards&&S.showCards();S.showCards=null;V.log=[];S.vn=true;vnOpen();
+  S.showCards&&S.showCards();S.showCards=null;V.log=[];S.vn=true;talkBox(false);vnOpen();
   vnSay([['윤','smile',`${p.name}까지 잘 왔어. 여기는 ${ELNAME[p.el]} 기운이 모이는 자리야.`],
          ['범이','excited','오늘 하루 코스, 내가 벌써 다 짜 놨지롱! 바로 볼래? 아니면 우리랑 하나씩 골라 볼래?']],
     ()=>vnChoices([
@@ -829,7 +836,7 @@ $('vn2-box').onclick=()=>vnNext();
 $('vn2-form').onclick=e=>e.stopPropagation();
 $('vn2-form').onsubmit=e=>{e.preventDefault();aiSend()};
 $('vn2-close').onclick=()=>vnClose();
-$('cc-fab').onclick=()=>vnOpen();
+$('cc-fab').onclick=()=>{const fresh=!S.vn;vnOpen();/* 코스를 본 뒤 다시 불러낸 거면 바로 직접 말할 수 있게 */if(!fresh&&!V.q.length&&!$('vn2-choices').children.length)talkBox(true)};
 $('vn2-logbtn').onclick=()=>{const l=$('vn2-log');l.innerHTML='';V.log.forEach(([n,t])=>{const p=document.createElement('p');const b=document.createElement('b');b.textContent=n;p.append(b,document.createTextNode(t));l.appendChild(p)});l.classList.add('on');l.scrollTop=l.scrollHeight};
 $('vn2-log').onclick=()=>$('vn2-log').classList.remove('on');
 
@@ -850,7 +857,7 @@ function QS(){const p=P[S.id];return [
   {key:'why',tag:'왜',ask:['윤','firm','마지막으로… 이번에 가장 빌고 싶은 건 뭐야?'],opts:[...p.wish.slice(0,3),'그냥 기분 전환'],
     react:v=>v==='그냥 기분 전환'?['범이','wink','기분 전환도 훌륭한 소원이야!']:['윤','smile',`${v} 이야기라면 ${p.name}이 잘 들어 줄 거야.`]}]}
 function stepDots(n){$('vn2-step').innerHTML=QS().map((q,i)=>`<i class="${i<=n?'on':''}" ">${q.tag}</i>`).join('')}
-function askQ(n){const qs=QS();if(n>=qs.length){finishQ();return}const q=qs[n];stepDots(n);
+function askQ(n){talkBox(false);const qs=QS();if(n>=qs.length){finishQ();return}const q=qs[n];stepDots(n);
   vnSay([q.ask],()=>vnChoices([...q.opts.map(o=>({label:o,fn:()=>answer(n,o)})),{label:'건너뛰고 바로 코스 받기',sub:1,fn:()=>finishQ()}]))}
 function answer(n,v){const q=QS()[n];V.log.push(['나',v]);
   if(q.key==='where'){S.prefs.from=v==='이미 근처야'?'':v}
@@ -858,7 +865,7 @@ function answer(n,v){const q=QS()[n];V.log.push(['나',v]);
   S.prefs[q.key]=map[q.key];if(q.key==='when'){S.prefs.when=v==='해 질 녘'?'해 질 녘':'';S.prefs.len=v==='오후 반나절'?'반나절':'하루 종일'}
   vnSay([q.react(v)],()=>askQ(n+1),true)}
 window.csRepick=function(){S.prefs={};S.vn=true;vnOpen();askQ(0)};
-function finishQ(){const steps=distSort(buildCourse(S.id,S.prefs),S.id);redraw(steps);stepDots(99);
+function finishQ(){talkBox(true);const steps=distSort(buildCourse(S.id,S.prefs),S.id);redraw(steps);stepDots(99);
   const names=steps.map(s=>s.h).join(' → ');const whys=steps.map(s=>s.why).filter(Boolean).slice(0,3).map(x=>x.replace(/^\S+\s/,''));
   vnSay([['윤','grin','좋아, 붓으로 길을 다시 그렸어.'],['범이','excited',`${names}! 🐾`],...(whys.length?[['윤','smile','고른 답대로 바꾼 곳 — '+whys.join(' / ')]]:[]),['윤','smile','더 바꾸고 싶은 게 있으면 아래에 직접 말해 줘.']],
     ()=>vnChoices([{label:'🖌️ 코스 보러 가기',fn:vnClose},{label:'처음부터 다시 물어봐',sub:1,fn:()=>{S.prefs={};askQ(0)}}]))}
@@ -866,7 +873,8 @@ function vnOpen(){const v=$('vn2');{const ph=(window.PLACE_PHOTOS||{})[S.id];$('
   if(!S.vn){S.vn=true;V.log=[];const p=P[S.id];
     vnSay([['윤','smile',`${p.name}에 가는구나. 오늘 하루 기운 코스, 나랑 같이 짜 보자.`],['범이','excited','나도 갈래! 맛있는 데 꼭 넣어 줘!'],['윤','base','누가·언제·어디서·어떻게·무엇을·왜, 여섯 가지만 물어볼게.']],()=>askQ(0),true)}}
 function vnClose(){$('vn2').classList.remove('on');$('cc-fab').style.display='';setTimeout(()=>walkUpdate(true),250)}
-function vnReset(){V.q=[];V.log=[];clearInterval(V.timer);$('vn2-choices').innerHTML='';$('vn2').classList.remove('on');$('cc-fab').style.display='';$('vn2-step').innerHTML=''}
+function talkBox(on){const f=$('vn2-form');if(f)f.classList.toggle('on',!!on);if(!on){const i=$('vn2-input');if(i)i.blur()}}
+function vnReset(){talkBox(false);V.q=[];V.log=[];clearInterval(V.timer);$('vn2-choices').innerHTML='';$('vn2').classList.remove('on');$('cc-fab').style.display='';$('vn2-step').innerHTML=''}
 
 /* 직접 말하기 → AI (데이터에 있는 장소만) */
 function context(){const {id,steps,prefs}=S;const p=P[id];const ar=AR(id);const r=state.result;

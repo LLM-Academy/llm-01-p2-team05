@@ -1201,7 +1201,8 @@ function compassHTML(){
  const ray=(d,R,w,c1,c2)=>{const [tx,ty]=P(R,d),[lx,ly]=P(w,d-90),[rx,ry]=P(w,d+90);return `<polygon points="50,50 ${lx},${ly} ${tx},${ty}" fill="${c1}"/><polygon points="50,50 ${rx},${ry} ${tx},${ty}" fill="${c2}"/>`};
  let rose='';for(let d=11.25;d<360;d+=22.5)rose+=ray(d,17,1.4,'#5a4a36','#8a7556');for(let d=45;d<360;d+=90)rose+=ray(d,24,2.4,'#2a241c','#4b4134');for(let d=0;d<360;d+=90)rose+=ray(d,31,3.2,'#1d1a16','#3d352b');
  const face=`<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47.5" fill="none" stroke="#6b5636" stroke-width=".5"/><circle cx="50" cy="50" r="41.5" fill="none" stroke="#6b5636" stroke-width=".35"/><g stroke="#3a2f22">${tk}</g>${rose}</svg>`;
- const needle=`<svg viewBox="0 0 100 100"><polygon points="50,50 46.6,50 50,88" fill="#c0392b"/><polygon points="50,50 53.4,50 50,88" fill="#e2574a"/><polygon points="50,50 46.6,50 50,12" fill="#1f2328"/><polygon points="50,50 53.4,50 50,12" fill="#3b4148"/></svg>`;
+ // 바늘은 한쪽(빨강)만 뾰족하게: 채울 기운 한 곳만 가리키도록, 반대쪽은 짧고 뭉툭한 꼬리
+ const needle=`<svg viewBox="0 0 100 100"><polygon points="50,50 46.4,50 50,88" fill="#c0392b"/><polygon points="50,50 53.6,50 50,88" fill="#e2574a"/><path d="M46.4 50 L47.4 41 Q50 38.6 52.6 41 L53.6 50 Z" fill="#3b4148"/></svg>`;
  const cels=Object.keys(POS).map(e=>`<div class="cel" data-e="${e}" style="left:${POS[e][0]}%;top:${POS[e][1]}%">${e}<small>${ELK[e]}</small></div>`).join('');
  return `<div class="compass" id="comp"><div class="loop"></div><div class="face">${face}${cels}</div><div class="needle" id="needle">${needle}</div><div class="cap"></div></div>`}
 function stageFor(t){const r=storyR,P=r.P,ks=['hour','day','month','year'].filter(k=>P[k]);
