@@ -83,8 +83,9 @@ const css=`.cm-wrap{margin:14px 0;border-radius:16px;overflow:hidden;background:
 .cm-legrow{padding:0 0 0 26px;font:12px -apple-system,"Noto Sans KR",sans-serif;color:#8a7a62;border-left:2px dashed #d9ccb4;margin-left:26px}
 .cm-legrow a{color:#8a5a1e;text-decoration:none}.cm-legrow a:hover{text-decoration:underline}
 .cm-route{stroke-dasharray:10 8;animation:cmdash 1.2s linear infinite}@keyframes cmdash{to{stroke-dashoffset:-18}}`;
+/* 코스 지도 모양(css)은 처음에 한 번 넣어요. 카카오 지도로 그릴 때도 목록·핀 모양이 깨지지 않게 */
+{const st=document.createElement('style');st.textContent=css;document.head.appendChild(st)}
 function loadLeaflet(){if(window.L&&L.map)return Promise.resolve();if(window.__cmL)return window.__cmL;
- const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
  /* 아티팩트에서 막히는 CDN이 있을 수 있어 세 곳을 차례로 시도 */
  const SRC=[['https://unpkg.com/leaflet@1.9.4/dist/leaflet.css','https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'],
   ['https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css','https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js'],
