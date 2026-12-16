@@ -2866,6 +2866,50 @@ const RITE = {
   金: { icon: '🪨', label: '돌 올리기', msg: '돌탑에 <b>내 돌</b>을 하나 올렸어요' },
   水: { icon: '📜', label: '소원 쪽지 띄우기', msg: '물 위에 <b>소원 쪽지</b>를 띄웠어요' },
 }[RITE_EL] || null;
+// 맵마다 잎을 거는 나무 가지(leaf)·쪽지를 띄우는 물(water) 자리. 맵 그림을 보고 찍은 맵 좌표.
+// bowl: 그림에 물이 없는 물 기운 맵 → 소원 자리 옆에 작은 돌확(물 담긴 돌그릇)을 그려 거기에 띄움
+const RITE_SPOTS = {
+  ginkgo: { leaf: [[500, 250], [750, 150], [700, 400], [1050, 200], [1200, 350], [900, 330]] },
+  hanbat: { leaf: [[820, 470], [1100, 470], [960, 400], [1650, 300], [1780, 380], [600, 600]] },
+  jangtaesan: { leaf: [[420, 1150], [300, 1400], [1350, 1150], [1500, 950], [600, 850], [1550, 1300]] },
+  ssangcheong: { leaf: [[280, 1350], [1500, 1330], [230, 460], [1780, 610], [1700, 1000], [200, 1000]] },
+  isadong: { leaf: [[250, 250], [1700, 250], [150, 700], [1800, 700], [150, 1300], [1820, 1300]] },
+  hyangnamu: { leaf: [[500, 450], [800, 420], [1100, 420], [1400, 450], [1650, 500], [300, 550]] },
+  imnansu: { leaf: [[300, 300], [600, 400], [400, 600], [1450, 300], [1700, 450], [1350, 600]] },
+  boseoksa: { leaf: [[600, 500], [900, 350], [1200, 450], [1450, 650], [700, 750], [1150, 780]] },
+  yeongguksa: { leaf: [[500, 700], [800, 550], [1100, 600], [1350, 800], [400, 450], [950, 300]] },
+  goegok: { leaf: [[400, 500], [800, 350], [1200, 400], [1550, 550], [600, 750], [1350, 750]] },
+  dongchun: { leaf: [[430, 560], [560, 650], [1700, 250], [300, 250], [1650, 1300], [250, 1400]] },
+  sinseon: { leaf: [[1700, 800], [1720, 1050], [300, 1000], [350, 1600], [1500, 1600], [200, 300]] },
+  myeongjae: { leaf: [[200, 850], [350, 1650], [1550, 1650], [700, 100], [1300, 100], [180, 1150]] },
+  norubeol: { leaf: [[500, 600], [1400, 600], [300, 1100], [1600, 1100], [700, 1500], [1250, 1500]] },
+  ppuri: { leaf: [[1330, 1000], [80, 300], [1780, 250], [200, 1000], [1750, 1000], [300, 2050]] },
+  gwangdeoksa: { leaf: [[400, 400], [800, 300], [1200, 400], [600, 700], [1050, 700], [1450, 650]] },
+  baeksong: { leaf: [[750, 300], [1000, 200], [1250, 350], [900, 550], [1350, 600], [650, 550]] },
+  goemokjeong: { leaf: [[500, 500], [800, 300], [1100, 350], [1400, 500], [650, 800], [1300, 800]] },
+  maengssi: { leaf: [[500, 400], [800, 250], [1100, 300], [1400, 450], [650, 700], [1250, 700]] },
+  jeongipum: { leaf: [[500, 450], [850, 350], [1200, 400], [1550, 500], [700, 700], [1300, 650]] },
+  bakdaljae: { leaf: [[150, 1000], [1750, 1100], [350, 1650], [1600, 1700], [300, 250], [1700, 250]] },
+  bubunamu: { leaf: [[650, 250], [900, 150], [1200, 200], [1400, 350], [750, 450], [1150, 450]] },
+  soje: { bowl: [790, 1400] },
+  chojeong: { bowl: [720, 1250] },
+  geumbyeong: { bowl: [780, 860] },
+  yongsaem: { water: [[1070, 480]] },
+  uam: { water: [[740, 1220], [560, 1150], [860, 1100], [380, 1180], [650, 1000]] },
+  jeonui: { water: [[900, 520]] },
+  gungnamji: { water: [[700, 1300], [1250, 1300], [500, 1000], [1450, 1000], [650, 1600], [1300, 1600]] },
+  okbyeonggye: { water: [[600, 1070], [900, 1070], [1250, 1070], [400, 1080]] },
+  yongmun: { water: [[700, 980], [1000, 1000], [1250, 1000], [1660, 1250]] },
+  dodam: { water: [[600, 1000], [1300, 1000], [960, 1030], [300, 950], [1600, 950]] },
+  uirimji: { water: [[600, 820], [850, 800], [350, 780]] },
+  hwayang: { water: [[350, 1180], [1450, 1230], [180, 1000]] },
+  wollyubong: { water: [[200, 900], [150, 700]] },
+  muchangpo: { water: [[700, 1300], [1250, 1300], [700, 900], [1250, 900], [600, 1700], [1300, 1700]] },
+  busasaem: { water: [[950, 890]] },
+  mokcheok: { water: [[700, 880], [1200, 880], [400, 880], [1500, 880]] },
+  beongeori: { water: [[960, 860]] },
+}[MAP_ID] || {};
+if (RITE_SPOTS.bowl) RITE_SPOTS.water = [RITE_SPOTS.bowl];
 const RP = 4;                                    // 소품 픽셀 한 점 크기(맵 픽셀)
 const rite = { busy: 0, barefoot: false, standAt: 0, fly: [], lanterns: [], notes: [], prints: [], leaves: [], stacks: [], lr: 0 };
 const RITE_KEY = 'swg_rite_' + MAP_ID;
@@ -2903,11 +2947,14 @@ function doRite() {
   held.length = 0; player.target = null;
   const [vx, vy] = DIRV[player.dir] || [0, -1];
   if (RITE_EL === '木') {                        // 머리 위 가지 쪽으로
-    // 소원 빌기 자리(나무 바로 앞) 근처면 그 위 가지로, 아니면 내 머리 위 쪽으로
-    const nearTree = Math.hypot(player.x - STONE.x, player.y - STONE.y) < 420;
-    const bx = nearTree ? STONE.x : player.x, by = nearTree ? STONE.y - 430 : player.y - 300;
-    const tx = bx + (Math.random() - 0.5) * 520, ty = by - Math.random() * 170;
-    rite.fly.push({ k: 'leaf', x0: player.x, y0: player.y - 110, x1: tx, y1: ty, t0: now, d: 1.3, arc: 90 });
+    // 이 맵 나무 가지 자리 중 가까운 곳(900px 안, 없으면 아무 곳)에 하나 골라 걸기. 자리가 없는 맵은 머리 위로
+    let tx = player.x + (Math.random() - 0.5) * 300, ty = player.y - 320;
+    if (RITE_SPOTS.leaf) {
+      const near = RITE_SPOTS.leaf.filter(q => Math.hypot(q[0] - player.x, q[1] - player.y) < 900);
+      const pool = near.length ? near : RITE_SPOTS.leaf, q = pool[Math.floor(Math.random() * pool.length)];
+      tx = q[0] + (Math.random() - 0.5) * 90; ty = q[1] + (Math.random() - 0.5) * 70;
+    }
+    rite.fly.push({ k: 'leaf', x0: player.x, y0: player.y - 110, x1: tx, y1: ty, t0: now, d: 0.9 + Math.min(1, Math.hypot(tx - player.x, ty - player.y) / 900), arc: 110 });
     rite.busy = now + 1.4;
   } else if (RITE_EL === '火') {
     rite.lanterns.push({ x: player.x + vx * 30, y: player.y - 120, t0: now, ph: Math.random() * 6 });
@@ -2920,10 +2967,19 @@ function doRite() {
     rite.fly.push({ k: 'stone', s, x0: player.x, y0: player.y - 100, x1: s.x, y1: s.y - stackH(s.n), t0: now, d: 0.9, arc: 70 });
     rite.busy = now + 1.0;
   } else if (RITE_EL === '水') {
-    // 바라보는 쪽으로 가다가 처음 못 걷는 곳(대개 물가 너머 물)에 띄움. 막힌 곳이 없으면 앞쪽 80px
-    let d = 80;
-    for (let q = 30; q <= 260; q += 10) if (blocked(player.x + vx * q, player.y + vy * q)) { d = q + 120; break; }   // 물가 돌 너머 물 위
-    rite.notes.push({ x: player.x + vx * d, y: player.y + vy * d - (vy ? 0 : 10), vx: vx * 10 + (Math.random() - 0.5) * 6, vy: vy * 8 - 3, t0: now });
+    // 이 맵에서 가장 가까운 물(연못·샘·돌확)로 쪽지가 날아가 내려앉음. 자리가 없는 맵은 앞쪽 바닥으로
+    let tx = player.x + vx * 90, ty = player.y + vy * 90 - (vy ? 0 : 10);
+    if (RITE_SPOTS.water) {
+      const dist = q => Math.hypot(q[0] - player.x, q[1] - player.y);
+      const m = Math.min(...RITE_SPOTS.water.map(dist));
+      const pool = RITE_SPOTS.water.filter(q => dist(q) < m + 350);   // 가장 가까운 물 + 그 근처 물 자리 중 하나
+      const q = pool[Math.floor(Math.random() * pool.length)];
+      const j = RITE_SPOTS.bowl ? 6 : 110;
+      tx = q[0] + (Math.random() - 0.5) * j; ty = q[1] + (Math.random() - 0.5) * j * 0.5;
+    }
+    const d = 0.8 + Math.min(1.2, Math.hypot(tx - player.x, ty - player.y) / 800);
+    rite.notes.push({ x0: player.x, y0: player.y - 100, x: tx, y: ty, t0: now, d, small: !!RITE_SPOTS.bowl,
+      vx: RITE_SPOTS.bowl ? 0 : (Math.random() - 0.5) * 8, vy: RITE_SPOTS.bowl ? 0 : -2 });
     rite.busy = now + 1.2;
   }
   player.pose = 'pray'; rite.standAt = now + 1.6;   // 잠깐 두 손 모으고(바라보던 방향은 그대로 둬서 다시 눌러도 같은 쪽으로)
@@ -2947,7 +3003,7 @@ function updateRites() {
     chime(true); saveRite(); return false;
   });
   rite.lanterns = rite.lanterns.filter(l => now - l.t0 < 10);
-  rite.notes = rite.notes.filter(n => now - n.t0 < 11);
+  rite.notes = rite.notes.filter(n => now - n.t0 < n.d + 11);
   rite.prints = rite.prints.filter(p => now - p.t0 < 30);
 }
 // --- 픽셀 그림 ---
@@ -3005,9 +3061,12 @@ function drawRiteGround(t) {
     for (let i = 0; i < 4; i++) ctx.fillRect(-7 + i * 4, -18 - (i === 0 ? 1 : 0), 3, 3);  // 발가락
     ctx.restore();
   }
+  if (RITE_SPOTS.bowl) drawBowl(RITE_SPOTS.bowl[0], RITE_SPOTS.bowl[1], t);
   for (const n of rite.notes) {
-    const s = now - n.t0, a = Math.min(1, s * 3) * (s < 8 ? 1 : 1 - (s - 8) / 3);
+    if (now - n.t0 < n.d) continue;                  // 아직 날아가는 중(drawRiteAir에서 그림)
+    const s = now - n.t0 - n.d, a = Math.min(1, s * 4) * (s < 8 ? 1 : 1 - (s - 8) / 3);
     const x = n.x + n.vx * s, y = n.y + n.vy * s + Math.sin(s * 2.2) * 2;
+    if (n.small) { ctx.save(); ctx.translate(x, y); ctx.scale(0.6, 0.6); ctx.translate(-x, -y); }
     for (let i = 0; i < 3; i++) {                  // 물결 고리
       const q = ((s + i * 0.9) % 2.7) / 2.7;
       ctx.globalAlpha = Math.max(0, a * (1 - q) * 0.7); ctx.strokeStyle = '#d0ebff'; ctx.lineWidth = 2;
@@ -3015,7 +3074,21 @@ function drawRiteGround(t) {
     }
     ctx.globalAlpha = Math.max(0, a);
     pix(BOAT, { w: '#fffaf0', r: '#c92a2a', s: 'rgba(30,60,90,.35)' }, x - 27, y - 18 + Math.sin(s * 3) * 1.5, 6);
+    if (n.small) ctx.restore();
   }
+  ctx.restore();
+}
+// 돌확: 물이 담긴 낮은 돌그릇(그림에 물이 없는 물 기운 맵)
+function drawBowl(x, y, t) {
+  ctx.save();
+  shadow(x, y + 30, 150);
+  ctx.fillStyle = '#6f6a62'; ctx.beginPath(); ctx.ellipse(x, y + 8, 72, 30, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#9a948a'; ctx.beginPath(); ctx.ellipse(x, y, 72, 28, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = 'rgba(40,30,20,.55)'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = '#2f6f9e'; ctx.beginPath(); ctx.ellipse(x, y, 56, 19, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = 'rgba(208,235,255,.55)';
+  ctx.fillRect(Math.round(x - 30 + Math.sin(t * 1.3) * 6), Math.round(y - 8), 16, 3);
+  ctx.fillRect(Math.round(x + 10 + Math.sin(t * 1.1 + 2) * 6), Math.round(y + 4), 12, 3);
   ctx.restore();
 }
 // 사물 사이에 끼는 것(돌탑): draw 목록에 y 기준으로 넣음
@@ -3035,6 +3108,11 @@ function drawRiteAir(t) {
     const p = arcPos(f, now);
     if (f.k === 'leaf') drawLeaf(p.x, p.y, (1 - p.k) * 6.28 * 1.5, 1);
     else { ctx.globalAlpha = 1; ctx.fillStyle = '#c9a24a'; ctx.beginPath(); ctx.ellipse(p.x, p.y, 15, 9, 0, 0, Math.PI * 2); ctx.fill(); }
+  }
+  for (const n of rite.notes) {                      // 물로 날아가는 쪽지(접힌 종이)
+    if (now - n.t0 >= n.d) continue;
+    const p = arcPos({ x0: n.x0, y0: n.y0, x1: n.x, y1: n.y, t0: n.t0, d: n.d, arc: 120 }, now);
+    ctx.globalAlpha = 1; pix(PAPER, { w: '#fffaf0', r: '#c92a2a' }, p.x - 8, p.y - 8, 3.2);
   }
   for (const l of rite.lanterns) {
     const s = now - l.t0, a = Math.min(1, s * 2) * (s < 7 ? 1 : 1 - (s - 7) / 3);
