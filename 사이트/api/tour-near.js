@@ -24,13 +24,17 @@ export async function GET(request) {
     const r = await fetch(`${BASE}?${u}`, { signal: AbortSignal.timeout(8000) });
     const t = await r.text();
     let d; try { d = JSON.parse(t); } catch { console.error('관광 API 응답이 JSON 이 아님', r.status, t.slice(0, 200)); return json(503, { error: 'bad response' }); }
+    // 관광공사가 오류(한도·과부하 등)를 주면 저장하지 않고 503 → 다음에 다시 물어봄
+    const code = String(d?.response?.header?.resultCode ?? d?.resultCode ?? '');
+    if (code && code !== '0000' && code !== '00') { console.error('관광 API 결과 코드', code, String(d?.response?.header?.resultMsg || d?.resultMsg || '').slice(0, 120)); return json(503, { error: 'upstream ' + code }); }
     const items = d?.response?.body?.items?.item;
     const list = (Array.isArray(items) ? items : items ? [items] : []).map(x => ({
       name: String(x.title || '').slice(0, 60), addr: String(x.addr1 || '').slice(0, 80),
       km: Math.round(Number(x.dist || 0) / 100) / 10, lat: Number(x.mapy) || null, lon: Number(x.mapx) || null,
       tel: String(x.tel || '').slice(0, 30), type,
     })).filter(x => x.name);
-    return json(200, { items: list }, true);
+    // 빈 목록은 하루 동안 저장하지 않아요 (잠깐 실패한 빈 대답이 하루 내내 남지 않게)
+    return json(200, { items: list }, list.length > 0);
   } catch (e) {
     console.error('관광 API 오류', e && e.name, e && e.message);
     return json(503, { error: 'unavailable' });
