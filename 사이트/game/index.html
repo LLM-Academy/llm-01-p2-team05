@@ -2567,7 +2567,19 @@ function nearNpc() {
 function nearStone() {
   return player.y >= STONE.y - 60 && Math.hypot(player.x - STONE.x, player.y - STONE.y) < STONE.range;
 }
+// 말을 건 쪽을 윤·범이가 바라보게: 뒤(위)에서 걸면 뒷모습, 옆에서 걸면 옆모습, 앞(아래)이면 앞모습
+// 그림: img/yun_back.png·yun_side.png·beomi_back.png·beomi_side.png (옆모습은 오른쪽을 보는 그림, 왼쪽은 뒤집어 그림)
+// 그림 파일이 없으면 지금처럼 앞모습 그대로
+function turnNpcs() {
+  for (const n of npcs) {
+    const dx = player.x - n.x, dy = player.y - n.y;
+    if (dy < -30 && Math.abs(dy) >= Math.abs(dx) * 0.6) n.face = 'back';
+    else if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) { n.face = 'side'; n.flip = dx < 0; }
+    else n.face = 'front';
+  }
+}
 function faceNpcs() {             // 윤·범이 쪽을 바라보게
+  turnNpcs();
   const cx = (npcs[0].x + npcs[1].x) / 2, ny = npcs[0].y;
   if (player.y > ny + 10) player.dir = 'up';
   else if (player.y < ny - 30) player.dir = 'down';
@@ -2609,7 +2621,7 @@ function nextLine() {
   talk.i++;
   if (talk.i < talk.lines.length) showLine();
   else {
-    talk.on = false; talkEl.classList.remove('show', 'done'); clearInterval(talk.timer);
+    talk.on = false; npcs.forEach(n => { n.face = 'front'; }); talkEl.classList.remove('show', 'done'); clearInterval(talk.timer);
     const f = talk.onEnd; talk.onEnd = null; if (f) f();
   }
 }
@@ -3051,12 +3063,16 @@ function drawPlayer(now) {
 }
 
 function drawNpc(n, now) {
-  const i = img[n.name];
+  const turned = n.face && n.face !== 'front' ? img[n.name + '_' + n.face] : null;
+  const i = turned || img[n.name];
   const w = i.width * SCALE, h = i.height * SCALE;
   // 숨쉬듯 살짝 들썩: 윤은 느리고 차분하게, 범이는 조금 빠르게(서로 박자도 어긋나게)
   const bob = n.bob ? Math.round((Math.sin(now / n.speed + n.phase) + 1) / 2 * n.bob) : 0;
   shadow(n.x, n.y, w * 0.7);
-  ctx.drawImage(i, Math.round(n.x - w / 2), Math.round(n.y - h - bob), w, h);
+  if (turned && n.face === 'side' && n.flip) {
+    ctx.save(); ctx.translate(Math.round(n.x), 0); ctx.scale(-1, 1);
+    ctx.drawImage(i, Math.round(-w / 2), Math.round(n.y - h - bob), w, h); ctx.restore();
+  } else ctx.drawImage(i, Math.round(n.x - w / 2), Math.round(n.y - h - bob), w, h);
 }
 
 // ===== 바람: 사물·풀잎 흔들기 =====
@@ -3228,6 +3244,7 @@ Promise.all([
   load('pose_pray', POSE.pray.src),
   load('pose_rest', POSE.rest.src),
   ...npcs.map(n => load(n.name, n.src)),
+  ...npcs.flatMap(n => ['back', 'side'].map(f => load(n.name + '_' + f, n.src.replace('.png', '_' + f + '.png')).catch(() => {}))),   // 없어도 괜찮음
   loadScene(),
 ]).then(() => {
   resize(); requestAnimationFrame(loop);
