@@ -108,6 +108,7 @@
     const st = getState(); if(!st || st.result || !s.birth || !s.wishes.length) return;
     $('birth').value = s.birth; $('hourUnknown').checked = s.hu; $('hour').disabled = s.hu; if(!s.hu) $('hour').selectedIndex = s.hi;
     st.gender = s.gender; st.name = s.name; st.wishes = new Set(s.wishes); st.subs = s.subs || {};
+    try { const sn = $('sajuName'); if (sn) sn.value = s.name || ''; } catch(e) {}
     submitSaju();
     try { endRitual(); } catch(e) {}
     try { closeGuide(); } catch(e) {}

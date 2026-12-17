@@ -529,6 +529,7 @@ function restoreFromGame(){let d;try{d=JSON.parse(sessionStorage.getItem(GAME_KE
   if(nav.type&&nav.type!=='back_forward'&&!/\/game\//.test(document.referrer))return;   // 뒤로 가기·게임의 '나가기'로 온 게 아니면(새로 열기·새로고침) 그대로 처음 화면            // 뒤로 가기로 온 게 아니면(새로 열기·새로고침) 그대로 처음 화면
   try{
     state.name=d.name;state.gender=d.gender;state.wishes=new Set(d.wishes);state.subs=d.subs;
+    try{const sn=document.getElementById('sajuName');if(sn)sn.value=d.name||''}catch(e){}
     if(d.birth)birth.value=d.birth;if(d.hour>=0)hour.selectedIndex=d.hour;
     const hu=document.getElementById('hourUnknown');if(hu)hu.checked=d.hu;const ar=document.getElementById('area');if(ar)ar.value=d.area||'';
     const back=a=>(a||[]).map(t=>({...t,p:P[t.p]})).filter(t=>t.p);
