@@ -459,7 +459,7 @@ window.openToon=function(id,wo){after.hidden=true;
    ${steps?`<div class="row2"><b>가서 해 볼 것</b><ol>${steps}</ol></div>`:''}
    ${p.food?`<div class="row2"><b>근처에서 먹기</b><span>${esc(p.food)}</span></div>`:''}
    ${AR.shop?`<div class="row2"><b>주변 상권</b><span>${esc(AR.shop)}</span></div>`:''}
-   ${(AR.spots||[]).length?`<div class="row2"><b>같이 가볼 곳</b><span>${AR.spots.map(esc).join(' · ')}</span></div>`:''}
+   ${(AR.spots||[]).length?`<div class="row2"><b>같이 가볼 곳</b><span>${AR.spots.map(s=>esc(typeof s==='string'?s:String(s&&s.n||''))).filter(Boolean).join(' · ')}</span></div>`:''}
    <div class="row2"><b>진짜 이야기</b><span>${esc(p.fs||p.fact||'')}</span></div>
    <div class="row2"><b>관람 주의</b><span style="color:#b9ad95">${esc(p.care||'보호수·종교시설은 관람 예절을 지켜 주세요.')}</span></div></div>`);
   /* 8. 마무리 */
