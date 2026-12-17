@@ -2285,6 +2285,34 @@ const npcs = [
   { name: '범이', src: 'img/beomi.png', x: M.npcs[1].x, y: M.npcs[1].y, bob: 2, speed: 280, phase: 0 },
 ];
 
+// ===== 내 일주 캐릭터(펫): 사이트에서 사주를 넣으면 기억해 둔 일주(예: 甲子)의 띠 동물이 뒤를 따라다님 =====
+// 그림: 사이트의 img/zodiac/<동물>.webp (가로로 木·火·土·金·水 다섯 색). 일주가 없으면 안 나옴
+const PET = (() => {
+  const EN = { 子: 'rat', 丑: 'ox', 寅: 'tiger', 卯: 'rabbit', 辰: 'dragon', 巳: 'snake', 午: 'horse', 未: 'sheep', 申: 'monkey', 酉: 'rooster', 戌: 'dog', 亥: 'pig' };
+  const IDX = { 甲: 0, 乙: 0, 丙: 1, 丁: 1, 戊: 2, 己: 2, 庚: 3, 辛: 3, 壬: 4, 癸: 4 };
+  let v = null; try { v = localStorage.getItem('mdm_ilju'); } catch (e) {}
+  if (!v || v.length < 2 || !(v[0] in IDX) || !(v[1] in EN)) return null;
+  return { src: '../img/zodiac/' + EN[v[1]] + '.webp', col: IDX[v[0]], x: M.start.x - 60, y: M.start.y + 10, t: 0, flip: false, H: 95 };
+})();
+function updatePet(dt) {
+  if (!PET) return;
+  // 주인공 뒤쪽(보는 방향 반대) 70px 자리로 부드럽게 따라감
+  const back = { up: [0, 1], down: [0, -1], left: [1, 0], right: [-1, 0] }[player.dir] || [0, 1];
+  const tx = player.x + back[0] * 70 + (back[1] ? -40 : 0), ty = player.y + back[1] * 50 + (back[0] ? 8 : 0);
+  const dx = tx - PET.x, dy = ty - PET.y, d = Math.hypot(dx, dy);
+  if (d > 6) { const k = Math.min(1, dt * (d > 260 ? 8 : 4)); PET.x += dx * k; PET.y += dy * k; PET.t += dt; if (Math.abs(dx) > 4) PET.flip = dx < 0; }
+  else PET.t = 0;
+}
+function drawPet(now) {
+  const i = img.pet; if (!i) return;
+  const cw = i.width / 5, h = PET.H, w = h * cw / i.height;
+  const hop = PET.t ? Math.abs(Math.sin(now / 110)) * 6 : Math.round((Math.sin(now / 500) + 1) * 1.5);
+  shadow(PET.x, PET.y, w * 0.55);
+  ctx.save(); ctx.translate(Math.round(PET.x), 0); if (PET.flip) ctx.scale(-1, 1);
+  ctx.drawImage(i, PET.col * cw, 0, cw, i.height, Math.round(-w / 2), Math.round(PET.y - h - hop), w, h);
+  ctx.restore();
+}
+
 // ===== 못 지나가는 곳 =====
 // 사물이 '땅에 닿은 밑동'만 막는다 → 건물·담장·나무 뒤(위쪽)로는 어디든 걸어 들어갈 수 있고, 들어가면 사물에 가려짐.
 // 막힌 곳 그림은 img/collision.png (도구/레이어_만들기.py 가 만듦, 맵의 1/2 크기, 흰색 = 못 지나감)
@@ -2988,6 +3016,7 @@ function draw(now) {
   // 2) 사물·캐릭터를 '땅에 닿은 선(y)' 순서로 그림 → 사물 뒤(위쪽)에 있으면 사물이 캐릭터를 가림
   const list = [
     ...npcs.map(n => ({ y: n.y, draw: () => drawNpc(n, now) })),
+    ...(PET ? [{ y: PET.y, draw: () => drawPet(now) }] : []),
     { y: player.y - 0.2, draw: () => { drawPrayFlies(t, false); drawBuff(t, false); } },
     { y: player.y, draw: () => drawPlayer(now) },
     { y: player.y + 0.2, draw: () => { drawBuff(t, true); drawPrayFlies(t, true); } },
@@ -3204,6 +3233,7 @@ function loop(now) {
   last = now;
   cam.dt = dt;
   update(dt);
+  updatePet(dt);
   updateLeaves(dt, now / 1000);
   updateBuff(dt, now / 1000);
   updatePrayFlies(dt);
@@ -3244,6 +3274,7 @@ Promise.all([
   load('pose_pray', POSE.pray.src),
   load('pose_rest', POSE.rest.src),
   ...npcs.map(n => load(n.name, n.src)),
+  ...(PET ? [load('pet', PET.src).catch(() => {})] : []),
   ...npcs.flatMap(n => ['back', 'side'].map(f => load(n.name + '_' + f, n.src.replace('.png', '_' + f + '.png')).catch(() => {}))),   // 없어도 괜찮음
   loadScene(),
 ]).then(() => {
