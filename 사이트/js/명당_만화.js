@@ -344,14 +344,15 @@ const after=document.createElement('div');after.id='toon-after';after.hidden=tru
 let curW='';
 function showAfter(){if(!state.result)return;const cw=state.result.wishes[0];
   after.innerHTML=`<p>다른 고민도 있어?<br>고르면 그 고민에 맞는 <b>소원길</b>을 새로 찾아 줄게.</p><div>${WORRIES.map(x=>`<button class="${x===cw?'on':''}" onclick="toonRewish('${x}')">${x}</button>`).join('')}</div>`;after.hidden=false}
-/* 고민을 바꾸면 사주는 그대로, 그 고민으로 추천 3곳을 새로 뽑고 1순위 만화부터 연다 (긴 사주 풀이 의식은 건너뜀) */
+/* 고민을 바꾸면 사주는 그대로, 그 고민으로 추천 3곳을 새로 뽑고, 프롤로그 뒤처럼 장소 추천 대화(1/3)부터 보여 준다 (긴 사주 풀이 의식은 건너뜀) */
 window.toonRewish=function(w){if(!state.result)return;
   state.wishes=new Set([w]);state.subs={};
   const sr=window.startRitual;window.startRitual=function(){};
   try{submitSaju()}finally{window.startRitual=sr}
   try{storyR=StoryEngine.analyze(storyInp());storyS=StoryEngine.script(storyInp(),storyR)}catch(e){}
   try{gi=0}catch(e){}
-  openToon(state.result.top[0].p.id,null,'list')};
+  try{closeToon()}catch(e){}
+  try{startGuide()}catch(e){openToon(state.result.top[0].p.id,null,'list')}};
 
 /* 흐름 다듬기용 문구 */
 // 옛이야기 문장을 해설 말투(~했다고 한다/~이다)로
