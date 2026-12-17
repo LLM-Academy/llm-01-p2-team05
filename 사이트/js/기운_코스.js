@@ -322,6 +322,13 @@ a.cs-leg{color:inherit;text-decoration:none}a.cs-leg:hover{text-decoration:under
 .vn2-choices button{border:none;background:transparent;color:#f6e3b4;font-family:'Gowun Batang',serif;font-size:clamp(15px,2vw,19px);padding:8px 14px;text-align:center;border-radius:6px;cursor:pointer;animation:csIn .3s ease both}
 .vn2-choices button:hover,.vn2-choices button:focus-visible{background:#c9a35f;color:#2a1208;outline:none}
 .vn2-choices button.vc-sub{font-size:13px;color:rgba(246,227,180,.7);border-top:1px dashed rgba(201,163,95,.45);border-radius:0 0 6px 6px}
+/* 넓은 화면: 선택지를 그림 위가 아니라 그림 아래 빈 줄에 가로로 (그림을 조금 줄여 자리를 만듦) */
+@media (min-width:761px){
+ .pm-win{z-index:4;--pw:min(1000px,calc((100vh - 350px)*16/9),94vw);top:max(54px,calc((100vh - 306px - var(--pw)*9/16)/2))}
+ .vn2-choices{top:calc(100% + 12px);bottom:auto;left:50%;right:auto;transform:translateX(-50%);flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px;width:max-content;min-width:0;max-width:94vw}
+ .vn2-choices button{font-size:clamp(14px,1.5vw,17px);padding:6px 14px}
+ .vn2-choices button.vc-sub{border-top:0;border-left:1px dashed rgba(201,163,95,.45);border-radius:0 6px 6px 0}
+}
 /* 대사창 — 사주 풀이처럼 작은 초상 + 한지 타원 말풍선 */
 .vn2-dlg{position:absolute;left:50%;transform:translateX(-50%);bottom:76px;width:min(820px,94vw);z-index:3;display:flex;align-items:flex-end;padding-left:132px;min-height:150px;cursor:pointer}
 .vn2-p{position:absolute;left:-6px;bottom:-4px;z-index:2;text-align:center}
