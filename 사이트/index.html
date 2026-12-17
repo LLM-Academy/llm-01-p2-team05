@@ -727,6 +727,8 @@ mark{background:linear-gradient(transparent 56%,rgba(190,140,70,.34) 56%,rgba(19
     <div id="step1">
       <h1 style="font-size:22px">생년월일시를 알려주세요</h1>
       <p class="muted">부족한 기운을 계산하는 데만 쓰고, 저장하지 않아요.</p>
+      <label class="f">이름</label>
+      <input type="text" id="sajuName" maxlength="10" placeholder="이름 (별명도 괜찮아요)">
       <label class="f">생년월일</label>
       <input type="text" id="birth" class="bday" inputmode="numeric" autocomplete="bday" maxlength="10" placeholder="숫자 8자리 (예: 19950315)">
       <label class="f">태어난 시간</label>
@@ -902,8 +904,9 @@ function isBirth(v){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v||''));if(!
   const raw=pv.get.call(el),dg=raw.replace(/\D/g,'').slice(0,8);
   const f=dg.slice(0,4)+(dg.length>4?'-'+dg.slice(4,6):'')+(dg.length>6?'-'+dg.slice(6):'');
   if(f!==raw)pv.set.call(el,f);el.classList.remove('bad')},true)})();
-const birth=document.getElementById('birth'),hour=document.getElementById('hour');
+const birth=document.getElementById('birth'),hour=document.getElementById('hour'),sajuName=document.getElementById('sajuName');
 birth.oninput=()=>document.getElementById('next1').disabled=!isBirth(birth.value);
+sajuName.oninput=()=>{state.name=sajuName.value.trim()};
 state.subs={};
 // 고민 7개: 나무 막대에 매단 소원패 (하나만 고름)
 let pqStill=0; // 패를 눌러 다시 그릴 땐 등장 애니메이션 생략
@@ -920,7 +923,7 @@ const cleanEtc=v=>String(v||'').replace(/[<>"'`&\\]/g,'').trim().slice(0,12);
 const isEtcSub=(w,s)=>!!s&&(s==='기타'||!CAT[w].includes(s));
 const etcBox=(w,val,on)=>`<input id="etc-${w}" class="etcin" maxlength="12" placeholder="어떤 고민인지 짧게 적어 주세요" value="${val&&val!=='기타'?val:''}" oninput="${on}">`;
 renderWishes();
-function openSaju(){closeSheet();toStep1();document.getElementById('saju').classList.add('on')}
+function openSaju(){closeSheet();toStep1();sajuName.value=state.name||(typeof story!=='undefined'&&story.name)||'';document.getElementById('saju').classList.add('on')}
 function closeSaju(){document.getElementById('saju').classList.remove('on')}
 function toStep1(){step1.hidden=false;step2.hidden=true;st2.classList.remove('on')}
 function toStep2(){step1.hidden=true;step2.hidden=false;st2.classList.add('on')}
