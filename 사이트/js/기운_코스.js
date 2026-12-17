@@ -322,6 +322,13 @@ a.cs-leg{color:inherit;text-decoration:none}a.cs-leg:hover{text-decoration:under
 .vn2-choices button{border:none;background:transparent;color:#f6e3b4;font-family:'Gowun Batang',serif;font-size:clamp(15px,2vw,19px);padding:8px 14px;text-align:center;border-radius:6px;cursor:pointer;animation:csIn .3s ease both}
 .vn2-choices button:hover,.vn2-choices button:focus-visible{background:#c9a35f;color:#2a1208;outline:none}
 .vn2-choices button.vc-sub{font-size:13px;color:rgba(246,227,180,.7);border-top:1px dashed rgba(201,163,95,.45);border-radius:0 0 6px 6px}
+/* 넓은 화면: 선택지를 그림 위가 아니라 그림 아래 빈 줄에 가로로 (그림을 조금 줄여 자리를 만듦) */
+@media (min-width:761px){
+ .pm-win{z-index:4;--pw:min(1000px,calc((100vh - 350px)*16/9),94vw);top:max(54px,calc((100vh - 306px - var(--pw)*9/16)/2))}
+ .vn2-choices{top:calc(100% + 12px);bottom:auto;left:50%;right:auto;transform:translateX(-50%);flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px;width:max-content;min-width:0;max-width:94vw}
+ .vn2-choices button{font-size:clamp(14px,1.5vw,17px);padding:6px 14px}
+ .vn2-choices button.vc-sub{border-top:0;border-left:1px dashed rgba(201,163,95,.45);border-radius:0 6px 6px 0}
+}
 /* 대사창 — 사주 풀이처럼 작은 초상 + 한지 타원 말풍선 */
 .vn2-dlg{position:absolute;left:50%;transform:translateX(-50%);bottom:76px;width:min(820px,94vw);z-index:3;display:flex;align-items:flex-end;padding-left:132px;min-height:150px;cursor:pointer}
 .vn2-p{position:absolute;left:-6px;bottom:-4px;z-index:2;text-align:center}
@@ -335,17 +342,21 @@ a.cs-leg{color:inherit;text-decoration:none}a.cs-leg:hover{text-decoration:under
 .vn2-dlg.done .vn2-text::after{content:" ✦";color:#b07a2a;font-size:.8em;animation:csTw 1s infinite alternate}
 .vn2-text .vn-dots i{display:inline-block;animation:csBob 1s ease-in-out infinite;font-style:normal}
 .vn2-text .vn-dots i:nth-child(2){animation-delay:.15s}.vn2-text .vn-dots i:nth-child(3){animation-delay:.3s}
+.vn2-in:not(.on){display:none!important}
 .vn2-in{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:min(680px,92vw);z-index:3;display:flex;gap:6px}
 .vn2-in input{flex:1;min-width:0;border:1px solid #c9a35f;border-radius:8px;padding:10px 14px;font-size:14.5px;background:rgba(42,18,10,.85);color:#f6e3b4}
 .vn2-in input::placeholder{color:rgba(246,227,180,.5)}
 .vn2-in button{border:none;border-radius:8px;padding:0 18px;background:#c9a35f;color:#2a1208;font-weight:700;cursor:pointer}
 .vn2-in button:disabled{opacity:.5}
-.vn2-log{position:absolute;inset:0;z-index:7;display:none;overflow:auto;background:rgba(20,8,4,.94);padding:64px max(20px,calc(50% - 360px)) 40px;color:#f6e3b4;font-size:15px;line-height:1.7}
-.vn2-log.on{display:block}
-.vn2-log p{margin:0 0 10px}.vn2-log b{color:#c9a35f;margin-right:8px}
 @media (max-width:760px){
  .pm-win{top:52px;width:94vw;aspect-ratio:4/3}
- .vn2-choices{right:6px;bottom:8px;max-width:72%}
+ .pm-win{z-index:4;top:76px}
+ /* 질문 표시(누구랑·언제…)가 오른쪽 '기록·코스 보기' 버튼 밑으로 들어가지 않게 남는 폭 안에서 두 줄로 */
+ .vn2-step{left:12px;top:12px;max-width:calc(100vw - 125px);gap:4px}
+ .vn2-step i{padding:3px 8px;font-size:11.5px}
+ .vn2-choices{top:calc(100% + 14px);bottom:auto;left:50%;right:auto;transform:translateX(-50%);width:min(320px,86vw);min-width:0;max-width:none}
+ .vn2-choices button{padding:6px 12px}
+ .vn2:not(:has(.vn2-in.on)) .vn2-dlg{bottom:14px}
  .vn2-dlg{padding:92px 0 0;bottom:72px}
  .vn2-p{top:0;bottom:auto;left:2px}
  .vn2-p img{height:122px}.vn2-p.hong img{height:100px;margin-top:22px}
@@ -375,8 +386,7 @@ root.innerHTML=`
   <button class="cc-fab" id="cc-fab"><span class="fab-yun" aria-hidden="true"></span>윤 도령과 코스 짜기</button>
   <div class="vn2" id="vn2" aria-label="윤 도령과 코스 짜기">
     <div class="vn2-step" id="vn2-step"></div>
-    <div class="vn2-top"><button id="vn2-logbtn">기록</button><button id="vn2-close">코스 보기 ›</button></div>
-    <div class="vn2-log" id="vn2-log"></div>
+    <div class="vn2-top"><button id="vn2-close">코스 보기 ›</button></div>
     <div class="pm-win"><div class="pm-scene"><div class="vn2-bg" id="vn2-bg"></div>
       <img class="pm-sp yun" id="pm-yun" src="img/story/윤_가리키는_포즈_s.png" alt="">
       <img class="pm-sp hong" id="pm-hong" src="img/story/범이_걷는_포즈_s.png" alt=""></div>
@@ -471,13 +481,13 @@ function buildCourse(id,pr){pr=pr||{};const p=P[id];const ar=AR(id);const r=stat
   const DJ=p.region==='대전'&&window.DJ_TOUR&&Object.keys(pr).length>0;
   const djNear=(arr,max)=>DJ?arr.filter(x=>x.n!==p.name&&!P.some(q=>q.name===x.n)).map(x=>({x,d:dist(p,x)})).filter(o=>o.d!=null&&o.d<max).sort((a,b)=>a.d-b.d):[];
   const SN=x=>typeof x==='string'?x:x.n+' '+x.k;
-  const spots=(ar.spots||[]).slice();djNear((window.DJ_TOUR||[]).filter(x=>!(ar.spots||[]).some(sp=>sp.includes(x.n)||x.n.includes(sp.split(' ')[0]))),move==='걸어서'?2:6).slice(0,4).forEach(o=>spots.push(Object.assign({d:o.d},o.x)));
+  const spots=(ar.spots||[]).slice();djNear((window.DJ_TOUR||[]).filter(x=>!(ar.spots||[]).some(sp=>{const t=typeof sp==='string'?sp:String(sp&&sp.n||'');return !!t&&(t.includes(x.n)||x.n.includes(t.split(' ')[0]))})),move==='걸어서'?2:6).slice(0,4).forEach(o=>spots.push(Object.assign({d:o.d},o.x)));
   const sr=WHO_SPOT[who];if(sr)spots.sort((a,b)=>sr.test(SN(b))-sr.test(SN(a)));
   /* 충남 명당이면 충남관광 큐레이션 관광지·음식점도 같이 */
   const CN=p.region==='충남'&&Object.keys(pr).length>0&&curData();const SG=CN?sgOf(p):'';const wb=WHO_BIT[who];
   const labs=(m,L,want)=>want.filter(i=>m&(1<<i)).map(i=>L[i]);
   let curTour=null,curFood=null;
-  if(CN&&SG){const c=curData();const near=n=>n.includes(p.name.split(' ').pop())||(ar.spots||[]).some(sp=>sp.includes(n.split(/[ (]/)[0])||n.includes(sp.split(' ')[0]));
+  if(CN&&SG){const c=curData();const near=n=>n.includes(p.name.split(' ').pop())||(ar.spots||[]).some(sp=>{const t=typeof sp==='string'?sp:String(sp&&sp.n||'');return !!t&&(t.includes(n.split(/[ (]/)[0])||n.includes(t.split(' ')[0]))});
     const tw=[...new Set([...(wb!=null?[wb]:[]),...(what==='산책'?[5]:what==='명당'?[8]:what==='맛집'?[10]:[4,6]),...(late?[4]:[]),...(new Date().getMonth()===11?[13]:[])])];
     const ts=c.t.filter(x=>x.sg===SG&&!near(x.n)).map(x=>({x,sc:tw.reduce((a,i)=>a+((x.m>>i)&1)*(i===wb?2:1),0)})).filter(o=>o.sc>0).sort((a,b)=>b.sc-a.sc);
     if(ts[0]){const x=ts[0].x;const lb=labs(x.m,c.tl,tw).slice(0,3).join('·');curTour={n:x.n,k:'충남 큐레이션',s:`충남관광 맞춤 큐레이션에서 ${lb||'인기'} 추천을 받은 곳이야`,note:x.tags?'#'+x.tags.split(',').join(' #'):'',q:x.n+' '+SG,area:SG,cur:lb};spots.splice(Math.min(1,spots.length),0,curTour)}
@@ -721,7 +731,7 @@ function render(flash){const {id,steps}=S;const p=P[id];
 const EL_COL={木:'#4fb06a',火:'#e8573c',土:'#e0a93c',金:'#e9e2cf',水:'#3f7fd0'};
 function greetPlay(){const p=P[S.id];
   /* 첫 인사도 '하나씩 같이 짤래' 대화창(미연시)과 같은 화면으로 */
-  S.showCards&&S.showCards();S.showCards=null;V.log=[];S.vn=true;vnOpen();
+  S.showCards&&S.showCards();S.showCards=null;V.log=[];S.vn=true;talkBox(false);vnOpen();
   vnSay([['윤','smile',`${p.name}까지 잘 왔어. 여기는 ${ELNAME[p.el]} 기운이 모이는 자리야.`],
          ['범이','excited','오늘 하루 코스, 내가 벌써 다 짜 놨지롱! 바로 볼래? 아니면 우리랑 하나씩 골라 볼래?']],
     ()=>vnChoices([
@@ -829,9 +839,7 @@ $('vn2-box').onclick=()=>vnNext();
 $('vn2-form').onclick=e=>e.stopPropagation();
 $('vn2-form').onsubmit=e=>{e.preventDefault();aiSend()};
 $('vn2-close').onclick=()=>vnClose();
-$('cc-fab').onclick=()=>vnOpen();
-$('vn2-logbtn').onclick=()=>{const l=$('vn2-log');l.innerHTML='';V.log.forEach(([n,t])=>{const p=document.createElement('p');const b=document.createElement('b');b.textContent=n;p.append(b,document.createTextNode(t));l.appendChild(p)});l.classList.add('on');l.scrollTop=l.scrollHeight};
-$('vn2-log').onclick=()=>$('vn2-log').classList.remove('on');
+$('cc-fab').onclick=()=>{const fresh=!S.vn;vnOpen();/* 코스를 본 뒤 다시 불러낸 거면 바로 직접 말할 수 있게 */if(!fresh&&!V.q.length&&!$('vn2-choices').children.length)talkBox(true)};
 
 /* 육하원칙 질문 */
 /* 출발지 선택지 — 지역별 큰 기차역·터미널 (집 주소는 모르니 묻지 않음) */
@@ -850,7 +858,7 @@ function QS(){const p=P[S.id];return [
   {key:'why',tag:'왜',ask:['윤','firm','마지막으로… 이번에 가장 빌고 싶은 건 뭐야?'],opts:[...p.wish.slice(0,3),'그냥 기분 전환'],
     react:v=>v==='그냥 기분 전환'?['범이','wink','기분 전환도 훌륭한 소원이야!']:['윤','smile',`${v} 이야기라면 ${p.name}이 잘 들어 줄 거야.`]}]}
 function stepDots(n){$('vn2-step').innerHTML=QS().map((q,i)=>`<i class="${i<=n?'on':''}" ">${q.tag}</i>`).join('')}
-function askQ(n){const qs=QS();if(n>=qs.length){finishQ();return}const q=qs[n];stepDots(n);
+function askQ(n){talkBox(false);const qs=QS();if(n>=qs.length){finishQ();return}const q=qs[n];stepDots(n);
   vnSay([q.ask],()=>vnChoices([...q.opts.map(o=>({label:o,fn:()=>answer(n,o)})),{label:'건너뛰고 바로 코스 받기',sub:1,fn:()=>finishQ()}]))}
 function answer(n,v){const q=QS()[n];V.log.push(['나',v]);
   if(q.key==='where'){S.prefs.from=v==='이미 근처야'?'':v}
@@ -858,7 +866,7 @@ function answer(n,v){const q=QS()[n];V.log.push(['나',v]);
   S.prefs[q.key]=map[q.key];if(q.key==='when'){S.prefs.when=v==='해 질 녘'?'해 질 녘':'';S.prefs.len=v==='오후 반나절'?'반나절':'하루 종일'}
   vnSay([q.react(v)],()=>askQ(n+1),true)}
 window.csRepick=function(){S.prefs={};S.vn=true;vnOpen();askQ(0)};
-function finishQ(){const steps=distSort(buildCourse(S.id,S.prefs),S.id);redraw(steps);stepDots(99);
+function finishQ(){talkBox(true);const steps=distSort(buildCourse(S.id,S.prefs),S.id);redraw(steps);stepDots(99);
   const names=steps.map(s=>s.h).join(' → ');const whys=steps.map(s=>s.why).filter(Boolean).slice(0,3).map(x=>x.replace(/^\S+\s/,''));
   vnSay([['윤','grin','좋아, 붓으로 길을 다시 그렸어.'],['범이','excited',`${names}! 🐾`],...(whys.length?[['윤','smile','고른 답대로 바꾼 곳 — '+whys.join(' / ')]]:[]),['윤','smile','더 바꾸고 싶은 게 있으면 아래에 직접 말해 줘.']],
     ()=>vnChoices([{label:'🖌️ 코스 보러 가기',fn:vnClose},{label:'처음부터 다시 물어봐',sub:1,fn:()=>{S.prefs={};askQ(0)}}]))}
@@ -866,7 +874,8 @@ function vnOpen(){const v=$('vn2');{const ph=(window.PLACE_PHOTOS||{})[S.id];$('
   if(!S.vn){S.vn=true;V.log=[];const p=P[S.id];
     vnSay([['윤','smile',`${p.name}에 가는구나. 오늘 하루 기운 코스, 나랑 같이 짜 보자.`],['범이','excited','나도 갈래! 맛있는 데 꼭 넣어 줘!'],['윤','base','누가·언제·어디서·어떻게·무엇을·왜, 여섯 가지만 물어볼게.']],()=>askQ(0),true)}}
 function vnClose(){$('vn2').classList.remove('on');$('cc-fab').style.display='';setTimeout(()=>walkUpdate(true),250)}
-function vnReset(){V.q=[];V.log=[];clearInterval(V.timer);$('vn2-choices').innerHTML='';$('vn2').classList.remove('on');$('cc-fab').style.display='';$('vn2-step').innerHTML=''}
+function talkBox(on){const f=$('vn2-form');if(f)f.classList.toggle('on',!!on);if(!on){const i=$('vn2-input');if(i)i.blur()}}
+function vnReset(){talkBox(false);V.q=[];V.log=[];clearInterval(V.timer);$('vn2-choices').innerHTML='';$('vn2').classList.remove('on');$('cc-fab').style.display='';$('vn2-step').innerHTML=''}
 
 /* 직접 말하기 → AI (데이터에 있는 장소만) */
 function context(){const {id,steps,prefs}=S;const p=P[id];const ar=AR(id);const r=state.result;
@@ -989,7 +998,7 @@ window.stampHere=function(id){const p=P[id];
     ()=>{if(!done){done=true;clearTimeout(t);finish(false)}},{timeout:5000,maximumAge:600000})}catch(e){if(!done){done=true;clearTimeout(t);finish(false)}}};
 $('seal-pop').onclick=()=>$('seal-pop').classList.remove('on');
 let sbTab=null;
-window.openStampBook=function(){const need=myNeed();if(!sbTab)sbTab=need||'all';renderBook();$('sb').classList.add('on');$('sb').scrollTop=0};
+window.openStampBook=function(){const need=myNeed();sbTab=need||'all';renderBook();$('sb').classList.add('on');$('sb').scrollTop=0};
 function renderBook(){const st=stamps();const need=myNeed();
   const list=sbTab==='all'?P:P.filter(p=>p.el===sbTab);const got=list.filter(p=>st[p.id]).length;
   const tot=Object.keys(st).length;const mine=need?P.filter(p=>p.el===need):[];const mineGot=mine.filter(p=>st[p.id]).length;
@@ -997,11 +1006,11 @@ function renderBook(){const st=stamps();const need=myNeed();
   const badges=[[1,'첫 도장'],[3,'기운 모으미'],[Math.ceil(goal/2),'명당 나그네'],[goal,need?`${ELNAME[need]} 기운 지관`:'소원길 지관']];
   const tabs=['all','木','火','土','金','水'].map(e=>`<button type="button" class="${sbTab===e?'on':''}" onclick="sbSet('${e}')">${e==='all'?'전체':`${EL_EMO[e]} ${ELNAME[e]}${e===need?' · 내 기운':''}`}</button>`).join('');
   $('sb-in').innerHTML=`<div class="sb-head"><h2>기운 도장첩</h2><button type="button" onclick="document.getElementById('sb').classList.remove('on')" aria-label="닫기">×</button></div>
-   <p class="sb-sub">${need?`네게 모자란 <b>${ELNAME[need]}</b> 기운이 모인 명당 ${mine.length}곳을 다 돌아서 도장을 채워 봐. 현장에서 찍으면 <b>現場</b> 도장이 붙어.`:'사주를 넣으면 나에게 모자란 기운의 명당이 따로 표시돼. 지금은 61곳 전체 도장을 모을 수 있어.'}</p>
+   <p class="sb-sub">${need?`네게 모자란 <b>${ELNAME[need]}</b> 기운이 모인 명당 ${mine.length}곳을 다 돌아서 도장을 채워 봐. 현장에서 찍으면 <b>現場</b> 도장이 붙어.`:'사주를 넣으면 나에게 모자란 기운의 명당이 따로 표시돼. 지금은 ${P.filter(Boolean).length}곳 전체 도장을 모을 수 있어.'}</p>
    <div class="sb-prog"><i style="width:${goal?Math.round(cur/goal*100):0}%"></i></div>
    <p class="sb-sub" style="margin:0 0 8px"><b>${cur}</b> / ${goal} ${need?`${ELNAME[need]} 기운 명당`:'명당'} · 전체 모은 도장 ${tot}개</p>
    <div class="sb-badges">${badges.map(([n,l])=>`<span class="${cur>=n?'got':''}">${cur>=n?'🏅':'🔒'} ${l} (${n})</span>`).join('')}</div>
-   <div class="sb-tabs">${tabs}</div>
+   <div class="sb-tabs">${tabs}</div>${sbTab!==(need||'all')?`<p class="sb-sub" style="margin:0 0 10px;font-size:13.5px">지금은 ${sbTab==='all'?'전체':`${EL_EMO[sbTab]} ${ELNAME[sbTab]} 기운`} 명당 ${list.filter(Boolean).length}곳을 보고 있어 · 모은 도장 ${got}개${need?` · 위 숫자는 내 기운(${ELNAME[need]}) 기준`:''}</p>`:''}
    <div class="sb-grid">${list.map(p=>{const s2=st[p.id];return `<div class="sb-cell${s2?' got':''}" onclick="sbGo(${p.id})"><img class="ph" src="img/places/${p.id}.jpg" alt="" loading="lazy">${s2?sealHTML(p,s2):''}<b>${esc(p.name)}</b><small>${esc(p.region)} · ${EL_EMO[p.el]} ${ELNAME[p.el]}${s2?` · ${esc(s2.d)}`:''}</small><span class="go">${s2?'다시 보기 ›':'코스 보러 가기 ›'}</span></div>`}).join('')}</div>
    <p class="sb-sub" style="margin-top:18px;font-size:12.5px">도장은 이 기기의 브라우저에 저장돼. 다른 기기에서는 따로 모아야 해.</p>`}
 window.sbSet=function(e){sbTab=e;renderBook()};

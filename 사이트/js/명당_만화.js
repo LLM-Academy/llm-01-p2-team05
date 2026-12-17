@@ -154,7 +154,9 @@ document.body.appendChild(root);
 
 /* ---- 이름·조사 ---- */
 const bat=n=>{const c=n.charCodeAt(n.length-1);return c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28!==0};
-const first=n=>n.length>=3?n.slice(-2):n;
+/* 세 글자 이름이고 첫 글자가 흔한 성이면 성을 떼고 부름 (김민지→민지). 별명·두 글자·네 글자 이상은 그대로 */
+const SUR='김이박최정강조윤장임한오서신권황안송류전홍고문양손배백허유남심노하곽성차주우구민진나지엄채원천방공현함변염여추도소석선설마길연위표명기반왕금옥육인맹제모탁국어은편용예봉경';
+const first=n=>{const c=[...n];return c.length===3&&SUR.includes(c[0])?c.slice(1).join(''):n};
 const nm=()=>first((state.name||'').trim());
 const call=()=>nm()?nm()+(bat(nm())?'아':'야'):'친구야';           // 지수야 / 길동아
 const subj=()=>nm()?nm()+(bat(nm())?'이가':'가'):'네가';
@@ -344,14 +346,15 @@ const after=document.createElement('div');after.id='toon-after';after.hidden=tru
 let curW='';
 function showAfter(){if(!state.result)return;const cw=state.result.wishes[0];
   after.innerHTML=`<p>다른 고민도 있어?<br>고르면 그 고민에 맞는 <b>소원길</b>을 새로 찾아 줄게.</p><div>${WORRIES.map(x=>`<button class="${x===cw?'on':''}" onclick="toonRewish('${x}')">${x}</button>`).join('')}</div>`;after.hidden=false}
-/* 고민을 바꾸면 사주는 그대로, 그 고민으로 추천 3곳을 새로 뽑고 1순위 만화부터 연다 (긴 사주 풀이 의식은 건너뜀) */
+/* 고민을 바꾸면 사주는 그대로, 그 고민으로 추천 3곳을 새로 뽑고, 프롤로그 뒤처럼 장소 추천 대화(1/3)부터 보여 준다 (긴 사주 풀이 의식은 건너뜀) */
 window.toonRewish=function(w){if(!state.result)return;
   state.wishes=new Set([w]);state.subs={};
   const sr=window.startRitual;window.startRitual=function(){};
   try{submitSaju()}finally{window.startRitual=sr}
   try{storyR=StoryEngine.analyze(storyInp());storyS=StoryEngine.script(storyInp(),storyR)}catch(e){}
   try{gi=0}catch(e){}
-  openToon(state.result.top[0].p.id,null,'list')};
+  try{closeToon()}catch(e){}
+  try{startGuide()}catch(e){openToon(state.result.top[0].p.id,null,'list')}};
 
 /* 흐름 다듬기용 문구 */
 // 옛이야기 문장을 해설 말투(~했다고 한다/~이다)로
@@ -459,7 +462,7 @@ window.openToon=function(id,wo){after.hidden=true;
    ${steps?`<div class="row2"><b>가서 해 볼 것</b><ol>${steps}</ol></div>`:''}
    ${p.food?`<div class="row2"><b>근처에서 먹기</b><span>${esc(p.food)}</span></div>`:''}
    ${AR.shop?`<div class="row2"><b>주변 상권</b><span>${esc(AR.shop)}</span></div>`:''}
-   ${(AR.spots||[]).length?`<div class="row2"><b>같이 가볼 곳</b><span>${AR.spots.map(esc).join(' · ')}</span></div>`:''}
+   ${(AR.spots||[]).length?`<div class="row2"><b>같이 가볼 곳</b><span>${AR.spots.map(s=>esc(typeof s==='string'?s:String(s&&s.n||''))).filter(Boolean).join(' · ')}</span></div>`:''}
    <div class="row2"><b>진짜 이야기</b><span>${esc(p.fs||p.fact||'')}</span></div>
    <div class="row2"><b>관람 주의</b><span style="color:#b9ad95">${esc(p.care||'보호수·종교시설은 관람 예절을 지켜 주세요.')}</span></div></div>`);
   /* 8. 마무리 */
@@ -484,7 +487,7 @@ window.toonPalm=function(){const pl=document.getElementById('toon-palm');if(!pl|
   setTimeout(async()=>{if(nearMap(p)&&await gameReady())goGame(p,nearMap(p));else if(nearMap(p))toonModal(`${p.name.replace(/ \(.*\)/,'')} 맵은 아직 공개 전이에요.`,'곧 이곳에서 캐릭터로 들어가 볼 수 있어요.');else toonModal('아직 맵이 생성되지 않았습니다.',`지금은 ${gameNames()} 들어가 볼 수 있어요.`)},1600)};
 /* 캐릭터로 들어가 보는 게임 맵이 있는 곳 (지금은 면천 은행나무 하나). 로컬 미리보기는 게임이 다른 포트(8765)에서 돎 */
 /* 게임 맵이 있는 장소: 장소 id → 게임 주소의 ?map= 이름 (게임_데모/index.html 의 MAPS) */
-const GAME_MAP={0:'bomunsan',1:'sikjangsan',2:'gyejoksan',3:'yuseong',4:'goegok',5:'taesil',6:'uam',7:'dongchun',8:'sinseon',9:'geumbyeong',10:'norubeol',11:'ppuri',12:'yongsaem',13:'biamsa',14:'hyangnamu',15:'imnansu',16:'unju',17:'jeonui',18:'boseoksa',19:'gwangdeoksa',20:'baeksong',21:'kkotji',22:'maae',23:'namyeongun',24:'gungnamji',25:'ginkgo',26:'gwanchoksa',27:'sudeoksa',28:'gongutap',29:'ganwolam',30:'okbyeonggye',31:'goemokjeong',32:'yongmun',33:'oseosan',34:'myeongjae',35:'maengssi',36:'onyang',37:'deoksan',38:'gaesamteo',39:'ganggyeong',40:'ssalbawi',41:'yeongguksa',42:'jeongipum',43:'dodam',44:'tangeumdae',45:'uirimji',46:'nongdari',47:'cheoldanggan',48:'bakdaljae',49:'ondal',50:'sainam',51:'hwayang',52:'jungangtap',53:'wollyubong',54:'chojeong',55:'suanbo',56:'waemok',57:'muchangpo',58:'yeonpung',59:'domi',60:'sangsodong',67:'hanbit',77:'isadong',66:'jangtaesan',70:'danjae',73:'hanbat',74:'dunsan',79:'daedong',69:'gyejok',80:'soje',68:'ssangcheong',71:'seongsim',61:'sutonggol',72:'galma',78:'myeongsang',75:'jinjam',76:'dosan',62:'yuhoedang',63:'beopdong',64:'sandi',65:'biraesa'};  // 명당 61곳 모두 걷기 게임 맵 (게임 index.html 의 MAPS 키)
+const GAME_MAP={0:'bomunsan',1:'sikjangsan',2:'gyejoksan',3:'yuseong',4:'goegok',5:'taesil',6:'uam',7:'dongchun',8:'sinseon',9:'geumbyeong',10:'norubeol',11:'ppuri',12:'yongsaem',13:'biamsa',14:'hyangnamu',15:'imnansu',16:'unju',17:'jeonui',18:'boseoksa',19:'gwangdeoksa',20:'baeksong',21:'kkotji',22:'maae',23:'namyeongun',24:'gungnamji',25:'ginkgo',26:'gwanchoksa',27:'sudeoksa',28:'gongutap',29:'ganwolam',30:'okbyeonggye',31:'goemokjeong',32:'yongmun',33:'oseosan',34:'myeongjae',35:'maengssi',36:'onyang',37:'deoksan',38:'gaesamteo',39:'ganggyeong',40:'ssalbawi',41:'yeongguksa',42:'jeongipum',43:'dodam',44:'tangeumdae',45:'uirimji',46:'nongdari',47:'cheoldanggan',48:'bakdaljae',49:'ondal',50:'sainam',51:'hwayang',52:'jungangtap',53:'wollyubong',54:'chojeong',55:'suanbo',56:'waemok',57:'muchangpo',58:'yeonpung',59:'domi',60:'sangsodong',61:'sutonggol',62:'yuhoedang',63:'beopdong',64:'sandi',65:'biraesa',66:'jangtaesan',67:'hanbit',68:'ssangcheong',69:'gyejok',70:'danjae',71:'seongsim',72:'galma',73:'hanbat',74:'dunsan',75:'jinjam',76:'dosan',77:'isadong',78:'myeongsang',79:'daedong',80:'soje',81:'busasaem',82:'miyeok',83:'adeulbau',84:'seokgyo',85:'mokcheok',87:'beongeori',88:'bubunamu'};
 /* 맵이 아직 없는 곳(대전 추가 명당 등)은 가장 가까운 맵으로 들어가요. 그곳 맵이 생기면 GAME_MAP 에 넣으면 그 맵으로 바뀌어요 */
 const nearMap=p=>{if(!p)return null;if(GAME_MAP[p.id])return GAME_MAP[p.id];if(p.lat==null||p.lon==null)return null;let b=null,bd=1e9;
   for(const id in GAME_MAP){const q=P[id];if(!q||q.lat==null)continue;const d=(q.lat-p.lat)**2+((q.lon-p.lon)*0.8)**2;if(d<bd){bd=d;b=id}}return b!=null?GAME_MAP[b]:null};
@@ -523,7 +526,7 @@ function saveForGame(p){try{
 function restoreFromGame(){let d;try{d=JSON.parse(sessionStorage.getItem(GAME_KEY)||'null');sessionStorage.removeItem(GAME_KEY)}catch(e){return}
   if(!d||Date.now()-d.t>6*3600e3)return;
   const nav=(performance.getEntriesByType&&performance.getEntriesByType('navigation')[0])||{};
-  if(nav.type&&nav.type!=='back_forward')return;            // 뒤로 가기로 온 게 아니면(새로 열기·새로고침) 그대로 처음 화면
+  if(nav.type&&nav.type!=='back_forward'&&!/\/game\//.test(document.referrer))return;   // 뒤로 가기·게임의 '나가기'로 온 게 아니면(새로 열기·새로고침) 그대로 처음 화면            // 뒤로 가기로 온 게 아니면(새로 열기·새로고침) 그대로 처음 화면
   try{
     state.name=d.name;state.gender=d.gender;state.wishes=new Set(d.wishes);state.subs=d.subs;
     if(d.birth)birth.value=d.birth;if(d.hour>=0)hour.selectedIndex=d.hour;
@@ -533,6 +536,9 @@ function restoreFromGame(){let d;try{d=JSON.parse(sessionStorage.getItem(GAME_KE
     try{storyR=StoryEngine.analyze(storyInp());storyS=StoryEngine.script(storyInp(),storyR)}catch(e){}
     try{gi=d.gi}catch(e){}
     try{renderResult();renderFilters();renderMap()}catch(e){}
+    /* 표지·프롤로그는 건너뛰고(하단 메뉴가 다시 보이게), 상단 버튼도 결과가 있을 때 이름으로 */
+    try{localStorage.setItem('mdm_seenPrologue','1');const it=document.getElementById('intro');if(it){it.classList.add('off');it.style.display='none'}}catch(e){}
+    try{document.getElementById('sajuBtn').textContent='📖 사주 더보기'}catch(e){}
     openToon(d.id,d.w);
     const pl=document.getElementById('toon-palm');
     if(pl){pl.classList.add('done');const msg=document.getElementById('toon-palm-msg');

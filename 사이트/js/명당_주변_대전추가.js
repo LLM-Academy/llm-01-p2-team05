@@ -23,5 +23,7 @@
       if(eats.length||spots.length)A[p.id]={eats:eats,shop:'',spots:spots,live:1};
     })}
   window.djAroundFill=fill;
-  setTimeout(function(){(window.PLACES||[]).forEach(function(p){if(p.id>=61)fill(p)})},1500);
+  /* 한꺼번에 묻지 않고 한 곳씩 차례로 (관광공사가 몰리면 빈 대답을 줄 때가 있어요) */
+  setTimeout(function(){var q=(window.PLACES||[]).filter(function(p){return p&&p.id>=61});
+    (function next(){var p=q.shift();if(!p)return;fill(p).then(function(){setTimeout(next,150)},function(){setTimeout(next,150)})})()},1500);
 })();
