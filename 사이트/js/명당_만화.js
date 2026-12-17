@@ -130,6 +130,12 @@ const css=`
 @keyframes t_star{0%{opacity:0;transform:rotate(var(--a)) translateX(30px) rotate(0) scale(.3)}25%{opacity:1}70%{opacity:1}100%{opacity:0;transform:rotate(calc(var(--a) + 70deg)) translateX(var(--r)) rotate(180deg) scale(1)}}
 .tmodal{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(8,10,20,.6);opacity:0;transition:opacity .3s}
 .tmodal.on{opacity:1}
+#game-loading{position:fixed;inset:0;z-index:9998;display:flex;align-items:center;justify-content:center;background:rgba(6,8,16,.88);opacity:0;transition:opacity .25s}
+#game-loading.on{opacity:1}
+#game-loading .gl-box{display:flex;flex-direction:column;align-items:center;gap:10px;color:#f3e7cc;text-align:center;padding:0 24px}
+#game-loading b{font-size:18px;color:#f2c98a}#game-loading small{font-size:14px;color:#cdbf9f}
+#game-loading .gl-spin{width:42px;height:42px;border-radius:50%;border:3px solid rgba(242,201,138,.25);border-top-color:#f2c98a;animation:glspin 1s linear infinite}
+@keyframes glspin{to{transform:rotate(360deg)}}
 .tmodal .box{min-width:260px;max-width:86vw;padding:26px 26px 20px;border-radius:16px;background:#151a2c;border:1px solid #c9a35c;box-shadow:0 0 40px rgba(242,201,138,.18);text-align:center;color:#f3e7cc;font-size:16px;line-height:1.6;transform:translateY(8px);transition:transform .3s}
 .tmodal.on .box{transform:none}
 .tmodal .box small{display:block;margin-top:6px;font-size:13px;color:#a99f88}
@@ -484,7 +490,7 @@ window.toonPalm=function(){const pl=document.getElementById('toon-palm');if(!pl|
   const sh=document.createElement('div');sh.className='shara';
   sh.innerHTML='<b></b><b></b><b></b>'+Array.from({length:18},(_,i)=>`<i style="--a:${i*20}deg;--r:${80+(i%3)*22}px;--s:${10+(i%4)*4}px;--d:${(i%6)*.07}s"></i>`).join('');
   pl.appendChild(sh);
-  setTimeout(async()=>{if(nearMap(p)&&await gameReady())goGame(p,nearMap(p));else if(nearMap(p))toonModal(`${p.name.replace(/ \(.*\)/,'')} 맵은 아직 공개 전이에요.`,'곧 이곳에서 캐릭터로 들어가 볼 수 있어요.');else toonModal('아직 맵이 생성되지 않았습니다.',`지금은 ${gameNames()} 들어가 볼 수 있어요.`)},1600)};
+  setTimeout(()=>window.enterVirtual(p),1600)};
 /* 캐릭터로 들어가 보는 게임 맵이 있는 곳 (지금은 면천 은행나무 하나). 로컬 미리보기는 게임이 다른 포트(8765)에서 돎 */
 /* 게임 맵이 있는 장소: 장소 id → 게임 주소의 ?map= 이름 (게임_데모/index.html 의 MAPS) */
 const GAME_MAP={0:'bomunsan',1:'sikjangsan',2:'gyejoksan',3:'yuseong',4:'goegok',5:'taesil',6:'uam',7:'dongchun',8:'sinseon',9:'geumbyeong',10:'norubeol',11:'ppuri',12:'yongsaem',13:'biamsa',14:'hyangnamu',15:'imnansu',16:'unju',17:'jeonui',18:'boseoksa',19:'gwangdeoksa',20:'baeksong',21:'kkotji',22:'maae',23:'namyeongun',24:'gungnamji',25:'ginkgo',26:'gwanchoksa',27:'sudeoksa',28:'gongutap',29:'ganwolam',30:'okbyeonggye',31:'goemokjeong',32:'yongmun',33:'oseosan',34:'myeongjae',35:'maengssi',36:'onyang',37:'deoksan',38:'gaesamteo',39:'ganggyeong',40:'ssalbawi',41:'yeongguksa',42:'jeongipum',43:'dodam',44:'tangeumdae',45:'uirimji',46:'nongdari',47:'cheoldanggan',48:'bakdaljae',49:'ondal',50:'sainam',51:'hwayang',52:'jungangtap',53:'wollyubong',54:'chojeong',55:'suanbo',56:'waemok',57:'muchangpo',58:'yeonpung',59:'domi',60:'sangsodong',67:'hanbit',77:'isadong',66:'jangtaesan',70:'danjae',73:'hanbat',74:'dunsan',79:'daedong',69:'gyejok',80:'soje',68:'ssangcheong',71:'seongsim',61:'sutonggol',81:'busasaem',82:'miyeok',83:'adeulbau',84:'seokgyo',85:'mokcheok',87:'beongeori',88:'bubunamu'};  // 명당 61곳 모두 걷기 게임 맵 (게임 index.html 의 MAPS 키)
@@ -495,24 +501,34 @@ const gameNames=()=>Object.keys(GAME_MAP).map(id=>P[id]&&P[id].name.replace(/ \(
 /* 게임 주소: 로컬 미리보기는 다른 포트(8765)에서 돎. 공개 사이트(아티팩트)는 같은 곳의 game/ 폴더.
    game/ 폴더가 없는 곳(예: GitHub 사이트)에서는 '공개 전' 안내 팝업이 뜸 */
 const GAME_URL=location.hostname==='localhost'&&location.port==='8766'?'http://localhost:8765/':'game/index.html';
-let gameOk=null;
+let gameOk=false;
+/* 게임 파일이 있는지 확인: 성공했을 때만 기억해요. 실패(배포 중·인터넷 끊김)는 기억하지 않고 한 번 더 시도, 다음에 누를 때도 다시 확인 */
 async function gameReady(){
-  if(gameOk!==null)return gameOk;
+  if(gameOk)return true;
   if(/^http:\/\/localhost/.test(GAME_URL))return gameOk=true;
-  try{const r=await fetch(GAME_URL,{method:'HEAD',cache:'no-store'});gameOk=r.ok}catch(_){gameOk=false}
-  return gameOk}
+  for(let k=0;k<2;k++){
+    try{const c=new AbortController(),tm=setTimeout(()=>c.abort(),6000);
+      const r=await fetch(GAME_URL,{method:'HEAD',cache:'no-store',signal:c.signal});clearTimeout(tm);if(r.ok)return gameOk=true}catch(_){}
+    await new Promise(r=>setTimeout(r,700))}
+  return false}
+/* 들어가는 중 안내: 누르자마자 화면 가운데에 "○○로 들어가는 중…" (게임 화면이 뜰 때까지) */
+function gameLoading(on,name){let d=document.getElementById('game-loading');
+  if(!on){if(d)d.remove();return}
+  if(!d){d=document.createElement('div');d.id='game-loading';d.setAttribute('role','status');document.body.appendChild(d)}
+  d.innerHTML=`<div class="gl-box"><i class="gl-spin" aria-hidden="true"></i><b>${esc(ro(name))} 들어가는 중…</b><small>잠깐만 기다려 줘범!</small></div>`;
+  requestAnimationFrame(()=>d.classList.add('on'))}
 /* 지도 장소 창의 '가상공간으로 입장해 기운 받기'(index.html enter)에서 부름: 맵 있으면 게임, 없으면 안내 팝업 */
-window.enterVirtual=async function(p){const map=nearMap(p);
-  if(map&&await gameReady()){goGame(p,map);return}
-  const name=p.name.replace(/ \(.*\)/,'');
-  if(map)toonModal(`${name} 맵은 아직 공개 전이에요.`,'곧 이곳에서 캐릭터로 들어가 볼 수 있어요.');
-  else toonModal('아직 맵이 만들어지지 않았어요.',`지금은 ${gameNames()} 들어가 볼 수 있어요.`)};
+window.enterVirtual=async function(p){if(!p)return;const map=nearMap(p),name=p.name.replace(/ \(.*\)/,'');
+  if(!map){toonModal('아직 맵이 만들어지지 않았어요.',`지금은 ${gameNames()} 들어가 볼 수 있어요.`);return}
+  if(document.getElementById('game-loading'))return;   // 이미 들어가는 중이면 두 번 누른 건 무시
+  gameLoading(true,name);
+  if(await gameReady()){goGame(p,map);return}
+  gameLoading(false);toonModal('연결이 잠깐 불안정해요.','잠시 뒤 다시 눌러 주세요.')};
 function goGame(p,map){saveForGame(p);const q=new URLSearchParams({map:map||'ginkgo', name:nm()||'', who:state.gender==='남'?'m':'f', el:p.el||''});
-  document.body.style.transition='opacity .5s';document.body.style.opacity='0';
-  setTimeout(()=>{location.href=GAME_URL+'?'+q.toString()},450)}
+  setTimeout(()=>{location.href=GAME_URL+'?'+q.toString()},350)}
 /* 게임에서 Backspace(뒤로)로 돌아오면 어둡게 한 화면을 다시 밝힘.
    브라우저가 페이지를 그대로 기억해 뒀으면(bfcache) 그대로 이어지고, 새로 불러왔으면 아래 restoreFromGame이 만화를 다시 엶 */
-addEventListener('pageshow',e=>{document.body.style.opacity='';if(e.persisted)try{sessionStorage.removeItem(GAME_KEY)}catch(_){}});
+addEventListener('pageshow',e=>{document.body.style.opacity='';gameLoading(false);if(e.persisted)try{sessionStorage.removeItem(GAME_KEY)}catch(_){}});
 /* 게임 가기 전: 보던 만화(장소·고민·사주 입력·결과)를 이 탭에만 잠깐 저장 */
 const GAME_KEY='soweongil_back_from_game';
 function saveForGame(p){try{
