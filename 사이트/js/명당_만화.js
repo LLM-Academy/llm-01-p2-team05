@@ -442,11 +442,11 @@ window.openToon=function(id,wo){after.hidden=true;
   const why=esc(p.why||R.place||'이 땅');
   const link=fills?`이야기 속 <b>${why}</b>, 그게 바로 <b>${ELNAME[el]}</b> 기운이야. 너한테 비어 있던 그 기운이지.`
     :`이야기 속 <b>${why}</b>에는 <b>${ELNAME[el]}</b> 기운이 담겨 있어. 비어 있는 ${ELNAME[need]}${/[불흙물]$/.test(ELNAME[need]||'')?'은':'는'} 아니지만, 네가 조심할 ${ELNAME[m.avoid]||''} 기운도 아니고 <b>${esc(tag)}</b> 고민에 잘 맞아서 골랐어.`;
-  H.push(sc(`${toonPic(`img/toon/yun_point.jpg`)}${bb('윤',link,'right:5%;top:5%')}`,'--gx:50%;--gy:60%'));
+  H.push(sc(`${toonPic(`img/cut4_place.jpg`)}${bb('윤',link,'right:5%;top:5%')}`,'--gx:50%;--gy:60%'));
   /* 5. 고민 */
   const hs0=sentences(hk),hs=hs0.length>1?hs0.filter((x,i)=>i===hs0.length-1||/[(（][목화토금수][)）]|[木火土金水]/.test(x)||!overlaps(x,p.say+' '+(p.why||'')+' '+(p.title||''))):hs0;
   if(hs.length||yeok){const a=hs.slice(0,Math.ceil(hs.length/2)).join(' '),b=hs.slice(Math.ceil(hs.length/2)).join(' ');
-    H.push(sc(`${toonPic(`img/toon/beomi_${WKEY[w]||'study'}.jpg`)}${hs.length?bb('범이',`<b>${esc(tag)}</b> 고민${mine?'이라고 했지?':'이라면?'} ${esc(a)}`,'left:5%;top:4%'):''}${b?bb('범이',esc(b),'right:5%;top:30%','d2'):''}`));
+    H.push(sc(`${toonPic(`img/cut3_map.jpg`)}${hs.length?bb('범이',`<b>${esc(tag)}</b> 고민${mine?'이라고 했지?':'이라면?'} ${esc(a)}`,'left:5%;top:4%'):''}${b?bb('범이',esc(b),'right:5%;top:30%','d2'):''}`));
     if(yeok)H.push(ln(`<div class="nr">범이가 꼬리를 흔들었다. "그리고 넌 <b style="color:#f2c98a">역마</b>가 있어서 멀리 나서는 길이 잘 맞아!"</div>`))}
   /* 6. 기운 받기 */
   H.push(ln(`<div class="nr">${fills?`손바닥을 대 봐.<br>${ELNAME[el]} 기운을 주는 곳으로 들어갈 수 있어.`:'손바닥을 대 봐.<br>이 명당 안으로 들어갈 수 있어.'}</div>`));
