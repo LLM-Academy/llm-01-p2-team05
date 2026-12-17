@@ -154,7 +154,9 @@ document.body.appendChild(root);
 
 /* ---- 이름·조사 ---- */
 const bat=n=>{const c=n.charCodeAt(n.length-1);return c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28!==0};
-const first=n=>n.length>=3?n.slice(-2):n;
+/* 세 글자 이름이고 첫 글자가 흔한 성이면 성을 떼고 부름 (김민지→민지). 별명·두 글자·네 글자 이상은 그대로 */
+const SUR='김이박최정강조윤장임한오서신권황안송류전홍고문양손배백허유남심노하곽성차주우구민진나지엄채원천방공현함변염여추도소석선설마길연위표명기반왕금옥육인맹제모탁국어은편용예봉경';
+const first=n=>{const c=[...n];return c.length===3&&SUR.includes(c[0])?c.slice(1).join(''):n};
 const nm=()=>first((state.name||'').trim());
 const call=()=>nm()?nm()+(bat(nm())?'아':'야'):'친구야';           // 지수야 / 길동아
 const subj=()=>nm()?nm()+(bat(nm())?'이가':'가'):'네가';
@@ -344,14 +346,15 @@ const after=document.createElement('div');after.id='toon-after';after.hidden=tru
 let curW='';
 function showAfter(){if(!state.result)return;const cw=state.result.wishes[0];
   after.innerHTML=`<p>다른 고민도 있어?<br>고르면 그 고민에 맞는 <b>소원길</b>을 새로 찾아 줄게.</p><div>${WORRIES.map(x=>`<button class="${x===cw?'on':''}" onclick="toonRewish('${x}')">${x}</button>`).join('')}</div>`;after.hidden=false}
-/* 고민을 바꾸면 사주는 그대로, 그 고민으로 추천 3곳을 새로 뽑고 1순위 만화부터 연다 (긴 사주 풀이 의식은 건너뜀) */
+/* 고민을 바꾸면 사주는 그대로, 그 고민으로 추천 3곳을 새로 뽑고, 프롤로그 뒤처럼 장소 추천 대화(1/3)부터 보여 준다 (긴 사주 풀이 의식은 건너뜀) */
 window.toonRewish=function(w){if(!state.result)return;
   state.wishes=new Set([w]);state.subs={};
   const sr=window.startRitual;window.startRitual=function(){};
   try{submitSaju()}finally{window.startRitual=sr}
   try{storyR=StoryEngine.analyze(storyInp());storyS=StoryEngine.script(storyInp(),storyR)}catch(e){}
   try{gi=0}catch(e){}
-  openToon(state.result.top[0].p.id,null,'list')};
+  try{closeToon()}catch(e){}
+  try{startGuide()}catch(e){openToon(state.result.top[0].p.id,null,'list')}};
 
 /* 흐름 다듬기용 문구 */
 // 옛이야기 문장을 해설 말투(~했다고 한다/~이다)로
@@ -523,7 +526,7 @@ function saveForGame(p){try{
 function restoreFromGame(){let d;try{d=JSON.parse(sessionStorage.getItem(GAME_KEY)||'null');sessionStorage.removeItem(GAME_KEY)}catch(e){return}
   if(!d||Date.now()-d.t>6*3600e3)return;
   const nav=(performance.getEntriesByType&&performance.getEntriesByType('navigation')[0])||{};
-  if(nav.type&&nav.type!=='back_forward')return;            // 뒤로 가기로 온 게 아니면(새로 열기·새로고침) 그대로 처음 화면
+  if(nav.type&&nav.type!=='back_forward'&&!/\/game\//.test(document.referrer))return;   // 뒤로 가기·게임의 '나가기'로 온 게 아니면(새로 열기·새로고침) 그대로 처음 화면            // 뒤로 가기로 온 게 아니면(새로 열기·새로고침) 그대로 처음 화면
   try{
     state.name=d.name;state.gender=d.gender;state.wishes=new Set(d.wishes);state.subs=d.subs;
     if(d.birth)birth.value=d.birth;if(d.hour>=0)hour.selectedIndex=d.hour;
@@ -533,6 +536,9 @@ function restoreFromGame(){let d;try{d=JSON.parse(sessionStorage.getItem(GAME_KE
     try{storyR=StoryEngine.analyze(storyInp());storyS=StoryEngine.script(storyInp(),storyR)}catch(e){}
     try{gi=d.gi}catch(e){}
     try{renderResult();renderFilters();renderMap()}catch(e){}
+    /* 표지·프롤로그는 건너뛰고(하단 메뉴가 다시 보이게), 상단 버튼도 결과가 있을 때 이름으로 */
+    try{localStorage.setItem('mdm_seenPrologue','1');const it=document.getElementById('intro');if(it){it.classList.add('off');it.style.display='none'}}catch(e){}
+    try{document.getElementById('sajuBtn').textContent='📖 사주 더보기'}catch(e){}
     openToon(d.id,d.w);
     const pl=document.getElementById('toon-palm');
     if(pl){pl.classList.add('done');const msg=document.getElementById('toon-palm-msg');

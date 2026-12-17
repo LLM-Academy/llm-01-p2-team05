@@ -322,6 +322,13 @@ a.cs-leg{color:inherit;text-decoration:none}a.cs-leg:hover{text-decoration:under
 .vn2-choices button{border:none;background:transparent;color:#f6e3b4;font-family:'Gowun Batang',serif;font-size:clamp(15px,2vw,19px);padding:8px 14px;text-align:center;border-radius:6px;cursor:pointer;animation:csIn .3s ease both}
 .vn2-choices button:hover,.vn2-choices button:focus-visible{background:#c9a35f;color:#2a1208;outline:none}
 .vn2-choices button.vc-sub{font-size:13px;color:rgba(246,227,180,.7);border-top:1px dashed rgba(201,163,95,.45);border-radius:0 0 6px 6px}
+/* 넓은 화면: 선택지를 그림 위가 아니라 그림 아래 빈 줄에 가로로 (그림을 조금 줄여 자리를 만듦) */
+@media (min-width:761px){
+ .pm-win{z-index:4;--pw:min(1000px,calc((100vh - 350px)*16/9),94vw);top:max(54px,calc((100vh - 306px - var(--pw)*9/16)/2))}
+ .vn2-choices{top:calc(100% + 12px);bottom:auto;left:50%;right:auto;transform:translateX(-50%);flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px;width:max-content;min-width:0;max-width:94vw}
+ .vn2-choices button{font-size:clamp(14px,1.5vw,17px);padding:6px 14px}
+ .vn2-choices button.vc-sub{border-top:0;border-left:1px dashed rgba(201,163,95,.45);border-radius:0 6px 6px 0}
+}
 /* 대사창 — 사주 풀이처럼 작은 초상 + 한지 타원 말풍선 */
 .vn2-dlg{position:absolute;left:50%;transform:translateX(-50%);bottom:76px;width:min(820px,94vw);z-index:3;display:flex;align-items:flex-end;padding-left:132px;min-height:150px;cursor:pointer}
 .vn2-p{position:absolute;left:-6px;bottom:-4px;z-index:2;text-align:center}
@@ -341,14 +348,11 @@ a.cs-leg{color:inherit;text-decoration:none}a.cs-leg:hover{text-decoration:under
 .vn2-in input::placeholder{color:rgba(246,227,180,.5)}
 .vn2-in button{border:none;border-radius:8px;padding:0 18px;background:#c9a35f;color:#2a1208;font-weight:700;cursor:pointer}
 .vn2-in button:disabled{opacity:.5}
-.vn2-log{position:absolute;inset:0;z-index:7;display:none;overflow:auto;background:rgba(20,8,4,.94);padding:64px max(20px,calc(50% - 360px)) 40px;color:#f6e3b4;font-size:15px;line-height:1.7}
-.vn2-log.on{display:block}
-.vn2-log p{margin:0 0 10px}.vn2-log b{color:#c9a35f;margin-right:8px}
 @media (max-width:760px){
  .pm-win{top:52px;width:94vw;aspect-ratio:4/3}
  .pm-win{z-index:4;top:76px}
  /* 질문 표시(누구랑·언제…)가 오른쪽 '기록·코스 보기' 버튼 밑으로 들어가지 않게 남는 폭 안에서 두 줄로 */
- .vn2-step{left:12px;top:12px;max-width:calc(100vw - 190px);gap:4px}
+ .vn2-step{left:12px;top:12px;max-width:calc(100vw - 125px);gap:4px}
  .vn2-step i{padding:3px 8px;font-size:11.5px}
  .vn2-choices{top:calc(100% + 14px);bottom:auto;left:50%;right:auto;transform:translateX(-50%);width:min(320px,86vw);min-width:0;max-width:none}
  .vn2-choices button{padding:6px 12px}
@@ -382,8 +386,7 @@ root.innerHTML=`
   <button class="cc-fab" id="cc-fab"><span class="fab-yun" aria-hidden="true"></span>윤 도령과 코스 짜기</button>
   <div class="vn2" id="vn2" aria-label="윤 도령과 코스 짜기">
     <div class="vn2-step" id="vn2-step"></div>
-    <div class="vn2-top"><button id="vn2-logbtn">기록</button><button id="vn2-close">코스 보기 ›</button></div>
-    <div class="vn2-log" id="vn2-log"></div>
+    <div class="vn2-top"><button id="vn2-close">코스 보기 ›</button></div>
     <div class="pm-win"><div class="pm-scene"><div class="vn2-bg" id="vn2-bg"></div>
       <img class="pm-sp yun" id="pm-yun" src="img/story/윤_가리키는_포즈_s.png" alt="">
       <img class="pm-sp hong" id="pm-hong" src="img/story/범이_걷는_포즈_s.png" alt=""></div>
@@ -837,8 +840,6 @@ $('vn2-form').onclick=e=>e.stopPropagation();
 $('vn2-form').onsubmit=e=>{e.preventDefault();aiSend()};
 $('vn2-close').onclick=()=>vnClose();
 $('cc-fab').onclick=()=>{const fresh=!S.vn;vnOpen();/* 코스를 본 뒤 다시 불러낸 거면 바로 직접 말할 수 있게 */if(!fresh&&!V.q.length&&!$('vn2-choices').children.length)talkBox(true)};
-$('vn2-logbtn').onclick=()=>{const l=$('vn2-log');l.innerHTML='';V.log.forEach(([n,t])=>{const p=document.createElement('p');const b=document.createElement('b');b.textContent=n;p.append(b,document.createTextNode(t));l.appendChild(p)});l.classList.add('on');l.scrollTop=l.scrollHeight};
-$('vn2-log').onclick=()=>$('vn2-log').classList.remove('on');
 
 /* 육하원칙 질문 */
 /* 출발지 선택지 — 지역별 큰 기차역·터미널 (집 주소는 모르니 묻지 않음) */
