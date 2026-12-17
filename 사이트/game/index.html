@@ -72,8 +72,6 @@
     filter: drop-shadow(0 3px 8px rgba(0,0,0,.4));
     color: #3b2c22; font: 700 clamp(15px, 1.5vw, 18px)/1.7 "Gowun Batang", serif;
   }
-  /* 글이 길면 말풍선이 위로 늘어나고, 글은 이름표(얼굴 칸) 오른쪽에서 시작 */
-  #talk .bub { height: auto; min-height: 150px; padding-left: 200px; }
   #talk .next {
     position: absolute; right: 9%; bottom: 30px; z-index: 3; color: #c9973a; font-size: 14px;
     animation: blink 1s steps(2) infinite; visibility: hidden;
@@ -116,9 +114,6 @@
     #talk .face img { height: 128px; } #talk .face.hong img { height: 104px; margin-top: 24px; }
     #talk .face i { width: 128px; font-size: 13px; padding: 8px 0 9px; margin-top: -18px; }
     #talk .bub { left: 0; padding: 34px 12% 10px 13%; font-size: 15px; }
-    /* 글이 길면(4줄 이상) 이름표 아래에서 시작하고 말풍선이 아래로 늘어나게 */
-    #talk .bub { top: 90px; bottom: auto; height: auto; min-height: 150px; padding-top: 58px; align-items: flex-start; }
-    #talk .next { top: 104px; bottom: auto; }
   }
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
